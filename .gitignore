@@ -14,6 +14,9 @@ venv/
 data/**
 !data/**/
 !data/**/.gitkeep
+# Ngoai le: ban ke khai ma bam la BANG CHUNG XUAT XU cua du lieu -
+# chung minh ket qua do an duoc tinh tren dung bo file nao.
+!data/raw/CHECKSUMS.txt
 
 # Artifact sinh ra tu pipeline - build lai duoc, khong commit
 artifacts/**
