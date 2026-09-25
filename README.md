@@ -1,4 +1,4 @@
-# CRECIT09-SCORING09-PROJECT09
+# CREDIT09-SCORING09-PROJECT09
 
 Hệ thống chấm điểm tín dụng khách hàng cá nhân bằng Machine Learning, kết hợp mô hình giải
 thích và dashboard hỗ trợ đánh giá rủi ro. Đồ án tốt nghiệp Data Science / AI.

@@ -9,11 +9,15 @@ __pycache__/
 venv/
 
 # Du lieu tho va du lieu trung gian - khong commit (~2,5 GB, tai lai theo README)
-data/
+# Chan NOI DUNG chu khong chan thu muc: neu chan "data/" thi git khong di vao trong,
+# va cac dong "!" ben duoi se vo tac dung.
+data/**
+!data/**/
 !data/**/.gitkeep
 
 # Artifact sinh ra tu pipeline - build lai duoc, khong commit
-artifacts/
+artifacts/**
+!artifacts/**/
 !artifacts/.gitkeep
 
 # Dinh dang nhi phan sinh ra trong qua trinh chay
