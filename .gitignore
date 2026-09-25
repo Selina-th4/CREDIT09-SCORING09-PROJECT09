@@ -32,6 +32,10 @@ kaggle.json
 *.pem
 *.key
 
+# Cong cu phat trien cua ca nhan - khong phai san pham cua do an.
+# Khong can de tai lap ket qua: ket qua tai lap tu src/ + requirements.txt + du lieu tho.
+.claude/
+
 # He dieu hanh / editor
 .DS_Store
 .vscode/
