@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Moi truong ao
+.venv/
+venv/
+
+# Du lieu tho va du lieu trung gian - khong commit (~2,5 GB, tai lai theo README)
+data/
+!data/**/.gitkeep
+
+# Artifact sinh ra tu pipeline - build lai duoc, khong commit
+artifacts/
+!artifacts/.gitkeep
+
+# Dinh dang nhi phan sinh ra trong qua trinh chay
+*.parquet
+*.pkl
+*.joblib
+
+# Bi mat - khong bao gio commit
+.kaggle/
+kaggle.json
+.env
+*.pem
+*.key
+
+# He dieu hanh / editor
+.DS_Store
+.vscode/
+.idea/
