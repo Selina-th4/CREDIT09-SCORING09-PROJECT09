@@ -5,8 +5,7 @@
 **Trạng thái:** PHASE 0 đang thực hiện
 
 Tài liệu này là văn bản gốc về *dự án làm gì và không làm gì*. Mọi thay đổi phạm vi về
-sau phải cập nhật vào đây và ghi lý do trong nhật ký quyết định (`docs/quyet-dinh-da-chot.md`,
-tạo ở STEP 0.6).
+sau phải cập nhật vào đây và ghi lý do trong [nhật ký quyết định](quyet-dinh-da-chot.md).
 
 ## Quy ước nhãn
 
@@ -44,12 +43,16 @@ Hệ thống gồm 7 năng lực nghiệp vụ:
 | 1 | Dự đoán xác suất vỡ nợ (PD) bằng Machine Learning | 3 |
 | 2 | Hiệu chuẩn xác suất để PD đáng tin | 4 |
 | 3 | Giải thích mô hình bằng SHAP và thẻ điểm WOE | 5 |
-| 4 | Credit Score mô phỏng 300–850 | 6 |
+| 4 | Credit Score mô phỏng, thang đích 300–850 | 6 |
 | 5 | Phân bậc rủi ro | 6 |
 | 6 | Hạn mức tín dụng mô phỏng | 6 |
 | 7 | What-if Analysis | 7 |
 
 Tầng phục vụ: **backend FastAPI** (PHASE 8) và **frontend Next.js** (PHASE 9).
+
+**Về dải điểm 300–850 [QUYẾT ĐỊNH]** (Owner 2026-09-26): 300–850 là **thang đích / thang hiển thị**
+của sản phẩm. Các tham số sinh ra điểm — PDO, điểm neo, tỷ lệ odds neo — và **dải điểm thực tế đạt
+được sau biến đổi** đều chưa chốt, sẽ quyết ở PHASE 6. Xem §13 mục 7.
 
 ---
 
@@ -207,6 +210,50 @@ Tài liệu trích dẫn: Lessmann et al. (2015) EJOR · Hand (2009) *Machine Le
 77(1):103–123 · Verbraken, Bravo, Weber & Baesens (2014) EJOR 238(2) · Thomas, Edelman &
 Crook · Siddiqi · Řezáč & Řezáč.
 
+### 7.1. Giao thức tách dữ liệu và tinh chỉnh [QUYẾT ĐỊNH] (Owner 2026-09-26)
+
+| Mục | Giá trị |
+|---|---|
+| Holdout độc lập | **20 %** |
+| Development | **80 %** |
+| Cross-validation trên Development | **5-fold Stratified** |
+| Trạng thái Holdout ở PHASE 2 và PHASE 3 | **Niêm phong** |
+| Lần mở Holdout | **Đúng một lần, ở PHASE 4** |
+| Công cụ tinh chỉnh siêu tham số | **Optuna** |
+| Ngân sách tinh chỉnh | **Tối đa 50 trial mỗi model** |
+| Dữ liệu dùng để tinh chỉnh | **Chỉ Development** |
+| Hàm mục tiêu của Optuna | **ROC-AUC trung bình trên 5-fold CV của Development**, cực đại hóa |
+| Random seed chính thức | **42** |
+
+Holdout **không được dùng** cho tinh chỉnh siêu tham số hay chọn model trước PHASE 4, và **tuyệt đối
+không** xuất hiện trong hàm mục tiêu của Optuna.
+
+**Về seed** (Owner 2026-09-26): mọi thành phần ngẫu nhiên có hỗ trợ seed dùng **seed 42** hoặc một giá
+trị dẫn xuất được quy định rõ từ 42 — áp dụng cho tách dữ liệu, cross-validation và các model hoặc
+optimizer có yếu tố ngẫu nhiên. Không dùng nhiều seed khác nhau giữa các model. Đây là quyết định về
+khả năng tái lập; **seed 42 không phải seed "tối ưu"**.
+
+**Về ROC-AUC trong tinh chỉnh** (Owner 2026-09-26): ROC-AUC ở đây **chỉ là hàm mục tiêu tinh chỉnh siêu
+tham số**, **không phải** tiêu chí duy nhất để chọn model cuối. Không được viết rằng model có ROC-AUC cao
+nhất mặc định là model cuối.
+
+### 7.2. Giao thức tinh chỉnh cho ablation [QUYẾT ĐỊNH] (Owner 2026-09-26)
+
+**Không** chạy Optuna riêng cho từng cấu hình ablation. Mỗi model được tinh chỉnh **trên cấu hình đầy đủ
+7 bảng** theo giao thức chính; sau đó **giữ nguyên bộ siêu tham số đó** khi chạy bốn cấu hình ablation.
+
+Mục đích là giữ giao thức siêu tham số nhất quán để so sánh được tác động của các nhóm dữ liệu và feature.
+**Chênh lệch giữa các cấu hình ablation không được diễn giải như kết luận nhân quả.**
+
+### 7.3. Giao thức chọn model cuối [QUYẾT ĐỊNH] (Owner 2026-09-26)
+
+PHASE 3 **chỉ** huấn luyện, tinh chỉnh và so sánh theo giao thức; **không tuyên bố model cuối**.
+Model cuối được chọn ở **PHASE 4** bằng khung đa tiêu chí ở bảng trên, cùng kiểm định thống kê.
+
+Owner **không chốt một chỉ số đơn lẻ** làm tiêu chí duy nhất. Không được viết
+"chỉ số X cao nhất thì thắng" ở bất kỳ tài liệu nào. Ngưỡng số và chênh lệch tối thiểu có ý nghĩa
+thực tiễn **chưa chốt** — xem §13.
+
 ---
 
 ## 8. Lộ trình
@@ -313,18 +360,23 @@ Kho mã: GitHub riêng tư `Selina-th4/CREDIT09-SCORING09-PROJECT09`, git từ c
 
 | # | Nội dung | Quyết ở PHASE |
 |---|---|---|
-| 1 | Tỷ lệ Holdout, số fold | 2 |
-| 2 | Ngưỡng cảnh báo rò rỉ cho phạm vi 7 bảng | 3 |
-| 3 | Ngân sách tinh chỉnh siêu tham số | 3 |
-| 4 | Metric mục tiêu để chọn model cuối | 4 |
-| 5 | Ngưỡng chấp nhận chất lượng hiệu chuẩn | 4 |
-| 6 | Chênh lệch tối thiểu để chấp nhận thay model | 4 |
-| 7 | PDO, điểm neo, tỷ lệ odds neo, dải điểm | 6 |
-| 8 | Số bậc rủi ro | 6 |
-| 9 | Tham số công thức hạn mức | 6 |
-| 10 | Trường được sửa trong What-if, dải hợp lệ cứng, dải cảnh báo | 7 |
+| 1 | Ngưỡng cảnh báo rò rỉ cho phạm vi 7 bảng | **2** |
+| 2 | Metric mục tiêu để chọn model cuối và ngưỡng số | 4 |
+| 3 | **Phương pháp hiệu chuẩn** và ngưỡng chấp nhận chất lượng hiệu chuẩn | 4 |
+| 4 | Chênh lệch tối thiểu để chấp nhận thay model | 4 |
+| 5 | PDO, điểm neo, tỷ lệ odds neo, **dải điểm thực tế đạt được** | 6 |
+| 6 | Số bậc rủi ro | 6 |
+| 7 | Tham số công thức hạn mức | 6 |
+| 8 | Trường được sửa trong What-if, dải hợp lệ cứng, dải cảnh báo, **quy tắc từ chối** | 7 |
 
-Không khai báo trước giá trị phỏng đoán cho các mục trên trong `src/config.py`.
+Không khai báo trước giá trị phỏng đoán cho các mục trên trong `src/config.py`, và **không tự điền
+chỉ vì cần một giá trị để chạy thử**.
+
+Hai mục đã được gỡ khỏi danh sách ngày 2026-09-26: *tỷ lệ Holdout và số fold* (chốt ở §7.1) và
+*ngân sách tinh chỉnh siêu tham số* (chốt ở §7.1). Một mục đổi PHASE: *ngưỡng cảnh báo rò rỉ*
+chuyển từ PHASE 3 sang **PHASE 2**.
+
+Danh sách này khớp đúng Owner Additional Decisions ngày 2026-09-26.
 
 ---
 
