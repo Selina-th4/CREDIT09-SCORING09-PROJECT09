@@ -93,6 +93,8 @@ Không dùng nhãn `[QUYẾT ĐỊNH]` chung chung, vì nó gây hiểu nhầm r
 | [DEC-044](#dec-044--giao-thức-tinh-chỉnh-cho-ablation) | Giao thức tinh chỉnh cho ablation | 3 |
 | [DEC-045](#dec-045--random-seed-chính-thức) | Random seed chính thức | Toàn bộ |
 | [DEC-046](#dec-046--hàm-mục-tiêu-của-optuna) | Hàm mục tiêu của Optuna | 3 |
+| [DEC-047](#dec-047--thang-hiển-thị-300850-khác-với-dải-điểm-thực-tế) | Thang hiển thị 300–850 khác với dải điểm thực tế | 6 |
+| [DEC-048](#dec-048--cách-ghi-dải-điểm-thực-tế-trong-danh-sách-chưa-chốt) | Cách ghi dải điểm thực tế trong danh sách chưa chốt | 6 |
 
 ---
 
@@ -844,6 +846,55 @@ Nhật ký này ghi thêm chứ không sửa các mục cũ.
 - **Nguồn phê chuẩn:** Owner Decisions sau STEP 0.6 (2026-09-26) — DEC-046
 - **Các phase bị ảnh hưởng:** 3, 4
 
+## DEC-047 — Thang hiển thị 300–850 khác với dải điểm thực tế
+
+- **Ngày:** 2026-09-26
+- **Trạng thái:** [OWNER-CHỐT]
+- **PHASE/STEP liên quan:** PHASE 6
+- **Bối cảnh:** Owner đã chốt thang đích 300–850 nhưng hai khái niệm dễ bị lẫn: **thang hiển thị** mà sản
+  phẩm trình bày, và **dải điểm thực tế** mà model sinh ra sau biến đổi. Tên hằng số `SCORE_MIN` /
+  `SCORE_MAX` không phân biệt được hai thứ đó.
+- **Quyết định:** Thang đích và thang hiển thị của Credit Score là **300–850**; 300 và 850 là **giới hạn
+  của thang hiển thị**. Quyết định này **không được diễn giải** thành điểm nhỏ nhất và lớn nhất mà model
+  thực sự sinh ra. **Dải điểm thực tế vẫn [CHƯA CHỐT]**, quyết ở PHASE 6 sau khi có bằng chứng thực nghiệm.
+  Nếu triển khai cần hằng số riêng cho thang hiển thị, phải dùng tên rõ nghĩa:
+  `SCORE_DISPLAY_MIN = 300` và `SCORE_DISPLAY_MAX = 850`.
+  **Không dùng `SCORE_MIN` / `SCORE_MAX`** để ngầm ám chỉ rằng dải điểm thực tế đã được quyết.
+- **Các phương án đã cân nhắc:** Không được ghi nhận trong artifact hiện có.
+- **Lý do chọn:** Tránh một hiểu nhầm có hậu quả thật: nếu code khóa dải thực tế bằng 300–850 thì mọi điểm
+  vượt biên sẽ bị cắt mà không ai nhận ra đó là một quyết định chưa từng được đưa ra.
+- **Ảnh hưởng tới project:** Kiểm tra ngày 2026-09-26 cho thấy `SCORE_MIN` và `SCORE_MAX` **chưa từng là
+  hằng số** — chúng chỉ xuất hiện một lần trong dòng chú thích liệt kê hằng số sẽ thêm ở PHASE 6, không
+  được định nghĩa và không được dùng ở đâu. Vì vậy **không có gì để đổi tên**, và
+  `SCORE_DISPLAY_MIN` / `SCORE_DISPLAY_MAX` **chưa được thêm vào** vì chưa có triển khai nào cần tới.
+- **Artifact:** `src/config.py` khối "Chưa chốt" — xem mục [ĐÃ GIẢI QUYẾT](#đã-giải-quyết--cách-ghi-score_min--score_max-trong-srcconfigpy) ở cuối nhật ký, giải quyết bởi DEC-048.
+- **Nguồn phê chuẩn:** Owner Decision DEC-047 (2026-09-26)
+- **Các phase bị ảnh hưởng:** 6, 9
+
+## DEC-048 — Cách ghi dải điểm thực tế trong danh sách chưa chốt
+
+- **Ngày:** 2026-09-26
+- **Trạng thái:** [OWNER-CHỐT]
+- **PHASE/STEP liên quan:** PHASE 6
+- **Bối cảnh:** Audit ở STEP 0.7 cho thấy `SCORE_MIN` và `SCORE_MAX` xuất hiện **đúng một lần** trong toàn
+  dự án, tại một dòng chú thích ở `src/config.py`. Chúng **không phải hằng số runtime**: không có phép gán,
+  không được import, không file nào dùng. Việc để hai tên này trong danh sách chưa chốt khiến câu chú thích
+  có thể đọc thành "cả thang hiển thị cũng chưa quyết" — trái với DEC-047.
+- **Quyết định:** Trong danh sách [CHƯA CHỐT] của PHASE 6, **không dùng tên dự kiến `SCORE_MIN` /
+  `SCORE_MAX`** để biểu diễn nội dung chưa chốt. Thay bằng cụm ngữ nghĩa rõ ràng **"dải điểm thực tế đạt
+  được"**. Không thêm `SCORE_DISPLAY_MIN`, không thêm `SCORE_DISPLAY_MAX`, không tạo `SCORE_MIN`, không tạo
+  `SCORE_MAX`, không chốt giá trị số nào cho dải điểm thực tế.
+- **Các phương án đã cân nhắc:** (a) thay bằng cụm ngữ nghĩa rõ ràng; (b) giữ nguyên chú thích; (c) thêm
+  `SCORE_DISPLAY_MIN = 300` và `SCORE_DISPLAY_MAX = 850` vào config ngay. Owner chọn **(a)**.
+- **Lý do chọn:** Sáu căn cứ Owner nêu: hai tên đã được audit toàn dự án · không phải hằng số runtime ·
+  chỉ xuất hiện một lần trong chú thích · không có phép gán · không có import · không file nào dùng.
+- **Ảnh hưởng tới project:** Chỉ đổi câu chữ trong một dòng chú thích của `src/config.py`.
+  **Không thay đổi hành vi runtime.** Không thêm hằng số nào. Giải quyết mục
+  [ĐÃ GIẢI QUYẾT](#đã-giải-quyết--cách-ghi-score_min--score_max-trong-srcconfigpy) ở cuối nhật ký.
+- **Artifact:** `src/config.py` khối "Chưa chốt", dòng PHASE 6
+- **Nguồn phê chuẩn:** Owner Decision DEC-048 (2026-09-26)
+- **Các phase bị ảnh hưởng:** 6
+
 ---
 
 ## Chưa chốt
@@ -936,3 +987,35 @@ Owner chốt **`shap >= 0.52.0`** — một cận dưới. `requirements.in` và
 nhưng khác nhau về ý nghĩa: bản ghim khóa đúng một phiên bản, còn quyết định của Owner cho phép
 nâng lên cao hơn. Lượt này không được sửa file cấu hình nên tôi chỉ ghi nhận. Owner quyết có cần
 đồng bộ hay không.
+
+---
+
+## [ĐÃ GIẢI QUYẾT] — cách ghi `SCORE_MIN` / `SCORE_MAX` trong `src/config.py`
+
+> **Owner chọn phương án (a) ngày 2026-09-26** — xem [DEC-048](#dec-048--cách-ghi-dải-điểm-thực-tế-trong-danh-sách-chưa-chốt).
+> Mục này giữ lại để phản ánh lịch sử, không xóa.
+
+**Bằng chứng kiểm tra ngày 2026-09-26.** Hai tên này xuất hiện **đúng một lần trong toàn dự án**, tại
+`src/config.py` dòng 89, bên trong một **dòng chú thích** liệt kê các hằng số sẽ được thêm ở PHASE 6:
+
+```
+#   PHASE 6   PDO, ANCHOR_SCORE, ANCHOR_ODDS, SCORE_MIN, SCORE_MAX,
+#             số bậc rủi ro, tham số công thức hạn mức
+```
+
+Chúng **không được định nghĩa**, **không được import**, **không được dùng** ở bất kỳ đâu. `dir(config)`
+không trả về tên nào chứa `SCORE`.
+
+**Vấn đề còn lại:** dòng chú thích này xếp `SCORE_MIN` và `SCORE_MAX` vào nhóm chưa chốt, điều đó có thể
+đọc thành "toàn bộ dải điểm kể cả thang hiển thị đều chưa quyết" — mâu thuẫn với DEC-047, vốn đã chốt
+thang hiển thị 300–850.
+
+Ba phương án đã trình Owner:
+
+| # | Phương án | Hệ quả |
+|---|---|---|
+| a | Thay `SCORE_MIN, SCORE_MAX` trong chú thích bằng "dải điểm thực tế đạt được" | Hết mơ hồ, không thêm hằng số nào |
+| b | Giữ nguyên chú thích | Mơ hồ còn đó |
+| c | Thêm `SCORE_DISPLAY_MIN = 300` / `SCORE_DISPLAY_MAX = 850` vào config ngay | Có hằng số cho thang hiển thị, nhưng chưa có triển khai nào cần tới |
+
+**Owner chọn (a).** Đã thực hiện ở DEC-048.

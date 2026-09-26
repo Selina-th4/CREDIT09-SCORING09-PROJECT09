@@ -51,8 +51,14 @@ Hệ thống gồm 7 năng lực nghiệp vụ:
 Tầng phục vụ: **backend FastAPI** (PHASE 8) và **frontend Next.js** (PHASE 9).
 
 **Về dải điểm 300–850 [QUYẾT ĐỊNH]** (Owner 2026-09-26): 300–850 là **thang đích / thang hiển thị**
-của sản phẩm. Các tham số sinh ra điểm — PDO, điểm neo, tỷ lệ odds neo — và **dải điểm thực tế đạt
-được sau biến đổi** đều chưa chốt, sẽ quyết ở PHASE 6. Xem §13 mục 7.
+của sản phẩm; 300 và 850 là **giới hạn của thang hiển thị**. Điều này **không được diễn giải** thành
+điểm nhỏ nhất và lớn nhất mà model thực sự sinh ra. Các tham số sinh ra điểm — PDO, điểm neo, tỷ lệ
+odds neo — và **dải điểm thực tế đạt được sau biến đổi** đều chưa chốt, sẽ quyết ở PHASE 6 sau khi có
+bằng chứng thực nghiệm. Xem §13 mục 5.
+
+Nếu triển khai cần hằng số riêng cho thang hiển thị, phải dùng tên rõ nghĩa `SCORE_DISPLAY_MIN` và
+`SCORE_DISPLAY_MAX`. **Không dùng `SCORE_MIN` / `SCORE_MAX`** để ngầm ám chỉ dải điểm thực tế đã được
+quyết.
 
 ---
 
