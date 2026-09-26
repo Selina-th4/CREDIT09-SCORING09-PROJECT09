@@ -3,50 +3,127 @@
 Hệ thống chấm điểm tín dụng khách hàng cá nhân bằng Machine Learning, kết hợp mô hình giải
 thích và dashboard hỗ trợ đánh giá rủi ro. Đồ án tốt nghiệp Data Science / AI.
 
-> **Hệ thống mô phỏng phục vụ nghiên cứu học tập.** Credit Score 300–850 và hạn mức tín dụng
-> trong dự án này là **thang đo mô phỏng**, không phải FICO Score, không phải điểm tín dụng
-> hay chính sách tín dụng chính thức của bất kỳ ngân hàng hoặc tổ chức nào.
+Luồng: 7 bảng nguồn → feature table cấp khách hàng → mô hình + hiệu chuẩn → xác suất vỡ nợ
+→ Credit Score 300–850 → bậc rủi ro → hạn mức mô phỏng → SHAP → What-if → API → giao diện.
+
+> **Hệ thống mô phỏng phục vụ nghiên cứu học tập.** Credit Score và hạn mức trong dự án này
+> là **thang đo mô phỏng**, không phải FICO Score, không phải điểm tín dụng hay chính sách
+> tín dụng chính thức của bất kỳ ngân hàng hoặc tổ chức nào. Không dùng để ra quyết định
+> tín dụng thật.
 
 ## Trạng thái
 
-**PHASE 0 — Khởi tạo và khóa phạm vi.** Đang thực hiện STEP 0.1.
+**PHASE 0 — Khởi tạo và khóa phạm vi.**
 
-## Dữ liệu
+| STEP | Nội dung | Trạng thái |
+|---|---|---|
+| 0.1 | Repo, git, `.gitignore` | Xong |
+| 0.2 | Cấu trúc thư mục | Xong |
+| 0.3 | Môi trường Python 3.12, ghim dependency | Xong |
+| 0.4 | Nạp và kiểm tra toàn vẹn dữ liệu thô | Xong |
+| 0.5 | Khóa phạm vi thành văn bản | Xong |
+| 0.6 | Khởi tạo nhật ký quyết định | Chưa |
+| 0.7 | Audit PHASE 0 | Chưa |
 
-Bộ dữ liệu Home Credit Default Risk (Kaggle). Dự án dùng **8/10 file**:
+## Tài liệu
 
-| File | Dòng | Vai trò |
-|---|---:|---|
-| `application_train.csv` | 307.511 | Bảng gốc, có nhãn `TARGET` |
-| `bureau.csv` | 1.716.428 | Sinh feature |
-| `bureau_balance.csv` | 27.299.925 | Sinh feature (tổng hợp 2 tầng) |
-| `previous_application.csv` | 1.670.214 | Sinh feature |
-| `installments_payments.csv` | 13.605.401 | Sinh feature |
-| `POS_CASH_balance.csv` | 10.001.358 | Sinh feature |
-| `credit_card_balance.csv` | 3.840.312 | Sinh feature |
-| `HomeCredit_columns_description.csv` | 219 | Từ điển dữ liệu chính thức |
-
-Không dùng: `application_test.csv` (thiếu cột `TARGET`) và `sample_submission.csv`
-(chỉ phục vụ file test đã loại).
-
-Tổng cộng **58,4 triệu dòng** trên 7 bảng sinh feature.
+| Tài liệu | Nội dung |
+|---|---|
+| [docs/00-pham-vi-du-an.md](docs/00-pham-vi-du-an.md) | **Phạm vi dự án** — bài toán, dữ liệu, mô hình, đánh giá, ranh giới, danh sách chưa chốt |
+| [plans/260925-roadmap-phase-0-10/plan.md](plans/260925-roadmap-phase-0-10/plan.md) | **Lộ trình 12 PHASE** — mục tiêu và tiêu chí hoàn thành từng phase |
 
 ## Lộ trình
 
 | PHASE | Nội dung |
 |---|---|
-| 0 | Khởi tạo, khóa phạm vi, môi trường |
-| 1 | EDA 7 bảng, từ điển dữ liệu |
-| 2 | Làm sạch `application`, thiết kế feature |
-| 3 | Tổng hợp 6 bảng phụ |
-| 4 | Feature table, hợp đồng feature, split |
-| 5 | Phát triển model, tuning, xử lý mất cân bằng |
-| 6 | Hiệu chuẩn, đánh giá theo chuẩn ngành |
-| 7 | Scorecard, phân bậc rủi ro, hạn mức mô phỏng |
-| 8 | SHAP, WOE, What-if |
-| 9 | Sản phẩm (API / giao diện) |
-| 10 | Kiểm thử, tài liệu, báo cáo |
+| 0 | Khởi tạo và khóa phạm vi |
+| 1 | Khảo sát dữ liệu và nghiệp vụ |
+| 2 | Feature engineering và kiểm định dữ liệu |
+| 3 | Huấn luyện và tinh chỉnh mô hình |
+| 4 | Đánh giá, hiệu chuẩn và đối chuẩn ngành |
+| 5 | Giải thích mô hình |
+| 6 | Tầng nghiệp vụ: điểm, bậc rủi ro, hạn mức |
+| 7 | What-if Analysis |
+| 8 | Backend FastAPI |
+| 9 | Frontend Next.js |
+| 10 | Tích hợp và kiểm thử hệ thống |
+| 11 | Fairness, hạn chế và báo cáo |
 
-## Môi trường
+## Dữ liệu
 
-Python 3.12 (ghim có chủ đích: thư viện `shap` dễ vỡ với `pandas`/`numpy` phiên bản mới).
+Bộ **Home Credit Default Risk** (Kaggle). Dùng **8/10 file**, tổng **58.441.149 dòng** trên
+7 bảng sinh feature.
+
+| File | Dòng | Cột |
+|---|---:|---:|
+| `application_train.csv` | 307.511 | 122 |
+| `bureau.csv` | 1.716.428 | 17 |
+| `bureau_balance.csv` | 27.299.925 | 3 |
+| `previous_application.csv` | 1.670.214 | 37 |
+| `installments_payments.csv` | 13.605.401 | 8 |
+| `POS_CASH_balance.csv` | 10.001.358 | 8 |
+| `credit_card_balance.csv` | 3.840.312 | 23 |
+| `HomeCredit_columns_description.csv` | 219 | 5 |
+
+Tỷ lệ vỡ nợ **8,0729 %** (24.825 / 307.511).
+
+Không dùng `application_test.csv` (thiếu cột `TARGET`) và `sample_submission.csv`.
+
+`data/` không được commit. Đặt 8 file trên vào `data/raw/`, rồi kiểm tra toàn vẹn — mã băm
+SHA-256 tham chiếu nằm ở `data/raw/CHECKSUMS.txt`, có trong repo.
+
+## Cài đặt
+
+Cần **Python 3.12** và khoảng 4 GB đĩa trống (2,5 GB dữ liệu thô + môi trường ảo).
+
+```bash
+python3.12 -m venv .venv
+.venv/bin/python -m pip install --upgrade pip
+.venv/bin/python -m pip install -r requirements.txt
+```
+
+Kiểm tra môi trường và dữ liệu:
+
+```bash
+.venv/bin/python -m pytest tests/ -q
+.venv/bin/python scripts/verify_raw_data.py
+```
+
+`requirements.in` khai báo 14 dependency trực tiếp kèm lý do ghim.
+`requirements.txt` là bản khóa đầy đủ 132 gói, sinh từ `pip freeze`.
+
+**Ràng buộc đã kiểm chứng:** `shap 0.49.1` không đọc được model của `xgboost 3.x`. Dự án
+dùng cả LightGBM lẫn XGBoost nên bắt buộc `shap >= 0.52.0`.
+
+## Cấu trúc
+
+```
+src/          lõi nghiệp vụ, importable, testable
+  config.py   SEED + mọi hằng số — khai báo DUY NHẤT
+  paths.py    đường dẫn, không hard-code
+  loading.py  nạp dữ liệu thô + kiểm tra toàn vẹn
+  features/   làm sạch và tổng hợp 6 bảng phụ
+  contracts/  hợp đồng feature, chống lệch train/serve
+  models/     split, preprocess, woe, train, tune, evaluate, calibrate
+  scoring/    PD → điểm → bậc → hạn mức. HÀM THUẦN, KHÔNG I/O
+  explain/    SHAP, What-if
+  pipeline/   điều phối
+backend/      vỏ HTTP, chỉ gọi vào src/
+frontend/     Next.js
+data/         raw, interim, processed — không commit
+artifacts/    model, hiệu chuẩn, hợp đồng, SHAP — không commit
+notebooks/    khám phá, không phải dependency
+tests/        gương của src/
+docs/ plans/ scripts/
+```
+
+## Ba nguyên tắc kiến trúc
+
+**Dữ liệu thô là bất biến.** Mọi dữ liệu đã xử lý phải sinh ra từ script chạy lại được.
+Băm SHA-256 của 8 file gốc nằm trong repo làm bằng chứng xuất xứ.
+
+**Hằng số nghiệp vụ khai báo ở một nơi duy nhất.** `src/config.py`. Giá trị chưa được quyết
+thì để trống kèm ghi chú phase nào sẽ quyết, không điền giá trị phỏng đoán.
+
+**`src/scoring/` là hàm thuần, không I/O.** Logic PD → điểm → bậc → hạn mức sẽ bị sửa nhiều
+lần; để nó rải trong notebook rồi chép sang API là chắc chắn lệch nhau.
