@@ -1,0 +1,254 @@
+# Nhật ký thực thi
+
+**Dự án:** CREDIT09-SCORING09-PROJECT09
+**Lập:** 2026-09-27
+**Phạm vi:** trạng thái thực thi PHASE 0 và execution breakdown của PHASE 1
+
+## Tài liệu này là gì
+
+`plan.md` mô tả **mức PHASE** — mục tiêu, nội dung, đầu ra, tiêu chí hoàn thành. Chính nó quy
+định: *"Chi tiết STEP của từng PHASE sẽ lập riêng ngay trước khi bắt đầu PHASE đó, và phải được
+Owner duyệt."* Tài liệu này là chỗ lập riêng đó.
+
+**Quan hệ với các nguồn khác — không chồng lấn:**
+
+| Tài liệu | Nội dung | Tài liệu này có ghi lại không |
+|---|---|---|
+| `plans/260925-roadmap-phase-0-10/plan.md` | Mục tiêu và tiêu chí hoàn thành **mức PHASE** | Không. Chỉ trích dẫn và ánh xạ |
+| `docs/quyet-dinh-da-chot.md` | 48 quyết định của Owner | Không. Chỉ trích dẫn theo mã DEC |
+| `docs/00-pham-vi-du-an.md` | Phạm vi, nguyên tắc, danh sách chưa chốt | Không. Chỉ trích dẫn |
+| **Tài liệu này** | **Trạng thái thực thi từng STEP và execution breakdown** | — |
+
+Tài liệu này **không tạo quyết định mới**, **không giải quyết mục [CHƯA CHỐT] nào**, và **không
+sửa `plan.md`**.
+
+---
+
+## Phần 1 — Trạng thái thực thi PHASE 0
+
+### Lưu ý về tính trung thực của lịch sử
+
+Các STEP dưới đây được ghi nhận **tại thời điểm lập tài liệu này (2026-09-27)**. Chúng **không
+tồn tại trong repository tại thời điểm các commit tương ứng được tạo** — repository khi đó chưa
+có tài liệu nào ghi trạng thái STEP. Lịch sử Git **không bị viết lại**.
+
+### Bảng trạng thái
+
+| STEP | Nội dung đã thực hiện | Commit | Trạng thái |
+|---|---|---|---|
+| 0.1 | Khởi tạo repo, `git init` nhánh `main`, `.gitignore`, README | `1a0518c` | Xong |
+| 0.2 | Cấu trúc thư mục dự án, `src/config.py`, `src/paths.py` | `5cb9f4a` | Xong |
+| 0.3 | Môi trường Python 3.12.4, ghim dependency (14 trực tiếp / 132 khóa) | `844a8a4` | Xong |
+| 0.4 | Nạp 8 file thô, SHA-256, kiểm tra toàn vẹn, `src/loading.py` | `bd7c6ce` | Xong |
+| 0.5 | Khóa phạm vi thành văn bản — `docs/00-pham-vi-du-an.md` | `2143136` | Xong |
+| 0.6 | Nhật ký quyết định: khởi tạo, Owner review, ghi 48 DEC | `c5f77f0` | Xong |
+| **0.7** | **Đồng bộ cấu hình với quyết định đã chốt** | `7a18a6f` | **Xong** |
+| **0.8** | **Pre-Phase-1 Readiness Audit** | *(không commit — read-only)* | **Xong** |
+
+### Sai lệch so với kế hoạch ban đầu — ghi nhận, không sửa
+
+`README.md` mục *Trạng thái* (viết ở STEP 0.5) dự kiến:
+
+- STEP 0.6 = *"Khởi tạo nhật ký quyết định"*
+- STEP 0.7 = *"Audit PHASE 0"*
+
+Thực tế thực thi khác:
+
+- STEP 0.6 mở rộng thành **ghi nhật ký + Owner review + hoàn tất 48 DEC** qua nhiều lượt
+- STEP 0.7 trở thành **đồng bộ cấu hình**, không phải audit
+- **STEP 0.8 mới là audit**, và là Pre-Phase-1 Readiness Audit chứ không phải audit PHASE 0
+
+Đây là sai lệch **có thật giữa kế hoạch và thực thi**. Ghi lại đúng như vậy.
+
+### STEP 0.7 — nội dung đã hoàn thành
+
+Commit `7a18a6f`, đã push.
+
+| Nội dung | Kết quả |
+|---|---|
+| `SEED` | Giữ nguyên **42**, bổ sung chú thích provenance theo DEC-045 |
+| `HOLDOUT_RATIO` | Thêm mới = **0.20** theo DEC-041 |
+| `N_FOLDS` | Thêm mới = **5** theo DEC-041 |
+| Khối "Chưa chốt" trong `src/config.py` | Gỡ 2 mục đã chốt; cập nhật dòng PHASE 4 và PHASE 7 |
+| DEC-048 | Thay `SCORE_MIN` / `SCORE_MAX` trong chú thích bằng "dải điểm thực tế đạt được" |
+
+**Không mở Holdout. Không huấn luyện model. Không tạo artifact.**
+
+### STEP 0.8 — Pre-Phase-1 Readiness Audit
+
+Read-only, không commit. Kết luận: **READY WITH DOCUMENTED GAPS**.
+
+Hai khoảng trống được ghi nhận tại thời điểm audit:
+
+| # | Khoảng trống | Trạng thái hiện tại |
+|---|---|---|
+| A | `tests/` chưa bảo vệ `SEED`, `HOLDOUT_RATIO`, `N_FOLDS` | **Đã xử lý ở STEP 1.0** — `tests/test_config.py`, 3 test |
+| B | Chưa có cơ chế cưỡng chế niêm phong Holdout | **Còn nguyên** — thuộc PHASE 2, không được tự triển khai ở PHASE 0/1 |
+
+Audit cũng xác nhận: không có `[CONTRADICTION]`, không có `[BLOCKER]`, dữ liệu thô toàn vẹn 8/8,
+môi trường tái lập được, repository sạch, không implementation nào dùng Holdout, không Optuna,
+không chọn model, 14 nhóm chưa chốt chưa bị hard-code.
+
+**STEP 0.8 không tạo DEC mới.**
+
+---
+
+## Phần 2 — PHASE 1 execution breakdown
+
+**PHASE 1 — Khảo sát dữ liệu và nghiệp vụ.** Execution breakdown 9 STEP, đã được Owner duyệt.
+
+### Provenance — nguồn gốc của từng STEP
+
+Ba mức provenance:
+
+| Mức | Nghĩa |
+|---|---|
+| **ROADMAP** | Có nội dung tương ứng trực tiếp trong `plan.md` mục PHASE 1 |
+| **DECOMPOSITION** | Là phân rã thực thi của một dòng trong `plan.md` |
+| **EXECUTION ADDITION** | Do Owner phê duyệt trong execution breakdown; **không có nguyên văn trong roadmap** |
+
+| STEP | Tên | Provenance | Đối chiếu `plan.md` PHASE 1 |
+|---|---|---|---|
+| **1.0** | Config Governance Hardening | **EXECUTION ADDITION** | Không có trong roadmap |
+| **1.1** | Data Dictionary | **ROADMAP** | *"Sinh từ điển dữ liệu từ `HomeCredit_columns_description.csv` (219 mô tả chính thức)"* |
+| **1.2** | EDA `application_train` | **ROADMAP** | *"EDA `application_train`: biến mục tiêu, mức mất cân bằng, phân bố, missing, anomaly"* |
+| **1.3** | EDA `bureau` + `bureau_balance` | **DECOMPOSITION** | Phân rã từ *"EDA 6 bảng phụ…"* |
+| **1.4** | EDA `previous_application` + `installments_payments` | **DECOMPOSITION** | Phân rã từ *"EDA 6 bảng phụ…"* |
+| **1.5** | EDA `POS_CASH_balance` + `credit_card_balance` | **DECOMPOSITION** | Phân rã từ *"EDA 6 bảng phụ…"* |
+| **1.6** | Temporal Semantics | **EXECUTION ADDITION** | Không có trong roadmap |
+| **1.7** | Leakage Evidence | **EXECUTION ADDITION** | Không có trong roadmap |
+| **1.8** | Coverage + Phase 2-ready Handoff | **ROADMAP** phần độ phủ; **EXECUTION ADDITION** phần framing | Roadmap: *"Phân tích quan hệ khóa giữa các bảng và độ phủ khách hàng của từng bảng"* và *"Bảng độ phủ là đầu vào bắt buộc cho PHASE 2"*. Cụm **"Phase 2-ready handoff"** là execution framing, không có trong roadmap |
+
+**`plan.md` không bị sửa.** Roadmap gốc mô tả PHASE 1 ở mức PHASE với 4 dòng nội dung; nó
+**không** chứa 9 STEP và không được trình bày như thể có.
+
+### Dependency thực thi
+
+```
+1.1  Data Dictionary
+  ├─ 1.2  EDA application_train
+  ├─ 1.3  EDA bureau + bureau_balance
+  ├─ 1.4  EDA previous_application + installments_payments
+  └─ 1.5  EDA POS_CASH_balance + credit_card_balance
+       │
+     1.6  Temporal Semantics
+       │
+     1.7  Leakage Evidence
+       │
+     1.8  Coverage + Phase 2-ready Handoff
+```
+
+| Phụ thuộc | Nội dung |
+|---|---|
+| `1.1 → 1.2–1.5` | Từ điển phải có trước để đọc EDA có nghĩa nghiệp vụ |
+| `1.2–1.5 → 1.6` | Cần miền giá trị thực tế của các cột trước khi xác định ngữ nghĩa thời gian |
+| `1.6 → 1.7` | Cần ngữ nghĩa thời gian trước khi đánh giá bằng chứng rò rỉ |
+| `1.1–1.7 → 1.8` | Bàn giao tổng hợp toàn bộ |
+
+**`1.2`, `1.3`, `1.4`, `1.5` độc lập với nhau**, có thể thực hiện theo thứ tự bất kỳ.
+
+**Đây là execution dependency**, không phải một phụ thuộc mới về dữ liệu hay mô hình.
+
+### Tiêu chí hoàn thành
+
+PHASE 1 dùng **nguyên tiêu chí hoàn thành trong `plan.md`**, không thêm tiêu chí mới:
+
+> *"mỗi bảng có báo cáo nêu rõ khóa, hạt dữ liệu, số dòng, missing, và ý nghĩa nghiệp vụ của các
+> cột quan trọng. Bảng độ phủ là đầu vào bắt buộc cho PHASE 2."*
+
+### STEP 1.0 — trạng thái hiện tại
+
+| Mục | Giá trị |
+|---|---|
+| File | `tests/test_config.py` — **untracked**, chưa commit |
+| Số test | 3 |
+| Toàn bộ suite | 11 passed |
+| Hằng số được bảo vệ | `SEED`, `HOLDOUT_RATIO`, `N_FOLDS` |
+| DEC được thi hành | DEC-041, DEC-045 |
+| DEC mới tạo ra | **Không** |
+
+---
+
+## Phần 3 — Ranh giới PHASE 1
+
+Trích từ nguồn, không thêm ràng buộc mới.
+
+### Không được làm trong PHASE 1
+
+| Nội dung | Thuộc PHASE | Nguồn |
+|---|---|---|
+| Làm sạch chính thức, impute, encoding | 2 | `plan.md` PHASE 2 |
+| Tổng hợp bảng phụ, feature engineering, feature table | 2 | `plan.md` PHASE 2 |
+| Hợp đồng feature, cổng đếm feature coverage | 2 | `plan.md` PHASE 2 |
+| **Tách Holdout, gán fold, niêm phong** | 2 | DEC-041, `plan.md` PHASE 2 |
+| Huấn luyện, tinh chỉnh | 3 | `plan.md` PHASE 3 |
+| Hiệu chuẩn, chọn model | 4 | `plan.md` PHASE 4 |
+| **Mở Holdout** | 4 | DEC-041 |
+
+### Thống kê EDA không tự thành tham số
+
+`docs/00-pham-vi-du-an.md` §11 nguyên tắc 6: *"Tiền xử lý fit **bên trong từng fold-train**, không
+fit trên toàn Development."*
+
+PHASE 1 tính thống kê mô tả trên **toàn bộ dữ liệu thô** vì Holdout chưa tồn tại. Hệ quả: các
+thống kê đó **không được tự động trở thành** giá trị impute, ngưỡng clip, ngưỡng chọn feature hay
+tham số huấn luyện ở PHASE sau. Nếu PHASE 2 lấy một con số của PHASE 1 làm tham số tiền xử lý,
+con số đó đã nhìn thấy phần dữ liệu sẽ trở thành Holdout.
+
+### Terminology của DEC — trích nguyên văn
+
+**DEC-041** (`docs/quyet-dinh-da-chot.md:743–745`):
+
+> **20 % Holdout độc lập · 80 % Development · 5-fold Stratified Cross-Validation trên
+> Development.** Holdout được niêm phong trong PHASE 2 và PHASE 3, **mở đúng một lần ở PHASE 4**.
+> Holdout **không được dùng** cho tinh chỉnh siêu tham số hay chọn model trước PHASE 4.
+
+**DEC-043** (`:779–780`):
+
+> Các thông số mang nhãn **[CHƯA CHỐT] không được tự suy ra hoặc tự điền chỉ vì cần một giá trị
+> để chạy thử.** Chúng chỉ được quyết tại PHASE được chỉ định, hoặc khi Owner có quyết định mới.
+
+**DEC-045** (`:816–819`):
+
+> Random seed chính thức của dự án là **42**. Mọi thành phần ngẫu nhiên có hỗ trợ seed phải dùng
+> seed 42, hoặc một giá trị dẫn xuất được quy định rõ từ seed 42. Áp dụng nhất quán cho tách dữ
+> liệu, cross-validation và các model hoặc optimizer có yếu tố ngẫu nhiên.
+
+---
+
+## Phần 4 — Các mục chưa được giải quyết
+
+Tài liệu này **không giải quyết** mục nào dưới đây. Tất cả giữ nguyên trạng thái theo nguồn.
+
+### 8 nhóm [CHƯA CHỐT]
+
+Nguồn: `docs/00-pham-vi-du-an.md` §13 và `docs/quyet-dinh-da-chot.md` mục *Chưa chốt*.
+
+| # | Nội dung | Quyết ở PHASE |
+|---|---|---|
+| 1 | Ngưỡng cảnh báo rò rỉ cho phạm vi 7 bảng | 2 |
+| 2 | Metric mục tiêu để chọn model cuối và ngưỡng số | 4 |
+| 3 | Phương pháp hiệu chuẩn và ngưỡng chấp nhận chất lượng hiệu chuẩn | 4 |
+| 4 | Chênh lệch tối thiểu để chấp nhận thay model | 4 |
+| 5 | PDO, điểm neo, tỷ lệ odds neo, dải điểm thực tế đạt được | 6 |
+| 6 | Số bậc rủi ro | 6 |
+| 7 | Tham số công thức hạn mức | 6 |
+| 8 | Trường được sửa trong What-if, dải hợp lệ cứng, dải cảnh báo, quy tắc từ chối | 7 |
+
+### UNRESOLVED — định nghĩa "cột thời gian"
+
+**Không nguồn nào trong repository định nghĩa thế nào là một "cột thời gian".**
+
+Bằng chứng: tìm trên `src/config.py`, `src/loading.py`, `docs/00-pham-vi-du-an.md`,
+`docs/quyet-dinh-da-chot.md`, `plan.md` — không có định nghĩa nào.
+
+Hệ quả: **STEP 1.6 phải tự xác định định nghĩa này dựa trên từ điển dữ liệu chính thức và ngữ
+nghĩa nghiệp vụ**, không phải dựa trên mẫu tên cột.
+
+**Không được coi `DAYS_*`, `MONTHS_BALANCE`, `NUM_INSTALMENT_*` là một định nghĩa temporal chính
+thức.** Riêng `NUM_INSTALMENT_VERSION` và `NUM_INSTALMENT_NUMBER` là số thứ tự kỳ trả góp, không
+phải mốc thời gian — mọi con số đếm "cột thời gian" dựa trên mẫu tên đều **UNVERIFIED**.
+
+### Nguyên tắc chung
+
+DEC-043 áp dụng cho toàn bộ mục trên: **không được tự suy ra hoặc tự điền**.

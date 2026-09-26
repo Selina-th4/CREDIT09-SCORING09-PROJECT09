@@ -13,7 +13,7 @@ Luồng: 7 bảng nguồn → feature table cấp khách hàng → mô hình + h
 
 ## Trạng thái
 
-**PHASE 0 — Khởi tạo và khóa phạm vi.**
+**PHASE 0 — Khởi tạo và khóa phạm vi: xong. PHASE 1 — Khảo sát dữ liệu và nghiệp vụ: đang thực hiện.**
 
 | STEP | Nội dung | Trạng thái |
 |---|---|---|
@@ -22,8 +22,13 @@ Luồng: 7 bảng nguồn → feature table cấp khách hàng → mô hình + h
 | 0.3 | Môi trường Python 3.12, ghim dependency | Xong |
 | 0.4 | Nạp và kiểm tra toàn vẹn dữ liệu thô | Xong |
 | 0.5 | Khóa phạm vi thành văn bản | Xong |
-| 0.6 | Khởi tạo nhật ký quyết định | Chưa |
-| 0.7 | Audit PHASE 0 | Chưa |
+| 0.6 | Nhật ký quyết định — 48 quyết định của Owner | Xong |
+| 0.7 | Đồng bộ cấu hình với quyết định đã chốt | Xong |
+| 0.8 | Pre-Phase-1 Readiness Audit | Xong |
+| 1.0 | Config Governance Hardening | Đang thực hiện |
+
+Chi tiết trạng thái từng STEP và execution breakdown của PHASE 1:
+[plans/260925-roadmap-phase-0-10/nhat-ky-thuc-thi.md](plans/260925-roadmap-phase-0-10/nhat-ky-thuc-thi.md)
 
 ## Tài liệu
 
@@ -31,6 +36,7 @@ Luồng: 7 bảng nguồn → feature table cấp khách hàng → mô hình + h
 |---|---|
 | [docs/00-pham-vi-du-an.md](docs/00-pham-vi-du-an.md) | **Phạm vi dự án** — bài toán, dữ liệu, mô hình, đánh giá, ranh giới, danh sách chưa chốt |
 | [plans/260925-roadmap-phase-0-10/plan.md](plans/260925-roadmap-phase-0-10/plan.md) | **Lộ trình 12 PHASE** — mục tiêu và tiêu chí hoàn thành từng phase |
+| [plans/260925-roadmap-phase-0-10/nhat-ky-thuc-thi.md](plans/260925-roadmap-phase-0-10/nhat-ky-thuc-thi.md) | **Nhật ký thực thi** — trạng thái từng STEP và execution breakdown PHASE 1 |
 
 ## Lộ trình
 
