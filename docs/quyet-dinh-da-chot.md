@@ -2,7 +2,7 @@
 
 **Dự án:** CREDIT09-SCORING09-PROJECT09
 **Khởi tạo:** STEP 0.6, PHASE 0
-**Cập nhật lần cuối:** 2026-09-27
+**Cập nhật lần cuối:** 2026-09-26
 
 Đây là sổ ghi chính thức các quyết định đã được chốt. Mục đích là để các PHASE sau truy
 ngược được **tại sao** dự án được thiết kế như vậy, chứ không phải chỉ biết nó được thiết
@@ -95,16 +95,6 @@ Không dùng nhãn `[QUYẾT ĐỊNH]` chung chung, vì nó gây hiểu nhầm r
 | [DEC-046](#dec-046--hàm-mục-tiêu-của-optuna) | Hàm mục tiêu của Optuna | 3 |
 | [DEC-047](#dec-047--thang-hiển-thị-300850-khác-với-dải-điểm-thực-tế) | Thang hiển thị 300–850 khác với dải điểm thực tế | 6 |
 | [DEC-048](#dec-048--cách-ghi-dải-điểm-thực-tế-trong-danh-sách-chưa-chốt) | Cách ghi dải điểm thực tế trong danh sách chưa chốt | 6 |
-| [DEC-049](#dec-049--tám-cổng-chất-lượng-cho-model-cuối) | Tám cổng chất lượng cho model cuối | 4, 5, 6 |
-| [DEC-050](#dec-050--quy-tắc-chọn-model-cuối-công-bố-trước) | Quy tắc chọn model cuối công bố trước | 3, 4 |
-| [DEC-051](#dec-051--ngưỡng-cảnh-báo-rò-rỉ-khởi-đầu-082) | Ngưỡng cảnh báo rò rỉ khởi đầu 0,82 | 2, 3 |
-| [DEC-052](#dec-052--giải-thích-phải-cộng-được-thành-điểm) | Giải thích phải cộng được thành điểm | 4, 5, 6, 7 |
-| [DEC-053](#dec-053--what-if-chỉ-sửa-trường-gốc) | What-if chỉ sửa trường gốc | 2, 7, 8 |
-| [DEC-054](#dec-054--niêm-phong-holdout-bằng-cơ-chế-code) | Niêm phong Holdout bằng cơ chế code | 2, 3, 4 |
-| [DEC-055](#dec-055--số-liệu-báo-cáo-sinh-từ-artifact) | Số liệu báo cáo sinh từ artifact | Toàn bộ |
-| [DEC-056](#dec-056--ngưỡng-cắt-cho-chỉ-số-phân-loại) | Ngưỡng cắt cho chỉ số phân loại | 4, 6 |
-| [DEC-057](#dec-057--bổ-sung-phân-tích-để-đạt-mức-xuất-sắc) | Bổ sung phân tích để đạt mức Xuất sắc | 3, 5 |
-| [DEC-058](#dec-058--đường-cắt-phạm-vi-frontend-tại-mốc-15112026) | Đường cắt phạm vi frontend tại mốc 15/11/2026 | 9, 10 |
 
 ---
 
@@ -907,211 +897,6 @@ Nhật ký này ghi thêm chứ không sửa các mục cũ.
 
 ---
 
-# Nhóm L — Bổ sung sau khảo sát chỉ số và tiêu chí đánh giá
-
-Mười quyết định dưới đây được Owner duyệt ngày 2026-09-27, sau khi đọc
-`docs/khao-sat-chi-so-credit-scoring.md` và bộ tiêu chí `docs/tieu-chi-danh-gia-du-an.md`.
-Nhật ký ghi thêm, không sửa mục cũ. Chỗ nào bổ sung hoặc thay thế một phần DEC cũ thì ghi rõ.
-
-## DEC-049 — Tám cổng chất lượng cho model cuối
-
-- **Ngày:** 2026-09-27
-- **Trạng thái:** [OWNER-CHỐT]
-- **PHASE/STEP liên quan:** PHASE 4
-- **Bối cảnh:** Giảng viên yêu cầu khảo sát ngưỡng chấp nhận được trong thực tế. Khảo sát cho thấy cơ
-  quan giám sát (ECB 2019) không đặt ngưỡng AUC tuyệt đối mà kiểm định độ suy giảm; ngưỡng tuyệt đối
-  chỉ là quy ước thực hành. Mốc Home Credit: hạng 1 Kaggle AUC 0,8057 bằng ensemble.
-- **Quyết định:** Model cuối phải đạt cả 8 cổng, đo trên Holdout:
-
-  | # | Cổng | Ngưỡng |
-  |---|---|---|
-  | G1 | AUC | ≥ 0,76 (Gini ≥ 0,52) |
-  | G2 | KS | ≥ 0,35 |
-  | G3 | Cảnh báo rò rỉ | AUC CV > 0,82 thì dừng và điều tra — xem DEC-051 |
-  | G4 | Hiệu chuẩn tổng thể | ECE ≤ 0,02 **và** Brier < 0,0742 (Brier của dự báo hằng số 8,07 %) |
-  | G5 | Hiệu chuẩn theo bậc | Jeffreys test không bác bậc nào ở mức 5 % |
-  | G6 | Xếp hạng | Bad rate giảm đơn điệu theo bậc (DEC-035) |
-  | G7 | Tổng quát hóa | AUC Holdout không thấp hơn AUC CV quá 2 SD của CV |
-  | G8 | Giải thích | SHAP additivity check đạt; 100 % feature hiển thị có nhãn tiếng Việt |
-
-  Các chỉ số khác (H-measure, partial Gini vùng PD ≤ 0,4, PR-AUC, log loss, lift decile, Herfindahl,
-  PSI, fairness) **chỉ báo cáo, không chặn tiến độ**. **Không làm EMP.** PSI không làm cổng vì Holdout
-  tách ngẫu nhiên nên PSI gần như chắc chắn nhỏ và không chứng minh ổn định theo thời gian.
-- **Các phương án đã cân nhắc:** (a) biến toàn bộ khoảng 15 chỉ số trong khảo sát thành cổng; (b) chỉ
-  dùng AUC; (c) ít cổng nhưng mỗi cổng có căn cứ. Owner chọn (c).
-- **Lý do chọn:** Quỹ thời gian 3 tháng; quá nhiều cổng làm kẹt PHASE 4. Mỗi cổng giữ lại có nguồn
-  trong khảo sát (Lessmann 2015, ECB 2019, Siddiqi).
-- **Ảnh hưởng tới project:** Giải quyết phần ngưỡng số của mục Chưa chốt #2 và phần ngưỡng hiệu chuẩn
-  của mục #3. Bổ sung DEC-025, DEC-031.
-- **Artifact:** `docs/khao-sat-chi-so-credit-scoring.md` §5; `docs/tieu-chi-danh-gia-du-an.md`
-- **Nguồn phê chuẩn:** Owner duyệt 2026-09-27
-- **Các phase bị ảnh hưởng:** 4, 5, 6
-
-## DEC-050 — Quy tắc chọn model cuối công bố trước
-
-- **Ngày:** 2026-09-27
-- **Trạng thái:** [OWNER-CHỐT]
-- **PHASE/STEP liên quan:** PHASE 3, 4
-- **Bối cảnh:** DEC-023 chốt không chọn trước model; DEC-026 chốt chênh lệch nhỏ hơn SD của CV không
-  được gọi là cải thiện. Lessmann (2015): *"outperforming logistic regression can no longer be accepted
-  as signal for a methodological advancement; but outperforming random forest can."*
-- **Quyết định:**
-  1. Chỉ xét model đạt G1–G5 trên CV.
-  2. Chọn model có AUC CV cao nhất, **trừ khi** chênh lệch với model kế tiếp nhỏ hơn 1 SD của CV hoặc
-     corrected resampled t-test (Nadeau & Bengio 2003) cho p ≥ 0,05. Khi đó coi là hòa và chọn model
-     có Brier thấp hơn; vẫn hòa thì chọn model đơn giản hơn.
-  3. **Random Forest là mốc so sánh chính.** Model cuối phải thắng RF có ý nghĩa thống kê (DeLong trên
-     Holdout). Không thắng thì vẫn chọn theo quy tắc trên và ghi trung thực.
-  4. WOE scorecard là chuẩn minh bạch, không cần thắng; yêu cầu AUC ≥ 0,74.
-- **Các phương án đã cân nhắc:** Chọn theo AUC cao nhất; dùng LR làm mốc so sánh chính.
-- **Lý do chọn:** Quy tắc công bố trước khi mở Holdout thì không thể bị nghi chọn theo kết quả. Một bộ
-  dữ liệu duy nhất nên không dùng được Friedman/Nemenyi như Lessmann.
-- **Ảnh hưởng tới project:** Giải quyết mục Chưa chốt #2 và #4. Bổ sung DEC-023, DEC-026.
-- **Artifact:** `docs/khao-sat-chi-so-credit-scoring.md` §6.2
-- **Nguồn phê chuẩn:** Owner duyệt 2026-09-27
-- **Các phase bị ảnh hưởng:** 3, 4
-
-## DEC-051 — Ngưỡng cảnh báo rò rỉ khởi đầu 0,82
-
-- **Ngày:** 2026-09-27
-- **Trạng thái:** [OWNER-CHỐT] giá trị khởi đầu; xác nhận cuối ở PHASE 2
-- **PHASE/STEP liên quan:** PHASE 2, 3
-- **Bối cảnh:** DEC-030 để ngưỡng cho PHASE 2 xác định sau khi có baseline. Khảo sát tìm được mốc ngoài:
-  hạng 1 Kaggle 0,8057 với ensemble và hơn 2.000 feature.
-- **Quyết định:** Dùng **0,82** (AUC trên CV) làm ngưỡng cảnh báo khởi đầu. PHASE 2 giữ quyền xác nhận
-  hoặc điều chỉnh sau khi có baseline thực nghiệm, đúng như DEC-030.
-- **Các phương án đã cân nhắc:** Để trống tới PHASE 2 như hiện trạng.
-- **Lý do chọn:** Model đơn không ensemble vượt đội vô địch là bất thường. Có giá trị khởi đầu thì
-  baseline đầu tiên ở PHASE 2 đã được kiểm tra ngay.
-- **Ảnh hưởng tới project:** Bổ sung DEC-030, không thay thế. Mục Chưa chốt #1 chuyển thành "xác nhận".
-- **Artifact:** `docs/khao-sat-chi-so-credit-scoring.md` §5.2
-- **Nguồn phê chuẩn:** Owner duyệt 2026-09-27
-- **Các phase bị ảnh hưởng:** 2, 3
-
-## DEC-052 — Giải thích phải cộng được thành điểm
-
-- **Ngày:** 2026-09-27
-- **Trạng thái:** [OWNER-CHỐT]
-- **PHASE/STEP liên quan:** PHASE 4, 5, 6
-- **Bối cảnh:** SHAP của model cây giải thích log-odds thô. Điểm tính từ PD đã hiệu chuẩn. Isotonic là
-  biến đổi phi tuyến nên tổng đóng góp SHAP không còn khớp với điểm hiển thị.
-- **Quyết định:** Nguyên tắc: **tổng đóng góp của các lý do, quy đổi ra điểm, phải bằng điểm hiển thị.**
-  Thứ tự ưu tiên hiệu chuẩn: **Platt scaling trước** (tuyến tính trên log-odds nên SHAP chỉ nhân một hằng
-  số, quy ra "+x điểm" qua PDO); **Isotonic chỉ dùng nếu Platt không qua G4–G5**, khi đó ghi rõ giới hạn
-  cộng tính. Calibrator fit trên dự đoán out-of-fold của Development, không fit trên Holdout.
-- **Các phương án đã cân nhắc:** Chọn phương pháp hiệu chuẩn thuần theo thực nghiệm (DEC-031 cũ).
-- **Lý do chọn:** Hội đồng hỏi "tổng các lý do có bằng điểm không?" là câu bắt lỗi XAI trực tiếp.
-- **Ảnh hưởng tới project:** **Thay thế một phần DEC-031:** câu "không tự chọn Platt hay Isotonic trước"
-  được thay bằng thứ tự ưu tiên trên. Lựa chọn cuối **vẫn do thực nghiệm PHASE 4 quyết** (Platt có qua
-  cổng hay không). Phần "hiệu chuẩn bắt buộc" của DEC-031 giữ nguyên.
-- **Artifact:** `docs/tieu-chi-danh-gia-du-an.md` tiêu chí 6
-- **Nguồn phê chuẩn:** Owner duyệt 2026-09-27
-- **Các phase bị ảnh hưởng:** 4, 5, 6, 7
-
-## DEC-053 — What-if chỉ sửa trường gốc
-
-- **Ngày:** 2026-09-27
-- **Trạng thái:** [OWNER-CHỐT]
-- **PHASE/STEP liên quan:** PHASE 2, 7
-- **Bối cảnh:** Nhiều feature là phái sinh (ví dụ `CREDIT/INCOME`, `ANNUITY/INCOME`). Sửa trực tiếp
-  feature phái sinh trong What-if tạo hồ sơ mâu thuẫn nội bộ.
-- **Quyết định:** What-if chỉ cho sửa **trường đầu vào gốc**; feature phái sinh luôn tính lại bằng cùng
-  hàm của pipeline. Hợp đồng feature (DEC-017) có thêm hai cột: **nguồn gốc** (gốc / phái sinh, công
-  thức) và **được phép sửa trong What-if**.
-- **Các phương án đã cân nhắc:** Cho sửa trực tiếp feature đã xử lý.
-- **Lý do chọn:** Giữ nhất quán giữa What-if và luồng chính (DEC-036).
-- **Ảnh hưởng tới project:** Bổ sung DEC-017, DEC-036. Danh sách trường cụ thể và dải hợp lệ vẫn là
-  mục Chưa chốt #8.
-- **Artifact:** `artifacts/feature_contract.json` (PHASE 2)
-- **Nguồn phê chuẩn:** Owner duyệt 2026-09-27
-- **Các phase bị ảnh hưởng:** 2, 7, 8
-
-## DEC-054 — Niêm phong Holdout bằng cơ chế code
-
-- **Ngày:** 2026-09-27
-- **Trạng thái:** [OWNER-CHỐT]
-- **PHASE/STEP liên quan:** PHASE 2, 4
-- **Bối cảnh:** Khoảng trống B của STEP 0.8: chưa có cơ chế cưỡng chế niêm phong Holdout.
-- **Quyết định:** Khi tách ở PHASE 2: lưu hash danh sách ID Holdout; hàm nạp Holdout từ chối chạy nếu
-  chưa bật cờ mở niêm phong; mỗi lần mở ghi log (thời điểm, commit, mục đích). Có test cho hành vi từ chối.
-- **Các phương án đã cân nhắc:** Chỉ cam kết bằng văn bản.
-- **Lý do chọn:** Chứng minh được thay vì hứa; chặn điều kiện điểm liệt số 2.
-- **Ảnh hưởng tới project:** Cụ thể hóa DEC-028. Đóng khoảng trống B ở PHASE 2.
-- **Artifact:** `splits.json` và module nạp dữ liệu (PHASE 2)
-- **Nguồn phê chuẩn:** Owner duyệt 2026-09-27
-- **Các phase bị ảnh hưởng:** 2, 3, 4
-
-## DEC-055 — Số liệu báo cáo sinh từ artifact
-
-- **Ngày:** 2026-09-27
-- **Trạng thái:** [OWNER-CHỐT]
-- **PHASE/STEP liên quan:** Toàn bộ
-- **Bối cảnh:** Số liệu báo cáo lệch với code là điều kiện điểm liệt.
-- **Quyết định:** Mọi bảng kết quả xuất ra `artifacts/` (JSON hoặc CSV). Bảng trong báo cáo và slide
-  sinh từ các file này, không gõ tay.
-- **Các phương án đã cân nhắc:** Chép số thủ công vào báo cáo.
-- **Lý do chọn:** Chạy lại pipeline là số liệu tự cập nhật, không lệch.
-- **Ảnh hưởng tới project:** Mỗi PHASE có kết quả định lượng phải để lại artifact máy đọc được.
-- **Artifact:** `artifacts/`
-- **Nguồn phê chuẩn:** Owner duyệt 2026-09-27
-- **Các phase bị ảnh hưởng:** Toàn bộ
-
-## DEC-056 — Ngưỡng cắt cho chỉ số phân loại
-
-- **Ngày:** 2026-09-27
-- **Trạng thái:** [OWNER-CHỐT]
-- **PHASE/STEP liên quan:** PHASE 4, 6
-- **Bối cảnh:** Giảng viên yêu cầu accuracy, precision, recall, F1. Các chỉ số này phụ thuộc ngưỡng cắt;
-  ngưỡng 0,5 vô nghĩa khi tỷ lệ vỡ nợ 8 %.
-- **Quyết định:** Chọn ngưỡng cắt tối thiểu hóa chi phí với tỷ lệ giả định **FN:FP = 5:1**, kèm phân tích
-  độ nhạy ở **3:1 và 10:1**, và đường cong tỷ lệ duyệt – bad rate. Accuracy, precision, recall, F1,
-  confusion matrix báo cáo tại ngưỡng này. Đây là **chỉ số phụ, không dùng để chọn model**.
-- **Các phương án đã cân nhắc:** Ngưỡng 0,5; ngưỡng tối đa F1.
-- **Lý do chọn:** Ngưỡng theo chi phí phản ánh thực tế cho vay; giả định chi phí được ghi rõ và kiểm tra
-  độ nhạy.
-- **Ảnh hưởng tới project:** Gỡ mục "Ngưỡng phân loại cho precision/recall/F1" khỏi danh sách chưa có
-  quyết định.
-- **Artifact:** `docs/khao-sat-chi-so-credit-scoring.md` §3
-- **Nguồn phê chuẩn:** Owner duyệt 2026-09-27
-- **Các phase bị ảnh hưởng:** 4, 6
-
-## DEC-057 — Bổ sung phân tích để đạt mức Xuất sắc
-
-- **Ngày:** 2026-09-27
-- **Trạng thái:** [OWNER-CHỐT]
-- **PHASE/STEP liên quan:** PHASE 3, 5
-- **Bối cảnh:** `EXT_SOURCE_1/2/3` là điểm tín dụng từ nguồn ngoài và chiếm phần lớn sức mạnh model;
-  hội đồng gần như chắc chắn hỏi. Bộ tiêu chí XAI yêu cầu giải thích hành động được.
-- **Quyết định:** Thêm ba hạng mục:
-  1. PHASE 3: **ablation bỏ `EXT_SOURCE_1/2/3`**.
-  2. PHASE 5: **reason codes** — 3–4 lý do chính kèm số điểm cho mỗi hồ sơ.
-  3. PHASE 5: **độ ổn định SHAP** giữa các fold (điểm cộng, làm nếu còn thời gian).
-- **Các phương án đã cân nhắc:** Không làm.
-- **Lý do chọn:** Chi phí thấp, trả lời trước câu hỏi hội đồng, ăn điểm tiêu chí 4 và 6.
-- **Ảnh hưởng tới project:** Bổ sung DEC-027 (ablation) và PHASE 5.
-- **Artifact:** `docs/tieu-chi-danh-gia-du-an.md` tiêu chí 4, 6
-- **Nguồn phê chuẩn:** Owner duyệt 2026-09-27
-- **Các phase bị ảnh hưởng:** 3, 5, 7, 9
-
-## DEC-058 — Đường cắt phạm vi frontend tại mốc 15/11/2026
-
-- **Ngày:** 2026-09-27
-- **Trạng thái:** [OWNER-CHỐT] điều kiện
-- **PHASE/STEP liên quan:** PHASE 4, 9
-- **Bối cảnh:** Thời hạn khoảng 27/12/2026. Lịch 13 tuần gần như không có dự phòng. Phần ML (PHASE 2–6)
-  là lõi học thuật; frontend là phần tốn công nhất có thể thu gọn.
-- **Quyết định:** Nếu đến **15/11/2026** chưa chốt được model cuối (hết PHASE 4), PHASE 9 chuyển từ
-  Next.js sang **Streamlit**. Không cắt độ chặt của PHASE 2–6 và PHASE 11.
-- **Các phương án đã cân nhắc:** Giữ Next.js bằng mọi giá; quyết khi tới PHASE 9.
-- **Lý do chọn:** Đường cắt định trước thì không phải quyết vội lúc thiếu thời gian.
-- **Ảnh hưởng tới project:** Điều kiện kèm DEC-014 (`frontend/` là Next.js). Nếu kích hoạt, DEC-038
-  (frontend không chứa logic nghiệp vụ) vẫn áp dụng.
-- **Artifact:** `plans/.../plan.md` PHASE 9
-- **Nguồn phê chuẩn:** Owner duyệt 2026-09-27
-- **Các phase bị ảnh hưởng:** 9, 10
-
----
-
 ## Chưa chốt
 
 Các mục dưới đây **chưa phải quyết định**. Theo DEC-043, không được suy diễn giá trị, không được
@@ -1119,14 +904,17 @@ khai báo trước trong `src/config.py`, và không được tự điền chỉ
 
 | # | Nội dung | Quyết ở PHASE |
 |---|---|---|
-| 1 | **Xác nhận** ngưỡng cảnh báo rò rỉ (giá trị khởi đầu 0,82 — DEC-051) | **2** |
-| 3 | **Phương pháp hiệu chuẩn** — Platt hay Isotonic, theo thứ tự ưu tiên của DEC-052 | 4 |
+| 1 | Ngưỡng cảnh báo rò rỉ cho phạm vi 7 bảng | **2** |
+| 2 | Metric mục tiêu để chọn model cuối và ngưỡng số | 4 |
+| 3 | **Phương pháp hiệu chuẩn** và ngưỡng chấp nhận chất lượng hiệu chuẩn | 4 |
+| 4 | Chênh lệch tối thiểu để chấp nhận thay model | 4 |
 | 5 | PDO, điểm neo, tỷ lệ odds neo, **dải điểm thực tế đạt được** | 6 |
 | 6 | Số bậc rủi ro | 6 |
 | 7 | Tham số công thức hạn mức | 6 |
 | 8 | Trường được sửa trong What-if, dải hợp lệ cứng, dải cảnh báo, **quy tắc từ chối** | 7 |
 
-Truy vết sang nhật ký: mục 1 → DEC-030, DEC-051 · mục 3 → DEC-031, DEC-052 · mục 5 → DEC-034 · mục 6 → DEC-035 · mục 8 → DEC-036. Mục 7 chưa có DEC riêng.
+Truy vết sang nhật ký: mục 1 → DEC-030 · mục 2 → DEC-023, DEC-025 · mục 3 → DEC-031 ·
+mục 4 → DEC-026 · mục 5 → DEC-034 · mục 6 → DEC-035 · mục 8 → DEC-036. Mục 7 chưa có DEC riêng.
 
 ### Đã gỡ khỏi danh sách
 
@@ -1134,9 +922,6 @@ Truy vết sang nhật ký: mục 1 → DEC-030, DEC-051 · mục 3 → DEC-031,
 |---|---|
 | Tỷ lệ Holdout, số fold | **DEC-041** — 20 % / 80 %, 5-fold Stratified CV |
 | Ngân sách tinh chỉnh siêu tham số | **DEC-042** — Optuna, tối đa 50 trial mỗi model |
-| Metric và ngưỡng số để chọn model cuối (mục 2 cũ) | **DEC-049**, **DEC-050** |
-| Chênh lệch tối thiểu để chấp nhận thay model (mục 4 cũ) | **DEC-050** |
-| Ngưỡng chấp nhận chất lượng hiệu chuẩn (một phần mục 3) | **DEC-049** — G4, G5 |
 
 ### Đã đổi PHASE
 
@@ -1144,11 +929,8 @@ Truy vết sang nhật ký: mục 1 → DEC-030, DEC-051 · mục 3 → DEC-031,
 |---|---|---|
 | Ngưỡng cảnh báo rò rỉ | 3 | **2** |
 
-Danh sách gốc khớp Owner Additional Decisions ngày 2026-09-26. Ngày 2026-09-27 Owner chốt thêm
-DEC-049 đến DEC-058: gỡ mục 2 và 4, thu hẹp mục 1 và 3. Số thứ tự các mục còn lại giữ nguyên để
-truy vết.
-
-*Ngưỡng phân loại cho precision/recall/F1 đã chốt ở DEC-056, gỡ khỏi bảng "Chưa có thiết kế".*
+Danh sách này khớp đúng Owner Additional Decisions ngày 2026-09-26. Tám mục còn lại đều được Owner
+xác nhận tường minh là **chưa chốt**, kèm PHASE sẽ quyết.
 
 ---
 
@@ -1189,6 +971,7 @@ phần còn lại thì chưa.
 | Nội dung | Vì sao chưa ghi |
 |---|---|
 | Thuật toán tinh chỉnh siêu tham số | Plan nhắc Optuna như công cụ dự kiến ở PHASE 3, nhưng không có quyết định tường minh của Owner |
+| Ngưỡng phân loại cho precision/recall/F1 | Không có quyết định nào về cách chọn ngưỡng |
 | Chiến lược xử lý mất cân bằng lớp | PHASE 3 có mục *thí nghiệm* các chiến lược, chưa có quyết định dùng chiến lược nào |
 | Định dạng artifact (Parquet hay khác) | Không có quyết định tường minh trong artifact hiện có |
 | Cấu trúc hợp đồng API | PHASE 8 chưa bắt đầu |
