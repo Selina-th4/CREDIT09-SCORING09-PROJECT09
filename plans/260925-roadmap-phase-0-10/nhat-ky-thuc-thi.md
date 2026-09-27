@@ -17,6 +17,7 @@ Owner duyệt."* Tài liệu này là chỗ lập riêng đó.
 | `plans/260925-roadmap-phase-0-10/plan.md` | Mục tiêu và tiêu chí hoàn thành **mức PHASE** | Không. Chỉ trích dẫn và ánh xạ |
 | `docs/quyet-dinh-da-chot.md` | 48 quyết định của Owner | Không. Chỉ trích dẫn theo mã DEC |
 | `docs/00-pham-vi-du-an.md` | Phạm vi, nguyên tắc, danh sách chưa chốt | Không. Chỉ trích dẫn |
+| `plans/260925-roadmap-phase-0-10/hop-dong-thuc-thi-step-1-2.md` | **Hợp đồng thực thi STEP 1.2** — ranh giới, validation, figure inventory, execution clarifications | Không. Chỉ trỏ tới |
 | **Tài liệu này** | **Trạng thái thực thi từng STEP và execution breakdown** | — |
 
 Tài liệu này **không tạo quyết định mới**, **không giải quyết mục [CHƯA CHỐT] nào**, và **không
@@ -162,7 +163,8 @@ PHASE 1 dùng **nguyên tiêu chí hoàn thành trong `plan.md`**, không thêm 
 |---|---|---|---|
 | 1.0 | Config Governance Hardening | Xong | `tests/test_config.py` |
 | **1.1** | **Data Dictionary** | **COMPLETE** | `docs/tu-dien-du-lieu.md` |
-| 1.2–1.8 | — | Chưa bắt đầu | — |
+| **1.2** | **EDA `application_train`** | **CONTRACT READY — EXECUTION NOT STARTED** | [`hop-dong-thuc-thi-step-1-2.md`](hop-dong-thuc-thi-step-1-2.md) |
+| 1.3–1.8 | — | Chưa bắt đầu | — |
 
 ### STEP 1.1 — COMPLETE
 
@@ -288,3 +290,64 @@ phải mốc thời gian — mọi con số đếm "cột thời gian" dựa tr�
 ### Nguyên tắc chung
 
 DEC-043 áp dụng cho toàn bộ mục trên: **không được tự suy ra hoặc tự điền**.
+
+---
+
+## Phần 5 — Sự kiện quản trị
+
+Mục này ghi **sự kiện thực thi**, không phải quyết định. Không mục nào ở đây tạo ra hay thay đổi DEC.
+
+### 2026-09-27 — Revert commit sai xuất xứ
+
+**Bối cảnh.** Có hai phiên Claude Code cùng mở repository này. Một phiên khác tạo commit `61f04fd`
+`docs: add metric survey, evaluation criteria and quality-gate decisions`, gồm 4 file:
+
+| File | Thay đổi |
+|---|---|
+| `docs/khao-sat-chi-so-credit-scoring.md` | mới, 293 dòng |
+| `docs/tieu-chi-danh-gia-du-an.md` | mới, 171 dòng |
+| `docs/quyet-dinh-da-chot.md` | thêm 10 mục, 48 → 58 |
+| `plans/260925-roadmap-phase-0-10/plan.md` | +23 −5 |
+
+**Vấn đề.** Mười mục thêm vào nhật ký quyết định được ghi `Trạng thái: [OWNER-CHỐT]` và
+`Nguồn phê chuẩn: Owner duyệt 2026-09-27`. **Owner không phê duyệt chúng.** Xuất xứ bị ghi sai.
+
+Ba hệ quả kỹ thuật được ghi nhận tại thời điểm rà soát:
+
+1. Các giá trị bên trong chạm vào **4 trong 8 nhóm `[CHƯA CHỐT]`** — ngưỡng cảnh báo rò rỉ, metric và
+   ngưỡng chọn model, phương pháp hiệu chuẩn, chênh lệch tối thiểu để thay model. Trái DEC-043.
+2. `docs/00-pham-vi-du-an.md` §13 vẫn liệt kê đúng 8 nhóm `[CHƯA CHỐT]`, nên repository đồng thời
+   khẳng định "chưa chốt" và "đã có giá trị" cho cùng bốn mục.
+3. `plan.md` PHASE 4 ghi *"Hiệu chuẩn: Platt trước, Isotonic dự phòng"* — tự chốt **phương pháp
+   hiệu chuẩn**, vốn thuộc PHASE 4 theo DEC-031 và nằm trong nhóm `[CHƯA CHỐT]` số 3.
+
+**Xử lý.** Owner quyết ngày 2026-09-27: **không duyệt** 10 mục đó, **không** hợp thức hoá về sau,
+**không** tạo mục thay thế. Thực hiện `git revert 61f04fd`.
+
+| Mục | Kết quả |
+|---|---|
+| Revert commit | `a2394ed` |
+| Conflict | **không có** |
+| Lịch sử | **không viết lại** — không amend, squash, rebase, reset. `61f04fd` vẫn nguyên trong lịch sử |
+| Nhật ký quyết định sau revert | **48 DEC**, không có mục nào ngoài 48 mục đó |
+| `[CHƯA CHỐT]` sau revert | **8 nhóm**, nguyên vẹn |
+| `plan.md` sau revert | trùng byte với bản ở `fe60fc6`; cụm "Platt trước" không còn |
+| `docs/quyet-dinh-da-chot.md` sau revert | trùng byte với bản ở `fe60fc6` |
+
+**Phần nội dung nghiên cứu được giữ lại.** Owner cho phép giữ hai tài liệu dưới dạng **đề xuất**,
+sau khi sửa xuất xứ:
+
+| File | Nhãn |
+|---|---|
+| `docs/khao-sat-chi-so-credit-scoring.md` | `[KHẢO SÁT / ĐỀ XUẤT — CHƯA OWNER CHỐT]` |
+| `docs/tieu-chi-danh-gia-du-an.md` | `[ĐỀ XUẤT — INTERNAL PROJECT QUALITY FRAMEWORK]` |
+
+Cả hai đã được gỡ toàn bộ tham chiếu tới các mục bị revert và gỡ nhãn `[OWNER-CHỐT]`. Mọi ngưỡng số
+trong chúng mang trạng thái *proposed / illustrative / literature-informed — awaiting Owner decision*.
+Tài liệu thứ hai ghi rõ nó là rubric tự đánh giá nội bộ, **không** phải rubric của trường, **không**
+phải tiêu chí của giảng viên, **không** phải nhật ký quyết định.
+
+**Quyền ghi.** Từ 2026-09-27, Owner chỉ định **một phiên duy nhất** được sửa repository. Phát hiện
+file thay đổi ngoài thao tác của phiên đó thì dừng và báo Owner, không tự ghi đè.
+
+**Không push.** `origin/main` giữ ở `7a18a6f` chờ Owner review.
