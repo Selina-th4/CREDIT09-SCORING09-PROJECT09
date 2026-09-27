@@ -2,7 +2,7 @@
 
 **Dự án:** CREDIT09-SCORING09-PROJECT09
 **Ngày lập:** 2026-09-25
-**Trạng thái:** PHASE 0 đang thực hiện
+**Trạng thái:** PHASE 1 đang thực hiện · Cập nhật 2026-09-27: bổ sung DEC-049 → DEC-058
 
 ## Quy ước
 
@@ -99,11 +99,14 @@ có hợp đồng, đã kiểm định rò rỉ, và đã niêm phong Holdout.
 - Tổng hợp `bureau_balance` theo **hai tầng**: tháng → khoản vay → khách hàng
 - Tổng hợp `previous_application`, `installments_payments`, `POS_CASH_balance`, `credit_card_balance`
 - Ghép feature table, bổ sung feature nghiệp vụ
-- Lập **hợp đồng feature**: thứ tự cột, dtype, mức hạng mục, ngưỡng clip
+- Lập **hợp đồng feature**: thứ tự cột, dtype, mức hạng mục, ngưỡng clip, **nguồn gốc (gốc / phái sinh)** và **được phép sửa trong What-if** (DEC-053)
+- Chuyển dữ liệu thô sang Parquet để tổng hợp các bảng lớn theo từng bước
+- Feature "có / không có lịch sử" cho từng bảng phụ
 - Kiểm kê chất lượng dữ liệu, chốt chiến lược missing, xử lý anomaly
 - **Cổng đếm feature coverage** cho từng nhánh tiền xử lý
 - **Audit rò rỉ dữ liệu**
-- Tách Holdout 20%, gán 5 fold trên Development, **niêm phong Holdout**
+- Tách Holdout 20%, gán 5 fold trên Development, **niêm phong Holdout bằng code**: hash ID, hàm nạp từ chối khi chưa mở niêm phong, log mỗi lần mở (DEC-054)
+- Xác nhận ngưỡng cảnh báo rò rỉ trên baseline, giá trị khởi đầu 0,82 (DEC-051)
 
 **Đầu ra:** `data/processed/feature_table.parquet` · `artifacts/feature_contract.json` ·
 `splits.json` · báo cáo kiểm định dữ liệu
@@ -132,6 +135,9 @@ model nào thắng.
 - Tinh chỉnh siêu tham số bằng Optuna trên Development CV
 - Thí nghiệm mất cân bằng lớp: baseline, `scale_pos_weight`, oversampling, undersampling
 - **Ablation 4 bảng → 7 bảng** để đo đóng góp của dữ liệu mới
+- **Ablation bỏ `EXT_SOURCE_1/2/3`** (DEC-057)
+- Mọi bước học từ dữ liệu — kể cả chia khoảng WOE, IV, chọn feature — fit trong fold-train
+- Sau thí nghiệm mất cân bằng lớp: hiệu chuẩn lại trước khi so sánh
 
 **Danh sách model (đã chốt)**
 
@@ -176,7 +182,10 @@ góp ý của giảng viên.
 - Bổ sung: PR-AUC, ECE, Gini, Log Loss, lift/gain theo decile
 - **Hiệu chuẩn xác suất** — bắt buộc, vì điểm và hạn mức suy trực tiếp từ PD
 - **Kiểm định thống kê**: khoảng tin cậy cho AUC, so sánh cặp giữa các model trên cùng fold
-- Chọn model cuối theo tiêu chí công bố trước, kèm cổng chất lượng hiệu chuẩn
+- Chọn model cuối theo **quy tắc công bố trước** (DEC-050), **Random Forest là mốc so sánh chính**
+- Hiệu chuẩn: **Platt trước, Isotonic dự phòng**, fit trên dự đoán out-of-fold (DEC-052)
+- Accuracy/precision/recall/F1 tại ngưỡng cắt chi phí FN:FP = 5:1, độ nhạy 3:1 và 10:1 (DEC-056)
+- Model card theo cấu trúc kiểm định ECB: Jeffreys theo bậc, AUC kèm CI, AUC CV↔Holdout, Herfindahl
 - **Mở Holdout đúng một lần**, đánh giá model cuối
 - Viết model card
 
@@ -187,7 +196,7 @@ góp ý của giảng viên.
 
 - Chênh lệch giữa các model được kiểm định thống kê; **chênh lệch nhỏ hơn độ lệch chuẩn CV
   không được gọi là cải thiện**
-- Model cuối đạt ngưỡng hiệu chuẩn đã đặt, không chỉ đạt ngưỡng phân biệt
+- Model cuối đạt **8 cổng chất lượng G1–G8** (DEC-049)
 - Holdout chỉ được đọc đúng một lần, có ghi nhận
 
 **Tài liệu trích dẫn:** Lessmann et al. (2015) EJOR · Hand (2009) *Machine Learning*
@@ -208,6 +217,9 @@ khác biệt quần thể).
 - Giải thích cục bộ cho từng khách hàng
 - Gắn nhãn nghiệp vụ tiếng Việt cho feature, lấy từ từ điển dữ liệu của PHASE 1
 - Đối chiếu SHAP với thẻ điểm WOE: **giải thích hậu kiểm** so với **minh bạch từ thiết kế**
+- Quy đổi đóng góp SHAP ra điểm; tổng các lý do **bằng đúng điểm hiển thị** (DEC-052)
+- **Reason codes**: 3–4 lý do chính kèm số điểm cho mỗi hồ sơ (DEC-057)
+- *(Điểm cộng)* độ ổn định xếp hạng SHAP giữa các fold (DEC-057)
 
 **Đầu ra:** artifact SHAP toàn cục và cục bộ · từ điển nhãn nghiệp vụ · báo cáo đối chiếu
 
@@ -256,6 +268,7 @@ ra sao — trong ranh giới an toàn đã định nghĩa.
 
 - Thiết kế: trường nào được sửa, dải hợp lệ cứng, dải cảnh báo, quy tắc từ chối
 - Triển khai engine What-if trên cùng `src/scoring/` của PHASE 6
+- Chỉ sửa **trường đầu vào gốc**; feature phái sinh luôn tính lại bằng hàm của pipeline (DEC-053)
 - Tính chênh lệch giữa kịch bản gốc và kịch bản giả định
 - SHAP cho kịch bản giả định
 - Bộ kiểm chứng và hợp đồng logic nghiệp vụ
@@ -299,6 +312,9 @@ chạy What-if.
 - Màn hình tra cứu và hiển thị kết quả
 - Giao diện SHAP và What-if
 - Trạng thái tải, lỗi, rỗng
+- 3–5 hồ sơ demo chọn sẵn từ Holdout và video demo dự phòng
+
+> **Đường cắt (DEC-058):** nếu đến 15/11/2026 chưa chốt model cuối, PHASE 9 chuyển sang Streamlit.
 
 **Đầu ra:** `frontend/` · tài liệu hợp đồng UI/UX
 
@@ -359,6 +375,8 @@ chung; mọi tuyên bố về hiệu năng đều truy ngược được về m�
 | 6 | Tài liệu phân biệt rõ: quan sát, metadata, suy luận, quyết định |
 | 7 | Credit Score và hạn mức luôn được gọi là **mô phỏng**, không bao giờ là FICO hay điểm tín dụng chính thức |
 | 8 | Không tự thêm công nghệ ngoài phạm vi đã duyệt |
+| 9 | Mọi số liệu trong báo cáo sinh từ artifact, không gõ tay (DEC-055) |
+| 10 | Cuối mỗi PHASE tự đánh giá theo `docs/tieu-chi-danh-gia-du-an.md` §6 |
 
 ## Điểm khác so với lộ trình tham chiếu
 
