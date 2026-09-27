@@ -5913,10 +5913,22 @@
       "mode == max",
       "mode == min"
     ],
-    "g1_han_che_phuong_phap": "Bon dieu kien tren khong bat duoc sentinel nam GIUA dai gia tri ma khong phai cuc tri. Mot cach xu ly kha di - tinh lai p1/p99 sau khi loai gia tri mode, de moc tham chieu khong bi chinh sentinel keo lech - KHONG duoc hien thuc hoa o STEP 1.2 vi no lam tang manh so finding tren cac cot nhieu gia tri 0 hop le. Ghi lai nhu mot cau hoi mo cho PHASE 2, khong phai viec da lam.",
+    "g1_han_che_phuong_phap": [
+      "Sentinel nam GIUA dai gia tri ma khong phai cuc tri thi bon dieu kien tren khong bat duoc. Mot cach xu ly kha di - tinh lai p1/p99 sau khi loai gia tri mode, de moc tham chieu khong bi chinh sentinel keo lech - KHONG duoc hien thuc hoa o STEP 1.2 vi no lam tang manh so finding tren cac cot nhieu gia tri 0 hop le. Ghi lai nhu cau hoi mo, khong phai viec da lam.",
+      "Hai nhanh cuc tri co failure mode tren bien NHI PHAN va bien BI CHAN. Voi cot chi nhan {0, 1} ma 0 chiem da so thi mode == min la he qua hien nhien cua mien gia tri, khong phai tin hieu sentinel; dieu tuong tu xay ra voi cac cot dem chan duoi o 0. Hau qua quan sat duoc: phan lon finding G1 roi vao nhom nay, con tin hieu that thi lan giua. Day la HAN CHE PHUONG PHAP da duoc ghi nhan, KHONG duoc sua bang cach them dieu kien vao quy tac trong STEP 1.2. Vi du mot huong da can nhac va BI TU CHOI o day: chi ap hai nhanh cuc tri cho cot co hon hai gia tri phan biet - no khong giai quyet duoc ngu nghia cua bien dem bi chan, va se la mot lan va quy tac theo du lieu nua trong cung mot checkpoint. De xuat rieng cho Owner quyet dinh sau."
+    ],
     "g1_loai_tru": {
-      "cot": "SK_ID_CURR",
-      "ly_do": "Cot dinh danh, khong phai bien phan phoi. Moi gia tri xuat hien dung mot lan nen mode chi la ID nho nhat, khong mang y nghia sang loc sentinel. Dung hang so config.ID_COLUMN da co, khong dat tham so moi."
+      "ban_chat": "STRUCTURAL EXCLUSION - loai theo vai tro cua cot trong bai toan, KHONG phai loc theo du lieu. Dung hang so da co trong config, khong dat tham so moi.",
+      "cot": [
+        {
+          "ly_do": "Cot dinh danh, khong phai bien phan phoi de sang loc sentinel. Moi gia tri xuat hien dung mot lan nen mode chi la ID nho nhat.",
+          "ten": "SK_ID_CURR"
+        },
+        {
+          "ly_do": "Bien muc tieu. La nhan, khong phai ung vien predictor, khong thuoc tap feature duoc sang loc.",
+          "ten": "TARGET"
+        }
+      ]
     },
     "g8_trang_thai": "KHONG AP DUNG trong lan chay nay: tu dien chinh thuc khong khai bao quan he cong/tru giua cac cot duoi dang may doc duoc, nen khong co quan he nao de kiem. Kiem thu cong duoc ban giao cho PHASE 2.",
     "muc": [
@@ -7532,30 +7544,6 @@
         "ty_le": 0.9492310844164924
       },
       {
-        "bang_chung": "mode = 0; kich hoat boi: mode == min; p1 = 0.0, p99 = 1.0, min = 0, max = 1, median = 0.0",
-        "classification": "candidate sentinel / candidate anomaly",
-        "cot": "TARGET",
-        "gia_tri": 0,
-        "handoff": "handoff for PHASE 2",
-        "loai": "G1 candidate anomaly - candidate sentinel",
-        "max": 1,
-        "median": 0.0,
-        "min": 0,
-        "mode": 0,
-        "no_transformation_in_step_1_2": true,
-        "p1": 0.0,
-        "p99": 1.0,
-        "quy_tac": "G1",
-        "semantic_interpretation": "unresolved - downstream",
-        "so_ban_ghi": 282686,
-        "tan_so": 282686,
-        "tan_so_phan_tram": 91.92711805431351,
-        "triggered_by": [
-          "mode == min"
-        ],
-        "ty_le": 0.9192711805431351
-      },
-      {
         "bang_chung": "mode = 0.0; kich hoat boi: mode < p1, mode == min; p1 = 0.0016, p99 = 0.5258, min = 0.0, max = 1.0, median = 0.0688",
         "classification": "candidate sentinel / candidate anomaly",
         "cot": "TOTALAREA_MODE",
@@ -8652,7 +8640,7 @@
         "ty_le": 0.052619255896537036
       }
     ],
-    "so_muc": 188
+    "so_muc": 187
   },
   "H": {
     "bad_rate_nen": 0.08072881945686496,
@@ -9981,6 +9969,6 @@
     "raw_integrity": "DAT 8/8 SHA-256",
     "raw_sha256": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f",
     "script_file": "scripts/khao_sat_application_train.py",
-    "script_sha256": "a19015ecbd5bd9d88b6551bbee04b6b138ddbd7d4210fff9326564e7e424e6d9"
+    "script_sha256": "7f109bf5fd08d1d121611542f291b7bd77441a575aa292e25381639747509130"
   }
 }

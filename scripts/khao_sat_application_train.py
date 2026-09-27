@@ -398,11 +398,12 @@ def nhom_g(df: pd.DataFrame, a: dict, c: dict, d: dict, e: dict, mo_ta: dict) ->
     # chac chan la sentinel, chac chan bat thuong, hay la loi du lieu. Y nghia
     # ngu nghia cua tung finding chua duoc xac dinh va duoc ban giao xuong sau.
     # ----------------------------------------------------------------------
+    # Hai cot co vai tro dac biet bi loai khoi G1. Day la STRUCTURAL EXCLUSION -
+    # loai theo vai tro cua cot trong bai toan, KHONG phai loc theo du lieu.
+    # Dung hai hang so da co trong config, khong dat tham so moi.
+    g1_loai_tru = (config.ID_COLUMN, config.TARGET_COLUMN)
     for col in sorted(d):
-        # Cot dinh danh khong phai bien phan phoi. Moi ID xuat hien dung mot lan
-        # nen "mode" cua no chi la ID nho nhat, khong mang y nghia sang loc nao.
-        # Dung hang so da co trong config, khong dat tham so moi.
-        if col == config.ID_COLUMN:
+        if col in g1_loai_tru:
             continue
         st = d[col]
         if st.get("count", 0) == 0 or st.get("mode") is None:
@@ -555,20 +556,48 @@ def nhom_g(df: pd.DataFrame, a: dict, c: dict, d: dict, e: dict, mo_ta: dict) ->
         ),
         "g1_dieu_kien": ["mode < p1", "mode > p99", "mode == max", "mode == min"],
         "g1_loai_tru": {
-            "cot": config.ID_COLUMN,
-            "ly_do": (
-                "Cot dinh danh, khong phai bien phan phoi. Moi gia tri xuat hien dung mot "
-                "lan nen mode chi la ID nho nhat, khong mang y nghia sang loc sentinel. "
-                "Dung hang so config.ID_COLUMN da co, khong dat tham so moi."
+            "ban_chat": (
+                "STRUCTURAL EXCLUSION - loai theo vai tro cua cot trong bai toan, KHONG phai "
+                "loc theo du lieu. Dung hang so da co trong config, khong dat tham so moi."
             ),
+            "cot": [
+                {
+                    "ten": config.ID_COLUMN,
+                    "ly_do": (
+                        "Cot dinh danh, khong phai bien phan phoi de sang loc sentinel. Moi "
+                        "gia tri xuat hien dung mot lan nen mode chi la ID nho nhat."
+                    ),
+                },
+                {
+                    "ten": config.TARGET_COLUMN,
+                    "ly_do": (
+                        "Bien muc tieu. La nhan, khong phai ung vien predictor, khong thuoc "
+                        "tap feature duoc sang loc."
+                    ),
+                },
+            ],
         },
-        "g1_han_che_phuong_phap": (
-            "Bon dieu kien tren khong bat duoc sentinel nam GIUA dai gia tri ma khong phai "
-            "cuc tri. Mot cach xu ly kha di - tinh lai p1/p99 sau khi loai gia tri mode, de "
-            "moc tham chieu khong bi chinh sentinel keo lech - KHONG duoc hien thuc hoa o "
-            "STEP 1.2 vi no lam tang manh so finding tren cac cot nhieu gia tri 0 hop le. "
-            "Ghi lai nhu mot cau hoi mo cho PHASE 2, khong phai viec da lam."
-        ),
+        "g1_han_che_phuong_phap": [
+            (
+                "Sentinel nam GIUA dai gia tri ma khong phai cuc tri thi bon dieu kien tren "
+                "khong bat duoc. Mot cach xu ly kha di - tinh lai p1/p99 sau khi loai gia tri "
+                "mode, de moc tham chieu khong bi chinh sentinel keo lech - KHONG duoc hien "
+                "thuc hoa o STEP 1.2 vi no lam tang manh so finding tren cac cot nhieu gia tri "
+                "0 hop le. Ghi lai nhu cau hoi mo, khong phai viec da lam."
+            ),
+            (
+                "Hai nhanh cuc tri co failure mode tren bien NHI PHAN va bien BI CHAN. Voi cot "
+                "chi nhan {0, 1} ma 0 chiem da so thi mode == min la he qua hien nhien cua mien "
+                "gia tri, khong phai tin hieu sentinel; dieu tuong tu xay ra voi cac cot dem "
+                "chan duoi o 0. Hau qua quan sat duoc: phan lon finding G1 roi vao nhom nay, con "
+                "tin hieu that thi lan giua. Day la HAN CHE PHUONG PHAP da duoc ghi nhan, KHONG "
+                "duoc sua bang cach them dieu kien vao quy tac trong STEP 1.2. Vi du mot huong "
+                "da can nhac va BI TU CHOI o day: chi ap hai nhanh cuc tri cho cot co hon hai "
+                "gia tri phan biet - no khong giai quyet duoc ngu nghia cua bien dem bi chan, va "
+                "se la mot lan va quy tac theo du lieu nua trong cung mot checkpoint. De xuat "
+                "rieng cho Owner quyet dinh sau."
+            ),
+        ],
         "g8_trang_thai": (
             "KHONG AP DUNG trong lan chay nay: tu dien chinh thuc khong khai bao quan he "
             "cong/tru giua cac cot duoi dang may doc duoc, nen khong co quan he nao de kiem. "
@@ -998,10 +1027,17 @@ def render(ev: dict, mo_ta: dict) -> str:
     w("nếu chỉ dựa vào phân vị. Bốn điều kiện đều dùng `p1`, `p99`, `min`, `max` đã có sẵn ở nhóm D,")
     w("**không đặt thêm ngưỡng nào**.")
     w("")
-    w(f"**Loại trừ.** Cột {code(g['g1_loai_tru']['cot'])} không tham gia G1. "
-      + esc(g["g1_loai_tru"]["ly_do"]))
+    w("**Loại trừ theo vai trò cột.** " + esc(g["g1_loai_tru"]["ban_chat"]))
     w("")
-    w(f"**Hạn chế đã biết.** {esc(g['g1_han_che_phuong_phap'])}")
+    w("| Cột không tham gia G1 | Lý do |")
+    w("|---|---|")
+    for x in g["g1_loai_tru"]["cot"]:
+        w(f"| {code(x['ten'])} | {esc(x['ly_do'])} |")
+    w("")
+    w("**Hạn chế phương pháp đã biết — ghi nhận, không sửa trong STEP 1.2.**")
+    w("")
+    for i, x in enumerate(g["g1_han_che_phuong_phap"], 1):
+        w(f"{i}. {esc(x)}")
     w("")
     g1 = [m for m in g["muc"] if m["quy_tac"] == "G1"]
     w(f"#### {so(len(g1))} finding G1")
@@ -1396,6 +1432,9 @@ def validate(out_dir: Path | None) -> int:
     ck("L4.5b G1 loai tru cot dinh danh",
        all(m["cot"] != config.ID_COLUMN for m in g1),
        str([m["cot"] for m in g1 if m["cot"] == config.ID_COLUMN]))
+    ck("L4.5d G1 loai tru cot muc tieu",
+       all(m["cot"] != config.TARGET_COLUMN for m in g1),
+       str([m["cot"] for m in g1 if m["cot"] == config.TARGET_COLUMN]))
     de = [m for m in g1 if m["cot"] == "DAYS_EMPLOYED"]
     truong_bat_buoc = ("gia_tri", "tan_so", "tan_so_phan_tram", "mode", "p99", "max", "median",
                        "triggered_by", "classification", "semantic_interpretation",

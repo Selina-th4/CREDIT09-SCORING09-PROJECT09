@@ -27,6 +27,7 @@ Luồng: 7 bảng nguồn → feature table cấp khách hàng → mô hình + h
 | 0.8 | Pre-Phase-1 Readiness Audit | Xong |
 | 1.0 | Config Governance Hardening | Xong |
 | 1.1 | Data Dictionary | Xong |
+| 1.2 | EDA `application_train` | Xong |
 
 Chi tiết trạng thái từng STEP và execution breakdown của PHASE 1:
 [plans/260925-roadmap-phase-0-10/nhat-ky-thuc-thi.md](plans/260925-roadmap-phase-0-10/nhat-ky-thuc-thi.md)
@@ -39,6 +40,7 @@ Chi tiết trạng thái từng STEP và execution breakdown của PHASE 1:
 | [plans/260925-roadmap-phase-0-10/plan.md](plans/260925-roadmap-phase-0-10/plan.md) | **Lộ trình 12 PHASE** — mục tiêu và tiêu chí hoàn thành từng phase |
 | [plans/260925-roadmap-phase-0-10/nhat-ky-thuc-thi.md](plans/260925-roadmap-phase-0-10/nhat-ky-thuc-thi.md) | **Nhật ký thực thi** — trạng thái từng STEP và execution breakdown PHASE 1 |
 | [docs/tu-dien-du-lieu.md](docs/tu-dien-du-lieu.md) | **Từ điển dữ liệu** — 219 mô tả cột chính thức, độ phủ, điểm lệch |
+| [docs/01-khao-sat-application-train.md](docs/01-khao-sat-application-train.md) | **Khảo sát `application_train`** — schema, biến mục tiêu, missingness, phân phối, anomaly inventory, liên hệ mô tả với biến mục tiêu |
 
 ## Lộ trình
 

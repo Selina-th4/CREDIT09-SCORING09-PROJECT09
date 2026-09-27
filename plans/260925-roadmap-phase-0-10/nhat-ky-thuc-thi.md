@@ -163,7 +163,7 @@ PHASE 1 dùng **nguyên tiêu chí hoàn thành trong `plan.md`**, không thêm 
 |---|---|---|---|
 | 1.0 | Config Governance Hardening | Xong | `tests/test_config.py` |
 | **1.1** | **Data Dictionary** | **COMPLETE** | `docs/tu-dien-du-lieu.md` |
-| **1.2** | **EDA `application_train`** | **CONTRACT READY — EXECUTION NOT STARTED** | [`hop-dong-thuc-thi-step-1-2.md`](hop-dong-thuc-thi-step-1-2.md) |
+| **1.2** | **EDA `application_train`** | **COMPLETE** | `docs/01-khao-sat-application-train.md` · [`hop-dong-thuc-thi-step-1-2.md`](hop-dong-thuc-thi-step-1-2.md) |
 | 1.3–1.8 | — | Chưa bắt đầu | — |
 
 ### STEP 1.1 — COMPLETE
@@ -193,6 +193,56 @@ không tách Holdout, không huấn luyện. `data/interim`, `data/processed`, `
 đều rỗng. Không có công việc nào của STEP 1.2 trở đi.
 
 **Chưa commit tại thời điểm lập báo cáo này.**
+
+### STEP 1.2 — COMPLETE
+
+**Hợp đồng thực thi:** [`hop-dong-thuc-thi-step-1-2.md`](hop-dong-thuc-thi-step-1-2.md), persist ở commit `0ebe583`.
+
+**Đầu ra**
+
+| File | Nội dung |
+|---|---|
+| `scripts/khao_sat_application_train.py` | Reproducible source |
+| `docs/01-khao-sat-application-train.md` | Báo cáo — build output |
+| `docs/evidence/01-khao-sat-application-train/evidence.json` | Evidence máy đọc — nguồn chân lý của mọi con số |
+| `docs/evidence/01-khao-sat-application-train/figures/` | 12 figure theo FIXED FIGURE INVENTORY |
+
+**Số liệu chính** — tính trực tiếp từ `data/raw/application_train.csv`:
+
+| Mục | Kết quả |
+|---|---|
+| Kích thước | 307.511 dòng × 122 cột · dtype `float64` 65 · `int64` 41 · `object` 16 |
+| Biến mục tiêu | 282.686 / 24.825 · 8,0729 % · mất cân bằng 1 : 11,39 |
+| Missingness | 55/122 cột không có `NaN` · chỉ 8.602 hồ sơ đầy đủ mọi cột · 16 nhóm cột missing cùng nhau |
+| Khóa | 0 dòng trùng lặp · 307.511 `SK_ID_CURR` phân biệt · khóa duy nhất ĐẠT |
+| Anomaly inventory | 187 mục — G1 68 · G2 5 · G3 20 · G4 94 · G5/G6/G7 0 · G8 không áp dụng |
+
+**Hai commit**
+
+| Commit | Nội dung |
+|---|---|
+| `014abdc` | Checkpoint STEP 1.2 lần đầu |
+| *(correction)* | Loại `TARGET` khỏi G1 sau Owner review, cộng gate kiểm tra tự động |
+
+**Điều chỉnh sau checkpoint.** Ở `014abdc`, quy tắc sàng lọc G1 chỉ loại trừ `SK_ID_CURR`, nên biến
+mục tiêu `TARGET` xuất hiện trong danh sách candidate sentinel — nó có `mode = min = 0` ở 91,93 %.
+Owner review và chốt loại thêm `TARGET`: đây là **structural exclusion** theo vai trò cột, không phải
+lọc theo dữ liệu, và dùng hằng số `config.TARGET_COLUMN` đã có. G1 giảm từ 69 xuống 68 mục. **Lịch sử
+không bị viết lại** — `014abdc` giữ nguyên, điều chỉnh nằm ở một commit mới.
+
+**Hạn chế phương pháp đã ghi nhận, chưa xử lý.** Hai nhánh cực trị `mode == max` / `mode == min` có
+failure mode trên biến nhị phân và biến bị chặn: với cột chỉ nhận `{0, 1}` mà 0 chiếm đa số thì
+`mode == min` là hệ quả hiển nhiên của miền giá trị, không phải tín hiệu sentinel. Phần lớn finding G1
+rơi vào nhóm này. Owner **không phê duyệt** vá thêm điều kiện vào quy tắc trong cùng checkpoint; ghi
+nhận làm đề xuất riêng. Chi tiết trong mục G của báo cáo.
+
+**Ranh giới.** Không làm sạch, không impute, không encode, không feature engineering, không tạo dữ
+liệu đã xử lý, không tách Holdout, không huấn luyện, không WOE/IV, không kết luận rò rỉ, không định
+nghĩa ngữ nghĩa thời gian. `data/raw` không thay đổi, SHA-256 8/8 trước và sau mỗi lần chạy.
+
+**Kiểm chứng.** 40/40 gate qua 4 layer · determinism: 3 lần build, 2 giá trị `PYTHONHASHSEED`, báo cáo
+và evidence và 12 figure đều giống từng byte · 11 test pass · DEC giữ 48, không có `DEC-049+`, 8 nhóm
+`[CHƯA CHỐT]` nguyên vẹn.
 
 ### STEP 1.0 — trạng thái hiện tại
 

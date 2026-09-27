@@ -24,7 +24,7 @@
 | File nguồn | `data/raw/application_train.csv` |
 | SHA-256 dữ liệu thô | `52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f` |
 | Script sinh ra tài liệu | `scripts/khao_sat_application_train.py` |
-| SHA-256 script | `a19015ecbd5bd9d88b6551bbee04b6b138ddbd7d4210fff9326564e7e424e6d9` |
+| SHA-256 script | `7f109bf5fd08d1d121611542f291b7bd77441a575aa292e25381639747509130` |
 | Từ điển ngữ nghĩa | `docs/tu-dien-du-lieu.md` |
 | `NGAY_LAP` | `2026-09-27` |
 | Python | `3.12.4` |
@@ -216,7 +216,7 @@ Hai hồ sơ giống nhau toàn bộ trừ ID là một **quan sát**, không ph
 
 ## G. Anomaly inventory
 
-**188 mục.** Mỗi mục có đúng năm trường và một dòng bàn giao. Không mục nào
+**187 mục.** Mỗi mục có đúng năm trường và một dòng bàn giao. Không mục nào
 mang phán quyết. **Không sửa, không clip, không impute, không loại bỏ.**
 
 ### G.1 — quy tắc sàng lọc candidate sentinel
@@ -231,11 +231,19 @@ thất bại đúng ở biên. Giá trị lặp càng phổ biến — tức cà
 nếu chỉ dựa vào phân vị. Bốn điều kiện đều dùng `p1`, `p99`, `min`, `max` đã có sẵn ở nhóm D,
 **không đặt thêm ngưỡng nào**.
 
-**Loại trừ.** Cột `SK_ID_CURR` không tham gia G1. Cot dinh danh, khong phai bien phan phoi. Moi gia tri xuat hien dung mot lan nen mode chi la ID nho nhat, khong mang y nghia sang loc sentinel. Dung hang so config.ID_COLUMN da co, khong dat tham so moi.
+**Loại trừ theo vai trò cột.** STRUCTURAL EXCLUSION - loai theo vai tro cua cot trong bai toan, KHONG phai loc theo du lieu. Dung hang so da co trong config, khong dat tham so moi.
 
-**Hạn chế đã biết.** Bon dieu kien tren khong bat duoc sentinel nam GIUA dai gia tri ma khong phai cuc tri. Mot cach xu ly kha di - tinh lai p1/p99 sau khi loai gia tri mode, de moc tham chieu khong bi chinh sentinel keo lech - KHONG duoc hien thuc hoa o STEP 1.2 vi no lam tang manh so finding tren cac cot nhieu gia tri 0 hop le. Ghi lai nhu mot cau hoi mo cho PHASE 2, khong phai viec da lam.
+| Cột không tham gia G1 | Lý do |
+|---|---|
+| `SK_ID_CURR` | Cot dinh danh, khong phai bien phan phoi de sang loc sentinel. Moi gia tri xuat hien dung mot lan nen mode chi la ID nho nhat. |
+| `TARGET` | Bien muc tieu. La nhan, khong phai ung vien predictor, khong thuoc tap feature duoc sang loc. |
 
-#### 69 finding G1
+**Hạn chế phương pháp đã biết — ghi nhận, không sửa trong STEP 1.2.**
+
+1. Sentinel nam GIUA dai gia tri ma khong phai cuc tri thi bon dieu kien tren khong bat duoc. Mot cach xu ly kha di - tinh lai p1/p99 sau khi loai gia tri mode, de moc tham chieu khong bi chinh sentinel keo lech - KHONG duoc hien thuc hoa o STEP 1.2 vi no lam tang manh so finding tren cac cot nhieu gia tri 0 hop le. Ghi lai nhu cau hoi mo, khong phai viec da lam.
+2. Hai nhanh cuc tri co failure mode tren bien NHI PHAN va bien BI CHAN. Voi cot chi nhan {0, 1} ma 0 chiem da so thi mode == min la he qua hien nhien cua mien gia tri, khong phai tin hieu sentinel; dieu tuong tu xay ra voi cac cot dem chan duoi o 0. Hau qua quan sat duoc: phan lon finding G1 roi vao nhom nay, con tin hieu that thi lan giua. Day la HAN CHE PHUONG PHAP da duoc ghi nhan, KHONG duoc sua bang cach them dieu kien vao quy tac trong STEP 1.2. Vi du mot huong da can nhac va BI TU CHOI o day: chi ap hai nhanh cuc tri cho cot co hon hai gia tri phan biet - no khong giai quyet duoc ngu nghia cua bien dem bi chan, va se la mot lan va quy tac theo du lieu nua trong cung mot checkpoint. De xuat rieng cho Owner quyet dinh sau.
+
+#### 68 finding G1
 
 | # | Cột | Giá trị | Tần số | Tỷ lệ | median | p1 | p99 | min | max | Kích hoạt bởi | Phân loại | Ngữ nghĩa |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|---|
@@ -306,8 +314,7 @@ nếu chỉ dựa vào phân vị. Bốn điều kiện đều dùng `p1`, `p99`
 | 65 | `REG_CITY_NOT_WORK_CITY` | 0,00 | 236.644 | 76,95 % | 0,00 | 0,00 | 1,00 | 0,00 | 1,00 | mode == min | candidate sentinel / candidate anomaly | unresolved - downstream |
 | 66 | `REG_REGION_NOT_LIVE_REGION` | 0,00 | 302.854 | 98,49 % | 0,00 | 0,00 | 1,00 | 0,00 | 1,00 | mode == min | candidate sentinel / candidate anomaly | unresolved - downstream |
 | 67 | `REG_REGION_NOT_WORK_REGION` | 0,00 | 291.899 | 94,92 % | 0,00 | 0,00 | 1,00 | 0,00 | 1,00 | mode == min | candidate sentinel / candidate anomaly | unresolved - downstream |
-| 68 | `TARGET` | 0,00 | 282.686 | 91,93 % | 0,00 | 0,00 | 1,00 | 0,00 | 1,00 | mode == min | candidate sentinel / candidate anomaly | unresolved - downstream |
-| 69 | `TOTALAREA_MODE` | 0,00 | 582 | 0,37 % | 0,07 | 0,00 | 0,53 | 0,00 | 1,00 | mode < p1, mode == min | candidate sentinel / candidate anomaly | unresolved - downstream |
+| 68 | `TOTALAREA_MODE` | 0,00 | 582 | 0,37 % | 0,07 | 0,00 | 0,53 | 0,00 | 1,00 | mode < p1, mode == min | candidate sentinel / candidate anomaly | unresolved - downstream |
 
 Cột **Ngữ nghĩa** ghi `unresolved - downstream` cho mọi finding: STEP 1.2 **không** xác định
 giá trị nào là sentinel thật, **không** biến giá trị nào thành `NaN`, và **không** thay đổi dữ
@@ -384,127 +391,126 @@ liệu thô. Mọi biến đổi thuộc PHASE 2.
 | 65 | G1 candidate anomaly - candidate sentinel | `REG_CITY_NOT_WORK_CITY` | mode = 0; kich hoat boi: mode == min; p1 = 0.0, p99 = 1.0, min = 0, max = 1, median = 0.0 | 236.644 | 76,95 % | `handoff for PHASE 2` |
 | 66 | G1 candidate anomaly - candidate sentinel | `REG_REGION_NOT_LIVE_REGION` | mode = 0; kich hoat boi: mode == min; p1 = 0.0, p99 = 1.0, min = 0, max = 1, median = 0.0 | 302.854 | 98,49 % | `handoff for PHASE 2` |
 | 67 | G1 candidate anomaly - candidate sentinel | `REG_REGION_NOT_WORK_REGION` | mode = 0; kich hoat boi: mode == min; p1 = 0.0, p99 = 1.0, min = 0, max = 1, median = 0.0 | 291.899 | 94,92 % | `handoff for PHASE 2` |
-| 68 | G1 candidate anomaly - candidate sentinel | `TARGET` | mode = 0; kich hoat boi: mode == min; p1 = 0.0, p99 = 1.0, min = 0, max = 1, median = 0.0 | 282.686 | 91,93 % | `handoff for PHASE 2` |
-| 69 | G1 candidate anomaly - candidate sentinel | `TOTALAREA_MODE` | mode = 0.0; kich hoat boi: mode < p1, mode == min; p1 = 0.0016, p99 = 0.5258, min = 0.0, max = 1.0, median = 0.0688 | 582 | 0,37 % | `handoff for PHASE 2` |
-| 70 | G2 observed anomaly - co gia tri am | `DAYS_BIRTH` | min = -25229; mo ta chinh thuc: Client's age in days at the time of application | 307.511 | 100,00 % | `handoff for STEP 1.6 va PHASE 2` |
-| 71 | G2 observed anomaly - co gia tri am | `DAYS_EMPLOYED` | min = -17912; mo ta chinh thuc: How many days before the application the person started current employment | 252.135 | 81,99 % | `handoff for STEP 1.6 va PHASE 2` |
-| 72 | G2 observed anomaly - co gia tri am | `DAYS_ID_PUBLISH` | min = -7197; mo ta chinh thuc: How many days before the application did client change the identity document with which he applied for the loan | 307.495 | 99,99 % | `handoff for STEP 1.6 va PHASE 2` |
-| 73 | G2 observed anomaly - co gia tri am | `DAYS_LAST_PHONE_CHANGE` | min = -4292.0; mo ta chinh thuc: How many days before application did client change phone | 269.838 | 87,75 % | `handoff for STEP 1.6 va PHASE 2` |
-| 74 | G2 observed anomaly - co gia tri am | `DAYS_REGISTRATION` | min = -24672.0; mo ta chinh thuc: How many days before the application did client change his registration | 307.431 | 99,97 % | `handoff for STEP 1.6 va PHASE 2` |
-| 75 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_12` | ty le 0 = 0.999993; mo ta: Did client provide document 12 | 307.509 | 100,00 % | `handoff for PHASE 2` |
-| 76 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_10` | ty le 0 = 0.999977; mo ta: Did client provide document 10 | 307.504 | 100,00 % | `handoff for PHASE 2` |
-| 77 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_2` | ty le 0 = 0.999958; mo ta: Did client provide document 2 | 307.498 | 100,00 % | `handoff for PHASE 2` |
-| 78 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_4` | ty le 0 = 0.999919; mo ta: Did client provide document 4 | 307.486 | 99,99 % | `handoff for PHASE 2` |
-| 79 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_7` | ty le 0 = 0.999808; mo ta: Did client provide document 7 | 307.452 | 99,98 % | `handoff for PHASE 2` |
-| 80 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_17` | ty le 0 = 0.999733; mo ta: Did client provide document 17 | 307.429 | 99,97 % | `handoff for PHASE 2` |
-| 81 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_21` | ty le 0 = 0.999665; mo ta: Did client provide document 21 | 307.408 | 99,97 % | `handoff for PHASE 2` |
-| 82 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_20` | ty le 0 = 0.999493; mo ta: Did client provide document 20 | 307.355 | 99,95 % | `handoff for PHASE 2` |
-| 83 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_19` | ty le 0 = 0.999405; mo ta: Did client provide document 19 | 307.328 | 99,94 % | `handoff for PHASE 2` |
-| 84 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_15` | ty le 0 = 0.998790; mo ta: Did client provide document 15 | 307.139 | 99,88 % | `handoff for PHASE 2` |
-| 85 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_14` | ty le 0 = 0.997064; mo ta: Did client provide document 14 | 306.608 | 99,71 % | `handoff for PHASE 2` |
-| 86 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_13` | ty le 0 = 0.996475; mo ta: Did client provide document 13 | 306.427 | 99,65 % | `handoff for PHASE 2` |
-| 87 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_9` | ty le 0 = 0.996104; mo ta: Did client provide document 9 | 306.313 | 99,61 % | `handoff for PHASE 2` |
-| 88 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_11` | ty le 0 = 0.996088; mo ta: Did client provide document 11 | 306.308 | 99,61 % | `handoff for PHASE 2` |
-| 89 | G3 observed anomaly - ty le gia tri 0 cao | `AMT_REQ_CREDIT_BUREAU_DAY` | ty le 0 = 0.994402; mo ta: Number of enquiries to Credit Bureau about the client one day before application (excluding one hour before application) | 264.503 | 99,44 % | `handoff for PHASE 2` |
-| 90 | G3 observed anomaly - ty le gia tri 0 cao | `AMT_REQ_CREDIT_BUREAU_HOUR` | ty le 0 = 0.993887; mo ta: Number of enquiries to Credit Bureau about the client one hour before application | 264.366 | 99,39 % | `handoff for PHASE 2` |
-| 91 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_18` | ty le 0 = 0.991870; mo ta: Did client provide document 18 | 305.011 | 99,19 % | `handoff for PHASE 2` |
-| 92 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_16` | ty le 0 = 0.990072; mo ta: Did client provide document 16 | 304.458 | 99,01 % | `handoff for PHASE 2` |
-| 93 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_5` | ty le 0 = 0.984885; mo ta: Did client provide document 5 | 302.863 | 98,49 % | `handoff for PHASE 2` |
-| 94 | G3 observed anomaly - ty le gia tri 0 cao | `REG_REGION_NOT_LIVE_REGION` | ty le 0 = 0.984856; mo ta: Flag if client's permanent address does not match contact address (1=different, 0=same, at region level) | 302.854 | 98,49 % | `handoff for PHASE 2` |
-| 95 | G4 candidate anomaly - hang muc lech voi mo ta | `CODE_GENDER` | hang muc 'M': khong xuat hien trong mo ta chinh thuc | 105.059 | 34,16 % | `handoff for PHASE 2` |
-| 96 | G4 candidate anomaly - hang muc lech voi mo ta | `CODE_GENDER` | hang muc 'XNA': khop token can quet; khong xuat hien trong mo ta chinh thuc | 4 | 0,00 % | `handoff for PHASE 2` |
-| 97 | G4 candidate anomaly - hang muc lech voi mo ta | `EMERGENCYSTATE_MODE` | hang muc 'Yes': khong xuat hien trong mo ta chinh thuc | 2.328 | 0,76 % | `handoff for PHASE 2` |
-| 98 | G4 candidate anomaly - hang muc lech voi mo ta | `FLAG_OWN_CAR` | hang muc 'Y': khong xuat hien trong mo ta chinh thuc | 104.587 | 34,01 % | `handoff for PHASE 2` |
-| 99 | G4 candidate anomaly - hang muc lech voi mo ta | `FLAG_OWN_REALTY` | hang muc 'Y': khong xuat hien trong mo ta chinh thuc | 213.312 | 69,37 % | `handoff for PHASE 2` |
-| 100 | G4 candidate anomaly - hang muc lech voi mo ta | `FONDKAPREMONT_MODE` | hang muc 'reg oper account': khong xuat hien trong mo ta chinh thuc | 73.830 | 24,01 % | `handoff for PHASE 2` |
-| 101 | G4 candidate anomaly - hang muc lech voi mo ta | `FONDKAPREMONT_MODE` | hang muc 'reg oper spec account': khong xuat hien trong mo ta chinh thuc | 12.080 | 3,93 % | `handoff for PHASE 2` |
-| 102 | G4 candidate anomaly - hang muc lech voi mo ta | `FONDKAPREMONT_MODE` | hang muc 'not specified': khong xuat hien trong mo ta chinh thuc | 5.687 | 1,85 % | `handoff for PHASE 2` |
-| 103 | G4 candidate anomaly - hang muc lech voi mo ta | `FONDKAPREMONT_MODE` | hang muc 'org spec account': khong xuat hien trong mo ta chinh thuc | 5.619 | 1,83 % | `handoff for PHASE 2` |
-| 104 | G4 candidate anomaly - hang muc lech voi mo ta | `HOUSETYPE_MODE` | hang muc 'block of flats': khong xuat hien trong mo ta chinh thuc | 150.503 | 48,94 % | `handoff for PHASE 2` |
-| 105 | G4 candidate anomaly - hang muc lech voi mo ta | `HOUSETYPE_MODE` | hang muc 'specific housing': khong xuat hien trong mo ta chinh thuc | 1.499 | 0,49 % | `handoff for PHASE 2` |
-| 106 | G4 candidate anomaly - hang muc lech voi mo ta | `HOUSETYPE_MODE` | hang muc 'terraced house': khong xuat hien trong mo ta chinh thuc | 1.212 | 0,39 % | `handoff for PHASE 2` |
-| 107 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_CONTRACT_TYPE` | hang muc 'Cash loans': khong xuat hien trong mo ta chinh thuc | 278.232 | 90,48 % | `handoff for PHASE 2` |
-| 108 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_CONTRACT_TYPE` | hang muc 'Revolving loans': khong xuat hien trong mo ta chinh thuc | 29.279 | 9,52 % | `handoff for PHASE 2` |
-| 109 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_EDUCATION_TYPE` | hang muc 'Secondary / secondary special': khong xuat hien trong mo ta chinh thuc | 218.391 | 71,02 % | `handoff for PHASE 2` |
-| 110 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_EDUCATION_TYPE` | hang muc 'Higher education': khong xuat hien trong mo ta chinh thuc | 74.863 | 24,34 % | `handoff for PHASE 2` |
-| 111 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_EDUCATION_TYPE` | hang muc 'Incomplete higher': khong xuat hien trong mo ta chinh thuc | 10.277 | 3,34 % | `handoff for PHASE 2` |
-| 112 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_EDUCATION_TYPE` | hang muc 'Lower secondary': khong xuat hien trong mo ta chinh thuc | 3.816 | 1,24 % | `handoff for PHASE 2` |
-| 113 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_EDUCATION_TYPE` | hang muc 'Academic degree': khong xuat hien trong mo ta chinh thuc | 164 | 0,05 % | `handoff for PHASE 2` |
-| 114 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_FAMILY_STATUS` | hang muc 'Married': khong xuat hien trong mo ta chinh thuc | 196.432 | 63,88 % | `handoff for PHASE 2` |
-| 115 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_FAMILY_STATUS` | hang muc 'Single / not married': khong xuat hien trong mo ta chinh thuc | 45.444 | 14,78 % | `handoff for PHASE 2` |
-| 116 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_FAMILY_STATUS` | hang muc 'Civil marriage': khong xuat hien trong mo ta chinh thuc | 29.775 | 9,68 % | `handoff for PHASE 2` |
-| 117 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_FAMILY_STATUS` | hang muc 'Separated': khong xuat hien trong mo ta chinh thuc | 19.770 | 6,43 % | `handoff for PHASE 2` |
-| 118 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_FAMILY_STATUS` | hang muc 'Widow': khong xuat hien trong mo ta chinh thuc | 16.088 | 5,23 % | `handoff for PHASE 2` |
-| 119 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_FAMILY_STATUS` | hang muc 'Unknown': khop token can quet; khong xuat hien trong mo ta chinh thuc | 2 | 0,00 % | `handoff for PHASE 2` |
-| 120 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_HOUSING_TYPE` | hang muc 'House / apartment': khong xuat hien trong mo ta chinh thuc | 272.868 | 88,73 % | `handoff for PHASE 2` |
-| 121 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_HOUSING_TYPE` | hang muc 'Municipal apartment': khong xuat hien trong mo ta chinh thuc | 11.183 | 3,64 % | `handoff for PHASE 2` |
-| 122 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_HOUSING_TYPE` | hang muc 'Rented apartment': khong xuat hien trong mo ta chinh thuc | 4.881 | 1,59 % | `handoff for PHASE 2` |
-| 123 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_HOUSING_TYPE` | hang muc 'Office apartment': khong xuat hien trong mo ta chinh thuc | 2.617 | 0,85 % | `handoff for PHASE 2` |
-| 124 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_HOUSING_TYPE` | hang muc 'Co-op apartment': khong xuat hien trong mo ta chinh thuc | 1.122 | 0,36 % | `handoff for PHASE 2` |
-| 125 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_INCOME_TYPE` | hang muc 'Commercial associate': khong xuat hien trong mo ta chinh thuc | 71.617 | 23,29 % | `handoff for PHASE 2` |
-| 126 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_INCOME_TYPE` | hang muc 'Pensioner': khong xuat hien trong mo ta chinh thuc | 55.362 | 18,00 % | `handoff for PHASE 2` |
-| 127 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_INCOME_TYPE` | hang muc 'State servant': khong xuat hien trong mo ta chinh thuc | 21.703 | 7,06 % | `handoff for PHASE 2` |
-| 128 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_INCOME_TYPE` | hang muc 'Unemployed': khong xuat hien trong mo ta chinh thuc | 22 | 0,01 % | `handoff for PHASE 2` |
-| 129 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_INCOME_TYPE` | hang muc 'Student': khong xuat hien trong mo ta chinh thuc | 18 | 0,01 % | `handoff for PHASE 2` |
-| 130 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_TYPE_SUITE` | hang muc 'Unaccompanied': khong xuat hien trong mo ta chinh thuc | 248.526 | 80,82 % | `handoff for PHASE 2` |
-| 131 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_TYPE_SUITE` | hang muc 'Family': khong xuat hien trong mo ta chinh thuc | 40.149 | 13,06 % | `handoff for PHASE 2` |
-| 132 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_TYPE_SUITE` | hang muc 'Spouse, partner': khong xuat hien trong mo ta chinh thuc | 11.370 | 3,70 % | `handoff for PHASE 2` |
-| 133 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_TYPE_SUITE` | hang muc 'Children': khong xuat hien trong mo ta chinh thuc | 3.267 | 1,06 % | `handoff for PHASE 2` |
-| 134 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_TYPE_SUITE` | hang muc 'Other_B': khong xuat hien trong mo ta chinh thuc | 1.770 | 0,58 % | `handoff for PHASE 2` |
-| 135 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_TYPE_SUITE` | hang muc 'Other_A': khong xuat hien trong mo ta chinh thuc | 866 | 0,28 % | `handoff for PHASE 2` |
-| 136 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_TYPE_SUITE` | hang muc 'Group of people': khong xuat hien trong mo ta chinh thuc | 271 | 0,09 % | `handoff for PHASE 2` |
-| 137 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'Laborers': khong xuat hien trong mo ta chinh thuc | 55.186 | 17,95 % | `handoff for PHASE 2` |
-| 138 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'Sales staff': khong xuat hien trong mo ta chinh thuc | 32.102 | 10,44 % | `handoff for PHASE 2` |
-| 139 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'Core staff': khong xuat hien trong mo ta chinh thuc | 27.570 | 8,97 % | `handoff for PHASE 2` |
-| 140 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'Managers': khong xuat hien trong mo ta chinh thuc | 21.371 | 6,95 % | `handoff for PHASE 2` |
-| 141 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'Drivers': khong xuat hien trong mo ta chinh thuc | 18.603 | 6,05 % | `handoff for PHASE 2` |
-| 142 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'High skill tech staff': khong xuat hien trong mo ta chinh thuc | 11.380 | 3,70 % | `handoff for PHASE 2` |
-| 143 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'Accountants': khong xuat hien trong mo ta chinh thuc | 9.813 | 3,19 % | `handoff for PHASE 2` |
-| 144 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'Medicine staff': khong xuat hien trong mo ta chinh thuc | 8.537 | 2,78 % | `handoff for PHASE 2` |
-| 145 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'Security staff': khong xuat hien trong mo ta chinh thuc | 6.721 | 2,19 % | `handoff for PHASE 2` |
-| 146 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'Cooking staff': khong xuat hien trong mo ta chinh thuc | 5.946 | 1,93 % | `handoff for PHASE 2` |
-| 147 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'Cleaning staff': khong xuat hien trong mo ta chinh thuc | 4.653 | 1,51 % | `handoff for PHASE 2` |
-| 148 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'Private service staff': khong xuat hien trong mo ta chinh thuc | 2.652 | 0,86 % | `handoff for PHASE 2` |
-| 149 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'Low-skill Laborers': khong xuat hien trong mo ta chinh thuc | 2.093 | 0,68 % | `handoff for PHASE 2` |
-| 150 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'Waiters/barmen staff': khong xuat hien trong mo ta chinh thuc | 1.348 | 0,44 % | `handoff for PHASE 2` |
-| 151 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'Secretaries': khong xuat hien trong mo ta chinh thuc | 1.305 | 0,42 % | `handoff for PHASE 2` |
-| 152 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'Realty agents': khong xuat hien trong mo ta chinh thuc | 751 | 0,24 % | `handoff for PHASE 2` |
-| 153 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'HR staff': khong xuat hien trong mo ta chinh thuc | 563 | 0,18 % | `handoff for PHASE 2` |
-| 154 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'IT staff': khong xuat hien trong mo ta chinh thuc | 526 | 0,17 % | `handoff for PHASE 2` |
-| 155 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Business Entity Type 3': khong xuat hien trong mo ta chinh thuc | 67.992 | 22,11 % | `handoff for PHASE 2` |
-| 156 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'XNA': khop token can quet; khong xuat hien trong mo ta chinh thuc | 55.374 | 18,01 % | `handoff for PHASE 2` |
-| 157 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Self-employed': khong xuat hien trong mo ta chinh thuc | 38.412 | 12,49 % | `handoff for PHASE 2` |
-| 158 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Other': khop token can quet; khong xuat hien trong mo ta chinh thuc | 16.683 | 5,43 % | `handoff for PHASE 2` |
-| 159 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Medicine': khong xuat hien trong mo ta chinh thuc | 11.193 | 3,64 % | `handoff for PHASE 2` |
-| 160 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Business Entity Type 2': khong xuat hien trong mo ta chinh thuc | 10.553 | 3,43 % | `handoff for PHASE 2` |
-| 161 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Government': khong xuat hien trong mo ta chinh thuc | 10.404 | 3,38 % | `handoff for PHASE 2` |
-| 162 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'School': khong xuat hien trong mo ta chinh thuc | 8.893 | 2,89 % | `handoff for PHASE 2` |
-| 163 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Trade: type 7': khong xuat hien trong mo ta chinh thuc | 7.831 | 2,55 % | `handoff for PHASE 2` |
-| 164 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Kindergarten': khong xuat hien trong mo ta chinh thuc | 6.880 | 2,24 % | `handoff for PHASE 2` |
-| 165 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Construction': khong xuat hien trong mo ta chinh thuc | 6.721 | 2,19 % | `handoff for PHASE 2` |
-| 166 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Business Entity Type 1': khong xuat hien trong mo ta chinh thuc | 5.984 | 1,95 % | `handoff for PHASE 2` |
-| 167 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Transport: type 4': khong xuat hien trong mo ta chinh thuc | 5.398 | 1,76 % | `handoff for PHASE 2` |
-| 168 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Trade: type 3': khong xuat hien trong mo ta chinh thuc | 3.492 | 1,14 % | `handoff for PHASE 2` |
-| 169 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Industry: type 9': khong xuat hien trong mo ta chinh thuc | 3.368 | 1,10 % | `handoff for PHASE 2` |
-| 170 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Industry: type 3': khong xuat hien trong mo ta chinh thuc | 3.278 | 1,07 % | `handoff for PHASE 2` |
-| 171 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Security': khong xuat hien trong mo ta chinh thuc | 3.247 | 1,06 % | `handoff for PHASE 2` |
-| 172 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Housing': khong xuat hien trong mo ta chinh thuc | 2.958 | 0,96 % | `handoff for PHASE 2` |
-| 173 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Industry: type 11': khong xuat hien trong mo ta chinh thuc | 2.704 | 0,88 % | `handoff for PHASE 2` |
-| 174 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Military': khong xuat hien trong mo ta chinh thuc | 2.634 | 0,86 % | `handoff for PHASE 2` |
-| 175 | G4 candidate anomaly - hang muc lech voi mo ta | `WALLSMATERIAL_MODE` | hang muc 'Panel': khong xuat hien trong mo ta chinh thuc | 66.040 | 21,48 % | `handoff for PHASE 2` |
-| 176 | G4 candidate anomaly - hang muc lech voi mo ta | `WALLSMATERIAL_MODE` | hang muc 'Stone, brick': khong xuat hien trong mo ta chinh thuc | 64.815 | 21,08 % | `handoff for PHASE 2` |
-| 177 | G4 candidate anomaly - hang muc lech voi mo ta | `WALLSMATERIAL_MODE` | hang muc 'Block': khong xuat hien trong mo ta chinh thuc | 9.253 | 3,01 % | `handoff for PHASE 2` |
-| 178 | G4 candidate anomaly - hang muc lech voi mo ta | `WALLSMATERIAL_MODE` | hang muc 'Wooden': khong xuat hien trong mo ta chinh thuc | 5.362 | 1,74 % | `handoff for PHASE 2` |
-| 179 | G4 candidate anomaly - hang muc lech voi mo ta | `WALLSMATERIAL_MODE` | hang muc 'Mixed': khong xuat hien trong mo ta chinh thuc | 2.296 | 0,75 % | `handoff for PHASE 2` |
-| 180 | G4 candidate anomaly - hang muc lech voi mo ta | `WALLSMATERIAL_MODE` | hang muc 'Monolithic': khong xuat hien trong mo ta chinh thuc | 1.779 | 0,58 % | `handoff for PHASE 2` |
-| 181 | G4 candidate anomaly - hang muc lech voi mo ta | `WALLSMATERIAL_MODE` | hang muc 'Others': khong xuat hien trong mo ta chinh thuc | 1.625 | 0,53 % | `handoff for PHASE 2` |
-| 182 | G4 candidate anomaly - hang muc lech voi mo ta | `WEEKDAY_APPR_PROCESS_START` | hang muc 'TUESDAY': khong xuat hien trong mo ta chinh thuc | 53.901 | 17,53 % | `handoff for PHASE 2` |
-| 183 | G4 candidate anomaly - hang muc lech voi mo ta | `WEEKDAY_APPR_PROCESS_START` | hang muc 'WEDNESDAY': khong xuat hien trong mo ta chinh thuc | 51.934 | 16,89 % | `handoff for PHASE 2` |
-| 184 | G4 candidate anomaly - hang muc lech voi mo ta | `WEEKDAY_APPR_PROCESS_START` | hang muc 'MONDAY': khong xuat hien trong mo ta chinh thuc | 50.714 | 16,49 % | `handoff for PHASE 2` |
-| 185 | G4 candidate anomaly - hang muc lech voi mo ta | `WEEKDAY_APPR_PROCESS_START` | hang muc 'THURSDAY': khong xuat hien trong mo ta chinh thuc | 50.591 | 16,45 % | `handoff for PHASE 2` |
-| 186 | G4 candidate anomaly - hang muc lech voi mo ta | `WEEKDAY_APPR_PROCESS_START` | hang muc 'FRIDAY': khong xuat hien trong mo ta chinh thuc | 50.338 | 16,37 % | `handoff for PHASE 2` |
-| 187 | G4 candidate anomaly - hang muc lech voi mo ta | `WEEKDAY_APPR_PROCESS_START` | hang muc 'SATURDAY': khong xuat hien trong mo ta chinh thuc | 33.852 | 11,01 % | `handoff for PHASE 2` |
-| 188 | G4 candidate anomaly - hang muc lech voi mo ta | `WEEKDAY_APPR_PROCESS_START` | hang muc 'SUNDAY': khong xuat hien trong mo ta chinh thuc | 16.181 | 5,26 % | `handoff for PHASE 2` |
+| 68 | G1 candidate anomaly - candidate sentinel | `TOTALAREA_MODE` | mode = 0.0; kich hoat boi: mode < p1, mode == min; p1 = 0.0016, p99 = 0.5258, min = 0.0, max = 1.0, median = 0.0688 | 582 | 0,37 % | `handoff for PHASE 2` |
+| 69 | G2 observed anomaly - co gia tri am | `DAYS_BIRTH` | min = -25229; mo ta chinh thuc: Client's age in days at the time of application | 307.511 | 100,00 % | `handoff for STEP 1.6 va PHASE 2` |
+| 70 | G2 observed anomaly - co gia tri am | `DAYS_EMPLOYED` | min = -17912; mo ta chinh thuc: How many days before the application the person started current employment | 252.135 | 81,99 % | `handoff for STEP 1.6 va PHASE 2` |
+| 71 | G2 observed anomaly - co gia tri am | `DAYS_ID_PUBLISH` | min = -7197; mo ta chinh thuc: How many days before the application did client change the identity document with which he applied for the loan | 307.495 | 99,99 % | `handoff for STEP 1.6 va PHASE 2` |
+| 72 | G2 observed anomaly - co gia tri am | `DAYS_LAST_PHONE_CHANGE` | min = -4292.0; mo ta chinh thuc: How many days before application did client change phone | 269.838 | 87,75 % | `handoff for STEP 1.6 va PHASE 2` |
+| 73 | G2 observed anomaly - co gia tri am | `DAYS_REGISTRATION` | min = -24672.0; mo ta chinh thuc: How many days before the application did client change his registration | 307.431 | 99,97 % | `handoff for STEP 1.6 va PHASE 2` |
+| 74 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_12` | ty le 0 = 0.999993; mo ta: Did client provide document 12 | 307.509 | 100,00 % | `handoff for PHASE 2` |
+| 75 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_10` | ty le 0 = 0.999977; mo ta: Did client provide document 10 | 307.504 | 100,00 % | `handoff for PHASE 2` |
+| 76 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_2` | ty le 0 = 0.999958; mo ta: Did client provide document 2 | 307.498 | 100,00 % | `handoff for PHASE 2` |
+| 77 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_4` | ty le 0 = 0.999919; mo ta: Did client provide document 4 | 307.486 | 99,99 % | `handoff for PHASE 2` |
+| 78 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_7` | ty le 0 = 0.999808; mo ta: Did client provide document 7 | 307.452 | 99,98 % | `handoff for PHASE 2` |
+| 79 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_17` | ty le 0 = 0.999733; mo ta: Did client provide document 17 | 307.429 | 99,97 % | `handoff for PHASE 2` |
+| 80 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_21` | ty le 0 = 0.999665; mo ta: Did client provide document 21 | 307.408 | 99,97 % | `handoff for PHASE 2` |
+| 81 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_20` | ty le 0 = 0.999493; mo ta: Did client provide document 20 | 307.355 | 99,95 % | `handoff for PHASE 2` |
+| 82 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_19` | ty le 0 = 0.999405; mo ta: Did client provide document 19 | 307.328 | 99,94 % | `handoff for PHASE 2` |
+| 83 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_15` | ty le 0 = 0.998790; mo ta: Did client provide document 15 | 307.139 | 99,88 % | `handoff for PHASE 2` |
+| 84 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_14` | ty le 0 = 0.997064; mo ta: Did client provide document 14 | 306.608 | 99,71 % | `handoff for PHASE 2` |
+| 85 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_13` | ty le 0 = 0.996475; mo ta: Did client provide document 13 | 306.427 | 99,65 % | `handoff for PHASE 2` |
+| 86 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_9` | ty le 0 = 0.996104; mo ta: Did client provide document 9 | 306.313 | 99,61 % | `handoff for PHASE 2` |
+| 87 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_11` | ty le 0 = 0.996088; mo ta: Did client provide document 11 | 306.308 | 99,61 % | `handoff for PHASE 2` |
+| 88 | G3 observed anomaly - ty le gia tri 0 cao | `AMT_REQ_CREDIT_BUREAU_DAY` | ty le 0 = 0.994402; mo ta: Number of enquiries to Credit Bureau about the client one day before application (excluding one hour before application) | 264.503 | 99,44 % | `handoff for PHASE 2` |
+| 89 | G3 observed anomaly - ty le gia tri 0 cao | `AMT_REQ_CREDIT_BUREAU_HOUR` | ty le 0 = 0.993887; mo ta: Number of enquiries to Credit Bureau about the client one hour before application | 264.366 | 99,39 % | `handoff for PHASE 2` |
+| 90 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_18` | ty le 0 = 0.991870; mo ta: Did client provide document 18 | 305.011 | 99,19 % | `handoff for PHASE 2` |
+| 91 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_16` | ty le 0 = 0.990072; mo ta: Did client provide document 16 | 304.458 | 99,01 % | `handoff for PHASE 2` |
+| 92 | G3 observed anomaly - ty le gia tri 0 cao | `FLAG_DOCUMENT_5` | ty le 0 = 0.984885; mo ta: Did client provide document 5 | 302.863 | 98,49 % | `handoff for PHASE 2` |
+| 93 | G3 observed anomaly - ty le gia tri 0 cao | `REG_REGION_NOT_LIVE_REGION` | ty le 0 = 0.984856; mo ta: Flag if client's permanent address does not match contact address (1=different, 0=same, at region level) | 302.854 | 98,49 % | `handoff for PHASE 2` |
+| 94 | G4 candidate anomaly - hang muc lech voi mo ta | `CODE_GENDER` | hang muc 'M': khong xuat hien trong mo ta chinh thuc | 105.059 | 34,16 % | `handoff for PHASE 2` |
+| 95 | G4 candidate anomaly - hang muc lech voi mo ta | `CODE_GENDER` | hang muc 'XNA': khop token can quet; khong xuat hien trong mo ta chinh thuc | 4 | 0,00 % | `handoff for PHASE 2` |
+| 96 | G4 candidate anomaly - hang muc lech voi mo ta | `EMERGENCYSTATE_MODE` | hang muc 'Yes': khong xuat hien trong mo ta chinh thuc | 2.328 | 0,76 % | `handoff for PHASE 2` |
+| 97 | G4 candidate anomaly - hang muc lech voi mo ta | `FLAG_OWN_CAR` | hang muc 'Y': khong xuat hien trong mo ta chinh thuc | 104.587 | 34,01 % | `handoff for PHASE 2` |
+| 98 | G4 candidate anomaly - hang muc lech voi mo ta | `FLAG_OWN_REALTY` | hang muc 'Y': khong xuat hien trong mo ta chinh thuc | 213.312 | 69,37 % | `handoff for PHASE 2` |
+| 99 | G4 candidate anomaly - hang muc lech voi mo ta | `FONDKAPREMONT_MODE` | hang muc 'reg oper account': khong xuat hien trong mo ta chinh thuc | 73.830 | 24,01 % | `handoff for PHASE 2` |
+| 100 | G4 candidate anomaly - hang muc lech voi mo ta | `FONDKAPREMONT_MODE` | hang muc 'reg oper spec account': khong xuat hien trong mo ta chinh thuc | 12.080 | 3,93 % | `handoff for PHASE 2` |
+| 101 | G4 candidate anomaly - hang muc lech voi mo ta | `FONDKAPREMONT_MODE` | hang muc 'not specified': khong xuat hien trong mo ta chinh thuc | 5.687 | 1,85 % | `handoff for PHASE 2` |
+| 102 | G4 candidate anomaly - hang muc lech voi mo ta | `FONDKAPREMONT_MODE` | hang muc 'org spec account': khong xuat hien trong mo ta chinh thuc | 5.619 | 1,83 % | `handoff for PHASE 2` |
+| 103 | G4 candidate anomaly - hang muc lech voi mo ta | `HOUSETYPE_MODE` | hang muc 'block of flats': khong xuat hien trong mo ta chinh thuc | 150.503 | 48,94 % | `handoff for PHASE 2` |
+| 104 | G4 candidate anomaly - hang muc lech voi mo ta | `HOUSETYPE_MODE` | hang muc 'specific housing': khong xuat hien trong mo ta chinh thuc | 1.499 | 0,49 % | `handoff for PHASE 2` |
+| 105 | G4 candidate anomaly - hang muc lech voi mo ta | `HOUSETYPE_MODE` | hang muc 'terraced house': khong xuat hien trong mo ta chinh thuc | 1.212 | 0,39 % | `handoff for PHASE 2` |
+| 106 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_CONTRACT_TYPE` | hang muc 'Cash loans': khong xuat hien trong mo ta chinh thuc | 278.232 | 90,48 % | `handoff for PHASE 2` |
+| 107 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_CONTRACT_TYPE` | hang muc 'Revolving loans': khong xuat hien trong mo ta chinh thuc | 29.279 | 9,52 % | `handoff for PHASE 2` |
+| 108 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_EDUCATION_TYPE` | hang muc 'Secondary / secondary special': khong xuat hien trong mo ta chinh thuc | 218.391 | 71,02 % | `handoff for PHASE 2` |
+| 109 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_EDUCATION_TYPE` | hang muc 'Higher education': khong xuat hien trong mo ta chinh thuc | 74.863 | 24,34 % | `handoff for PHASE 2` |
+| 110 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_EDUCATION_TYPE` | hang muc 'Incomplete higher': khong xuat hien trong mo ta chinh thuc | 10.277 | 3,34 % | `handoff for PHASE 2` |
+| 111 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_EDUCATION_TYPE` | hang muc 'Lower secondary': khong xuat hien trong mo ta chinh thuc | 3.816 | 1,24 % | `handoff for PHASE 2` |
+| 112 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_EDUCATION_TYPE` | hang muc 'Academic degree': khong xuat hien trong mo ta chinh thuc | 164 | 0,05 % | `handoff for PHASE 2` |
+| 113 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_FAMILY_STATUS` | hang muc 'Married': khong xuat hien trong mo ta chinh thuc | 196.432 | 63,88 % | `handoff for PHASE 2` |
+| 114 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_FAMILY_STATUS` | hang muc 'Single / not married': khong xuat hien trong mo ta chinh thuc | 45.444 | 14,78 % | `handoff for PHASE 2` |
+| 115 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_FAMILY_STATUS` | hang muc 'Civil marriage': khong xuat hien trong mo ta chinh thuc | 29.775 | 9,68 % | `handoff for PHASE 2` |
+| 116 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_FAMILY_STATUS` | hang muc 'Separated': khong xuat hien trong mo ta chinh thuc | 19.770 | 6,43 % | `handoff for PHASE 2` |
+| 117 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_FAMILY_STATUS` | hang muc 'Widow': khong xuat hien trong mo ta chinh thuc | 16.088 | 5,23 % | `handoff for PHASE 2` |
+| 118 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_FAMILY_STATUS` | hang muc 'Unknown': khop token can quet; khong xuat hien trong mo ta chinh thuc | 2 | 0,00 % | `handoff for PHASE 2` |
+| 119 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_HOUSING_TYPE` | hang muc 'House / apartment': khong xuat hien trong mo ta chinh thuc | 272.868 | 88,73 % | `handoff for PHASE 2` |
+| 120 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_HOUSING_TYPE` | hang muc 'Municipal apartment': khong xuat hien trong mo ta chinh thuc | 11.183 | 3,64 % | `handoff for PHASE 2` |
+| 121 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_HOUSING_TYPE` | hang muc 'Rented apartment': khong xuat hien trong mo ta chinh thuc | 4.881 | 1,59 % | `handoff for PHASE 2` |
+| 122 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_HOUSING_TYPE` | hang muc 'Office apartment': khong xuat hien trong mo ta chinh thuc | 2.617 | 0,85 % | `handoff for PHASE 2` |
+| 123 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_HOUSING_TYPE` | hang muc 'Co-op apartment': khong xuat hien trong mo ta chinh thuc | 1.122 | 0,36 % | `handoff for PHASE 2` |
+| 124 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_INCOME_TYPE` | hang muc 'Commercial associate': khong xuat hien trong mo ta chinh thuc | 71.617 | 23,29 % | `handoff for PHASE 2` |
+| 125 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_INCOME_TYPE` | hang muc 'Pensioner': khong xuat hien trong mo ta chinh thuc | 55.362 | 18,00 % | `handoff for PHASE 2` |
+| 126 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_INCOME_TYPE` | hang muc 'State servant': khong xuat hien trong mo ta chinh thuc | 21.703 | 7,06 % | `handoff for PHASE 2` |
+| 127 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_INCOME_TYPE` | hang muc 'Unemployed': khong xuat hien trong mo ta chinh thuc | 22 | 0,01 % | `handoff for PHASE 2` |
+| 128 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_INCOME_TYPE` | hang muc 'Student': khong xuat hien trong mo ta chinh thuc | 18 | 0,01 % | `handoff for PHASE 2` |
+| 129 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_TYPE_SUITE` | hang muc 'Unaccompanied': khong xuat hien trong mo ta chinh thuc | 248.526 | 80,82 % | `handoff for PHASE 2` |
+| 130 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_TYPE_SUITE` | hang muc 'Family': khong xuat hien trong mo ta chinh thuc | 40.149 | 13,06 % | `handoff for PHASE 2` |
+| 131 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_TYPE_SUITE` | hang muc 'Spouse, partner': khong xuat hien trong mo ta chinh thuc | 11.370 | 3,70 % | `handoff for PHASE 2` |
+| 132 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_TYPE_SUITE` | hang muc 'Children': khong xuat hien trong mo ta chinh thuc | 3.267 | 1,06 % | `handoff for PHASE 2` |
+| 133 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_TYPE_SUITE` | hang muc 'Other_B': khong xuat hien trong mo ta chinh thuc | 1.770 | 0,58 % | `handoff for PHASE 2` |
+| 134 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_TYPE_SUITE` | hang muc 'Other_A': khong xuat hien trong mo ta chinh thuc | 866 | 0,28 % | `handoff for PHASE 2` |
+| 135 | G4 candidate anomaly - hang muc lech voi mo ta | `NAME_TYPE_SUITE` | hang muc 'Group of people': khong xuat hien trong mo ta chinh thuc | 271 | 0,09 % | `handoff for PHASE 2` |
+| 136 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'Laborers': khong xuat hien trong mo ta chinh thuc | 55.186 | 17,95 % | `handoff for PHASE 2` |
+| 137 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'Sales staff': khong xuat hien trong mo ta chinh thuc | 32.102 | 10,44 % | `handoff for PHASE 2` |
+| 138 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'Core staff': khong xuat hien trong mo ta chinh thuc | 27.570 | 8,97 % | `handoff for PHASE 2` |
+| 139 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'Managers': khong xuat hien trong mo ta chinh thuc | 21.371 | 6,95 % | `handoff for PHASE 2` |
+| 140 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'Drivers': khong xuat hien trong mo ta chinh thuc | 18.603 | 6,05 % | `handoff for PHASE 2` |
+| 141 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'High skill tech staff': khong xuat hien trong mo ta chinh thuc | 11.380 | 3,70 % | `handoff for PHASE 2` |
+| 142 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'Accountants': khong xuat hien trong mo ta chinh thuc | 9.813 | 3,19 % | `handoff for PHASE 2` |
+| 143 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'Medicine staff': khong xuat hien trong mo ta chinh thuc | 8.537 | 2,78 % | `handoff for PHASE 2` |
+| 144 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'Security staff': khong xuat hien trong mo ta chinh thuc | 6.721 | 2,19 % | `handoff for PHASE 2` |
+| 145 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'Cooking staff': khong xuat hien trong mo ta chinh thuc | 5.946 | 1,93 % | `handoff for PHASE 2` |
+| 146 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'Cleaning staff': khong xuat hien trong mo ta chinh thuc | 4.653 | 1,51 % | `handoff for PHASE 2` |
+| 147 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'Private service staff': khong xuat hien trong mo ta chinh thuc | 2.652 | 0,86 % | `handoff for PHASE 2` |
+| 148 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'Low-skill Laborers': khong xuat hien trong mo ta chinh thuc | 2.093 | 0,68 % | `handoff for PHASE 2` |
+| 149 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'Waiters/barmen staff': khong xuat hien trong mo ta chinh thuc | 1.348 | 0,44 % | `handoff for PHASE 2` |
+| 150 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'Secretaries': khong xuat hien trong mo ta chinh thuc | 1.305 | 0,42 % | `handoff for PHASE 2` |
+| 151 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'Realty agents': khong xuat hien trong mo ta chinh thuc | 751 | 0,24 % | `handoff for PHASE 2` |
+| 152 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'HR staff': khong xuat hien trong mo ta chinh thuc | 563 | 0,18 % | `handoff for PHASE 2` |
+| 153 | G4 candidate anomaly - hang muc lech voi mo ta | `OCCUPATION_TYPE` | hang muc 'IT staff': khong xuat hien trong mo ta chinh thuc | 526 | 0,17 % | `handoff for PHASE 2` |
+| 154 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Business Entity Type 3': khong xuat hien trong mo ta chinh thuc | 67.992 | 22,11 % | `handoff for PHASE 2` |
+| 155 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'XNA': khop token can quet; khong xuat hien trong mo ta chinh thuc | 55.374 | 18,01 % | `handoff for PHASE 2` |
+| 156 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Self-employed': khong xuat hien trong mo ta chinh thuc | 38.412 | 12,49 % | `handoff for PHASE 2` |
+| 157 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Other': khop token can quet; khong xuat hien trong mo ta chinh thuc | 16.683 | 5,43 % | `handoff for PHASE 2` |
+| 158 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Medicine': khong xuat hien trong mo ta chinh thuc | 11.193 | 3,64 % | `handoff for PHASE 2` |
+| 159 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Business Entity Type 2': khong xuat hien trong mo ta chinh thuc | 10.553 | 3,43 % | `handoff for PHASE 2` |
+| 160 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Government': khong xuat hien trong mo ta chinh thuc | 10.404 | 3,38 % | `handoff for PHASE 2` |
+| 161 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'School': khong xuat hien trong mo ta chinh thuc | 8.893 | 2,89 % | `handoff for PHASE 2` |
+| 162 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Trade: type 7': khong xuat hien trong mo ta chinh thuc | 7.831 | 2,55 % | `handoff for PHASE 2` |
+| 163 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Kindergarten': khong xuat hien trong mo ta chinh thuc | 6.880 | 2,24 % | `handoff for PHASE 2` |
+| 164 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Construction': khong xuat hien trong mo ta chinh thuc | 6.721 | 2,19 % | `handoff for PHASE 2` |
+| 165 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Business Entity Type 1': khong xuat hien trong mo ta chinh thuc | 5.984 | 1,95 % | `handoff for PHASE 2` |
+| 166 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Transport: type 4': khong xuat hien trong mo ta chinh thuc | 5.398 | 1,76 % | `handoff for PHASE 2` |
+| 167 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Trade: type 3': khong xuat hien trong mo ta chinh thuc | 3.492 | 1,14 % | `handoff for PHASE 2` |
+| 168 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Industry: type 9': khong xuat hien trong mo ta chinh thuc | 3.368 | 1,10 % | `handoff for PHASE 2` |
+| 169 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Industry: type 3': khong xuat hien trong mo ta chinh thuc | 3.278 | 1,07 % | `handoff for PHASE 2` |
+| 170 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Security': khong xuat hien trong mo ta chinh thuc | 3.247 | 1,06 % | `handoff for PHASE 2` |
+| 171 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Housing': khong xuat hien trong mo ta chinh thuc | 2.958 | 0,96 % | `handoff for PHASE 2` |
+| 172 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Industry: type 11': khong xuat hien trong mo ta chinh thuc | 2.704 | 0,88 % | `handoff for PHASE 2` |
+| 173 | G4 candidate anomaly - hang muc lech voi mo ta | `ORGANIZATION_TYPE` | hang muc 'Military': khong xuat hien trong mo ta chinh thuc | 2.634 | 0,86 % | `handoff for PHASE 2` |
+| 174 | G4 candidate anomaly - hang muc lech voi mo ta | `WALLSMATERIAL_MODE` | hang muc 'Panel': khong xuat hien trong mo ta chinh thuc | 66.040 | 21,48 % | `handoff for PHASE 2` |
+| 175 | G4 candidate anomaly - hang muc lech voi mo ta | `WALLSMATERIAL_MODE` | hang muc 'Stone, brick': khong xuat hien trong mo ta chinh thuc | 64.815 | 21,08 % | `handoff for PHASE 2` |
+| 176 | G4 candidate anomaly - hang muc lech voi mo ta | `WALLSMATERIAL_MODE` | hang muc 'Block': khong xuat hien trong mo ta chinh thuc | 9.253 | 3,01 % | `handoff for PHASE 2` |
+| 177 | G4 candidate anomaly - hang muc lech voi mo ta | `WALLSMATERIAL_MODE` | hang muc 'Wooden': khong xuat hien trong mo ta chinh thuc | 5.362 | 1,74 % | `handoff for PHASE 2` |
+| 178 | G4 candidate anomaly - hang muc lech voi mo ta | `WALLSMATERIAL_MODE` | hang muc 'Mixed': khong xuat hien trong mo ta chinh thuc | 2.296 | 0,75 % | `handoff for PHASE 2` |
+| 179 | G4 candidate anomaly - hang muc lech voi mo ta | `WALLSMATERIAL_MODE` | hang muc 'Monolithic': khong xuat hien trong mo ta chinh thuc | 1.779 | 0,58 % | `handoff for PHASE 2` |
+| 180 | G4 candidate anomaly - hang muc lech voi mo ta | `WALLSMATERIAL_MODE` | hang muc 'Others': khong xuat hien trong mo ta chinh thuc | 1.625 | 0,53 % | `handoff for PHASE 2` |
+| 181 | G4 candidate anomaly - hang muc lech voi mo ta | `WEEKDAY_APPR_PROCESS_START` | hang muc 'TUESDAY': khong xuat hien trong mo ta chinh thuc | 53.901 | 17,53 % | `handoff for PHASE 2` |
+| 182 | G4 candidate anomaly - hang muc lech voi mo ta | `WEEKDAY_APPR_PROCESS_START` | hang muc 'WEDNESDAY': khong xuat hien trong mo ta chinh thuc | 51.934 | 16,89 % | `handoff for PHASE 2` |
+| 183 | G4 candidate anomaly - hang muc lech voi mo ta | `WEEKDAY_APPR_PROCESS_START` | hang muc 'MONDAY': khong xuat hien trong mo ta chinh thuc | 50.714 | 16,49 % | `handoff for PHASE 2` |
+| 184 | G4 candidate anomaly - hang muc lech voi mo ta | `WEEKDAY_APPR_PROCESS_START` | hang muc 'THURSDAY': khong xuat hien trong mo ta chinh thuc | 50.591 | 16,45 % | `handoff for PHASE 2` |
+| 185 | G4 candidate anomaly - hang muc lech voi mo ta | `WEEKDAY_APPR_PROCESS_START` | hang muc 'FRIDAY': khong xuat hien trong mo ta chinh thuc | 50.338 | 16,37 % | `handoff for PHASE 2` |
+| 186 | G4 candidate anomaly - hang muc lech voi mo ta | `WEEKDAY_APPR_PROCESS_START` | hang muc 'SATURDAY': khong xuat hien trong mo ta chinh thuc | 33.852 | 11,01 % | `handoff for PHASE 2` |
+| 187 | G4 candidate anomaly - hang muc lech voi mo ta | `WEEKDAY_APPR_PROCESS_START` | hang muc 'SUNDAY': khong xuat hien trong mo ta chinh thuc | 16.181 | 5,26 % | `handoff for PHASE 2` |
 
 **G4 — khả năng dương tính giả.** Nhánh *"hạng mục không xuất hiện trong mô tả chính thức"*
 sinh ra nhiều finding, vì mô tả chính thức của Home Credit thường nêu ý nghĩa cột mà **không**
@@ -725,7 +731,7 @@ Chỉ quan sát. Không khuyến nghị xử lý.
 2. **67** trong 122 cột có `NaN`. Cột cao nhất là `COMMONAREA_AVG` với 69,87 %.
 3. **16** nhóm cột có cùng đúng một số bản ghi missing — dấu hiệu chúng vắng mặt cùng nhau. Cơ chế chưa được xác định và không được suy đoán ở đây.
 4. Khóa `SK_ID_CURR`: **duy nhất**, 307.511 giá trị phân biệt trên 307.511 dòng.
-5. Anomaly inventory ghi nhận **188 mục**, tất cả ở trạng thái quan sát hoặc ứng viên, đều đã có đích bàn giao.
+5. Anomaly inventory ghi nhận **187 mục**, tất cả ở trạng thái quan sát hoặc ứng viên, đều đã có đích bàn giao.
 
 ## Bàn giao
 
