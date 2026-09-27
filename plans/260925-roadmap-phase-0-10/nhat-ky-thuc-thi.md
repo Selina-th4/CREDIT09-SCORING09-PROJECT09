@@ -156,6 +156,42 @@ PHASE 1 dùng **nguyên tiêu chí hoàn thành trong `plan.md`**, không thêm 
 > *"mỗi bảng có báo cáo nêu rõ khóa, hạt dữ liệu, số dòng, missing, và ý nghĩa nghiệp vụ của các
 > cột quan trọng. Bảng độ phủ là đầu vào bắt buộc cho PHASE 2."*
 
+### Trạng thái thực thi PHASE 1
+
+| STEP | Tên | Trạng thái | Output |
+|---|---|---|---|
+| 1.0 | Config Governance Hardening | Xong | `tests/test_config.py` |
+| **1.1** | **Data Dictionary** | **COMPLETE** | `docs/tu-dien-du-lieu.md` |
+| 1.2–1.8 | — | Chưa bắt đầu | — |
+
+### STEP 1.1 — COMPLETE
+
+**Output:** `docs/tu-dien-du-lieu.md`
+
+Số liệu dưới đây được tính trực tiếp từ nguồn, không hard-code:
+
+| Mục | Kết quả |
+|---|---|
+| Bản ghi mô tả | **219** |
+| Quy tắc chuẩn hoá tên | **2** quy tắc, **6** bản ghi bị ảnh hưởng |
+| Cột ma | **1** — `NFLAG_MICRO_CASH` trong `previous_application.csv` |
+| Từ điển → schema thô | **218/219** khớp |
+| Schema thô → từ điển | **218/218** có mô tả |
+| Toàn vẹn dữ liệu thô | **8/8** SHA-256 khớp, trước và sau |
+| Test suite | **11 passed** |
+
+**Phát hiện U+0085.** Ba bản ghi mô tả chứa ký tự điều khiển U+0085 (NEL), sinh ra từ byte `0x85`
+trong file nguồn khi giải mã bằng `latin-1` đã khai báo. U+0085 là ký tự xuống dòng Unicode nên
+làm vỡ bảng Markdown. Bộ sinh chuẩn hoá nó thành dấu cách **chỉ ở tầng hiển thị**; mục 8.1 của từ
+điển giữ cả biểu diễn nguồn lẫn biểu diễn hiển thị. **File thô không thay đổi, khai báo mã hoá
+không thay đổi.** Phân loại: `[QUAN SÁT]` · `RESOLVED IN RENDERING PIPELINE`.
+
+**Ranh giới.** Không EDA, không feature engineering, không làm sạch, không tạo dữ liệu đã xử lý,
+không tách Holdout, không huấn luyện. `data/interim`, `data/processed`, `artifacts`, `notebooks`
+đều rỗng. Không có công việc nào của STEP 1.2 trở đi.
+
+**Chưa commit tại thời điểm lập báo cáo này.**
+
 ### STEP 1.0 — trạng thái hiện tại
 
 | Mục | Giá trị |

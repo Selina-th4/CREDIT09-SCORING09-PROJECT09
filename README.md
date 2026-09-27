@@ -25,7 +25,8 @@ Luồng: 7 bảng nguồn → feature table cấp khách hàng → mô hình + h
 | 0.6 | Nhật ký quyết định — 48 quyết định của Owner | Xong |
 | 0.7 | Đồng bộ cấu hình với quyết định đã chốt | Xong |
 | 0.8 | Pre-Phase-1 Readiness Audit | Xong |
-| 1.0 | Config Governance Hardening | Đang thực hiện |
+| 1.0 | Config Governance Hardening | Xong |
+| 1.1 | Data Dictionary | Xong |
 
 Chi tiết trạng thái từng STEP và execution breakdown của PHASE 1:
 [plans/260925-roadmap-phase-0-10/nhat-ky-thuc-thi.md](plans/260925-roadmap-phase-0-10/nhat-ky-thuc-thi.md)
@@ -37,6 +38,7 @@ Chi tiết trạng thái từng STEP và execution breakdown của PHASE 1:
 | [docs/00-pham-vi-du-an.md](docs/00-pham-vi-du-an.md) | **Phạm vi dự án** — bài toán, dữ liệu, mô hình, đánh giá, ranh giới, danh sách chưa chốt |
 | [plans/260925-roadmap-phase-0-10/plan.md](plans/260925-roadmap-phase-0-10/plan.md) | **Lộ trình 12 PHASE** — mục tiêu và tiêu chí hoàn thành từng phase |
 | [plans/260925-roadmap-phase-0-10/nhat-ky-thuc-thi.md](plans/260925-roadmap-phase-0-10/nhat-ky-thuc-thi.md) | **Nhật ký thực thi** — trạng thái từng STEP và execution breakdown PHASE 1 |
+| [docs/tu-dien-du-lieu.md](docs/tu-dien-du-lieu.md) | **Từ điển dữ liệu** — 219 mô tả cột chính thức, độ phủ, điểm lệch |
 
 ## Lộ trình
 
