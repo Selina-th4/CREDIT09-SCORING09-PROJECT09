@@ -166,7 +166,8 @@ PHASE 1 dùng **nguyên tiêu chí hoàn thành trong `plan.md`**, không thêm 
 | **1.2** | **EDA `application_train`** | **COMPLETE** | `docs/01-khao-sat-application-train.md` · [`hop-dong-thuc-thi-step-1-2.md`](hop-dong-thuc-thi-step-1-2.md) |
 | **1.3** | **EDA `bureau` + `bureau_balance`** | **COMPLETE / CLOSED** — commit `0cb5627` | `docs/02-khao-sat-bureau.md` · [`phu-luc-step-1-3-bureau.md`](phu-luc-step-1-3-bureau.md) · [`ke-hoach-thuc-thi-step-1-3.md`](ke-hoach-thuc-thi-step-1-3.md) |
 | **1.4** | **EDA `previous_application` + `installments_payments`** | **COMPLETE / CLOSED** — commit `18e5436` | `docs/03-khao-sat-previous.md` · [`phu-luc-step-1-4-previous.md`](phu-luc-step-1-4-previous.md) · [`ke-hoach-thuc-thi-step-1-4.md`](ke-hoach-thuc-thi-step-1-4.md) |
-| 1.5–1.8 | — | Chưa bắt đầu | — |
+| **1.5** | **EDA `POS_CASH_balance` + `credit_card_balance`** | **COMPLETE / CLOSED** — commit `e851ba7` | `docs/04-khao-sat-pos-card.md` · [`phu-luc-step-1-5-pos-card.md`](phu-luc-step-1-5-pos-card.md) · [`ke-hoach-thuc-thi-step-1-5.md`](ke-hoach-thuc-thi-step-1-5.md) |
+| 1.6–1.8 | — | Chưa bắt đầu | — |
 
 ### STEP 1.1 — COMPLETE
 
@@ -300,6 +301,56 @@ Thứ hai, **bất biến `K8b ≤ K8a` của STEP 1.3 không áp dụng cho STE
 feature engineering, không tạo dữ liệu đã xử lý, không tách Holdout, không huấn luyện, không kết
 luận rò rỉ, không định nghĩa ngữ nghĩa thời gian, không tính hiệu giữa hai cột tiền hay hai cột
 `DAYS_*`. `data/raw` không thay đổi.
+
+### STEP 1.5 — COMPLETE / CLOSED
+
+**Checkpoint commit:** `e851ba788fd179338ec236e77c1d4e86311caedb`
+
+**Hợp đồng thực thi:** [`hop-dong-chung-step-1-3-1-5.md`](hop-dong-chung-step-1-3-1-5.md) ·
+[`phu-luc-step-1-5-pos-card.md`](phu-luc-step-1-5-pos-card.md).
+**Kế hoạch thực thi:** [`ke-hoach-thuc-thi-step-1-5.md`](ke-hoach-thuc-thi-step-1-5.md).
+
+**Output:** `docs/04-khao-sat-pos-card.md` · `docs/evidence/04-khao-sat-pos-card/` (evidence và 13
+figure) · `scripts/khao_sat_pos_card.py` — cùng phụ lục và kế hoạch, 18 file trong một commit.
+
+**Kiểm chứng.**
+
+| Mục | Kết quả |
+|---|---|
+| Gate kiểm định | **66/66 lần chạy PASS** — 62 gate được định nghĩa, bốn gate `L3.1`–`L3.4` chạy một lần cho mỗi bảng |
+| Test suite | **11 passed** |
+| Determinism | **15/15 sản phẩm giống từng byte** qua 3 lần build, `PYTHONHASHSEED` `0 → 1 → 0` |
+| Toàn vẹn dữ liệu thô | **8/8** SHA-256, trước và sau mỗi lần chạy |
+| `NGAY_LAP` | `2026-09-28` — hằng số tường minh, không đọc đồng hồ |
+| Figure | đúng **13**, danh sách cố định Owner duyệt; không có figure 14 |
+| Post-cook audit | PASS — gồm kiểm đột biến ba checker và quét dead-gate |
+| Push | **chưa push** |
+
+**Bốn đặc thù của STEP 1.5, ghi để không bị hiểu nhầm về sau.**
+
+Thứ nhất, **`(SK_ID_PREV, MONTHS_BALANCE)` là khóa duy nhất quan sát được ở cả hai bảng**, trong khi
+khóa khai báo `(SK_ID_CURR, SK_ID_PREV)` **không** duy nhất ở bảng nào. Tài liệu phân biệt ba khái
+niệm khóa và **không** gọi khóa quan sát được là *natural key* hay *business key*.
+
+Thứ hai, **1 dòng không phải 1 customer-month.** Đo được: 14,086 % cặp (khách, tháng) ở POS và
+0,185 % ở CARD có nhiều hơn một `SK_ID_PREV`.
+
+Thứ ba, **join registry rỗng** — STEP 1.5 không cần một phép nối pandas nào. K8a và K8b là membership
+check; K9a và K9b là phép kiểm trên `Index`. Registry rỗng là kết quả hợp lệ, không phải thiếu sót.
+
+Thứ tư, **bất biến `K8b ≤ K8a` của STEP 1.3 không áp dụng.** Đo được `K8a = 94,1248 %` và
+`K8b = 28,2608 %` — hai bảng độc lập, mỗi con số chỉ bị chặn trên bởi mẫu số 307.511.
+
+**Ranh giới.** Không làm sạch, không impute, không encode ngoài chính sách `category` đã chốt, không
+feature engineering, không tạo dữ liệu đã xử lý, không tách Holdout, không huấn luyện, không kết luận
+rò rỉ, không định nghĩa ngữ nghĩa thời gian, không gộp hai bảng, không tính `MAX(SK_DPD)` lên hạt cao
+hơn, không đặt ngưỡng quá hạn, không thay `NaN` bằng `0`, không biến đổi giá trị âm. `data/raw` không
+thay đổi.
+
+**Giữ `[CHƯA XÁC ĐỊNH]` — sáu mục bàn giao.** Ngữ nghĩa `NaN` · ngữ nghĩa giá trị âm ở cột tiền
+`credit_card_balance` · ngữ nghĩa mode bằng 0 ở các cột G1 sàng lọc · ngữ nghĩa thời gian của
+`MONTHS_BALANCE` (**STEP 1.6**) · nguyên nhân các chuỗi tháng có lỗ hổng · nguyên nhân mức chồng lấn
+`SK_ID_PREV` giữa hai bảng.
 
 ### STEP 1.0 — trạng thái hiện tại
 

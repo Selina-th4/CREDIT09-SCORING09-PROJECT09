@@ -30,6 +30,7 @@ Luồng: 7 bảng nguồn → feature table cấp khách hàng → mô hình + h
 | 1.2 | EDA `application_train` | Xong |
 | 1.3 | EDA `bureau` + `bureau_balance` | Xong |
 | 1.4 | EDA `previous_application` + `installments_payments` | Xong |
+| 1.5 | EDA `POS_CASH_balance` + `credit_card_balance` | Xong |
 
 Chi tiết trạng thái từng STEP và execution breakdown của PHASE 1:
 [plans/260925-roadmap-phase-0-10/nhat-ky-thuc-thi.md](plans/260925-roadmap-phase-0-10/nhat-ky-thuc-thi.md)
@@ -45,6 +46,7 @@ Chi tiết trạng thái từng STEP và execution breakdown của PHASE 1:
 | [docs/01-khao-sat-application-train.md](docs/01-khao-sat-application-train.md) | **Khảo sát `application_train`** — schema, biến mục tiêu, missingness, phân phối, anomaly inventory, liên hệ mô tả với biến mục tiêu |
 | [docs/02-khao-sat-bureau.md](docs/02-khao-sat-bureau.md) | **Khảo sát `bureau` + `bureau_balance`** — ENTITY và PANEL THÁNG, schema, missingness, phân phối, anomaly inventory, quan hệ khóa và độ phủ |
 | [docs/03-khao-sat-previous.md](docs/03-khao-sat-previous.md) | **Khảo sát `previous_application` + `installments_payments`** — ENTITY và EVENT, schema, missingness, phân phối, anomaly inventory, quan hệ khóa và độ phủ |
+| [docs/04-khao-sat-pos-card.md](docs/04-khao-sat-pos-card.md) | **Khảo sát `POS_CASH_balance` + `credit_card_balance`** — hai bảng cùng kiểu hạt PANEL THÁNG, schema, missingness, phân phối, anomaly inventory, quan hệ khóa và độ phủ |
 
 ## Lộ trình
 
