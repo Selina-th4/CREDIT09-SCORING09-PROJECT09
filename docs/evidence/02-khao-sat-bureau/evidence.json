@@ -1,0 +1,2038 @@
+{
+  "K": {
+    "K1_hat": {
+      "bureau": {
+        "hat_dong": "1 dong = 1 khoan vay o to chuc tin dung khac",
+        "hat_khoa_khai_bao": [
+          "SK_ID_BUREAU"
+        ]
+      },
+      "bureau_balance": {
+        "hat_dong": "1 dong = 1 thang cua 1 khoan vay",
+        "hat_khoa_khai_bao": [
+          "SK_ID_BUREAU",
+          "MONTHS_BALANCE"
+        ]
+      }
+    },
+    "K2_khoa_nan": {
+      "bureau.SK_ID_BUREAU": 0,
+      "bureau.SK_ID_CURR": 0,
+      "bureau_balance.MONTHS_BALANCE": 0,
+      "bureau_balance.SK_ID_BUREAU": 0
+    },
+    "K3_cardinality": {
+      "bureau.SK_ID_BUREAU_phan_biet": 1716428,
+      "bureau.SK_ID_CURR_phan_biet": 305811,
+      "bureau_balance.SK_ID_BUREAU_phan_biet": 817395
+    },
+    "K5a_thang_moi_khoan_vay": {
+      "count": 817395,
+      "max": 97,
+      "mean": 33.39869341016277,
+      "median": 26.0,
+      "min": 1,
+      "phan_vi": {
+        "1": 2.0,
+        "25": 13.0,
+        "5": 4.0,
+        "50": 26.0,
+        "75": 48.0,
+        "95": 90.0,
+        "99": 97.0
+      },
+      "tong": 27299925
+    },
+    "K5b_khoan_vay_moi_khach": {
+      "count": 305811,
+      "max": 116,
+      "mean": 5.612708502964249,
+      "median": 4.0,
+      "min": 1,
+      "phan_vi": {
+        "1": 1.0,
+        "25": 2.0,
+        "5": 1.0,
+        "50": 4.0,
+        "75": 8.0,
+        "95": 14.0,
+        "99": 21.0
+      },
+      "tong": 1716428
+    },
+    "K6a_mo_coi_bureau_balance_khong_co_o_bureau": 43041,
+    "K6b_mo_coi_bureau_khong_co_o_application_train": 42320,
+    "K7a_bureau_khong_co_thang_nao": 942074,
+    "K8_do_phu": {
+      "K8a_truc_tiep_bureau": 305811,
+      "K8a_ty_le": 0.994471742474253,
+      "K8b_gian_tiep_bureau_balance_qua_bureau": 134542,
+      "K8b_ty_le": 0.4375193082523877,
+      "bat_bien_K8b_nho_hon_bang_K8a": true,
+      "mau_so_application_train": 307511
+    },
+    "K9_chong_lan_khoa": "KHONG AP DUNG cho STEP 1.3. Hai bang o hai tang khac nhau va chi chia se mot khoa duy nhat SK_ID_BUREAU; quan he do da duoc do day du o K6a va K7a. Cau hoi chong lan giua hai bang cung kieu hat chi co y nghia o STEP 1.5.",
+    "join_registry": [
+      {
+        "cot_mang_qua": [
+          "SK_ID_BUREAU",
+          "SK_ID_CURR"
+        ],
+        "expected_cardinality": "N:1 chang mot, N:1 chang hai",
+        "join_key": "SK_ID_BUREAU -> bureau -> SK_ID_CURR (hai chang)",
+        "output_purpose": "dem so SK_ID_CURR phan biet duoc phu",
+        "purpose": "coverage",
+        "source_grain": "PANEL THANG - bureau_balance",
+        "target_grain": "KHACH HANG - application_train",
+        "ten": "K8b"
+      },
+      {
+        "cot_mang_qua": [
+          "SK_ID_BUREAU"
+        ],
+        "expected_cardinality": "N:1",
+        "join_key": "SK_ID_BUREAU",
+        "output_purpose": "kiem toan ven - dem mo coi va cha khong con",
+        "purpose": "key_relationship",
+        "source_grain": "PANEL THANG - bureau_balance",
+        "target_grain": "ENTITY - bureau",
+        "ten": "K6a / K7a"
+      },
+      {
+        "cot_mang_qua": [
+          "SK_ID_CURR"
+        ],
+        "expected_cardinality": "N:1",
+        "join_key": "SK_ID_CURR",
+        "output_purpose": "kiem toan ven - dem mo coi",
+        "purpose": "key_relationship",
+        "source_grain": "ENTITY - bureau",
+        "target_grain": "KHACH HANG - application_train",
+        "ten": "K6b"
+      }
+    ]
+  },
+  "ast": {
+    "ghi_chu": "LUOI AN TOAN. Danh sach nay phai duoc tham dinh bang sau chieu: grain, join registry, intent, purpose, output_purpose, column provenance. Ban than mot loi goi .sum()/.mean()/.agg()/.groupby() KHONG phai vi pham.",
+    "goi_doc_may_hoac_thu_muc": [],
+    "loi_goi_groupby": [
+      "dong 115: .groupby('SK_ID_BUREAU')",
+      "dong 117: .groupby('SK_ID_CURR')"
+    ],
+    "loi_goi_merge_join": [
+      "dong 333: .join(",
+      "dong 422: .join(",
+      "dong 425: .join(",
+      "dong 461: .join(",
+      "dong 532: .join(",
+      "dong 540: .join(",
+      "dong 631: .join(",
+      "dong 642: .join(",
+      "dong 682: .join(",
+      "dong 769: .join(",
+      "dong 793: .join(",
+      "dong 888: .join("
+    ],
+    "module_cam_da_import": [],
+    "module_chung": {
+      "ghi_chu": "LUOI AN TOAN. Danh sach nay phai duoc tham dinh bang sau chieu: grain, join registry, intent, purpose, output_purpose, column provenance. Ban than mot loi goi .sum()/.mean()/.agg()/.groupby() KHONG phai vi pham.",
+      "goi_doc_may_hoac_thu_muc": [],
+      "loi_goi_groupby": [],
+      "loi_goi_merge_join": [
+        "dong 113: .join(",
+        "dong 332: .join(",
+        "dong 382: .join("
+      ],
+      "module_cam_da_import": []
+    }
+  },
+  "bang": {
+    "bureau": {
+      "A": {
+        "co_nan": {
+          "AMT_ANNUITY": true,
+          "AMT_CREDIT_MAX_OVERDUE": true,
+          "AMT_CREDIT_SUM": true,
+          "AMT_CREDIT_SUM_DEBT": true,
+          "AMT_CREDIT_SUM_LIMIT": true,
+          "AMT_CREDIT_SUM_OVERDUE": false,
+          "CNT_CREDIT_PROLONG": false,
+          "CREDIT_ACTIVE": false,
+          "CREDIT_CURRENCY": false,
+          "CREDIT_DAY_OVERDUE": false,
+          "CREDIT_TYPE": false,
+          "DAYS_CREDIT": false,
+          "DAYS_CREDIT_ENDDATE": true,
+          "DAYS_CREDIT_UPDATE": false,
+          "DAYS_ENDDATE_FACT": true,
+          "SK_ID_BUREAU": false,
+          "SK_ID_CURR": false
+        },
+        "cot_theo_thu_tu": [
+          "SK_ID_CURR",
+          "SK_ID_BUREAU",
+          "CREDIT_ACTIVE",
+          "CREDIT_CURRENCY",
+          "DAYS_CREDIT",
+          "CREDIT_DAY_OVERDUE",
+          "DAYS_CREDIT_ENDDATE",
+          "DAYS_ENDDATE_FACT",
+          "AMT_CREDIT_MAX_OVERDUE",
+          "CNT_CREDIT_PROLONG",
+          "AMT_CREDIT_SUM",
+          "AMT_CREDIT_SUM_DEBT",
+          "AMT_CREDIT_SUM_LIMIT",
+          "AMT_CREDIT_SUM_OVERDUE",
+          "CREDIT_TYPE",
+          "DAYS_CREDIT_UPDATE",
+          "AMT_ANNUITY"
+        ],
+        "dem_theo_dtype": {
+          "float64": 8,
+          "int32": 4,
+          "int64": 2,
+          "object": 3
+        },
+        "dtype": {
+          "AMT_ANNUITY": "float64",
+          "AMT_CREDIT_MAX_OVERDUE": "float64",
+          "AMT_CREDIT_SUM": "float64",
+          "AMT_CREDIT_SUM_DEBT": "float64",
+          "AMT_CREDIT_SUM_LIMIT": "float64",
+          "AMT_CREDIT_SUM_OVERDUE": "float64",
+          "CNT_CREDIT_PROLONG": "int64",
+          "CREDIT_ACTIVE": "object",
+          "CREDIT_CURRENCY": "object",
+          "CREDIT_DAY_OVERDUE": "int32",
+          "CREDIT_TYPE": "object",
+          "DAYS_CREDIT": "int32",
+          "DAYS_CREDIT_ENDDATE": "float64",
+          "DAYS_CREDIT_UPDATE": "int64",
+          "DAYS_ENDDATE_FACT": "float64",
+          "SK_ID_BUREAU": "int32",
+          "SK_ID_CURR": "int32"
+        },
+        "nunique_bo_nan": {
+          "AMT_ANNUITY": 40321,
+          "AMT_CREDIT_MAX_OVERDUE": 68251,
+          "AMT_CREDIT_SUM": 236708,
+          "AMT_CREDIT_SUM_DEBT": 226537,
+          "AMT_CREDIT_SUM_LIMIT": 51726,
+          "AMT_CREDIT_SUM_OVERDUE": 1616,
+          "CNT_CREDIT_PROLONG": 10,
+          "CREDIT_ACTIVE": 4,
+          "CREDIT_CURRENCY": 4,
+          "CREDIT_DAY_OVERDUE": 942,
+          "CREDIT_TYPE": 15,
+          "DAYS_CREDIT": 2923,
+          "DAYS_CREDIT_ENDDATE": 14096,
+          "DAYS_CREDIT_UPDATE": 2982,
+          "DAYS_ENDDATE_FACT": 2917,
+          "SK_ID_BUREAU": 1716428,
+          "SK_ID_CURR": 305811
+        },
+        "so_cot": 17,
+        "so_dong": 1716428
+      },
+      "C": {
+        "nhom_cot_cung_so_missing": {},
+        "phan_bo_so_cot_missing_moi_dong": {
+          "0": 39666,
+          "1": 428046,
+          "2": 522607,
+          "3": 502067,
+          "4": 169634,
+          "5": 44498,
+          "6": 9910
+        },
+        "so_cot_khong_missing": 10,
+        "so_dong_khong_missing_cot_nao": 39666,
+        "so_missing": {
+          "AMT_ANNUITY": 1226791,
+          "AMT_CREDIT_MAX_OVERDUE": 1124488,
+          "AMT_CREDIT_SUM": 13,
+          "AMT_CREDIT_SUM_DEBT": 257669,
+          "AMT_CREDIT_SUM_LIMIT": 591780,
+          "AMT_CREDIT_SUM_OVERDUE": 0,
+          "CNT_CREDIT_PROLONG": 0,
+          "CREDIT_ACTIVE": 0,
+          "CREDIT_CURRENCY": 0,
+          "CREDIT_DAY_OVERDUE": 0,
+          "CREDIT_TYPE": 0,
+          "DAYS_CREDIT": 0,
+          "DAYS_CREDIT_ENDDATE": 105553,
+          "DAYS_CREDIT_UPDATE": 0,
+          "DAYS_ENDDATE_FACT": 633653,
+          "SK_ID_BUREAU": 0,
+          "SK_ID_CURR": 0
+        },
+        "tong_kiem_tra": {
+          "AMT_ANNUITY": 1716428,
+          "AMT_CREDIT_MAX_OVERDUE": 1716428,
+          "AMT_CREDIT_SUM": 1716428,
+          "AMT_CREDIT_SUM_DEBT": 1716428,
+          "AMT_CREDIT_SUM_LIMIT": 1716428,
+          "AMT_CREDIT_SUM_OVERDUE": 1716428,
+          "CNT_CREDIT_PROLONG": 1716428,
+          "CREDIT_ACTIVE": 1716428,
+          "CREDIT_CURRENCY": 1716428,
+          "CREDIT_DAY_OVERDUE": 1716428,
+          "CREDIT_TYPE": 1716428,
+          "DAYS_CREDIT": 1716428,
+          "DAYS_CREDIT_ENDDATE": 1716428,
+          "DAYS_CREDIT_UPDATE": 1716428,
+          "DAYS_ENDDATE_FACT": 1716428,
+          "SK_ID_BUREAU": 1716428,
+          "SK_ID_CURR": 1716428
+        },
+        "ty_le_missing": {
+          "AMT_ANNUITY": 0.714734902949614,
+          "AMT_CREDIT_MAX_OVERDUE": 0.6551326359159837,
+          "AMT_CREDIT_SUM": 7.573868522303295e-06,
+          "AMT_CREDIT_SUM_DEBT": 0.15011931755948982,
+          "AMT_CREDIT_SUM_LIMIT": 0.3447741472406649,
+          "AMT_CREDIT_SUM_OVERDUE": 0.0,
+          "CNT_CREDIT_PROLONG": 0.0,
+          "CREDIT_ACTIVE": 0.0,
+          "CREDIT_CURRENCY": 0.0,
+          "CREDIT_DAY_OVERDUE": 0.0,
+          "CREDIT_TYPE": 0.0,
+          "DAYS_CREDIT": 0.0,
+          "DAYS_CREDIT_ENDDATE": 0.06149573416420613,
+          "DAYS_CREDIT_UPDATE": 0.0,
+          "DAYS_ENDDATE_FACT": 0.36916957775100384,
+          "SK_ID_BUREAU": 0.0,
+          "SK_ID_CURR": 0.0
+        },
+        "xep_hang_giam_dan": [
+          "AMT_ANNUITY",
+          "AMT_CREDIT_MAX_OVERDUE",
+          "DAYS_ENDDATE_FACT",
+          "AMT_CREDIT_SUM_LIMIT",
+          "AMT_CREDIT_SUM_DEBT",
+          "DAYS_CREDIT_ENDDATE",
+          "AMT_CREDIT_SUM",
+          "AMT_CREDIT_SUM_OVERDUE",
+          "CNT_CREDIT_PROLONG",
+          "CREDIT_ACTIVE",
+          "CREDIT_CURRENCY",
+          "CREDIT_DAY_OVERDUE",
+          "CREDIT_TYPE",
+          "DAYS_CREDIT",
+          "DAYS_CREDIT_UPDATE",
+          "SK_ID_BUREAU",
+          "SK_ID_CURR"
+        ]
+      },
+      "D": {
+        "AMT_ANNUITY": {
+          "count": 489637,
+          "k_lon_nhat": [
+            56844981.0,
+            57476227.5,
+            59586682.5,
+            90632371.5,
+            118453423.5
+          ],
+          "k_nho_nhat": [
+            0.0,
+            0.045,
+            0.315,
+            0.45,
+            1.395
+          ],
+          "max": 118453423.5,
+          "mean": 15712.757700077813,
+          "median": 0.0,
+          "min": 0.0,
+          "mode": 0.0,
+          "mode_tan_so": 256915,
+          "mode_ty_le": 0.5247050365883297,
+          "phan_vi": {
+            "1": 0.0,
+            "25": 0.0,
+            "5": 0.0,
+            "50": 0.0,
+            "75": 13500.0,
+            "95": 46571.39999999979,
+            "99": 118451.88000000006
+          },
+          "skewness": 212.5431248409275,
+          "so_am": 0,
+          "so_bang_0": 256915,
+          "std_ddof1": 325826.9490533557,
+          "ty_le_am": 0.0,
+          "ty_le_bang_0": 0.5247050365883297
+        },
+        "AMT_CREDIT_MAX_OVERDUE": {
+          "count": 591940,
+          "k_lon_nhat": [
+            13975258.5,
+            14111390.7,
+            16950010.5,
+            94812246.0,
+            115987185.0
+          ],
+          "k_nho_nhat": [
+            0.0,
+            0.045,
+            0.09,
+            0.135,
+            0.18
+          ],
+          "max": 115987185.0,
+          "mean": 3825.417661273101,
+          "median": 0.0,
+          "min": 0.0,
+          "mode": 0.0,
+          "mode_tan_so": 470650,
+          "mode_ty_le": 0.7950974760955503,
+          "phan_vi": {
+            "1": 0.0,
+            "25": 0.0,
+            "5": 0.0,
+            "50": 0.0,
+            "75": 0.0,
+            "95": 14220.452249999998,
+            "99": 41988.745349999976
+          },
+          "skewness": 470.91381947874606,
+          "so_am": 0,
+          "so_bang_0": 470650,
+          "std_ddof1": 206031.6062069125,
+          "ty_le_am": 0.0,
+          "ty_le_bang_0": 0.7950974760955503
+        },
+        "AMT_CREDIT_SUM": {
+          "count": 1716415,
+          "k_lon_nhat": [
+            146958507.0,
+            164032200.0,
+            170100000.0,
+            396000000.0,
+            585000000.0
+          ],
+          "k_nho_nhat": [
+            0.0,
+            0.45,
+            2.565,
+            4.5,
+            9.0
+          ],
+          "max": 585000000.0,
+          "mean": 354994.59191767266,
+          "median": 125518.5,
+          "min": 0.0,
+          "mode": 0.0,
+          "mode_tan_so": 66582,
+          "mode_ty_le": 0.03879131795049565,
+          "phan_vi": {
+            "1": 0.0,
+            "25": 51300.0,
+            "5": 11250.0,
+            "50": 125518.5,
+            "75": 315000.0,
+            "95": 1350000.0,
+            "99": 3700916.0999999824
+          },
+          "skewness": 124.58609692948609,
+          "so_am": 0,
+          "so_bang_0": 66582,
+          "std_ddof1": 1149811.3439797724,
+          "ty_le_am": 0.0,
+          "ty_le_bang_0": 0.03879131795049565
+        },
+        "AMT_CREDIT_SUM_DEBT": {
+          "count": 1458759,
+          "k_lon_nhat": [
+            62218953.0,
+            64570243.5,
+            65441403.0,
+            164032200.0,
+            170100000.0
+          ],
+          "k_nho_nhat": [
+            -4705600.32,
+            -3109510.98,
+            -2796723.72,
+            -2273021.73,
+            -2167229.34
+          ],
+          "max": 170100000.0,
+          "mean": 137085.11995216072,
+          "median": 0.0,
+          "min": -4705600.32,
+          "mode": 0.0,
+          "mode_tan_so": 1016434,
+          "mode_ty_le": 0.6967799341769271,
+          "phan_vi": {
+            "1": 0.0,
+            "25": 0.0,
+            "5": 0.0,
+            "50": 0.0,
+            "75": 40153.5,
+            "95": 628902.4499999994,
+            "99": 2259728.4599999953
+          },
+          "skewness": 36.41453834442182,
+          "so_am": 8418,
+          "so_bang_0": 1016434,
+          "std_ddof1": 677401.1309521428,
+          "ty_le_am": 0.005770658484369248,
+          "ty_le_bang_0": 0.6967799341769271
+        },
+        "AMT_CREDIT_SUM_LIMIT": {
+          "count": 1124648,
+          "k_lon_nhat": [
+            3375000.0,
+            3555065.655,
+            4443255.0,
+            4500000.0,
+            4705600.32
+          ],
+          "k_nho_nhat": [
+            -586406.115,
+            -401346.945,
+            -399166.875,
+            -372598.245,
+            -316391.895
+          ],
+          "max": 4705600.32,
+          "mean": 6229.514980300502,
+          "median": 0.0,
+          "min": -586406.115,
+          "mode": 0.0,
+          "mode_tan_so": 1050142,
+          "mode_ty_le": 0.9337517160925018,
+          "phan_vi": {
+            "1": 0.0,
+            "25": 0.0,
+            "5": 0.0,
+            "50": 0.0,
+            "75": 0.0,
+            "95": 5736.066749999954,
+            "99": 199620.55620000028
+          },
+          "skewness": 18.02691358954636,
+          "so_am": 351,
+          "so_bang_0": 1050142,
+          "std_ddof1": 45032.03147586141,
+          "ty_le_am": 0.00031209765188752395,
+          "ty_le_bang_0": 0.9337517160925018
+        },
+        "AMT_CREDIT_SUM_OVERDUE": {
+          "count": 1716428,
+          "k_lon_nhat": [
+            1617403.5,
+            1851210.0,
+            2387232.0,
+            3681063.0,
+            3756681.0
+          ],
+          "k_nho_nhat": [
+            0.0,
+            0.045,
+            0.27,
+            0.315,
+            0.36
+          ],
+          "max": 3756681.0,
+          "mean": 37.912757741658844,
+          "median": 0.0,
+          "min": 0.0,
+          "mode": 0.0,
+          "mode_tan_so": 1712270,
+          "mode_ty_le": 0.9975775272834049,
+          "phan_vi": {
+            "1": 0.0,
+            "25": 0.0,
+            "5": 0.0,
+            "50": 0.0,
+            "75": 0.0,
+            "95": 0.0,
+            "99": 0.0
+          },
+          "skewness": 403.24185839816556,
+          "so_am": 0,
+          "so_bang_0": 1712270,
+          "std_ddof1": 5937.650034902758,
+          "ty_le_am": 0.0,
+          "ty_le_bang_0": 0.9975775272834049
+        },
+        "CNT_CREDIT_PROLONG": {
+          "count": 1716428,
+          "k_lon_nhat": [
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "k_nho_nhat": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "max": 9,
+          "mean": 0.00641040579622332,
+          "median": 0.0,
+          "min": 0,
+          "mode": 0,
+          "mode_tan_so": 1707314,
+          "mode_ty_le": 0.9946901355605945,
+          "phan_vi": {
+            "1": 0.0,
+            "25": 0.0,
+            "5": 0.0,
+            "50": 0.0,
+            "75": 0.0,
+            "95": 0.0,
+            "99": 0.0
+          },
+          "skewness": 20.319276590868984,
+          "so_am": 0,
+          "so_bang_0": 1707314,
+          "std_ddof1": 0.09622390571999649,
+          "ty_le_am": 0.0,
+          "ty_le_bang_0": 0.9946901355605945
+        },
+        "CREDIT_DAY_OVERDUE": {
+          "count": 1716428,
+          "k_lon_nhat": [
+            2766,
+            2770,
+            2776,
+            2781,
+            2792
+          ],
+          "k_nho_nhat": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "max": 2792,
+          "mean": 0.8181665645165425,
+          "median": 0.0,
+          "min": 0,
+          "mode": 0,
+          "mode_tan_so": 1712211,
+          "mode_ty_le": 0.997543153572419,
+          "phan_vi": {
+            "1": 0.0,
+            "25": 0.0,
+            "5": 0.0,
+            "50": 0.0,
+            "75": 0.0,
+            "95": 0.0,
+            "99": 0.0
+          },
+          "skewness": 55.931005424585514,
+          "so_am": 0,
+          "so_bang_0": 1712211,
+          "std_ddof1": 36.54442800616702,
+          "ty_le_am": 0.0,
+          "ty_le_bang_0": 0.997543153572419
+        },
+        "DAYS_CREDIT": {
+          "count": 1716428,
+          "k_lon_nhat": [
+            -4,
+            -3,
+            -2,
+            -1,
+            0
+          ],
+          "k_nho_nhat": [
+            -2922,
+            -2921,
+            -2920,
+            -2919,
+            -2918
+          ],
+          "max": 0,
+          "mean": -1142.107684680045,
+          "median": -987.0,
+          "min": -2922,
+          "mode": -364,
+          "mode_tan_so": 1330,
+          "mode_ty_le": 0.0007748650103587217,
+          "phan_vi": {
+            "1": -2867.0,
+            "25": -1666.0,
+            "5": -2665.0,
+            "50": -987.0,
+            "75": -474.0,
+            "95": -125.0,
+            "99": -38.0
+          },
+          "skewness": -0.5823490530504077,
+          "so_am": 1716403,
+          "so_bang_0": 25,
+          "std_ddof1": 795.1649282053273,
+          "ty_le_am": 0.9999854348682263,
+          "ty_le_bang_0": 1.4565131773660182e-05
+        },
+        "DAYS_CREDIT_ENDDATE": {
+          "count": 1610875,
+          "k_lon_nhat": [
+            31195.0,
+            31196.0,
+            31197.0,
+            31198.0,
+            31199.0
+          ],
+          "k_nho_nhat": [
+            -42060.0,
+            -42056.0,
+            -42042.0,
+            -42041.0,
+            -42013.0
+          ],
+          "max": 31199.0,
+          "mean": 510.51736230309615,
+          "median": -330.0,
+          "min": -42060.0,
+          "mode": 0.0,
+          "mode_tan_so": 883,
+          "mode_ty_le": 0.0005481492977419105,
+          "phan_vi": {
+            "1": -2571.0,
+            "25": -1138.0,
+            "5": -2262.0,
+            "50": -330.0,
+            "75": 474.0,
+            "95": 2623.0,
+            "99": 31029.0
+          },
+          "skewness": 5.127133503325789,
+          "so_am": 1007389,
+          "so_bang_0": 883,
+          "std_ddof1": 4994.219837125881,
+          "ty_le_am": 0.6253675797315124,
+          "ty_le_bang_0": 0.0005481492977419105
+        },
+        "DAYS_CREDIT_UPDATE": {
+          "count": 1716428,
+          "k_lon_nhat": [
+            19,
+            20,
+            22,
+            23,
+            372
+          ],
+          "k_nho_nhat": [
+            -41947,
+            -41946,
+            -41945,
+            -41943,
+            -41940
+          ],
+          "max": 372,
+          "mean": -593.7483197663986,
+          "median": -395.0,
+          "min": -41947,
+          "mode": -7,
+          "mode_tan_so": 18503,
+          "mode_ty_le": 0.010779945328321374,
+          "phan_vi": {
+            "1": -2531.0,
+            "25": -908.0,
+            "5": -2079.0,
+            "50": -395.0,
+            "75": -33.0,
+            "95": -8.0,
+            "99": -3.0
+          },
+          "skewness": -11.334994911243324,
+          "so_am": 1715806,
+          "so_bang_0": 605,
+          "std_ddof1": 720.7473115011625,
+          "ty_le_am": 0.9996376195214713,
+          "ty_le_bang_0": 0.0003524761889225764
+        },
+        "DAYS_ENDDATE_FACT": {
+          "count": 1082775,
+          "k_lon_nhat": [
+            -4.0,
+            -3.0,
+            -2.0,
+            -1.0,
+            0.0
+          ],
+          "k_nho_nhat": [
+            -42023.0,
+            -3042.0,
+            -2922.0,
+            -2919.0,
+            -2917.0
+          ],
+          "max": 0.0,
+          "mean": -1017.43714806862,
+          "median": -897.0,
+          "min": -42023.0,
+          "mode": -329.0,
+          "mode_tan_so": 811,
+          "mode_ty_le": 0.0007490014084181848,
+          "phan_vi": {
+            "1": -2639.0,
+            "25": -1489.0,
+            "5": -2393.0,
+            "50": -897.0,
+            "75": -425.0,
+            "95": -94.0,
+            "99": -24.0
+          },
+          "skewness": -0.7747538315821674,
+          "so_am": 1082711,
+          "so_bang_0": 64,
+          "std_ddof1": 714.0106263423946,
+          "ty_le_am": 0.9999408926138856,
+          "ty_le_bang_0": 5.9107386114382026e-05
+        },
+        "SK_ID_BUREAU": {
+          "count": 1716428,
+          "k_lon_nhat": [
+            6843453,
+            6843454,
+            6843455,
+            6843456,
+            6843457
+          ],
+          "k_nho_nhat": [
+            5000000,
+            5000001,
+            5000002,
+            5000003,
+            5000004
+          ],
+          "max": 6843457,
+          "mean": 5924434.489031873,
+          "median": 5926303.5,
+          "min": 5000000,
+          "mode": 5714462,
+          "mode_tan_so": 1,
+          "mode_ty_le": 5.826052709464073e-07,
+          "phan_vi": {
+            "1": 5018307.27,
+            "25": 5463953.75,
+            "5": 5092405.35,
+            "50": 5926303.5,
+            "75": 6385681.25,
+            "95": 6751974.65,
+            "99": 6825133.73
+          },
+          "skewness": -0.00749783211640504,
+          "so_am": 0,
+          "so_bang_0": 0,
+          "std_ddof1": 532265.7285521408,
+          "ty_le_am": 0.0,
+          "ty_le_bang_0": 0.0
+        },
+        "SK_ID_CURR": {
+          "count": 1716428,
+          "k_lon_nhat": [
+            456249,
+            456250,
+            456253,
+            456254,
+            456255
+          ],
+          "k_nho_nhat": [
+            100001,
+            100002,
+            100003,
+            100004,
+            100005
+          ],
+          "max": 456255,
+          "mean": 278214.9336447553,
+          "median": 278055.0,
+          "min": 100001,
+          "mode": 120860,
+          "mode_tan_so": 116,
+          "mode_ty_le": 6.758221142978325e-05,
+          "phan_vi": {
+            "1": 103618.0,
+            "25": 188866.75,
+            "5": 117919.0,
+            "50": 278055.0,
+            "75": 367426.0,
+            "95": 438632.0,
+            "99": 452744.0
+          },
+          "skewness": 0.0010628876510595591,
+          "so_am": 0,
+          "so_bang_0": 0,
+          "std_ddof1": 102938.5581123832,
+          "ty_le_am": 0.0,
+          "ty_le_bang_0": 0.0
+        }
+      },
+      "E": {
+        "CREDIT_ACTIVE": {
+          "cardinality": 4,
+          "day_du": true,
+          "so_hang_muc_tan_so_1": 0,
+          "so_nan": 0,
+          "tan_so": [
+            {
+              "hang_muc": "Closed",
+              "so": 1079273,
+              "ty_le": 0.6287901385901419
+            },
+            {
+              "hang_muc": "Active",
+              "so": 630607,
+              "ty_le": 0.36739496209570105
+            },
+            {
+              "hang_muc": "Sold",
+              "so": 6527,
+              "ty_le": 0.0038026646034672006
+            },
+            {
+              "hang_muc": "Bad debt",
+              "so": 21,
+              "ty_le": 1.2234710689874553e-05
+            }
+          ],
+          "tan_so_day_du": [
+            {
+              "hang_muc": "Closed",
+              "so": 1079273,
+              "ty_le": 0.6287901385901419
+            },
+            {
+              "hang_muc": "Active",
+              "so": 630607,
+              "ty_le": 0.36739496209570105
+            },
+            {
+              "hang_muc": "Sold",
+              "so": 6527,
+              "ty_le": 0.0038026646034672006
+            },
+            {
+              "hang_muc": "Bad debt",
+              "so": 21,
+              "ty_le": 1.2234710689874553e-05
+            }
+          ],
+          "tong_tan_so_tat_ca": 1716428,
+          "ty_le_nan": 0.0
+        },
+        "CREDIT_CURRENCY": {
+          "cardinality": 4,
+          "day_du": true,
+          "so_hang_muc_tan_so_1": 0,
+          "so_nan": 0,
+          "tan_so": [
+            {
+              "hang_muc": "currency 1",
+              "so": 1715020,
+              "ty_le": 0.9991796917785074
+            },
+            {
+              "hang_muc": "currency 2",
+              "so": 1224,
+              "ty_le": 0.0007131088516384025
+            },
+            {
+              "hang_muc": "currency 3",
+              "so": 174,
+              "ty_le": 0.00010137331714467487
+            },
+            {
+              "hang_muc": "currency 4",
+              "so": 10,
+              "ty_le": 5.826052709464073e-06
+            }
+          ],
+          "tan_so_day_du": [
+            {
+              "hang_muc": "currency 1",
+              "so": 1715020,
+              "ty_le": 0.9991796917785074
+            },
+            {
+              "hang_muc": "currency 2",
+              "so": 1224,
+              "ty_le": 0.0007131088516384025
+            },
+            {
+              "hang_muc": "currency 3",
+              "so": 174,
+              "ty_le": 0.00010137331714467487
+            },
+            {
+              "hang_muc": "currency 4",
+              "so": 10,
+              "ty_le": 5.826052709464073e-06
+            }
+          ],
+          "tong_tan_so_tat_ca": 1716428,
+          "ty_le_nan": 0.0
+        },
+        "CREDIT_TYPE": {
+          "cardinality": 15,
+          "day_du": true,
+          "so_hang_muc_tan_so_1": 2,
+          "so_nan": 0,
+          "tan_so": [
+            {
+              "hang_muc": "Consumer credit",
+              "so": 1251615,
+              "ty_le": 0.7291974961955876
+            },
+            {
+              "hang_muc": "Credit card",
+              "so": 402195,
+              "ty_le": 0.2343209269482903
+            },
+            {
+              "hang_muc": "Car loan",
+              "so": 27690,
+              "ty_le": 0.016132339952506018
+            },
+            {
+              "hang_muc": "Mortgage",
+              "so": 18391,
+              "ty_le": 0.010714693537975377
+            },
+            {
+              "hang_muc": "Microloan",
+              "so": 12413,
+              "ty_le": 0.007231879228257754
+            },
+            {
+              "hang_muc": "Loan for business development",
+              "so": 1975,
+              "ty_le": 0.0011506454101191544
+            },
+            {
+              "hang_muc": "Another type of loan",
+              "so": 1017,
+              "ty_le": 0.0005925095605524962
+            },
+            {
+              "hang_muc": "Unknown type of loan",
+              "so": 555,
+              "ty_le": 0.0003233459253752561
+            },
+            {
+              "hang_muc": "Loan for working capital replenishment",
+              "so": 469,
+              "ty_le": 0.000273241872073865
+            },
+            {
+              "hang_muc": "Cash loan (non-earmarked)",
+              "so": 56,
+              "ty_le": 3.262589517299881e-05
+            },
+            {
+              "hang_muc": "Real estate loan",
+              "so": 27,
+              "ty_le": 1.5730342315552996e-05
+            },
+            {
+              "hang_muc": "Loan for the purchase of equipment",
+              "so": 19,
+              "ty_le": 1.106950014798174e-05
+            },
+            {
+              "hang_muc": "Loan for purchase of shares (margin lending)",
+              "so": 4,
+              "ty_le": 2.330421083785629e-06
+            },
+            {
+              "hang_muc": "Interbank credit",
+              "so": 1,
+              "ty_le": 5.826052709464073e-07
+            },
+            {
+              "hang_muc": "Mobile operator loan",
+              "so": 1,
+              "ty_le": 5.826052709464073e-07
+            }
+          ],
+          "tan_so_day_du": [
+            {
+              "hang_muc": "Consumer credit",
+              "so": 1251615,
+              "ty_le": 0.7291974961955876
+            },
+            {
+              "hang_muc": "Credit card",
+              "so": 402195,
+              "ty_le": 0.2343209269482903
+            },
+            {
+              "hang_muc": "Car loan",
+              "so": 27690,
+              "ty_le": 0.016132339952506018
+            },
+            {
+              "hang_muc": "Mortgage",
+              "so": 18391,
+              "ty_le": 0.010714693537975377
+            },
+            {
+              "hang_muc": "Microloan",
+              "so": 12413,
+              "ty_le": 0.007231879228257754
+            },
+            {
+              "hang_muc": "Loan for business development",
+              "so": 1975,
+              "ty_le": 0.0011506454101191544
+            },
+            {
+              "hang_muc": "Another type of loan",
+              "so": 1017,
+              "ty_le": 0.0005925095605524962
+            },
+            {
+              "hang_muc": "Unknown type of loan",
+              "so": 555,
+              "ty_le": 0.0003233459253752561
+            },
+            {
+              "hang_muc": "Loan for working capital replenishment",
+              "so": 469,
+              "ty_le": 0.000273241872073865
+            },
+            {
+              "hang_muc": "Cash loan (non-earmarked)",
+              "so": 56,
+              "ty_le": 3.262589517299881e-05
+            },
+            {
+              "hang_muc": "Real estate loan",
+              "so": 27,
+              "ty_le": 1.5730342315552996e-05
+            },
+            {
+              "hang_muc": "Loan for the purchase of equipment",
+              "so": 19,
+              "ty_le": 1.106950014798174e-05
+            },
+            {
+              "hang_muc": "Loan for purchase of shares (margin lending)",
+              "so": 4,
+              "ty_le": 2.330421083785629e-06
+            },
+            {
+              "hang_muc": "Interbank credit",
+              "so": 1,
+              "ty_le": 5.826052709464073e-07
+            },
+            {
+              "hang_muc": "Mobile operator loan",
+              "so": 1,
+              "ty_le": 5.826052709464073e-07
+            }
+          ],
+          "tong_tan_so_tat_ca": 1716428,
+          "ty_le_nan": 0.0
+        }
+      },
+      "F": {
+        "khoa_duy_nhat": true,
+        "khoa_khai_bao": [
+          "SK_ID_BUREAU"
+        ],
+        "khoa_nan": {
+          "SK_ID_BUREAU": 0
+        },
+        "so_to_hop_khoa_phan_biet": 1716428,
+        "trung_lap_toan_bo_cot": 0,
+        "trung_lap_tren_khoa": 0
+      },
+      "G": {
+        "g1_ban_chat": "HEURISTIC SCREENING RULE. Mot finding G1 la candidate sentinel / candidate anomaly, KHONG phai ket luan rang gia tri do la sentinel, la bat thuong, hay la loi du lieu. Y nghia ngu nghia chua duoc xac dinh va duoc ban giao xuong sau.",
+        "g1_dieu_kien": [
+          "mode < p1",
+          "mode > p99",
+          "mode == max",
+          "mode == min"
+        ],
+        "g1_han_che_phuong_phap": [
+          "Sentinel nam GIUA dai gia tri ma khong phai cuc tri thi bon dieu kien khong bat duoc. Cach tinh lai p1/p99 sau khi loai mode KHONG duoc hien thuc hoa. Cau hoi mo.",
+          "Hai nhanh cuc tri co failure mode tren bien NHI PHAN va bien BI CHAN: voi cot chi nhan {0, 1} ma 0 chiem da so thi mode == min la he qua hien nhien cua mien gia tri, khong phai tin hieu sentinel. Da ghi nhan tu STEP 1.2; Owner KHONG phe duyet va them dieu kien. Ban giao PHASE 2."
+        ],
+        "g1_loai_tru": {
+          "ban_chat": "STRUCTURAL EXCLUSION theo vai tro cot. G1 chi sang loc cot DO LUONG; cot khoa va cot muc tieu khong phai bien do luong. Danh sach suy tu metadata nguon RAW_FILE_SPECS.key_columns cong TARGET_COLUMN neu bang co, KHONG hard-code danh sach rieng.",
+          "cot": [
+            "SK_ID_BUREAU",
+            "SK_ID_CURR"
+          ]
+        },
+        "g8_trang_thai": "KHONG AP DUNG trong lan chay nay: tu dien chinh thuc khong khai bao quan he cong/tru giua cac cot duoi dang may doc duoc. Kiem thu cong ban giao PHASE 2.",
+        "muc": [
+          {
+            "bang_chung": "mode = 0.0; kich hoat boi: mode == min; p1 = 0.0, p99 = 118451.88000000006, min = 0.0, max = 118453423.5, median = 0.0",
+            "classification": "candidate sentinel / candidate anomaly",
+            "cot": "AMT_ANNUITY",
+            "gia_tri": 0.0,
+            "handoff": "handoff for PHASE 2",
+            "loai": "G1 candidate anomaly - candidate sentinel",
+            "max": 118453423.5,
+            "median": 0.0,
+            "min": 0.0,
+            "mode": 0.0,
+            "no_transformation_in_step": true,
+            "p1": 0.0,
+            "p99": 118451.88000000006,
+            "quy_tac": "G1",
+            "semantic_interpretation": "unresolved - downstream",
+            "so_ban_ghi": 256915,
+            "tan_so": 256915,
+            "tan_so_phan_tram": 52.47050365883297,
+            "triggered_by": [
+              "mode == min"
+            ],
+            "ty_le": 0.5247050365883297
+          },
+          {
+            "bang_chung": "mode = 0.0; kich hoat boi: mode == min; p1 = 0.0, p99 = 41988.745349999976, min = 0.0, max = 115987185.0, median = 0.0",
+            "classification": "candidate sentinel / candidate anomaly",
+            "cot": "AMT_CREDIT_MAX_OVERDUE",
+            "gia_tri": 0.0,
+            "handoff": "handoff for PHASE 2",
+            "loai": "G1 candidate anomaly - candidate sentinel",
+            "max": 115987185.0,
+            "median": 0.0,
+            "min": 0.0,
+            "mode": 0.0,
+            "no_transformation_in_step": true,
+            "p1": 0.0,
+            "p99": 41988.745349999976,
+            "quy_tac": "G1",
+            "semantic_interpretation": "unresolved - downstream",
+            "so_ban_ghi": 470650,
+            "tan_so": 470650,
+            "tan_so_phan_tram": 79.50974760955502,
+            "triggered_by": [
+              "mode == min"
+            ],
+            "ty_le": 0.7950974760955503
+          },
+          {
+            "bang_chung": "mode = 0.0; kich hoat boi: mode == min; p1 = 0.0, p99 = 3700916.0999999824, min = 0.0, max = 585000000.0, median = 125518.5",
+            "classification": "candidate sentinel / candidate anomaly",
+            "cot": "AMT_CREDIT_SUM",
+            "gia_tri": 0.0,
+            "handoff": "handoff for PHASE 2",
+            "loai": "G1 candidate anomaly - candidate sentinel",
+            "max": 585000000.0,
+            "median": 125518.5,
+            "min": 0.0,
+            "mode": 0.0,
+            "no_transformation_in_step": true,
+            "p1": 0.0,
+            "p99": 3700916.0999999824,
+            "quy_tac": "G1",
+            "semantic_interpretation": "unresolved - downstream",
+            "so_ban_ghi": 66582,
+            "tan_so": 66582,
+            "tan_so_phan_tram": 3.8791317950495654,
+            "triggered_by": [
+              "mode == min"
+            ],
+            "ty_le": 0.03879131795049565
+          },
+          {
+            "bang_chung": "mode = 0.0; kich hoat boi: mode == min; p1 = 0.0, p99 = 0.0, min = 0.0, max = 3756681.0, median = 0.0",
+            "classification": "candidate sentinel / candidate anomaly",
+            "cot": "AMT_CREDIT_SUM_OVERDUE",
+            "gia_tri": 0.0,
+            "handoff": "handoff for PHASE 2",
+            "loai": "G1 candidate anomaly - candidate sentinel",
+            "max": 3756681.0,
+            "median": 0.0,
+            "min": 0.0,
+            "mode": 0.0,
+            "no_transformation_in_step": true,
+            "p1": 0.0,
+            "p99": 0.0,
+            "quy_tac": "G1",
+            "semantic_interpretation": "unresolved - downstream",
+            "so_ban_ghi": 1712270,
+            "tan_so": 1712270,
+            "tan_so_phan_tram": 99.75775272834049,
+            "triggered_by": [
+              "mode == min"
+            ],
+            "ty_le": 0.9975775272834049
+          },
+          {
+            "bang_chung": "mode = 0; kich hoat boi: mode == min; p1 = 0.0, p99 = 0.0, min = 0, max = 9, median = 0.0",
+            "classification": "candidate sentinel / candidate anomaly",
+            "cot": "CNT_CREDIT_PROLONG",
+            "gia_tri": 0,
+            "handoff": "handoff for PHASE 2",
+            "loai": "G1 candidate anomaly - candidate sentinel",
+            "max": 9,
+            "median": 0.0,
+            "min": 0,
+            "mode": 0,
+            "no_transformation_in_step": true,
+            "p1": 0.0,
+            "p99": 0.0,
+            "quy_tac": "G1",
+            "semantic_interpretation": "unresolved - downstream",
+            "so_ban_ghi": 1707314,
+            "tan_so": 1707314,
+            "tan_so_phan_tram": 99.46901355605945,
+            "triggered_by": [
+              "mode == min"
+            ],
+            "ty_le": 0.9946901355605945
+          },
+          {
+            "bang_chung": "mode = 0; kich hoat boi: mode == min; p1 = 0.0, p99 = 0.0, min = 0, max = 2792, median = 0.0",
+            "classification": "candidate sentinel / candidate anomaly",
+            "cot": "CREDIT_DAY_OVERDUE",
+            "gia_tri": 0,
+            "handoff": "handoff for PHASE 2",
+            "loai": "G1 candidate anomaly - candidate sentinel",
+            "max": 2792,
+            "median": 0.0,
+            "min": 0,
+            "mode": 0,
+            "no_transformation_in_step": true,
+            "p1": 0.0,
+            "p99": 0.0,
+            "quy_tac": "G1",
+            "semantic_interpretation": "unresolved - downstream",
+            "so_ban_ghi": 1712211,
+            "tan_so": 1712211,
+            "tan_so_phan_tram": 99.7543153572419,
+            "triggered_by": [
+              "mode == min"
+            ],
+            "ty_le": 0.997543153572419
+          },
+          {
+            "bang_chung": "min = -4705600.32; mo ta chinh thuc: Current debt on Credit Bureau credit",
+            "cot": "AMT_CREDIT_SUM_DEBT",
+            "handoff": "handoff for STEP 1.6 va PHASE 2",
+            "loai": "G2 observed anomaly - co gia tri am",
+            "quy_tac": "G2",
+            "so_ban_ghi": 8418,
+            "ty_le": 0.005770658484369248
+          },
+          {
+            "bang_chung": "min = -586406.115; mo ta chinh thuc: Current credit limit of credit card reported in Credit Bureau",
+            "cot": "AMT_CREDIT_SUM_LIMIT",
+            "handoff": "handoff for STEP 1.6 va PHASE 2",
+            "loai": "G2 observed anomaly - co gia tri am",
+            "quy_tac": "G2",
+            "so_ban_ghi": 351,
+            "ty_le": 0.00031209765188752395
+          },
+          {
+            "bang_chung": "min = -2922; mo ta chinh thuc: How many days before current application did client apply for Credit Bureau credit",
+            "cot": "DAYS_CREDIT",
+            "handoff": "handoff for STEP 1.6 va PHASE 2",
+            "loai": "G2 observed anomaly - co gia tri am",
+            "quy_tac": "G2",
+            "so_ban_ghi": 1716403,
+            "ty_le": 0.9999854348682263
+          },
+          {
+            "bang_chung": "min = -42060.0; mo ta chinh thuc: Remaining duration of CB credit (in days) at the time of application in Home Credit",
+            "cot": "DAYS_CREDIT_ENDDATE",
+            "handoff": "handoff for STEP 1.6 va PHASE 2",
+            "loai": "G2 observed anomaly - co gia tri am",
+            "quy_tac": "G2",
+            "so_ban_ghi": 1007389,
+            "ty_le": 0.6253675797315124
+          },
+          {
+            "bang_chung": "min = -41947; mo ta chinh thuc: How many days before loan application did last information about the Credit Bureau credit come",
+            "cot": "DAYS_CREDIT_UPDATE",
+            "handoff": "handoff for STEP 1.6 va PHASE 2",
+            "loai": "G2 observed anomaly - co gia tri am",
+            "quy_tac": "G2",
+            "so_ban_ghi": 1715806,
+            "ty_le": 0.9996376195214713
+          },
+          {
+            "bang_chung": "min = -42023.0; mo ta chinh thuc: Days since CB credit ended at the time of application in Home Credit (only for closed credit)",
+            "cot": "DAYS_ENDDATE_FACT",
+            "handoff": "handoff for STEP 1.6 va PHASE 2",
+            "loai": "G2 observed anomaly - co gia tri am",
+            "quy_tac": "G2",
+            "so_ban_ghi": 1082711,
+            "ty_le": 0.9999408926138856
+          },
+          {
+            "bang_chung": "ty le 0 = 0.997578; mo ta: Current amount overdue on Credit Bureau credit",
+            "cot": "AMT_CREDIT_SUM_OVERDUE",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 1712270,
+            "ty_le": 0.9975775272834049
+          },
+          {
+            "bang_chung": "ty le 0 = 0.997543; mo ta: Number of days past due on CB credit at the time of application for related loan in our sample",
+            "cot": "CREDIT_DAY_OVERDUE",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 1712211,
+            "ty_le": 0.997543153572419
+          },
+          {
+            "bang_chung": "ty le 0 = 0.994690; mo ta: How many times was the Credit Bureau credit prolonged",
+            "cot": "CNT_CREDIT_PROLONG",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 1707314,
+            "ty_le": 0.9946901355605945
+          },
+          {
+            "bang_chung": "ty le 0 = 0.933752; mo ta: Current credit limit of credit card reported in Credit Bureau",
+            "cot": "AMT_CREDIT_SUM_LIMIT",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 1050142,
+            "ty_le": 0.9337517160925018
+          },
+          {
+            "bang_chung": "ty le 0 = 0.795097; mo ta: Maximal amount overdue on the Credit Bureau credit so far (at application date of loan in our sample)",
+            "cot": "AMT_CREDIT_MAX_OVERDUE",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 470650,
+            "ty_le": 0.7950974760955503
+          },
+          {
+            "bang_chung": "ty le 0 = 0.696780; mo ta: Current debt on Credit Bureau credit",
+            "cot": "AMT_CREDIT_SUM_DEBT",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 1016434,
+            "ty_le": 0.6967799341769271
+          },
+          {
+            "bang_chung": "ty le 0 = 0.524705; mo ta: Annuity of the Credit Bureau credit",
+            "cot": "AMT_ANNUITY",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 256915,
+            "ty_le": 0.5247050365883297
+          },
+          {
+            "bang_chung": "ty le 0 = 0.038791; mo ta: Current credit amount for the Credit Bureau credit",
+            "cot": "AMT_CREDIT_SUM",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 66582,
+            "ty_le": 0.03879131795049565
+          },
+          {
+            "bang_chung": "ty le 0 = 0.000548; mo ta: Remaining duration of CB credit (in days) at the time of application in Home Credit",
+            "cot": "DAYS_CREDIT_ENDDATE",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 883,
+            "ty_le": 0.0005481492977419105
+          },
+          {
+            "bang_chung": "ty le 0 = 0.000352; mo ta: How many days before loan application did last information about the Credit Bureau credit come",
+            "cot": "DAYS_CREDIT_UPDATE",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 605,
+            "ty_le": 0.0003524761889225764
+          },
+          {
+            "bang_chung": "ty le 0 = 0.000059; mo ta: Days since CB credit ended at the time of application in Home Credit (only for closed credit)",
+            "cot": "DAYS_ENDDATE_FACT",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 64,
+            "ty_le": 5.9107386114382026e-05
+          },
+          {
+            "bang_chung": "ty le 0 = 0.000015; mo ta: How many days before current application did client apply for Credit Bureau credit",
+            "cot": "DAYS_CREDIT",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 25,
+            "ty_le": 1.4565131773660182e-05
+          },
+          {
+            "bang_chung": "hang muc 'Closed': khong xuat hien trong mo ta chinh thuc",
+            "cot": "CREDIT_ACTIVE",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 1079273,
+            "ty_le": 0.6287901385901419
+          },
+          {
+            "bang_chung": "hang muc 'Active': khong xuat hien trong mo ta chinh thuc",
+            "cot": "CREDIT_ACTIVE",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 630607,
+            "ty_le": 0.36739496209570105
+          },
+          {
+            "bang_chung": "hang muc 'Sold': khong xuat hien trong mo ta chinh thuc",
+            "cot": "CREDIT_ACTIVE",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 6527,
+            "ty_le": 0.0038026646034672006
+          },
+          {
+            "bang_chung": "hang muc 'Bad debt': khong xuat hien trong mo ta chinh thuc",
+            "cot": "CREDIT_ACTIVE",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 21,
+            "ty_le": 1.2234710689874553e-05
+          },
+          {
+            "bang_chung": "hang muc 'currency 1': khong xuat hien trong mo ta chinh thuc",
+            "cot": "CREDIT_CURRENCY",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 1715020,
+            "ty_le": 0.9991796917785074
+          },
+          {
+            "bang_chung": "hang muc 'currency 2': khong xuat hien trong mo ta chinh thuc",
+            "cot": "CREDIT_CURRENCY",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 1224,
+            "ty_le": 0.0007131088516384025
+          },
+          {
+            "bang_chung": "hang muc 'currency 3': khong xuat hien trong mo ta chinh thuc",
+            "cot": "CREDIT_CURRENCY",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 174,
+            "ty_le": 0.00010137331714467487
+          },
+          {
+            "bang_chung": "hang muc 'currency 4': khong xuat hien trong mo ta chinh thuc",
+            "cot": "CREDIT_CURRENCY",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 10,
+            "ty_le": 5.826052709464073e-06
+          },
+          {
+            "bang_chung": "hang muc 'Consumer credit': khong xuat hien trong mo ta chinh thuc",
+            "cot": "CREDIT_TYPE",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 1251615,
+            "ty_le": 0.7291974961955876
+          },
+          {
+            "bang_chung": "hang muc 'Credit card': khong xuat hien trong mo ta chinh thuc",
+            "cot": "CREDIT_TYPE",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 402195,
+            "ty_le": 0.2343209269482903
+          },
+          {
+            "bang_chung": "hang muc 'Car loan': khong xuat hien trong mo ta chinh thuc",
+            "cot": "CREDIT_TYPE",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 27690,
+            "ty_le": 0.016132339952506018
+          },
+          {
+            "bang_chung": "hang muc 'Mortgage': khong xuat hien trong mo ta chinh thuc",
+            "cot": "CREDIT_TYPE",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 18391,
+            "ty_le": 0.010714693537975377
+          },
+          {
+            "bang_chung": "hang muc 'Microloan': khong xuat hien trong mo ta chinh thuc",
+            "cot": "CREDIT_TYPE",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 12413,
+            "ty_le": 0.007231879228257754
+          },
+          {
+            "bang_chung": "hang muc 'Loan for business development': khong xuat hien trong mo ta chinh thuc",
+            "cot": "CREDIT_TYPE",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 1975,
+            "ty_le": 0.0011506454101191544
+          },
+          {
+            "bang_chung": "hang muc 'Another type of loan': khong xuat hien trong mo ta chinh thuc",
+            "cot": "CREDIT_TYPE",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 1017,
+            "ty_le": 0.0005925095605524962
+          },
+          {
+            "bang_chung": "hang muc 'Unknown type of loan': khong xuat hien trong mo ta chinh thuc",
+            "cot": "CREDIT_TYPE",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 555,
+            "ty_le": 0.0003233459253752561
+          },
+          {
+            "bang_chung": "hang muc 'Loan for working capital replenishment': khong xuat hien trong mo ta chinh thuc",
+            "cot": "CREDIT_TYPE",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 469,
+            "ty_le": 0.000273241872073865
+          },
+          {
+            "bang_chung": "hang muc 'Cash loan (non-earmarked)': khong xuat hien trong mo ta chinh thuc",
+            "cot": "CREDIT_TYPE",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 56,
+            "ty_le": 3.262589517299881e-05
+          },
+          {
+            "bang_chung": "hang muc 'Real estate loan': khong xuat hien trong mo ta chinh thuc",
+            "cot": "CREDIT_TYPE",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 27,
+            "ty_le": 1.5730342315552996e-05
+          },
+          {
+            "bang_chung": "hang muc 'Loan for the purchase of equipment': khong xuat hien trong mo ta chinh thuc",
+            "cot": "CREDIT_TYPE",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 19,
+            "ty_le": 1.106950014798174e-05
+          },
+          {
+            "bang_chung": "hang muc 'Loan for purchase of shares (margin lending)': khong xuat hien trong mo ta chinh thuc",
+            "cot": "CREDIT_TYPE",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 4,
+            "ty_le": 2.330421083785629e-06
+          },
+          {
+            "bang_chung": "hang muc 'Interbank credit': khong xuat hien trong mo ta chinh thuc",
+            "cot": "CREDIT_TYPE",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 1,
+            "ty_le": 5.826052709464073e-07
+          },
+          {
+            "bang_chung": "hang muc 'Mobile operator loan': khong xuat hien trong mo ta chinh thuc",
+            "cot": "CREDIT_TYPE",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 1,
+            "ty_le": 5.826052709464073e-07
+          }
+        ],
+        "so_muc": 47
+      }
+    },
+    "bureau_balance": {
+      "A": {
+        "co_nan": {
+          "MONTHS_BALANCE": false,
+          "SK_ID_BUREAU": false,
+          "STATUS": false
+        },
+        "cot_theo_thu_tu": [
+          "SK_ID_BUREAU",
+          "MONTHS_BALANCE",
+          "STATUS"
+        ],
+        "dem_theo_dtype": {
+          "category": 1,
+          "int32": 1,
+          "int8": 1
+        },
+        "dtype": {
+          "MONTHS_BALANCE": "int8",
+          "SK_ID_BUREAU": "int32",
+          "STATUS": "category"
+        },
+        "nunique_bo_nan": {
+          "MONTHS_BALANCE": 97,
+          "SK_ID_BUREAU": 817395,
+          "STATUS": 8
+        },
+        "so_cot": 3,
+        "so_dong": 27299925
+      },
+      "C": {
+        "nhom_cot_cung_so_missing": {},
+        "phan_bo_so_cot_missing_moi_dong": {
+          "0": 27299925
+        },
+        "so_cot_khong_missing": 3,
+        "so_dong_khong_missing_cot_nao": 27299925,
+        "so_missing": {
+          "MONTHS_BALANCE": 0,
+          "SK_ID_BUREAU": 0,
+          "STATUS": 0
+        },
+        "tong_kiem_tra": {
+          "MONTHS_BALANCE": 27299925,
+          "SK_ID_BUREAU": 27299925,
+          "STATUS": 27299925
+        },
+        "ty_le_missing": {
+          "MONTHS_BALANCE": 0.0,
+          "SK_ID_BUREAU": 0.0,
+          "STATUS": 0.0
+        },
+        "xep_hang_giam_dan": [
+          "MONTHS_BALANCE",
+          "SK_ID_BUREAU",
+          "STATUS"
+        ]
+      },
+      "D": {
+        "MONTHS_BALANCE": {
+          "count": 27299925,
+          "k_lon_nhat": [
+            -4,
+            -3,
+            -2,
+            -1,
+            0
+          ],
+          "k_nho_nhat": [
+            -96,
+            -95,
+            -94,
+            -93,
+            -92
+          ],
+          "max": 0,
+          "mean": -30.74168665298531,
+          "median": -25.0,
+          "min": -96,
+          "mode": -1,
+          "mode_tan_so": 622601,
+          "mode_ty_le": 0.022805960089633946,
+          "phan_vi": {
+            "1": -91.0,
+            "25": -46.0,
+            "5": -79.0,
+            "50": -25.0,
+            "75": -11.0,
+            "95": -2.0,
+            "99": 0.0
+          },
+          "skewness": -0.7606896216262978,
+          "so_am": 26688960,
+          "so_bang_0": 610965,
+          "std_ddof1": 23.864508978011283,
+          "ty_le_am": 0.97762026818755,
+          "ty_le_bang_0": 0.022379731812450034
+        },
+        "SK_ID_BUREAU": {
+          "count": 27299925,
+          "k_lon_nhat": [
+            6842884,
+            6842885,
+            6842886,
+            6842887,
+            6842888
+          ],
+          "k_nho_nhat": [
+            5001709,
+            5001710,
+            5001711,
+            5001712,
+            5001713
+          ],
+          "max": 6842888,
+          "mean": 6036297.332973552,
+          "median": 6070821.0,
+          "min": 5001709,
+          "mode": 5645521,
+          "mode_tan_so": 97,
+          "mode_ty_le": 3.55312331444134e-06,
+          "phan_vi": {
+            "1": 5011999.0,
+            "25": 5730933.0,
+            "5": 5113173.0,
+            "50": 6070821.0,
+            "75": 6431951.0,
+            "95": 6759761.0,
+            "99": 6828171.0
+          },
+          "skewness": -0.3721878119562677,
+          "so_am": 0,
+          "so_bang_0": 0,
+          "std_ddof1": 492348.85690385493,
+          "ty_le_am": 0.0,
+          "ty_le_bang_0": 0.0
+        }
+      },
+      "E": {
+        "STATUS": {
+          "cardinality": 8,
+          "day_du": true,
+          "so_hang_muc_tan_so_1": 0,
+          "so_nan": 0,
+          "tan_so": [
+            {
+              "hang_muc": "C",
+              "so": 13646993,
+              "ty_le": 0.49989122680739967
+            },
+            {
+              "hang_muc": "0",
+              "so": 7499507,
+              "ty_le": 0.2747079708094436
+            },
+            {
+              "hang_muc": "X",
+              "so": 5810482,
+              "ty_le": 0.212838753220018
+            },
+            {
+              "hang_muc": "1",
+              "so": 242347,
+              "ty_le": 0.008877203875102222
+            },
+            {
+              "hang_muc": "5",
+              "so": 62406,
+              "ty_le": 0.0022859403459899617
+            },
+            {
+              "hang_muc": "2",
+              "so": 23419,
+              "ty_le": 0.0008578411845453788
+            },
+            {
+              "hang_muc": "3",
+              "so": 8924,
+              "ty_le": 0.0003268873449286033
+            },
+            {
+              "hang_muc": "4",
+              "so": 5847,
+              "ty_le": 0.000214176412572562
+            }
+          ],
+          "tan_so_day_du": [
+            {
+              "hang_muc": "C",
+              "so": 13646993,
+              "ty_le": 0.49989122680739967
+            },
+            {
+              "hang_muc": "0",
+              "so": 7499507,
+              "ty_le": 0.2747079708094436
+            },
+            {
+              "hang_muc": "X",
+              "so": 5810482,
+              "ty_le": 0.212838753220018
+            },
+            {
+              "hang_muc": "1",
+              "so": 242347,
+              "ty_le": 0.008877203875102222
+            },
+            {
+              "hang_muc": "5",
+              "so": 62406,
+              "ty_le": 0.0022859403459899617
+            },
+            {
+              "hang_muc": "2",
+              "so": 23419,
+              "ty_le": 0.0008578411845453788
+            },
+            {
+              "hang_muc": "3",
+              "so": 8924,
+              "ty_le": 0.0003268873449286033
+            },
+            {
+              "hang_muc": "4",
+              "so": 5847,
+              "ty_le": 0.000214176412572562
+            }
+          ],
+          "tong_tan_so_tat_ca": 27299925,
+          "ty_le_nan": 0.0
+        }
+      },
+      "F": {
+        "khoa_duy_nhat": true,
+        "khoa_khai_bao": [
+          "SK_ID_BUREAU",
+          "MONTHS_BALANCE"
+        ],
+        "khoa_nan": {
+          "MONTHS_BALANCE": 0,
+          "SK_ID_BUREAU": 0
+        },
+        "so_to_hop_khoa_phan_biet": 27299925,
+        "trung_lap_toan_bo_cot": 0,
+        "trung_lap_tren_khoa": 0
+      },
+      "G": {
+        "g1_ban_chat": "HEURISTIC SCREENING RULE. Mot finding G1 la candidate sentinel / candidate anomaly, KHONG phai ket luan rang gia tri do la sentinel, la bat thuong, hay la loi du lieu. Y nghia ngu nghia chua duoc xac dinh va duoc ban giao xuong sau.",
+        "g1_dieu_kien": [
+          "mode < p1",
+          "mode > p99",
+          "mode == max",
+          "mode == min"
+        ],
+        "g1_han_che_phuong_phap": [
+          "Sentinel nam GIUA dai gia tri ma khong phai cuc tri thi bon dieu kien khong bat duoc. Cach tinh lai p1/p99 sau khi loai mode KHONG duoc hien thuc hoa. Cau hoi mo.",
+          "Hai nhanh cuc tri co failure mode tren bien NHI PHAN va bien BI CHAN: voi cot chi nhan {0, 1} ma 0 chiem da so thi mode == min la he qua hien nhien cua mien gia tri, khong phai tin hieu sentinel. Da ghi nhan tu STEP 1.2; Owner KHONG phe duyet va them dieu kien. Ban giao PHASE 2."
+        ],
+        "g1_loai_tru": {
+          "ban_chat": "STRUCTURAL EXCLUSION theo vai tro cot. G1 chi sang loc cot DO LUONG; cot khoa va cot muc tieu khong phai bien do luong. Danh sach suy tu metadata nguon RAW_FILE_SPECS.key_columns cong TARGET_COLUMN neu bang co, KHONG hard-code danh sach rieng.",
+          "cot": [
+            "SK_ID_BUREAU"
+          ]
+        },
+        "g8_trang_thai": "KHONG AP DUNG trong lan chay nay: tu dien chinh thuc khong khai bao quan he cong/tru giua cac cot duoi dang may doc duoc. Kiem thu cong ban giao PHASE 2.",
+        "muc": [
+          {
+            "bang_chung": "min = -96; mo ta chinh thuc: Month of balance relative to application date (-1 means the freshest balance date)",
+            "cot": "MONTHS_BALANCE",
+            "handoff": "handoff for STEP 1.6 va PHASE 2",
+            "loai": "G2 observed anomaly - co gia tri am",
+            "quy_tac": "G2",
+            "so_ban_ghi": 26688960,
+            "ty_le": 0.97762026818755
+          },
+          {
+            "bang_chung": "ty le 0 = 0.022380; mo ta: Month of balance relative to application date (-1 means the freshest balance date)",
+            "cot": "MONTHS_BALANCE",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 610965,
+            "ty_le": 0.022379731812450034
+          },
+          {
+            "bang_chung": "hang muc '4': khong xuat hien trong mo ta chinh thuc",
+            "cot": "STATUS",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 5847,
+            "ty_le": 0.000214176412572562
+          }
+        ],
+        "so_muc": 3
+      }
+    }
+  },
+  "figure_07_gate": {
+    "cardinality": 8,
+    "hanh_dong": "render toan bo gia tri STATUS, khong rut gon",
+    "ket_qua": "DOC DUOC",
+    "nguong": 50
+  },
+  "figures": [
+    "01-bureau-missingness.png",
+    "02-bureau-amt.png",
+    "03-bureau-days.png",
+    "04-bureau-credit-active.png",
+    "05-bureau-credit-type.png",
+    "06-bureau-currency.png",
+    "07-balance-status.png",
+    "08-balance-months.png",
+    "09-months-per-loan.png",
+    "10-loans-per-customer.png",
+    "11-coverage.png"
+  ],
+  "provenance": {
+    "NGAY_LAP": "2026-09-27",
+    "dictionary_file": "docs/tu-dien-du-lieu.md",
+    "file_tho": [
+      {
+        "sha256": "9d799143423f280720cf51c1bfbbab2a0422da8ff2763335bb30bf43155494f7",
+        "ten": "data/raw/bureau.csv"
+      },
+      {
+        "sha256": "33e09f06174c26f0be6b8b7398886c69e7bf0abbb29b4122f7841ffe545729a9",
+        "ten": "data/raw/bureau_balance.csv"
+      },
+      {
+        "sha256": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f",
+        "ten": "data/raw/application_train.csv"
+      }
+    ],
+    "matplotlib": "3.11.2",
+    "module_chung_file": "scripts/khao_sat_chung.py",
+    "module_chung_sha256": "a0d19bd42aa66c5cff16f89b2cc4de14e2875ff66d3ac0b9810d898fd513f4ff",
+    "nhan": "DESCRIPTIVE ONLY - NON-PARAMETER",
+    "numpy": "2.5.3",
+    "pandas": "2.2.3",
+    "python": "3.12.4",
+    "raw_integrity": "DAT 8/8 SHA-256",
+    "script_file": "scripts/khao_sat_bureau.py",
+    "script_sha256": "fcd2096995925cbae33f5714db3d640454b0034ab9a6fcd7f2b33e91fe289074"
+  }
+}
