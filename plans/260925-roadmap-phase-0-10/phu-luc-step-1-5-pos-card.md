@@ -1,10 +1,16 @@
 # Phụ lục STEP 1.5 — `POS_CASH_balance` + `credit_card_balance`
 
-**Trạng thái:** **`[OWNER-CHỐT]` — PHỤ LỤC CÓ HIỆU LỰC**, trừ danh sách figure
+**Trạng thái:** **`[OWNER-CHỐT]` — PHỤ LỤC CÓ HIỆU LỰC**
 **Hợp đồng chung:** [`hop-dong-chung-step-1-3-1-5.md`](hop-dong-chung-step-1-3-1-5.md)
-**`NGAY_LAP`:** **`[CHƯA CHỐT]`** — Owner xác định khi STEP thực thi. Không tự điền.
-**Danh sách figure:** **`[CHƯA CHỐT]`** — Owner chưa duyệt nội dung, xem mục figure.
+**`NGAY_LAP`:** **`2026-09-28`** — `[OWNER-CHỐT]`. Hằng số tường minh, không đọc đồng hồ.
+**Danh sách figure:** **`[OWNER-CHỐT]` — 13 figure**, xem mục 7.
 **Thứ tự thực hiện:** `1.3` → `1.4` → `1.5`, không song song. STEP 1.5 **chưa execution**.
+
+> **Bản sửa 2026-09-28 — Owner chốt OD-A → OD-M sau khảo sát read-only.**
+> Mục bị sửa: **đầu tài liệu · 1 · 3 · 4 · 5 · 6 · 7 · 8 · 9 · 10 · 11 · 12**.
+> Mục **2 giữ nguyên**, không đụng tới.
+> Mọi số liệu gắn nhãn `[QUAN SÁT]` trong bản sửa này đến từ **khảo sát read-only ngày
+> 2026-09-28**, là **bằng chứng triển khai**, **không** phải kết quả thực thi STEP 1.5.
 
 ---
 
@@ -23,12 +29,42 @@ phân tích panel** — đây là lợi thế lớn nhất của STEP này.
 
 ### Hạt dòng — phải **đo**
 
-| Bảng | Hạt dòng đề xuất | Hạt khóa đề xuất |
+| Bảng | Hạt dòng | Khóa duy nhất quan sát được |
 |---|---|---|
-| `POS_CASH_balance` | 1 dòng = 1 tháng của 1 khoản vay POS/tiền mặt | `SK_ID_PREV` + `MONTHS_BALANCE` |
-| `credit_card_balance` | 1 dòng = 1 tháng của 1 thẻ tín dụng | `SK_ID_PREV` + `MONTHS_BALANCE` |
+| `POS_CASH_balance` | 1 dòng = 1 bản ghi `MONTHS_BALANCE` thuộc một `SK_ID_PREV` | `SK_ID_PREV` + `MONTHS_BALANCE` |
+| `credit_card_balance` | 1 dòng = 1 bản ghi `MONTHS_BALANCE` thuộc một `SK_ID_PREV` | `SK_ID_PREV` + `MONTHS_BALANCE` |
 
-Cả hai là **giả thuyết cần kiểm chứng**.
+`[OWNER-CHỐT]` **Báo cáo phải phân biệt ba khái niệm, không được trộn:**
+
+| # | Khái niệm | Ở STEP 1.5 là gì |
+|---|---|---|
+| 1 | **Khóa khai báo** — `RAW_FILE_SPECS.key_columns` | `(SK_ID_CURR, SK_ID_PREV)` — **quan sát được là KHÔNG duy nhất** ở cả hai bảng |
+| 2 | **Khóa ứng viên** | các tập khóa đem ra đo, xem bảng dưới |
+| 3 | **Khóa duy nhất quan sát được ở hạt thô hiện tại** | `(SK_ID_PREV, MONTHS_BALANCE)` — duy nhất ở **cả hai** bảng |
+
+`[OWNER-CHỐT]` **Cấm gọi khóa khai báo là duy nhất.** **Cấm** gọi `(SK_ID_PREV, MONTHS_BALANCE)` là
+*natural key* hay *business key* — dữ liệu chỉ chứng minh **tính duy nhất**, không chứng minh ý nghĩa
+nghiệp vụ.
+
+`[QUAN SÁT]` Khảo sát read-only 2026-09-28 đo trên năm tập khóa ứng viên:
+
+| Tập khóa ứng viên | POS — duy nhất | CARD — duy nhất |
+|---|:-:|:-:|
+| `SK_ID_PREV` | không | không |
+| `SK_ID_CURR` + `SK_ID_PREV` — **khóa khai báo** | **không** | **không** |
+| **`SK_ID_PREV` + `MONTHS_BALANCE`** | **có** | **có** |
+| `SK_ID_PREV` + `SK_ID_CURR` + `MONTHS_BALANCE` | có | có |
+| Toàn bộ cột | có | có |
+
+`[OWNER-CHỐT]` **1 dòng KHÔNG phải 1 customer-month.** Đo được: `(SK_ID_CURR, MONTHS_BALANCE)`
+**không duy nhất** ở cả hai bảng. Một khách hàng có thể có nhiều `SK_ID_PREV` trong cùng một tháng —
+tối đa **9** ở POS và **4** ở CARD; tỷ lệ cặp (khách, tháng) có nhiều hơn một `SK_ID_PREV` là
+**14,086 %** ở POS và **0,185 %** ở CARD.
+
+`[HỆ QUẢ]` Hạt phù hợp để phát biểu: **bản ghi `MONTHS_BALANCE` thuộc một `SK_ID_PREV`**. Một thống
+kê của hai bảng này là thống kê **ở hạt tháng-của-một-hợp-đồng**, không phải ở hạt khách hàng.
+
+`[OWNER-CHỐT]` Không kết luận ngữ nghĩa thời gian từ tính duy nhất này. Xem mục 6.
 
 ---
 
@@ -76,12 +112,25 @@ Khác: `CNT_INSTALMENT_MATURE_CUM`, `NAME_CONTRACT_STATUS`, `SK_DPD`, `SK_DPD_DE
 `[QUAN SÁT]` `AMT_RECIVABLE` là **cách viết trong dữ liệu gốc** — thiếu chữ `E`. Không sửa, không
 đổi tên. Ghi nhận như đặc điểm của nguồn.
 
-### Bốn cột chung giữa hai bảng
+### Cột chung giữa hai bảng — **6 cột tổng cộng**
 
-`MONTHS_BALANCE` · `NAME_CONTRACT_STATUS` · `SK_DPD` · `SK_DPD_DEF`
+`[OWNER-CHỐT]` Hai bảng có **6 cột chung tổng cộng**, phân rã tường minh:
 
-`[HỆ QUẢ]` Bốn cột này cho phép **so sánh song song** giữa hai bảng. So sánh phân phối là mô tả, được
-phép. **Không** được gộp hai bảng thành một, **không** được nối chúng lại với nhau.
+| Nhóm | Số | Cột |
+|---|---:|---|
+| **Cột chung ngoài khóa** | **4** | `MONTHS_BALANCE` · `NAME_CONTRACT_STATUS` · `SK_DPD` · `SK_DPD_DEF` |
+| **Cột khóa** | **2** | `SK_ID_PREV` · `SK_ID_CURR` |
+| **Tổng** | **6** | |
+
+`[OWNER-CHỐT]` **Cấm viết "4 cột chung" mà không nói rõ là "4 cột chung ngoài khóa".** Mọi chỗ nhắc
+tới con số cột chung phải kèm phân rã, hoặc dùng con số tổng **6**.
+
+`[HỆ QUẢ]` Bốn cột chung **ngoài khóa** cho phép **so sánh song song** giữa hai bảng. So sánh phân
+phối là mô tả, được phép. **Không** được gộp hai bảng thành một, **không** được nối chúng lại với
+nhau.
+
+`[QUAN SÁT]` Cột chỉ có ở POS: `CNT_INSTALMENT`, `CNT_INSTALMENT_FUTURE` — **2 cột**.
+Cột chỉ có ở CARD: **17 cột** liệt kê ở mục 3 trên.
 
 ---
 
@@ -110,6 +159,53 @@ hỏi này.
 nên câu hỏi *"chúng chồng lấn thế nào"* chỉ có ý nghĩa ở đây. STEP 1.3 không có câu hỏi này vì hai
 bảng của nó ở hai tầng khác nhau.
 
+### 4.1. Join registry **RỖNG** — đó là kết quả hợp lệ
+
+`[OWNER-CHỐT]` STEP 1.5 **không cần một phép nối pandas nào**. Join registry của STEP này **rỗng**.
+
+| Đại lượng | Cách tính | **Không phải** |
+|---|---|---|
+| K8a, K8b | **membership check** trên `SK_ID_CURR` bằng `Index.intersection` | phép nối |
+| K9a, K9b | **index / intersection / cardinality check** bằng `Index.difference` và `Index.intersection` | phép nối |
+| K6 | `Index.difference` | phép nối |
+
+`[OWNER-CHỐT]` Cả hai bảng mang sẵn `SK_ID_CURR` trong file thô nên độ phủ tính trực tiếp.
+**Cấm tạo một phép nối giả chỉ để join registry không rỗng.** Registry rỗng phải được **khai báo
+tường minh** trong báo cáo và evidence, kèm một câu nói rõ đây là kết quả hợp lệ chứ không phải
+thiếu sót.
+
+### 4.2. Chẩn đoán liên tục chuỗi tháng — **chẩn đoán cấu trúc, KHÔNG phải feature**
+
+`[OWNER-CHỐT]` Được phép đo độ liên tục của chuỗi tháng quan sát được trên mỗi `SK_ID_PREV`:
+
+```
+max(MONTHS_BALANCE) - min(MONTHS_BALANCE) + 1   so với   số tháng phân biệt
+```
+
+| | |
+|---|---|
+| `purpose` | `structural` |
+| `output_purpose` | **chẩn đoán cấu trúc / kiểm toàn vẹn** — `integrity_check` |
+| **Không phải** | feature · feature cấp khách hàng · cột đầu ra · đầu vào mô hình |
+| **Cấm** | dùng để kết luận ngữ nghĩa thời gian · dùng để kết luận rò rỉ · diễn giải nghiệp vụ |
+| **Cấm** | biến phép đo này thành aggregation feature dưới bất kỳ hình thức nào |
+
+`[QUAN SÁT]` Khảo sát read-only 2026-09-28: số `SK_ID_PREV` có lỗ hổng trong chuỗi tháng là
+**1.950 / 936.325 = 0,208 %** ở POS và **14 / 104.307 = 0,013 %** ở CARD. Số `SK_ID_PREV` có tháng
+trùng là **0** ở cả hai.
+
+`[HỆ QUẢ]` Con số trên là **bằng chứng triển khai**, không phải kết quả thực thi STEP 1.5. Khi cook,
+phải đo lại và ghi con số của lần chạy thật.
+
+### 4.3. **Không** bất biến nào giả định hai bảng tương đương
+
+`[OWNER-CHỐT]` **Cấm** đưa vào bất kỳ tầng kiểm định nào một bất biến giả định POS và CARD có độ phủ,
+cardinality hay cấu trúc tương đương. Đặc biệt **cấm** bất biến dạng `K8b ≤ K8a` — đó là bất biến
+của STEP 1.3, sinh ra từ topology hai tầng, và **không** có nghĩa ở STEP 1.5.
+
+`[QUAN SÁT]` Khảo sát read-only đo `K8a = 94,1248 %` và `K8b = 28,2608 %` — chênh lệch lớn. Hai con
+số **độc lập**, mỗi con số chỉ bị chặn trên bởi mẫu số 307.511.
+
 ---
 
 ## 5. Ngữ nghĩa hạng mục và mã trạng thái — chỉ mô tả
@@ -133,6 +229,88 @@ bảng của nó ở hai tầng khác nhau.
 
 Tập giá trị `NAME_CONTRACT_STATUS` **có thể khác nhau** giữa hai bảng. Liệt kê riêng, không hợp nhất.
 
+`[QUAN SÁT]` Khảo sát read-only 2026-09-28 xác nhận tập giá trị **khác nhau thật**: POS có **9** giá
+trị, CARD có **7**. Bốn giá trị chỉ có ở POS, hai giá trị chỉ có ở CARD.
+
+### 5.1. G1 — sàng lọc anomaly và sentinel ứng viên
+
+`[OWNER-CHỐT]` Giữ nguyên khung **G1–G8** và bốn điều kiện G1 đã dùng ở STEP 1.2, 1.3, 1.4. Loại trừ
+cấu trúc của G1 tiếp tục **suy từ metadata nguồn** `RAW_FILE_SPECS.key_columns` hợp với
+`TARGET_COLUMN` nếu bảng có. **Cấm hard-code thêm ngoại lệ. Cấm hard-code giá trị sentinel.**
+
+`[QUAN SÁT]` Ứng viên quan sát được trong khảo sát read-only. Bảng này ghi để **đối chiếu sau khi
+thực thi**, **không** phải danh sách cài sẵn vào script:
+
+| Bảng | Cột | Giá trị | Tần số | % non-`NaN` |
+|---|---|---|---:|---:|
+| POS | `SK_DPD` | 0 | 9.706.131 | 97,048 |
+| POS | `SK_DPD_DEF` | 0 | 9.887.389 | 98,860 |
+| POS | `CNT_INSTALMENT_FUTURE` | 0 | 1.185.960 | 11,889 |
+| CARD | `SK_DPD` | 0 | 3.686.957 | 96,007 |
+| CARD | `SK_DPD_DEF` | 0 | 3.750.972 | 97,674 |
+| CARD | `CNT_DRAWINGS_CURRENT` | 0 | 3.229.952 | 84,106 |
+| CARD | `AMT_CREDIT_LIMIT_ACTUAL` | 0 | 753.823 | 19,629 |
+| CARD | `CNT_INSTALMENT_MATURE_CUM` | 0 | 551.467 | 15,600 |
+
+`[CHƯA XÁC ĐỊNH]` Ngữ nghĩa của các giá trị trên. **Không** gọi là lỗi dữ liệu. **Không** biến đổi.
+
+### 5.2. Giá trị âm ở cột tiền của `credit_card_balance` — tách riêng khỏi G1
+
+`[OWNER-CHỐT]` Giá trị âm ở các cột tiền của CARD phải ghi **thành mục riêng, tách khỏi G1**, và giữ
+trạng thái `[CHƯA XÁC ĐỊNH]`.
+
+| **Cấm gọi là** | lỗi · dữ liệu không hợp lệ · sentinel |
+|---|---|
+| **Cấm** | biến đổi · clip · thay dấu · loại bỏ |
+
+`[QUAN SÁT]` Cận dưới quan sát được: `AMT_BALANCE` −420.250,18 · `AMT_RECIVABLE` −420.250,18 ·
+`AMT_TOTAL_RECEIVABLE` −420.250,18 · `AMT_RECEIVABLE_PRINCIPAL` −423.305,82 ·
+`AMT_DRAWINGS_ATM_CURRENT` −6.827,31 · `AMT_DRAWINGS_CURRENT` −6.211,62.
+
+`[CHƯA XÁC ĐỊNH]` Ý nghĩa của dấu âm. Từ điển chính thức không mô tả dấu.
+
+### 5.3. Ngữ nghĩa `NaN` — `[CHƯA XÁC ĐỊNH]`, tuyệt đối không thay bằng `0`
+
+`[OWNER-CHỐT]` **Không chốt ngữ nghĩa `NaN` ở STEP 1.5.** Giữ `[CHƯA XÁC ĐỊNH]` cho:
+
+| Bảng | Khối |
+|---|---|
+| POS | `CNT_INSTALMENT` · `CNT_INSTALMENT_FUTURE` |
+| CARD | khối **giá trị và số lần rút tiền** |
+| CARD | khối **kỳ hạn trả góp** |
+| CARD | khối **thanh toán kỳ hiện tại** |
+
+`[OWNER-CHỐT]` **Cấm thay `NaN` bằng `0`.** Nhất quán với `docs/00-pham-vi-du-an.md` mục 11 nguyên
+tắc 8: *"Không tự thay `NaN` bằng `0` nếu chưa có lý do nghiệp vụ"*.
+
+`[OWNER-CHỐT]` Báo cáo phải **phân biệt ba loại vắng mặt**, không trộn:
+
+| # | Loại | Mô tả |
+|---|---|---|
+| 1 | **Giá trị thiếu trong một bản ghi** | ô `NaN` của một cột trong một dòng đã tồn tại |
+| 2 | **Vắng bản ghi (khóa, tháng)** | không có dòng nào cho cặp đó |
+| 3 | **Thưa cấu trúc** | chuỗi tháng chỉ tồn tại trong vòng đời của hợp đồng |
+
+`[QUAN SÁT]` Ba bằng chứng thu được trong khảo sát read-only, ghi lại để báo cáo đối chiếu:
+
+| Mã | Bằng chứng |
+|---|---|
+| **E1** | Trong toàn bộ **749.816** dòng có `AMT_DRAWINGS_ATM_CURRENT` là `NaN`, cột tổng `AMT_DRAWINGS_CURRENT` **bằng đúng 0** — 0 dòng `NaN`, 0 dòng khác 0 |
+| **E2** | Tỷ lệ `NaN` **tăng** về phía tháng gần: `AMT_DRAWINGS_ATM_CURRENT` 16,81 % ở tháng −96 so với 30,26 % ở tháng −4 |
+| **E3** | Khối `NaN` phân bố trên **nhiều** giá trị `NAME_CONTRACT_STATUS`, chủ yếu `Active` |
+
+`[OWNER-CHỐT]` **Cách diễn đạt bắt buộc.** Khi liên hệ bằng chứng với giả thuyết, dùng
+**"tương thích với"**. **Cấm** dùng **"chứng minh"**, **"cho thấy rằng"**, hay bất kỳ cách nói nào
+biến bằng chứng tương thích thành kết luận.
+
+`[HỆ QUẢ]` E1 tương thích với giả thuyết *"thiếu ở phân rã kênh nghĩa là không có giao dịch"*, nhưng
+cũng tương thích với giả thuyết *"những dòng này đến từ nguồn không báo cáo phân rã kênh"*. E2 không
+tương thích với giả thuyết đơn giản *"dữ liệu cũ chưa được thu thập"*. Từ điển chính thức **không**
+phát biểu ngữ nghĩa `NaN` cho bất kỳ cột nào. Bàn giao **PHASE 2**.
+
+`[OWNER-CHỐT]` Bằng chứng E2 được phép ghi trong báo cáo và evidence dưới dạng **bảng số liệu**.
+**Không** tạo figure riêng cho nó.
+
 ---
 
 ## 6. Ngữ nghĩa thời gian — `UNRESOLVED`
@@ -141,6 +319,13 @@ Tập giá trị `NAME_CONTRACT_STATUS` **có thể khác nhau** giữa hai bả
 trị đầu mút. **Không** định nghĩa cột thời gian, **không** chốt mốc quy chiếu, **không** chốt chiều
 đếm, **không** kết luận rò rỉ. Thuộc STEP 1.6.
 
+`[OWNER-CHỐT]` Cấm tường minh mọi phát biểu dạng *"X tháng trước khi nộp hồ sơ"*, mọi phát biểu về
+**mốc quy chiếu**, về **chiều đếm**, và mọi kết luận **rò rỉ thời gian**.
+
+`[QUAN SÁT]` Miền giá trị quan sát được trong khảo sát read-only: **−96 … −1** ở **cả hai** bảng,
+**96** giá trị phân biệt, **liên tục, không thiếu tháng nào**. Đây là mô tả miền giá trị thô, không
+phải phát biểu về thời gian.
+
 `[HỆ QUẢ]` `CNT_INSTALMENT_FUTURE` và `CNT_INSTALMENT_MATURE_CUM` **có hàm ý thời gian** trong tên,
 nhưng chúng là **số đếm kỳ**, không phải mốc thời gian — cùng loại với `NUM_INSTALMENT_*` mà
 `nhat-ky-thuc-thi.md` Phần 4 đã cấm coi là cột thời gian. Mô tả như cột số, không đếm vào "cột thời
@@ -148,15 +333,15 @@ gian".
 
 ---
 
-## 7. Danh sách figure đề xuất — **12 figure**
+## 7. Danh sách figure — **13 figure**
 
-> ## `[CHƯA CHỐT]` — OWNER CHƯA DUYỆT DANH SÁCH NÀY
+> ## `[OWNER-CHỐT]` — OWNER ĐÃ DUYỆT DANH SÁCH NÀY (2026-09-28)
 >
-> Owner đã duyệt **bảy nguyên tắc figure** ở mục 12 hợp đồng chung, nhưng **chưa duyệt nội dung** danh
-> sách dưới đây. Con số **12** là **đề xuất**, không phải đã duyệt.
+> Owner đã duyệt **bảy nguyên tắc figure** ở mục 12 hợp đồng chung, và duyệt **nội dung** danh sách
+> dưới đây ngày 2026-09-28. Con số **13** là **đã chốt**.
 >
-> Trước khi cook STEP 1.5: trình đúng danh sách này ra Owner review. Duyệt rồi thì **không tự thêm,
-> không tự bớt** trong lúc cook.
+> Trong lúc cook: **không tự thêm, không tự bớt**. **Không có figure 14.** Nếu một figure trong danh
+> sách không khả thi → **HARD STOP + OWNER REVIEW**, không tự thay thế.
 
 | # | Tên file | Mục đích | Mẫu số | Hạt | Nguồn | Vì sao trong phạm vi |
 |---|---|---|---|---|---|---|
@@ -171,7 +356,11 @@ gian".
 | 9 | `09-card-dpd.png` | `SK_DPD`, `SK_DPD_DEF` | dòng không `NaN` mỗi cột | PANEL | CARD | Nhóm D; song song figure 5 |
 | 10 | `10-contract-status-both.png` | `NAME_CONTRACT_STATUS`, **hai bảng tần số riêng** | dòng mỗi bảng | PANEL | cả hai | Nhóm E; **không** hợp nhất tập giá trị |
 | 11 | `11-months-per-prev-both.png` | **K5a** và **K5b** — số tháng trên mỗi `SK_ID_PREV`, hai phân bố | số `SK_ID_PREV` phân biệt mỗi bảng | quan hệ PANEL→ENTITY | cả hai | Nhóm K; cardinality |
-| 12 | `12-coverage-overlap.png` | **K8a**, **K8b**, **K9a**, **K9b** — độ phủ và chồng lấn | **307.511** cho độ phủ; số khóa phân biệt cho chồng lấn | KHÁCH HÀNG + ENTITY | cả hai | Nhóm K; trả lời câu hỏi đặc trưng của STEP 1.5 |
+| 12 | `12-coverage.png` | **Chỉ K8a và K8b** — độ phủ khách hàng | **307.511** | KHÁCH HÀNG | cả hai | Nhóm K |
+| 13 | `13-key-overlap.png` | **Chỉ K9a và K9b** — chồng lấn `SK_ID_PREV` và `SK_ID_CURR` | số khóa phân biệt mỗi bảng | ENTITY + KHÁCH HÀNG | cả hai | Nhóm K; trả lời câu hỏi đặc trưng của STEP 1.5 |
+
+`[OWNER-CHỐT]` Figure 12 và 13 **tách riêng**: 12 chỉ chứa độ phủ dạng **vô hướng** trên mẫu số
+307.511; 13 chỉ chứa **chồng lấn khóa**. Không trộn hai loại đại lượng trong cùng một figure.
 
 **Không** thêm, **không** bớt. Biến không tồn tại → **STOP và báo cáo**.
 
@@ -193,28 +382,77 @@ thống kê, **không** phải kết luận.
 | 2.6 | CARD có `SK_ID_PREV`, `SK_ID_CURR` | `key_columns` | **BLOCK** |
 | 2.7 | CARD có cột `AMT_RECIVABLE` viết **thiếu chữ E** | header thô | **BLOCK** |
 | 2.8 | Độ phủ K8a, K8b ≤ **307.511** | mẫu số | **BLOCK** |
-| 2.9 | Bốn cột chung có mặt ở **cả hai** bảng | header thô | **BLOCK** |
+| 2.9 | **6 cột chung** có mặt ở **cả hai** bảng — hoặc kiểm phân rã tường minh **4 cột ngoài khóa + 2 cột khóa** | header thô | **BLOCK** |
 
 `[HỆ QUẢ]` Mục **2.7** cưỡng chế việc không ai âm thầm "sửa" tên cột viết sai của nguồn. Mục **2.9**
-cưỡng chế tiền đề của các figure song song.
+cưỡng chế tiền đề của các figure song song, và cưỡng chế cách phát biểu số cột chung theo mục 3 —
+**6 tổng cộng**, phân rã **4 ngoài khóa + 2 khóa**.
 
 ---
 
 ## 9. Chiến lược đọc dữ liệu
 
-| Bảng | Cách | Lý do |
+`[OWNER-CHỐT]` **Nạp đủ cả hai bảng. Không chunked scan.**
+
+| Bảng | Cách | Đo được 2026-09-28 (dtype mặc định) |
 |---|---|---|
-| `POS_CASH_balance` | nạp đủ, dtype tường minh, `category` cho `NAME_CONTRACT_STATUS`, `int32` cho khóa và `MONTHS_BALANCE` | 374 MB nhưng **chỉ 8 cột** |
-| `credit_card_balance` | nạp đủ, dtype tường minh | 405 MB, 3,84 triệu dòng — ít dòng nhất trong sáu bảng phụ |
+| `POS_CASH_balance` | **nạp đủ**, dtype tường minh | **1.060,9 MB** thường trú · đọc **2,4 s** |
+| `credit_card_balance` | **nạp đủ**, dtype tường minh | **846,4 MB** thường trú · đọc **2,9 s** |
 
-`[ĐỀ XUẤT]` Không bảng nào cần chunked scan. `credit_card_balance` có nhiều cột nhưng ít dòng nhất.
-Đo bộ nhớ ở Pha 1; chuyển sang chunk **chỉ khi đo được là cần**.
+`[QUAN SÁT]` Đỉnh RSS của phiên khảo sát read-only ≈ **4,2 GB**.
 
-Ước tính: **~2–3 phút** một build, **~8 phút** cho 3 build determinism.
+`[OWNER-CHỐT]` **Đỉnh RSS không phải tiêu chí nghiệm thu.** Nó phụ thuộc máy, dao động giữa các lần
+chạy cùng một mã nguồn, **không** tất định, và **không** được ghi vào evidence.
+
+`[OWNER-CHỐT]` Các con số trên là **bằng chứng triển khai**, không phải kết quả thực thi STEP 1.5.
+Ước tính cũ trong hợp đồng chung (779 MB · ~2–3 phút · ~8 phút) **giữ nguyên, không sửa**. Nếu nạp
+đủ thất bại trong môi trường thực thi → **HARD STOP + báo Owner**, không tự chuyển sang chunk.
+
+### 9.1. dtype — thu hẹp thận trọng, **không cast mù**
+
+`[OWNER-CHỐT]` Thu hẹp đúng danh sách sau, dựa trên miền giá trị đã đo:
+
+| Cột | Bảng | dtype |
+|---|---|---|
+| `SK_ID_PREV`, `SK_ID_CURR` | cả hai | `int32` |
+| `MONTHS_BALANCE` | cả hai | `int8` |
+| `SK_DPD`, `SK_DPD_DEF` | cả hai | `int16` |
+| `CNT_DRAWINGS_CURRENT` | CARD | `int16` |
+| `AMT_CREDIT_LIMIT_ACTUAL` | CARD | `int32` |
+| `NAME_CONTRACT_STATUS` | cả hai | đọc `object` → `category` |
+| **Mọi cột đo lường có `NaN`** | cả hai | **giữ `float64`** |
+
+`[OWNER-CHỐT]` **Danh mục `category` phải tất định và sắp xếp tường minh.** Đọc `object` trước,
+chuyển `category` sau khi nạp, danh mục lấy từ chính dữ liệu rồi `sorted()`, **không** hard-code,
+**không** giữ bản `object` song song. Logic phía sau phải nhận **cả** `object` lẫn `category`.
+
+`[OWNER-CHỐT]` **Cấm cast mù.** Sau khi áp dtype, execution **bắt buộc** kiểm:
+
+| # | Kiểm |
+|---|---|
+| 1 | **nullability** — cột nào có `NaN` thì không được ép sang kiểu nguyên |
+| 2 | **bảo toàn giá trị** — giá trị sau khi thu hẹp trùng khớp giá trị trước |
+| 3 | **tương thích miền giá trị** — min và max nằm trong miền của kiểu đích |
+| 4 | **số dòng** không đổi |
+| 5 | **toàn vẹn khóa** không đổi |
+
+`[HỆ QUẢ]` Như STEP 1.4 đã chứng minh: chuyển `category` giảm **bộ nhớ thường trú**, **không** giảm
+đỉnh RSS — cột `object` vẫn hình thành đầy đủ trong `read_csv`.
+
+### 9.2. `scripts/khao_sat_chung.py` — **ĐÓNG BĂNG**
+
+`[OWNER-CHỐT]` STEP 1.5 **không sửa, không refactor, không thêm helper, không đổi SHA** của
+`scripts/khao_sat_chung.py`.
+
+`[HỆ QUẢ]` Evidence đã commit của **STEP 1.3** và **STEP 1.4** có ghi `module_chung_sha256`. Sửa
+module chung sẽ làm sản phẩm của hai STEP đã đóng **không còn tái lập được** từ cây mã hiện tại.
+Nếu phát hiện bắt buộc phải sửa → **HARD STOP + báo Owner**, không tự sửa.
+
+`[OWNER-CHỐT]` Dùng `pd.Index` cho mọi phép toán khóa, **không** dùng `set` của Python.
 
 ---
 
-## 10. Sáu rủi ro riêng của STEP 1.5
+## 10. Chín rủi ro riêng của STEP 1.5
 
 | # | Rủi ro | Xử lý |
 |---|---|---|
@@ -224,6 +462,9 @@ cưỡng chế tiền đề của các figure song song.
 | R4 | Đặt ngưỡng `SK_DPD > 0` = "quá hạn" | Cấm; đó là quyết định nghiệp vụ |
 | R5 | "Sửa" tên cột `AMT_RECIVABLE` | Gate **2.7** cưỡng chế giữ nguyên |
 | R6 | Đếm `CNT_INSTALMENT_FUTURE` và `CNT_INSTALMENT_MATURE_CUM` vào cột thời gian | §6 cấm; cùng loại `NUM_INSTALMENT_*` |
+| R7 | **Thay `NaN` bằng `0`** vì cột tổng bằng 0 ở các dòng missing | §5.3 cấm tường minh; bằng chứng E1 chỉ **tương thích với** giả thuyết, không chứng minh |
+| R8 | **Bê bất biến `K8b ≤ K8a` từ STEP 1.3 sang** | §4.3 cấm tường minh; đo được K8a 94,12 % và K8b 28,26 % |
+| R9 | Tạo phép nối giả để join registry không rỗng | §4.1 cấm; registry rỗng là kết quả hợp lệ |
 
 ---
 
@@ -234,7 +475,7 @@ cưỡng chế tiền đề của các figure song song.
 | 1 | `scripts/khao_sat_pos_card.py` | Có |
 | 2 | `docs/04-khao-sat-pos-card.md` | Có |
 | 3 | `docs/evidence/04-khao-sat-pos-card/evidence.json` | Có |
-| 4 | `docs/evidence/04-khao-sat-pos-card/figures/01…12-*.png` | Có |
+| 4 | `docs/evidence/04-khao-sat-pos-card/figures/01…13-*.png` | Có |
 | 5 | `README.md` · `plans/.../nhat-ky-thuc-thi.md` | Có |
 
 Một script, một báo cáo, một evidence cho **hai bảng** — vì chúng cùng kiểu hạt và cùng thuộc một
@@ -252,8 +493,22 @@ Ngoài **18 mục** của hợp đồng chung:
 | 2 | Gate **2.7** PASS — `AMT_RECIVABLE` giữ nguyên cách viết của nguồn |
 | 3 | Gate **2.9** PASS — bốn cột chung có ở cả hai bảng |
 | 4 | K9a, K9b, K9c có con số cụ thể, kể cả khi bằng 0 |
-| 5 | Đúng **12** figure |
+| 5 | Đúng **13** figure; **không** có figure 14 |
 | 6 | Evidence tách rõ hai khối theo tên bảng, **không** trộn |
 | 7 | `NAME_CONTRACT_STATUS` liệt kê **riêng** từng bảng, không hợp nhất tập giá trị |
 | 8 | **0** thống kê `SK_DPD` gộp lên `SK_ID_PREV` hay lên khách hàng |
 | 9 | **0** ngưỡng phân loại quá hạn |
+| 10 | Khóa khai báo **không** bị gọi là duy nhất; ba khái niệm khóa ở mục 1 được phân biệt rõ; **0** chỗ gọi `(SK_ID_PREV, MONTHS_BALANCE)` là *natural key* hay *business key* |
+| 11 | Báo cáo ghi rõ **1 dòng ≠ 1 customer-month** |
+| 12 | Số cột chung viết đúng: **6 tổng cộng**, hoặc **4 ngoài khóa + 2 khóa** — **0** chỗ ghi "4 cột chung" trống trơn |
+| 13 | **Join registry rỗng** và được khai báo tường minh là kết quả hợp lệ; **0** phép nối pandas |
+| 14 | **0** bất biến giả định POS và CARD tương đương; **0** xuất hiện của `K8b ≤ K8a` |
+| 15 | Chẩn đoán liên tục chuỗi tháng khai `output_purpose` là **chẩn đoán cấu trúc**, **0** cột feature sinh ra từ nó |
+| 16 | **0** phép thay `NaN` bằng `0`; ngữ nghĩa `NaN` giữ `[CHƯA XÁC ĐỊNH]`; diễn đạt dùng **"tương thích với"**, **0** lần dùng "chứng minh" |
+| 17 | Giá trị âm ở cột tiền CARD ghi **mục riêng tách khỏi G1**, giữ `[CHƯA XÁC ĐỊNH]`, **0** phép biến đổi |
+| 18 | dtype đúng mục 9.1; **5 kiểm chống cast mù** đều PASS; `NAME_CONTRACT_STATUS` là `category` với danh mục sắp xếp tường minh |
+| 19 | `scripts/khao_sat_chung.py` **0 dòng thay đổi**, SHA khớp bản trong commit `18e5436` |
+| 20 | `NGAY_LAP = 2026-09-28` là hằng số tường minh, **0** lời gọi đồng hồ |
+| 21 | **0** kết luận ngữ nghĩa thời gian; miền `MONTHS_BALANCE` chỉ mô tả thô |
+| 22 | Determinism: **3 build** `PYTHONHASHSEED` `0 → 1 → 0`, báo cáo + evidence + **13 figure** giống từng byte |
+| 23 | Mọi phép so chuỗi trong Layer 4 **chuẩn hoá khoảng trắng** và **không tự khớp câu cấm của chính nó** |

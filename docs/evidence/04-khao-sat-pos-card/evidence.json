@@ -1,0 +1,3536 @@
+{
+  "K": {
+    "K1_hat": {
+      "POS_CASH_balance": {
+        "ghi_chu": "Khoa khai bao KHONG duy nhat. Khoa duy nhat quan sat duoc la (SK_ID_PREV, MONTHS_BALANCE). KHONG goi day la natural key hay business key - du lieu chi chung minh tinh duy nhat, khong chung minh y nghia nghiep vu.",
+        "hat_dong": "1 dong = 1 ban ghi MONTHS_BALANCE thuoc mot SK_ID_PREV",
+        "khoa_duy_nhat_quan_sat_duoc": [
+          "SK_ID_PREV",
+          "MONTHS_BALANCE"
+        ],
+        "khoa_khai_bao_RAW_FILE_SPECS": [
+          "SK_ID_CURR",
+          "SK_ID_PREV"
+        ],
+        "kieu_hat": "PANEL THANG"
+      },
+      "credit_card_balance": {
+        "ghi_chu": "Khoa khai bao KHONG duy nhat. Khoa duy nhat quan sat duoc la (SK_ID_PREV, MONTHS_BALANCE). KHONG goi day la natural key hay business key - du lieu chi chung minh tinh duy nhat, khong chung minh y nghia nghiep vu.",
+        "hat_dong": "1 dong = 1 ban ghi MONTHS_BALANCE thuoc mot SK_ID_PREV",
+        "khoa_duy_nhat_quan_sat_duoc": [
+          "SK_ID_PREV",
+          "MONTHS_BALANCE"
+        ],
+        "khoa_khai_bao_RAW_FILE_SPECS": [
+          "SK_ID_CURR",
+          "SK_ID_PREV"
+        ],
+        "kieu_hat": "PANEL THANG"
+      }
+    },
+    "K2_khoa_nan": {
+      "POS_CASH_balance.MONTHS_BALANCE": 0,
+      "POS_CASH_balance.SK_ID_CURR": 0,
+      "POS_CASH_balance.SK_ID_PREV": 0,
+      "credit_card_balance.MONTHS_BALANCE": 0,
+      "credit_card_balance.SK_ID_CURR": 0,
+      "credit_card_balance.SK_ID_PREV": 0
+    },
+    "K3_cardinality": {
+      "POS_CASH_balance.SK_ID_CURR_phan_biet": 337252,
+      "POS_CASH_balance.SK_ID_PREV_phan_biet": 936325,
+      "credit_card_balance.SK_ID_CURR_phan_biet": 103558,
+      "credit_card_balance.SK_ID_PREV_phan_biet": 104307
+    },
+    "K4_khoa_ung_vien": {
+      "POS_CASH_balance": [
+        {
+          "khoa_duy_nhat": false,
+          "khoa_khai_bao": [
+            "SK_ID_PREV"
+          ],
+          "khoa_nan": {
+            "SK_ID_PREV": 0
+          },
+          "so_dong_doi_ra_keep_first": 9065033,
+          "so_to_hop_khoa_phan_biet": 936325,
+          "trung_lap_toan_bo_cot": 0,
+          "trung_lap_tren_khoa": 9992302
+        },
+        {
+          "khoa_duy_nhat": false,
+          "khoa_khai_bao": [
+            "SK_ID_CURR",
+            "SK_ID_PREV"
+          ],
+          "khoa_nan": {
+            "SK_ID_CURR": 0,
+            "SK_ID_PREV": 0
+          },
+          "so_dong_doi_ra_keep_first": 9065033,
+          "so_to_hop_khoa_phan_biet": 936325,
+          "trung_lap_toan_bo_cot": 0,
+          "trung_lap_tren_khoa": 9992302
+        },
+        {
+          "khoa_duy_nhat": true,
+          "khoa_khai_bao": [
+            "SK_ID_PREV",
+            "MONTHS_BALANCE"
+          ],
+          "khoa_nan": {
+            "MONTHS_BALANCE": 0,
+            "SK_ID_PREV": 0
+          },
+          "so_dong_doi_ra_keep_first": 0,
+          "so_to_hop_khoa_phan_biet": 10001358,
+          "trung_lap_toan_bo_cot": 0,
+          "trung_lap_tren_khoa": 0
+        },
+        {
+          "khoa_duy_nhat": true,
+          "khoa_khai_bao": [
+            "SK_ID_PREV",
+            "SK_ID_CURR",
+            "MONTHS_BALANCE"
+          ],
+          "khoa_nan": {
+            "MONTHS_BALANCE": 0,
+            "SK_ID_CURR": 0,
+            "SK_ID_PREV": 0
+          },
+          "so_dong_doi_ra_keep_first": 0,
+          "so_to_hop_khoa_phan_biet": 10001358,
+          "trung_lap_toan_bo_cot": 0,
+          "trung_lap_tren_khoa": 0
+        },
+        {
+          "khoa_duy_nhat": true,
+          "khoa_khai_bao": [
+            "SK_ID_PREV",
+            "SK_ID_CURR",
+            "MONTHS_BALANCE",
+            "CNT_INSTALMENT",
+            "CNT_INSTALMENT_FUTURE",
+            "NAME_CONTRACT_STATUS",
+            "SK_DPD",
+            "SK_DPD_DEF"
+          ],
+          "khoa_nan": {
+            "CNT_INSTALMENT": 26071,
+            "CNT_INSTALMENT_FUTURE": 26087,
+            "MONTHS_BALANCE": 0,
+            "NAME_CONTRACT_STATUS": 0,
+            "SK_DPD": 0,
+            "SK_DPD_DEF": 0,
+            "SK_ID_CURR": 0,
+            "SK_ID_PREV": 0
+          },
+          "so_dong_doi_ra_keep_first": 0,
+          "so_to_hop_khoa_phan_biet": 10001358,
+          "trung_lap_toan_bo_cot": 0,
+          "trung_lap_tren_khoa": 0
+        }
+      ],
+      "credit_card_balance": [
+        {
+          "khoa_duy_nhat": false,
+          "khoa_khai_bao": [
+            "SK_ID_PREV"
+          ],
+          "khoa_nan": {
+            "SK_ID_PREV": 0
+          },
+          "so_dong_doi_ra_keep_first": 3736005,
+          "so_to_hop_khoa_phan_biet": 104307,
+          "trung_lap_toan_bo_cot": 0,
+          "trung_lap_tren_khoa": 3839590
+        },
+        {
+          "khoa_duy_nhat": false,
+          "khoa_khai_bao": [
+            "SK_ID_CURR",
+            "SK_ID_PREV"
+          ],
+          "khoa_nan": {
+            "SK_ID_CURR": 0,
+            "SK_ID_PREV": 0
+          },
+          "so_dong_doi_ra_keep_first": 3736005,
+          "so_to_hop_khoa_phan_biet": 104307,
+          "trung_lap_toan_bo_cot": 0,
+          "trung_lap_tren_khoa": 3839590
+        },
+        {
+          "khoa_duy_nhat": true,
+          "khoa_khai_bao": [
+            "SK_ID_PREV",
+            "MONTHS_BALANCE"
+          ],
+          "khoa_nan": {
+            "MONTHS_BALANCE": 0,
+            "SK_ID_PREV": 0
+          },
+          "so_dong_doi_ra_keep_first": 0,
+          "so_to_hop_khoa_phan_biet": 3840312,
+          "trung_lap_toan_bo_cot": 0,
+          "trung_lap_tren_khoa": 0
+        },
+        {
+          "khoa_duy_nhat": true,
+          "khoa_khai_bao": [
+            "SK_ID_PREV",
+            "SK_ID_CURR",
+            "MONTHS_BALANCE"
+          ],
+          "khoa_nan": {
+            "MONTHS_BALANCE": 0,
+            "SK_ID_CURR": 0,
+            "SK_ID_PREV": 0
+          },
+          "so_dong_doi_ra_keep_first": 0,
+          "so_to_hop_khoa_phan_biet": 3840312,
+          "trung_lap_toan_bo_cot": 0,
+          "trung_lap_tren_khoa": 0
+        },
+        {
+          "khoa_duy_nhat": true,
+          "khoa_khai_bao": [
+            "SK_ID_PREV",
+            "SK_ID_CURR",
+            "MONTHS_BALANCE",
+            "AMT_BALANCE",
+            "AMT_CREDIT_LIMIT_ACTUAL",
+            "AMT_DRAWINGS_ATM_CURRENT",
+            "AMT_DRAWINGS_CURRENT",
+            "AMT_DRAWINGS_OTHER_CURRENT",
+            "AMT_DRAWINGS_POS_CURRENT",
+            "AMT_INST_MIN_REGULARITY",
+            "AMT_PAYMENT_CURRENT",
+            "AMT_PAYMENT_TOTAL_CURRENT",
+            "AMT_RECEIVABLE_PRINCIPAL",
+            "AMT_RECIVABLE",
+            "AMT_TOTAL_RECEIVABLE",
+            "CNT_DRAWINGS_ATM_CURRENT",
+            "CNT_DRAWINGS_CURRENT",
+            "CNT_DRAWINGS_OTHER_CURRENT",
+            "CNT_DRAWINGS_POS_CURRENT",
+            "CNT_INSTALMENT_MATURE_CUM",
+            "NAME_CONTRACT_STATUS",
+            "SK_DPD",
+            "SK_DPD_DEF"
+          ],
+          "khoa_nan": {
+            "AMT_BALANCE": 0,
+            "AMT_CREDIT_LIMIT_ACTUAL": 0,
+            "AMT_DRAWINGS_ATM_CURRENT": 749816,
+            "AMT_DRAWINGS_CURRENT": 0,
+            "AMT_DRAWINGS_OTHER_CURRENT": 749816,
+            "AMT_DRAWINGS_POS_CURRENT": 749816,
+            "AMT_INST_MIN_REGULARITY": 305236,
+            "AMT_PAYMENT_CURRENT": 767988,
+            "AMT_PAYMENT_TOTAL_CURRENT": 0,
+            "AMT_RECEIVABLE_PRINCIPAL": 0,
+            "AMT_RECIVABLE": 0,
+            "AMT_TOTAL_RECEIVABLE": 0,
+            "CNT_DRAWINGS_ATM_CURRENT": 749816,
+            "CNT_DRAWINGS_CURRENT": 0,
+            "CNT_DRAWINGS_OTHER_CURRENT": 749816,
+            "CNT_DRAWINGS_POS_CURRENT": 749816,
+            "CNT_INSTALMENT_MATURE_CUM": 305236,
+            "MONTHS_BALANCE": 0,
+            "NAME_CONTRACT_STATUS": 0,
+            "SK_DPD": 0,
+            "SK_DPD_DEF": 0,
+            "SK_ID_CURR": 0,
+            "SK_ID_PREV": 0
+          },
+          "so_dong_doi_ra_keep_first": 0,
+          "so_to_hop_khoa_phan_biet": 3840312,
+          "trung_lap_toan_bo_cot": 0,
+          "trung_lap_tren_khoa": 0
+        }
+      ],
+      "ghi_chu": "trung_lap_tren_khoa dem theo keep=False tuc SO DONG THUOC NHOM TRUNG. so_dong_doi_ra_keep_first dem theo keep='first' tuc SO DONG DOI RA. Hai dinh nghia cho hai con so khac nhau, khong duoc tron."
+    },
+    "K4b_customer_month": {
+      "POS_CASH_balance": {
+        "duy_nhat": false,
+        "so_SK_ID_PREV_toi_da_tren_mot_cap": 9,
+        "so_cap_co_nhieu_hon_mot_SK_ID_PREV": 1210424,
+        "so_dong": 10001358,
+        "to_hop_khach_thang_phan_biet": 8592907,
+        "ty_le_cap_co_nhieu_hon_mot": 0.14086315608908603
+      },
+      "credit_card_balance": {
+        "duy_nhat": false,
+        "so_SK_ID_PREV_toi_da_tren_mot_cap": 4,
+        "so_cap_co_nhieu_hon_mot_SK_ID_PREV": 7102,
+        "so_dong": 3840312,
+        "to_hop_khach_thang_phan_biet": 3833171,
+        "ty_le_cap_co_nhieu_hon_mot": 0.0018527741131298342
+      },
+      "ket_luan": "1 dong KHONG phai 1 customer-month o ca hai bang"
+    },
+    "K5a_thang_moi_prev_POS": {
+      "count": 936325,
+      "max": 96,
+      "mean": 10.68150268336315,
+      "median": 10.0,
+      "min": 1,
+      "phan_vi": {
+        "1": 2.0,
+        "25": 7.0,
+        "5": 3.0,
+        "50": 10.0,
+        "75": 13.0,
+        "95": 24.0,
+        "99": 33.0
+      },
+      "tong": 10001358
+    },
+    "K5b_thang_moi_prev_CARD": {
+      "count": 104307,
+      "max": 96,
+      "mean": 36.81739480571774,
+      "median": 21.0,
+      "min": 1,
+      "phan_vi": {
+        "1": 2.0,
+        "25": 10.0,
+        "5": 5.0,
+        "50": 21.0,
+        "75": 74.0,
+        "95": 96.0,
+        "99": 96.0
+      },
+      "tong": 3840312
+    },
+    "K6_mo_coi_khach": {
+      "POS_CASH_balance_khong_co_o_application_train": 47808,
+      "credit_card_balance_khong_co_o_application_train": 16653
+    },
+    "K8_do_phu": {
+      "K8a_POS_CASH_balance": 289444,
+      "K8a_ty_le": 0.9412476301660754,
+      "K8b_credit_card_balance": 86905,
+      "K8b_ty_le": 0.2826077766323806,
+      "bat_bien_da_bo": "K8b <= K8a KHONG ap dung cho STEP 1.5 va khong duoc dua vao bat ky tang kiem dinh nao. Hai bang doc lap, moi con so chi bi chan tren boi mau so. CAM moi bat bien gia dinh POS va CARD tuong duong ve do phu, cardinality hay cau truc.",
+      "mau_so_application_train": 307511,
+      "phuong_phap": "MEMBERSHIP CHECK tren SK_ID_CURR bang Index.intersection, KHONG phai phep noi. Ca hai bang mang san SK_ID_CURR trong file tho."
+    },
+    "K9a_chong_lan_SK_ID_PREV": {
+      "ca_hai": 0,
+      "chi_CARD": 104307,
+      "chi_POS": 936325
+    },
+    "K9b_chong_lan_SK_ID_CURR": {
+      "ca_hai": 100458,
+      "chi_CARD": 3100,
+      "chi_POS": 236794
+    },
+    "K9c_nhat_quan_tham_chieu": {
+      "so_cap_doi_chieu_duoc": 0,
+      "so_cap_lech": null,
+      "trang_thai": "KHONG AP DUNG vi giao SK_ID_PREV giua hai bang bang 0 - khong co cap nao de doi chieu"
+    },
+    "join_registry": [],
+    "join_registry_ghi_chu": "RONG. STEP 1.5 khong can mot phep noi pandas nao cho bo cau hoi da chot. K8a va K8b la membership check; K9a va K9b la phep kiem tren Index. Registry rong la KET QUA HOP LE, khong phai thieu sot. CAM tao phep noi gia chi de registry khong rong. Phat bieu nay gioi han o STEP 1.5 voi bo cau hoi hien tai, khong phai lenh cam vinh vien moi phep noi o moi STEP."
+  },
+  "ast": {
+    "ghi_chu": "LUOI AN TOAN. Danh sach nay phai duoc tham dinh bang sau chieu: grain, join registry, intent, purpose, output_purpose, column provenance. Ban than mot loi goi .sum()/.mean()/.agg()/.groupby() KHONG phai vi pham.",
+    "goi_doc_may_hoac_thu_muc": [],
+    "loi_goi_groupby": [
+      "dong 269: .groupby('SK_ID_PREV')",
+      "dong 350: .groupby('MONTHS_BALANCE')",
+      "dong 414: .groupby('SK_ID_PREV')",
+      "dong 415: .groupby('SK_ID_PREV')",
+      "dong 447: .groupby(['SK_ID_CURR', 'MONTHS_BALANCE'])"
+    ],
+    "loi_goi_merge_join": [
+      "dong 1079: .join(",
+      "dong 1083: .join(",
+      "dong 1107: .join(",
+      "dong 1115: .join(",
+      "dong 1247: .join(",
+      "dong 1258: .join(",
+      "dong 1309: .join(",
+      "dong 1400: .join(",
+      "dong 1426: .join(",
+      "dong 1552: .join(",
+      "dong 865: .join(",
+      "dong 867: .join(",
+      "dong 873: .join(",
+      "dong 876: .join(",
+      "dong 925: .join("
+    ],
+    "module_cam_da_import": [],
+    "module_chung": {
+      "ghi_chu": "LUOI AN TOAN. Danh sach nay phai duoc tham dinh bang sau chieu: grain, join registry, intent, purpose, output_purpose, column provenance. Ban than mot loi goi .sum()/.mean()/.agg()/.groupby() KHONG phai vi pham.",
+      "goi_doc_may_hoac_thu_muc": [],
+      "loi_goi_groupby": [],
+      "loi_goi_merge_join": [
+        "dong 113: .join(",
+        "dong 332: .join(",
+        "dong 382: .join("
+      ],
+      "module_cam_da_import": []
+    },
+    "so_loi_goi_merge_module_chung": 0,
+    "so_loi_goi_merge_script": 0,
+    "thay_nan_bang_0": {
+      "ghi_chu": "LUOI AN TOAN. Ket qua la danh sach UNG VIEN, phai doc ngu canh truoc khi ket luan. STEP 1.5 KHONG duoc thay NaN bang 0 duoi bat ky hinh thuc nao.",
+      "hit": [],
+      "loi_goi_quet": [
+        "fillna",
+        "replace co doi so lien quan NaN hoac 0"
+      ]
+    }
+  },
+  "bang": {
+    "POS_CASH_balance": {
+      "A": {
+        "co_nan": {
+          "CNT_INSTALMENT": true,
+          "CNT_INSTALMENT_FUTURE": true,
+          "MONTHS_BALANCE": false,
+          "NAME_CONTRACT_STATUS": false,
+          "SK_DPD": false,
+          "SK_DPD_DEF": false,
+          "SK_ID_CURR": false,
+          "SK_ID_PREV": false
+        },
+        "cot_theo_thu_tu": [
+          "SK_ID_PREV",
+          "SK_ID_CURR",
+          "MONTHS_BALANCE",
+          "CNT_INSTALMENT",
+          "CNT_INSTALMENT_FUTURE",
+          "NAME_CONTRACT_STATUS",
+          "SK_DPD",
+          "SK_DPD_DEF"
+        ],
+        "dem_theo_dtype": {
+          "category": 1,
+          "float64": 2,
+          "int16": 2,
+          "int32": 2,
+          "int8": 1
+        },
+        "dtype": {
+          "CNT_INSTALMENT": "float64",
+          "CNT_INSTALMENT_FUTURE": "float64",
+          "MONTHS_BALANCE": "int8",
+          "NAME_CONTRACT_STATUS": "category",
+          "SK_DPD": "int16",
+          "SK_DPD_DEF": "int16",
+          "SK_ID_CURR": "int32",
+          "SK_ID_PREV": "int32"
+        },
+        "nunique_bo_nan": {
+          "CNT_INSTALMENT": 73,
+          "CNT_INSTALMENT_FUTURE": 79,
+          "MONTHS_BALANCE": 96,
+          "NAME_CONTRACT_STATUS": 9,
+          "SK_DPD": 3400,
+          "SK_DPD_DEF": 2307,
+          "SK_ID_CURR": 337252,
+          "SK_ID_PREV": 936325
+        },
+        "so_cot": 8,
+        "so_dong": 10001358
+      },
+      "C": {
+        "nhom_cot_cung_so_missing": {},
+        "phan_bo_so_cot_missing_moi_dong": {
+          "0": 9975174,
+          "1": 210,
+          "2": 25974
+        },
+        "so_cot_khong_missing": 6,
+        "so_dong_khong_missing_cot_nao": 9975174,
+        "so_missing": {
+          "CNT_INSTALMENT": 26071,
+          "CNT_INSTALMENT_FUTURE": 26087,
+          "MONTHS_BALANCE": 0,
+          "NAME_CONTRACT_STATUS": 0,
+          "SK_DPD": 0,
+          "SK_DPD_DEF": 0,
+          "SK_ID_CURR": 0,
+          "SK_ID_PREV": 0
+        },
+        "tong_kiem_tra": {
+          "CNT_INSTALMENT": 10001358,
+          "CNT_INSTALMENT_FUTURE": 10001358,
+          "MONTHS_BALANCE": 10001358,
+          "NAME_CONTRACT_STATUS": 10001358,
+          "SK_DPD": 10001358,
+          "SK_DPD_DEF": 10001358,
+          "SK_ID_CURR": 10001358,
+          "SK_ID_PREV": 10001358
+        },
+        "ty_le_missing": {
+          "CNT_INSTALMENT": 0.0026067460038926714,
+          "CNT_INSTALMENT_FUTURE": 0.002608345786642174,
+          "MONTHS_BALANCE": 0.0,
+          "NAME_CONTRACT_STATUS": 0.0,
+          "SK_DPD": 0.0,
+          "SK_DPD_DEF": 0.0,
+          "SK_ID_CURR": 0.0,
+          "SK_ID_PREV": 0.0
+        },
+        "xep_hang_giam_dan": [
+          "CNT_INSTALMENT_FUTURE",
+          "CNT_INSTALMENT",
+          "MONTHS_BALANCE",
+          "NAME_CONTRACT_STATUS",
+          "SK_DPD",
+          "SK_DPD_DEF",
+          "SK_ID_CURR",
+          "SK_ID_PREV"
+        ]
+      },
+      "D": {
+        "CNT_INSTALMENT": {
+          "count": 9975287,
+          "k_lon_nhat": [
+            72.0,
+            77.0,
+            81.0,
+            84.0,
+            92.0
+          ],
+          "k_nho_nhat": [
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            5.0
+          ],
+          "max": 92.0,
+          "mean": 17.089650453164907,
+          "median": 12.0,
+          "min": 1.0,
+          "mode": 12.0,
+          "mode_tan_so": 2496845,
+          "mode_ty_le": 0.25030307398674345,
+          "phan_vi": {
+            "1": 4.0,
+            "25": 10.0,
+            "5": 6.0,
+            "50": 12.0,
+            "75": 24.0,
+            "95": 45.0,
+            "99": 60.0
+          },
+          "skewness": 1.6017337881127238,
+          "so_am": 0,
+          "so_bang_0": 0,
+          "std_ddof1": 11.99505598033596,
+          "ty_le_am": 0.0,
+          "ty_le_bang_0": 0.0
+        },
+        "CNT_INSTALMENT_FUTURE": {
+          "count": 9975271,
+          "k_lon_nhat": [
+            81.0,
+            82.0,
+            83.0,
+            84.0,
+            85.0
+          ],
+          "k_nho_nhat": [
+            0.0,
+            1.0,
+            2.0,
+            3.0,
+            4.0
+          ],
+          "max": 85.0,
+          "mean": 10.483840388897706,
+          "median": 7.0,
+          "min": 0.0,
+          "mode": 0.0,
+          "mode_tan_so": 1185960,
+          "mode_ty_le": 0.1188900030886379,
+          "phan_vi": {
+            "1": 0.0,
+            "25": 3.0,
+            "5": 0.0,
+            "50": 7.0,
+            "75": 14.0,
+            "95": 35.0,
+            "99": 53.0
+          },
+          "skewness": 1.846745870196923,
+          "so_am": 0,
+          "so_bang_0": 1185960,
+          "std_ddof1": 11.109057668950738,
+          "ty_le_am": 0.0,
+          "ty_le_bang_0": 0.1188900030886379
+        },
+        "MONTHS_BALANCE": {
+          "count": 10001358,
+          "k_lon_nhat": [
+            -5,
+            -4,
+            -3,
+            -2,
+            -1
+          ],
+          "k_nho_nhat": [
+            -96,
+            -95,
+            -94,
+            -93,
+            -92
+          ],
+          "max": -1,
+          "mean": -35.012587990550884,
+          "median": -28.0,
+          "min": -96,
+          "mode": -10,
+          "mode_tan_so": 216441,
+          "mode_ty_le": 0.0216411611303185,
+          "phan_vi": {
+            "1": -94.0,
+            "25": -54.0,
+            "5": -85.0,
+            "50": -28.0,
+            "75": -13.0,
+            "95": -4.0,
+            "99": -2.0
+          },
+          "skewness": -0.6727771482709456,
+          "so_am": 10001358,
+          "so_bang_0": 0,
+          "std_ddof1": 26.066569967590546,
+          "ty_le_am": 1.0,
+          "ty_le_bang_0": 0.0
+        },
+        "SK_DPD": {
+          "count": 10001358,
+          "k_lon_nhat": [
+            4110,
+            4141,
+            4172,
+            4200,
+            4231
+          ],
+          "k_nho_nhat": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "max": 4231,
+          "mean": 11.606928279139693,
+          "median": 0.0,
+          "min": 0,
+          "mode": 0,
+          "mode_tan_so": 9706131,
+          "mode_ty_le": 0.970481308638287,
+          "phan_vi": {
+            "1": 0.0,
+            "25": 0.0,
+            "5": 0.0,
+            "50": 0.0,
+            "75": 0.0,
+            "95": 0.0,
+            "99": 235.0
+          },
+          "skewness": 14.899126074663569,
+          "so_am": 0,
+          "so_bang_0": 9706131,
+          "std_ddof1": 132.71404349309591,
+          "ty_le_am": 0.0,
+          "ty_le_bang_0": 0.970481308638287
+        },
+        "SK_DPD_DEF": {
+          "count": 10001358,
+          "k_lon_nhat": [
+            3475,
+            3506,
+            3534,
+            3565,
+            3595
+          ],
+          "k_nho_nhat": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "max": 3595,
+          "mean": 0.654468423188131,
+          "median": 0.0,
+          "min": 0,
+          "mode": 0,
+          "mode_tan_so": 9887389,
+          "mode_ty_le": 0.988604647488871,
+          "phan_vi": {
+            "1": 0.0,
+            "25": 0.0,
+            "5": 0.0,
+            "50": 0.0,
+            "75": 0.0,
+            "95": 0.0,
+            "99": 1.0
+          },
+          "skewness": 66.33990580631175,
+          "so_am": 0,
+          "so_bang_0": 9887389,
+          "std_ddof1": 32.76249054396255,
+          "ty_le_am": 0.0,
+          "ty_le_bang_0": 0.988604647488871
+        },
+        "SK_ID_CURR": {
+          "count": 10001358,
+          "k_lon_nhat": [
+            456251,
+            456252,
+            456253,
+            456254,
+            456255
+          ],
+          "k_nho_nhat": [
+            100001,
+            100002,
+            100003,
+            100004,
+            100005
+          ],
+          "max": 456255,
+          "mean": 278403.8633055631,
+          "median": 278654.0,
+          "min": 100001,
+          "mode": 265042,
+          "mode_tan_so": 295,
+          "mode_ty_le": 2.9495994443954512e-05,
+          "phan_vi": {
+            "1": 103540.0,
+            "25": 189550.0,
+            "5": 117988.0,
+            "50": 278654.0,
+            "75": 367429.0,
+            "95": 438533.0,
+            "99": 452772.0
+          },
+          "skewness": -0.0031282533037849014,
+          "so_am": 0,
+          "so_bang_0": 0,
+          "std_ddof1": 102763.74508968908,
+          "ty_le_am": 0.0,
+          "ty_le_bang_0": 0.0
+        },
+        "SK_ID_PREV": {
+          "count": 10001358,
+          "k_lon_nhat": [
+            2843494,
+            2843495,
+            2843497,
+            2843498,
+            2843499
+          ],
+          "k_nho_nhat": [
+            1000001,
+            1000002,
+            1000003,
+            1000004,
+            1000005
+          ],
+          "max": 2843499,
+          "mean": 1903216.5989568618,
+          "median": 1896565.0,
+          "min": 1000001,
+          "mode": 1856103,
+          "mode_tan_so": 96,
+          "mode_ty_le": 9.598696497015705e-06,
+          "phan_vi": {
+            "1": 1011901.0,
+            "25": 1434405.0,
+            "5": 1083660.0,
+            "50": 1896565.0,
+            "75": 2368963.0,
+            "95": 2749774.0,
+            "99": 2824223.0
+          },
+          "skewness": 0.044229230687229504,
+          "so_am": 0,
+          "so_bang_0": 0,
+          "std_ddof1": 535846.5307217411,
+          "ty_le_am": 0.0,
+          "ty_le_bang_0": 0.0
+        }
+      },
+      "E": {
+        "NAME_CONTRACT_STATUS": {
+          "cardinality": 9,
+          "day_du": true,
+          "so_hang_muc_tan_so_1": 0,
+          "so_nan": 0,
+          "tan_so": [
+            {
+              "hang_muc": "Active",
+              "so": 9151119,
+              "ty_le": 0.9149876446778528
+            },
+            {
+              "hang_muc": "Completed",
+              "so": 744883,
+              "ty_le": 0.0744781858623599
+            },
+            {
+              "hang_muc": "Signed",
+              "so": 87260,
+              "ty_le": 0.0087248151700999
+            },
+            {
+              "hang_muc": "Demand",
+              "so": 7065,
+              "ty_le": 0.0007064040703272496
+            },
+            {
+              "hang_muc": "Returned to the store",
+              "so": 5461,
+              "ty_le": 0.0005460258496896122
+            },
+            {
+              "hang_muc": "Approved",
+              "so": 4917,
+              "ty_le": 0.0004916332362065232
+            },
+            {
+              "hang_muc": "Amortized debt",
+              "so": 636,
+              "ty_le": 6.359136429272905e-05
+            },
+            {
+              "hang_muc": "Canceled",
+              "so": 15,
+              "ty_le": 1.499796327658704e-06
+            },
+            {
+              "hang_muc": "XNA",
+              "so": 2,
+              "ty_le": 1.999728436878272e-07
+            }
+          ],
+          "tan_so_day_du": [
+            {
+              "hang_muc": "Active",
+              "so": 9151119,
+              "ty_le": 0.9149876446778528
+            },
+            {
+              "hang_muc": "Completed",
+              "so": 744883,
+              "ty_le": 0.0744781858623599
+            },
+            {
+              "hang_muc": "Signed",
+              "so": 87260,
+              "ty_le": 0.0087248151700999
+            },
+            {
+              "hang_muc": "Demand",
+              "so": 7065,
+              "ty_le": 0.0007064040703272496
+            },
+            {
+              "hang_muc": "Returned to the store",
+              "so": 5461,
+              "ty_le": 0.0005460258496896122
+            },
+            {
+              "hang_muc": "Approved",
+              "so": 4917,
+              "ty_le": 0.0004916332362065232
+            },
+            {
+              "hang_muc": "Amortized debt",
+              "so": 636,
+              "ty_le": 6.359136429272905e-05
+            },
+            {
+              "hang_muc": "Canceled",
+              "so": 15,
+              "ty_le": 1.499796327658704e-06
+            },
+            {
+              "hang_muc": "XNA",
+              "so": 2,
+              "ty_le": 1.999728436878272e-07
+            }
+          ],
+          "tong_tan_so_tat_ca": 10001358,
+          "ty_le_nan": 0.0
+        }
+      },
+      "F": {
+        "khoa_duy_nhat": false,
+        "khoa_khai_bao": [
+          "SK_ID_CURR",
+          "SK_ID_PREV"
+        ],
+        "khoa_nan": {
+          "SK_ID_CURR": 0,
+          "SK_ID_PREV": 0
+        },
+        "so_to_hop_khoa_phan_biet": 936325,
+        "trung_lap_toan_bo_cot": 0,
+        "trung_lap_tren_khoa": 9992302
+      },
+      "G": {
+        "g1_ban_chat": "HEURISTIC SCREENING RULE. Mot finding G1 la candidate sentinel / candidate anomaly, KHONG phai ket luan rang gia tri do la sentinel, la bat thuong, hay la loi du lieu. Y nghia ngu nghia chua duoc xac dinh va duoc ban giao xuong sau.",
+        "g1_dieu_kien": [
+          "mode < p1",
+          "mode > p99",
+          "mode == max",
+          "mode == min"
+        ],
+        "g1_han_che_phuong_phap": [
+          "Sentinel nam GIUA dai gia tri ma khong phai cuc tri thi bon dieu kien khong bat duoc. Cach tinh lai p1/p99 sau khi loai mode KHONG duoc hien thuc hoa. Cau hoi mo.",
+          "Hai nhanh cuc tri co failure mode tren bien NHI PHAN va bien BI CHAN: voi cot chi nhan {0, 1} ma 0 chiem da so thi mode == min la he qua hien nhien cua mien gia tri, khong phai tin hieu sentinel. Da ghi nhan tu STEP 1.2; Owner KHONG phe duyet va them dieu kien. Ban giao PHASE 2."
+        ],
+        "g1_loai_tru": {
+          "ban_chat": "STRUCTURAL EXCLUSION theo vai tro cot. G1 chi sang loc cot DO LUONG; cot khoa va cot muc tieu khong phai bien do luong. Danh sach suy tu metadata nguon RAW_FILE_SPECS.key_columns cong TARGET_COLUMN neu bang co, KHONG hard-code danh sach rieng.",
+          "cot": [
+            "SK_ID_CURR",
+            "SK_ID_PREV"
+          ]
+        },
+        "g8_trang_thai": "KHONG AP DUNG trong lan chay nay: tu dien chinh thuc khong khai bao quan he cong/tru giua cac cot duoi dang may doc duoc. Kiem thu cong ban giao PHASE 2.",
+        "muc": [
+          {
+            "bang_chung": "mode = 0.0; kich hoat boi: mode == min; p1 = 0.0, p99 = 53.0, min = 0.0, max = 85.0, median = 7.0",
+            "classification": "candidate sentinel / candidate anomaly",
+            "cot": "CNT_INSTALMENT_FUTURE",
+            "gia_tri": 0.0,
+            "handoff": "handoff for PHASE 2",
+            "loai": "G1 candidate anomaly - candidate sentinel",
+            "max": 85.0,
+            "median": 7.0,
+            "min": 0.0,
+            "mode": 0.0,
+            "no_transformation_in_step": true,
+            "p1": 0.0,
+            "p99": 53.0,
+            "quy_tac": "G1",
+            "semantic_interpretation": "unresolved - downstream",
+            "so_ban_ghi": 1185960,
+            "tan_so": 1185960,
+            "tan_so_phan_tram": 11.889000308863789,
+            "triggered_by": [
+              "mode == min"
+            ],
+            "ty_le": 0.1188900030886379
+          },
+          {
+            "bang_chung": "mode = 0; kich hoat boi: mode == min; p1 = 0.0, p99 = 235.0, min = 0, max = 4231, median = 0.0",
+            "classification": "candidate sentinel / candidate anomaly",
+            "cot": "SK_DPD",
+            "gia_tri": 0,
+            "handoff": "handoff for PHASE 2",
+            "loai": "G1 candidate anomaly - candidate sentinel",
+            "max": 4231,
+            "median": 0.0,
+            "min": 0,
+            "mode": 0,
+            "no_transformation_in_step": true,
+            "p1": 0.0,
+            "p99": 235.0,
+            "quy_tac": "G1",
+            "semantic_interpretation": "unresolved - downstream",
+            "so_ban_ghi": 9706131,
+            "tan_so": 9706131,
+            "tan_so_phan_tram": 97.0481308638287,
+            "triggered_by": [
+              "mode == min"
+            ],
+            "ty_le": 0.970481308638287
+          },
+          {
+            "bang_chung": "mode = 0; kich hoat boi: mode == min; p1 = 0.0, p99 = 1.0, min = 0, max = 3595, median = 0.0",
+            "classification": "candidate sentinel / candidate anomaly",
+            "cot": "SK_DPD_DEF",
+            "gia_tri": 0,
+            "handoff": "handoff for PHASE 2",
+            "loai": "G1 candidate anomaly - candidate sentinel",
+            "max": 3595,
+            "median": 0.0,
+            "min": 0,
+            "mode": 0,
+            "no_transformation_in_step": true,
+            "p1": 0.0,
+            "p99": 1.0,
+            "quy_tac": "G1",
+            "semantic_interpretation": "unresolved - downstream",
+            "so_ban_ghi": 9887389,
+            "tan_so": 9887389,
+            "tan_so_phan_tram": 98.8604647488871,
+            "triggered_by": [
+              "mode == min"
+            ],
+            "ty_le": 0.988604647488871
+          },
+          {
+            "bang_chung": "min = -96; mo ta chinh thuc: Month of balance relative to application date (-1 means the information to the freshest monthly snapshot, 0 means the information at application - often it will be the same as -1 as many banks are not updating the information to Credit Bureau regularly )",
+            "cot": "MONTHS_BALANCE",
+            "handoff": "handoff for STEP 1.6 va PHASE 2",
+            "loai": "G2 observed anomaly - co gia tri am",
+            "quy_tac": "G2",
+            "so_ban_ghi": 10001358,
+            "ty_le": 1.0
+          },
+          {
+            "bang_chung": "ty le 0 = 0.988605; mo ta: DPD during the month with tolerance (debts with low loan amounts are ignored) of the previous credit",
+            "cot": "SK_DPD_DEF",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 9887389,
+            "ty_le": 0.988604647488871
+          },
+          {
+            "bang_chung": "ty le 0 = 0.970481; mo ta: DPD (days past due) during the month of previous credit",
+            "cot": "SK_DPD",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 9706131,
+            "ty_le": 0.970481308638287
+          },
+          {
+            "bang_chung": "ty le 0 = 0.118890; mo ta: Installments left to pay on the previous credit",
+            "cot": "CNT_INSTALMENT_FUTURE",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 1185960,
+            "ty_le": 0.1188900030886379
+          },
+          {
+            "bang_chung": "hang muc 'Active': khong xuat hien trong mo ta chinh thuc",
+            "cot": "NAME_CONTRACT_STATUS",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 9151119,
+            "ty_le": 0.9149876446778528
+          },
+          {
+            "bang_chung": "hang muc 'Completed': khong xuat hien trong mo ta chinh thuc",
+            "cot": "NAME_CONTRACT_STATUS",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 744883,
+            "ty_le": 0.0744781858623599
+          },
+          {
+            "bang_chung": "hang muc 'Signed': khong xuat hien trong mo ta chinh thuc",
+            "cot": "NAME_CONTRACT_STATUS",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 87260,
+            "ty_le": 0.0087248151700999
+          },
+          {
+            "bang_chung": "hang muc 'Demand': khong xuat hien trong mo ta chinh thuc",
+            "cot": "NAME_CONTRACT_STATUS",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 7065,
+            "ty_le": 0.0007064040703272496
+          },
+          {
+            "bang_chung": "hang muc 'Returned to the store': khong xuat hien trong mo ta chinh thuc",
+            "cot": "NAME_CONTRACT_STATUS",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 5461,
+            "ty_le": 0.0005460258496896122
+          },
+          {
+            "bang_chung": "hang muc 'Approved': khong xuat hien trong mo ta chinh thuc",
+            "cot": "NAME_CONTRACT_STATUS",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 4917,
+            "ty_le": 0.0004916332362065232
+          },
+          {
+            "bang_chung": "hang muc 'Amortized debt': khong xuat hien trong mo ta chinh thuc",
+            "cot": "NAME_CONTRACT_STATUS",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 636,
+            "ty_le": 6.359136429272905e-05
+          },
+          {
+            "bang_chung": "hang muc 'Canceled': khong xuat hien trong mo ta chinh thuc",
+            "cot": "NAME_CONTRACT_STATUS",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 15,
+            "ty_le": 1.499796327658704e-06
+          },
+          {
+            "bang_chung": "hang muc 'XNA': khop token can quet; khong xuat hien trong mo ta chinh thuc",
+            "cot": "NAME_CONTRACT_STATUS",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 2,
+            "ty_le": 1.999728436878272e-07
+          }
+        ],
+        "so_muc": 16
+      }
+    },
+    "credit_card_balance": {
+      "A": {
+        "co_nan": {
+          "AMT_BALANCE": false,
+          "AMT_CREDIT_LIMIT_ACTUAL": false,
+          "AMT_DRAWINGS_ATM_CURRENT": true,
+          "AMT_DRAWINGS_CURRENT": false,
+          "AMT_DRAWINGS_OTHER_CURRENT": true,
+          "AMT_DRAWINGS_POS_CURRENT": true,
+          "AMT_INST_MIN_REGULARITY": true,
+          "AMT_PAYMENT_CURRENT": true,
+          "AMT_PAYMENT_TOTAL_CURRENT": false,
+          "AMT_RECEIVABLE_PRINCIPAL": false,
+          "AMT_RECIVABLE": false,
+          "AMT_TOTAL_RECEIVABLE": false,
+          "CNT_DRAWINGS_ATM_CURRENT": true,
+          "CNT_DRAWINGS_CURRENT": false,
+          "CNT_DRAWINGS_OTHER_CURRENT": true,
+          "CNT_DRAWINGS_POS_CURRENT": true,
+          "CNT_INSTALMENT_MATURE_CUM": true,
+          "MONTHS_BALANCE": false,
+          "NAME_CONTRACT_STATUS": false,
+          "SK_DPD": false,
+          "SK_DPD_DEF": false,
+          "SK_ID_CURR": false,
+          "SK_ID_PREV": false
+        },
+        "cot_theo_thu_tu": [
+          "SK_ID_PREV",
+          "SK_ID_CURR",
+          "MONTHS_BALANCE",
+          "AMT_BALANCE",
+          "AMT_CREDIT_LIMIT_ACTUAL",
+          "AMT_DRAWINGS_ATM_CURRENT",
+          "AMT_DRAWINGS_CURRENT",
+          "AMT_DRAWINGS_OTHER_CURRENT",
+          "AMT_DRAWINGS_POS_CURRENT",
+          "AMT_INST_MIN_REGULARITY",
+          "AMT_PAYMENT_CURRENT",
+          "AMT_PAYMENT_TOTAL_CURRENT",
+          "AMT_RECEIVABLE_PRINCIPAL",
+          "AMT_RECIVABLE",
+          "AMT_TOTAL_RECEIVABLE",
+          "CNT_DRAWINGS_ATM_CURRENT",
+          "CNT_DRAWINGS_CURRENT",
+          "CNT_DRAWINGS_OTHER_CURRENT",
+          "CNT_DRAWINGS_POS_CURRENT",
+          "CNT_INSTALMENT_MATURE_CUM",
+          "NAME_CONTRACT_STATUS",
+          "SK_DPD",
+          "SK_DPD_DEF"
+        ],
+        "dem_theo_dtype": {
+          "category": 1,
+          "float64": 15,
+          "int16": 3,
+          "int32": 3,
+          "int8": 1
+        },
+        "dtype": {
+          "AMT_BALANCE": "float64",
+          "AMT_CREDIT_LIMIT_ACTUAL": "int32",
+          "AMT_DRAWINGS_ATM_CURRENT": "float64",
+          "AMT_DRAWINGS_CURRENT": "float64",
+          "AMT_DRAWINGS_OTHER_CURRENT": "float64",
+          "AMT_DRAWINGS_POS_CURRENT": "float64",
+          "AMT_INST_MIN_REGULARITY": "float64",
+          "AMT_PAYMENT_CURRENT": "float64",
+          "AMT_PAYMENT_TOTAL_CURRENT": "float64",
+          "AMT_RECEIVABLE_PRINCIPAL": "float64",
+          "AMT_RECIVABLE": "float64",
+          "AMT_TOTAL_RECEIVABLE": "float64",
+          "CNT_DRAWINGS_ATM_CURRENT": "float64",
+          "CNT_DRAWINGS_CURRENT": "int16",
+          "CNT_DRAWINGS_OTHER_CURRENT": "float64",
+          "CNT_DRAWINGS_POS_CURRENT": "float64",
+          "CNT_INSTALMENT_MATURE_CUM": "float64",
+          "MONTHS_BALANCE": "int8",
+          "NAME_CONTRACT_STATUS": "category",
+          "SK_DPD": "int16",
+          "SK_DPD_DEF": "int16",
+          "SK_ID_CURR": "int32",
+          "SK_ID_PREV": "int32"
+        },
+        "nunique_bo_nan": {
+          "AMT_BALANCE": 1347904,
+          "AMT_CREDIT_LIMIT_ACTUAL": 181,
+          "AMT_DRAWINGS_ATM_CURRENT": 2267,
+          "AMT_DRAWINGS_CURRENT": 187005,
+          "AMT_DRAWINGS_OTHER_CURRENT": 1832,
+          "AMT_DRAWINGS_POS_CURRENT": 168748,
+          "AMT_INST_MIN_REGULARITY": 312266,
+          "AMT_PAYMENT_CURRENT": 163209,
+          "AMT_PAYMENT_TOTAL_CURRENT": 182957,
+          "AMT_RECEIVABLE_PRINCIPAL": 1195839,
+          "AMT_RECIVABLE": 1338878,
+          "AMT_TOTAL_RECEIVABLE": 1339008,
+          "CNT_DRAWINGS_ATM_CURRENT": 44,
+          "CNT_DRAWINGS_CURRENT": 129,
+          "CNT_DRAWINGS_OTHER_CURRENT": 11,
+          "CNT_DRAWINGS_POS_CURRENT": 133,
+          "CNT_INSTALMENT_MATURE_CUM": 121,
+          "MONTHS_BALANCE": 96,
+          "NAME_CONTRACT_STATUS": 7,
+          "SK_DPD": 917,
+          "SK_DPD_DEF": 378,
+          "SK_ID_CURR": 103558,
+          "SK_ID_PREV": 104307
+        },
+        "so_cot": 23,
+        "so_dong": 3840312
+      },
+      "C": {
+        "nhom_cot_cung_so_missing": {
+          "305236": [
+            "AMT_INST_MIN_REGULARITY",
+            "CNT_INSTALMENT_MATURE_CUM"
+          ],
+          "749816": [
+            "AMT_DRAWINGS_ATM_CURRENT",
+            "AMT_DRAWINGS_OTHER_CURRENT",
+            "AMT_DRAWINGS_POS_CURRENT",
+            "CNT_DRAWINGS_ATM_CURRENT",
+            "CNT_DRAWINGS_OTHER_CURRENT",
+            "CNT_DRAWINGS_POS_CURRENT"
+          ]
+        },
+        "phan_bo_so_cot_missing_moi_dong": {
+          "0": 3014276,
+          "1": 33634,
+          "2": 30455,
+          "3": 12131,
+          "6": 8034,
+          "7": 479132,
+          "8": 19559,
+          "9": 243091
+        },
+        "so_cot_khong_missing": 14,
+        "so_dong_khong_missing_cot_nao": 3014276,
+        "so_missing": {
+          "AMT_BALANCE": 0,
+          "AMT_CREDIT_LIMIT_ACTUAL": 0,
+          "AMT_DRAWINGS_ATM_CURRENT": 749816,
+          "AMT_DRAWINGS_CURRENT": 0,
+          "AMT_DRAWINGS_OTHER_CURRENT": 749816,
+          "AMT_DRAWINGS_POS_CURRENT": 749816,
+          "AMT_INST_MIN_REGULARITY": 305236,
+          "AMT_PAYMENT_CURRENT": 767988,
+          "AMT_PAYMENT_TOTAL_CURRENT": 0,
+          "AMT_RECEIVABLE_PRINCIPAL": 0,
+          "AMT_RECIVABLE": 0,
+          "AMT_TOTAL_RECEIVABLE": 0,
+          "CNT_DRAWINGS_ATM_CURRENT": 749816,
+          "CNT_DRAWINGS_CURRENT": 0,
+          "CNT_DRAWINGS_OTHER_CURRENT": 749816,
+          "CNT_DRAWINGS_POS_CURRENT": 749816,
+          "CNT_INSTALMENT_MATURE_CUM": 305236,
+          "MONTHS_BALANCE": 0,
+          "NAME_CONTRACT_STATUS": 0,
+          "SK_DPD": 0,
+          "SK_DPD_DEF": 0,
+          "SK_ID_CURR": 0,
+          "SK_ID_PREV": 0
+        },
+        "tong_kiem_tra": {
+          "AMT_BALANCE": 3840312,
+          "AMT_CREDIT_LIMIT_ACTUAL": 3840312,
+          "AMT_DRAWINGS_ATM_CURRENT": 3840312,
+          "AMT_DRAWINGS_CURRENT": 3840312,
+          "AMT_DRAWINGS_OTHER_CURRENT": 3840312,
+          "AMT_DRAWINGS_POS_CURRENT": 3840312,
+          "AMT_INST_MIN_REGULARITY": 3840312,
+          "AMT_PAYMENT_CURRENT": 3840312,
+          "AMT_PAYMENT_TOTAL_CURRENT": 3840312,
+          "AMT_RECEIVABLE_PRINCIPAL": 3840312,
+          "AMT_RECIVABLE": 3840312,
+          "AMT_TOTAL_RECEIVABLE": 3840312,
+          "CNT_DRAWINGS_ATM_CURRENT": 3840312,
+          "CNT_DRAWINGS_CURRENT": 3840312,
+          "CNT_DRAWINGS_OTHER_CURRENT": 3840312,
+          "CNT_DRAWINGS_POS_CURRENT": 3840312,
+          "CNT_INSTALMENT_MATURE_CUM": 3840312,
+          "MONTHS_BALANCE": 3840312,
+          "NAME_CONTRACT_STATUS": 3840312,
+          "SK_DPD": 3840312,
+          "SK_DPD_DEF": 3840312,
+          "SK_ID_CURR": 3840312,
+          "SK_ID_PREV": 3840312
+        },
+        "ty_le_missing": {
+          "AMT_BALANCE": 0.0,
+          "AMT_CREDIT_LIMIT_ACTUAL": 0.0,
+          "AMT_DRAWINGS_ATM_CURRENT": 0.1952487193748841,
+          "AMT_DRAWINGS_CURRENT": 0.0,
+          "AMT_DRAWINGS_OTHER_CURRENT": 0.1952487193748841,
+          "AMT_DRAWINGS_POS_CURRENT": 0.1952487193748841,
+          "AMT_INST_MIN_REGULARITY": 0.0794820837473622,
+          "AMT_PAYMENT_CURRENT": 0.19998062657409085,
+          "AMT_PAYMENT_TOTAL_CURRENT": 0.0,
+          "AMT_RECEIVABLE_PRINCIPAL": 0.0,
+          "AMT_RECIVABLE": 0.0,
+          "AMT_TOTAL_RECEIVABLE": 0.0,
+          "CNT_DRAWINGS_ATM_CURRENT": 0.1952487193748841,
+          "CNT_DRAWINGS_CURRENT": 0.0,
+          "CNT_DRAWINGS_OTHER_CURRENT": 0.1952487193748841,
+          "CNT_DRAWINGS_POS_CURRENT": 0.1952487193748841,
+          "CNT_INSTALMENT_MATURE_CUM": 0.0794820837473622,
+          "MONTHS_BALANCE": 0.0,
+          "NAME_CONTRACT_STATUS": 0.0,
+          "SK_DPD": 0.0,
+          "SK_DPD_DEF": 0.0,
+          "SK_ID_CURR": 0.0,
+          "SK_ID_PREV": 0.0
+        },
+        "xep_hang_giam_dan": [
+          "AMT_PAYMENT_CURRENT",
+          "AMT_DRAWINGS_ATM_CURRENT",
+          "AMT_DRAWINGS_OTHER_CURRENT",
+          "AMT_DRAWINGS_POS_CURRENT",
+          "CNT_DRAWINGS_ATM_CURRENT",
+          "CNT_DRAWINGS_OTHER_CURRENT",
+          "CNT_DRAWINGS_POS_CURRENT",
+          "AMT_INST_MIN_REGULARITY",
+          "CNT_INSTALMENT_MATURE_CUM",
+          "AMT_BALANCE",
+          "AMT_CREDIT_LIMIT_ACTUAL",
+          "AMT_DRAWINGS_CURRENT",
+          "AMT_PAYMENT_TOTAL_CURRENT",
+          "AMT_RECEIVABLE_PRINCIPAL",
+          "AMT_RECIVABLE",
+          "AMT_TOTAL_RECEIVABLE",
+          "CNT_DRAWINGS_CURRENT",
+          "MONTHS_BALANCE",
+          "NAME_CONTRACT_STATUS",
+          "SK_DPD",
+          "SK_DPD_DEF",
+          "SK_ID_CURR",
+          "SK_ID_PREV"
+        ]
+      },
+      "D": {
+        "AMT_BALANCE": {
+          "count": 3840312,
+          "k_lon_nhat": [
+            1329264.63,
+            1347979.5,
+            1354613.265,
+            1354829.265,
+            1505902.185
+          ],
+          "k_nho_nhat": [
+            -420250.185,
+            -261471.015,
+            -259848.945,
+            -240305.985,
+            -223224.21
+          ],
+          "max": 1505902.185,
+          "mean": 58300.155261857624,
+          "median": 0.0,
+          "min": -420250.185,
+          "mode": 0.0,
+          "mode_tan_so": 2156420,
+          "mode_ty_le": 0.5615220846639544,
+          "phan_vi": {
+            "1": 0.0,
+            "25": 0.0,
+            "5": 0.0,
+            "50": 0.0,
+            "75": 89046.68625,
+            "95": 257181.37874999983,
+            "99": 466295.1160500001
+          },
+          "skewness": 2.920172577748514,
+          "so_am": 2345,
+          "so_bang_0": 2156420,
+          "std_ddof1": 106307.03102353078,
+          "ty_le_am": 0.0006106274698514079,
+          "ty_le_bang_0": 0.5615220846639544
+        },
+        "AMT_CREDIT_LIMIT_ACTUAL": {
+          "count": 3840312,
+          "k_lon_nhat": [
+            900000,
+            1012500,
+            1125000,
+            1237500,
+            1350000
+          ],
+          "k_nho_nhat": [
+            0,
+            4500,
+            9000,
+            13500,
+            18000
+          ],
+          "max": 1350000,
+          "mean": 153807.95740033622,
+          "median": 112500.0,
+          "min": 0,
+          "mode": 0,
+          "mode_tan_so": 753823,
+          "mode_ty_le": 0.1962921241815769,
+          "phan_vi": {
+            "1": 0.0,
+            "25": 45000.0,
+            "5": 0.0,
+            "50": 112500.0,
+            "75": 180000.0,
+            "95": 450000.0,
+            "99": 765000.0
+          },
+          "skewness": 2.0597324353489395,
+          "so_am": 0,
+          "so_bang_0": 753823,
+          "std_ddof1": 165145.69952457922,
+          "ty_le_am": 0.0,
+          "ty_le_bang_0": 0.1962921241815769
+        },
+        "AMT_DRAWINGS_ATM_CURRENT": {
+          "count": 3090496,
+          "k_lon_nhat": [
+            1332000.0,
+            1350000.0,
+            1354500.0,
+            1676250.0,
+            2115000.0
+          ],
+          "k_nho_nhat": [
+            -6827.31,
+            0.0,
+            45.0,
+            90.0,
+            135.0
+          ],
+          "max": 2115000.0,
+          "mean": 5961.324822059308,
+          "median": 0.0,
+          "min": -6827.31,
+          "mode": 0.0,
+          "mode_tan_so": 2665718,
+          "mode_ty_le": 0.8625534542028205,
+          "phan_vi": {
+            "1": 0.0,
+            "25": 0.0,
+            "5": 0.0,
+            "50": 0.0,
+            "75": 0.0,
+            "95": 33750.0,
+            "99": 135000.0
+          },
+          "skewness": 9.664842312227634,
+          "so_am": 1,
+          "so_bang_0": 2665718,
+          "std_ddof1": 28225.68857802647,
+          "ty_le_am": 3.235726562985359e-07,
+          "ty_le_bang_0": 0.8625534542028205
+        },
+        "AMT_DRAWINGS_CURRENT": {
+          "count": 3840312,
+          "k_lon_nhat": [
+            1992949.2,
+            2060030.16,
+            2115000.0,
+            2239274.16,
+            2287098.315
+          ],
+          "k_nho_nhat": [
+            -6211.62,
+            -1687.5,
+            -519.57,
+            0.0,
+            0.045
+          ],
+          "max": 2287098.315,
+          "mean": 7433.388179202628,
+          "median": 0.0,
+          "min": -6211.62,
+          "mode": 0.0,
+          "mode_tan_so": 3223443,
+          "mode_ty_le": 0.8393700824308025,
+          "phan_vi": {
+            "1": 0.0,
+            "25": 0.0,
+            "5": 0.0,
+            "50": 0.0,
+            "75": 0.0,
+            "95": 45000.0,
+            "99": 157500.0
+          },
+          "skewness": 10.065625722984596,
+          "so_am": 3,
+          "so_bang_0": 3223443,
+          "std_ddof1": 33846.07733269497,
+          "ty_le_am": 7.811865285945517e-07,
+          "ty_le_bang_0": 0.8393700824308025
+        },
+        "AMT_DRAWINGS_OTHER_CURRENT": {
+          "count": 3090496,
+          "k_lon_nhat": [
+            899437.5,
+            899910.0,
+            900000.0,
+            1302750.0,
+            1529847.0
+          ],
+          "k_nho_nhat": [
+            0.0,
+            234.0,
+            280.8,
+            459.0,
+            461.25
+          ],
+          "max": 1529847.0,
+          "mean": 288.16958242463346,
+          "median": 0.0,
+          "min": 0.0,
+          "mode": 0.0,
+          "mode_tan_so": 3078163,
+          "mode_ty_le": 0.9960093784298701,
+          "phan_vi": {
+            "1": 0.0,
+            "25": 0.0,
+            "5": 0.0,
+            "50": 0.0,
+            "75": 0.0,
+            "95": 0.0,
+            "99": 0.0
+          },
+          "skewness": 50.570350443462154,
+          "so_am": 0,
+          "so_bang_0": 3078163,
+          "std_ddof1": 8201.989344551024,
+          "ty_le_am": 0.0,
+          "ty_le_bang_0": 0.9960093784298701
+        },
+        "AMT_DRAWINGS_POS_CURRENT": {
+          "count": 3090496,
+          "k_lon_nhat": [
+            1840173.57,
+            1896559.2,
+            1933462.125,
+            2060030.16,
+            2239274.16
+          ],
+          "k_nho_nhat": [
+            0.0,
+            0.045,
+            0.225,
+            0.45,
+            0.495
+          ],
+          "max": 2239274.16,
+          "mean": 2968.804847683025,
+          "median": 0.0,
+          "min": 0.0,
+          "mode": 0.0,
+          "mode_tan_so": 2825595,
+          "mode_ty_le": 0.9142852797738615,
+          "phan_vi": {
+            "1": 0.0,
+            "25": 0.0,
+            "5": 0.0,
+            "50": 0.0,
+            "75": 0.0,
+            "95": 10116.0,
+            "99": 77080.6079999996
+          },
+          "skewness": 19.421080711977396,
+          "so_am": 0,
+          "so_bang_0": 2825595,
+          "std_ddof1": 20796.887047016873,
+          "ty_le_am": 0.0,
+          "ty_le_bang_0": 0.9142852797738615
+        },
+        "AMT_INST_MIN_REGULARITY": {
+          "count": 3535076,
+          "k_lon_nhat": [
+            126728.145,
+            136760.625,
+            188976.6,
+            194198.31,
+            202882.005
+          ],
+          "k_nho_nhat": [
+            0.0,
+            0.045,
+            0.09,
+            0.135,
+            0.18
+          ],
+          "max": 202882.005,
+          "mean": 3540.2041285152004,
+          "median": 0.0,
+          "min": 0.0,
+          "mode": 0.0,
+          "mode_tan_so": 1928864,
+          "mode_ty_le": 0.5456357939687859,
+          "phan_vi": {
+            "1": 0.0,
+            "25": 0.0,
+            "5": 0.0,
+            "50": 0.0,
+            "75": 6633.911249999999,
+            "95": 13500.0,
+            "99": 23312.80125
+          },
+          "skewness": 2.4944311328803246,
+          "so_am": 0,
+          "so_bang_0": 1928864,
+          "std_ddof1": 5600.154122392473,
+          "ty_le_am": 0.0,
+          "ty_le_bang_0": 0.5456357939687859
+        },
+        "AMT_PAYMENT_CURRENT": {
+          "count": 3072324,
+          "k_lon_nhat": [
+            2115000.0,
+            2287098.315,
+            2436495.255,
+            2497500.0,
+            4289207.445
+          ],
+          "k_nho_nhat": [
+            0.0,
+            0.045,
+            0.09,
+            0.135,
+            0.18
+          ],
+          "max": 4289207.445,
+          "mean": 10280.53770200018,
+          "median": 2702.7,
+          "min": 0.0,
+          "mode": 0.0,
+          "mode_tan_so": 390507,
+          "mode_ty_le": 0.1271047584825038,
+          "phan_vi": {
+            "1": 0.0,
+            "25": 152.37,
+            "5": 0.0,
+            "50": 2702.7,
+            "75": 9000.0,
+            "95": 31500.0,
+            "99": 150617.43
+          },
+          "skewness": 12.990581029145924,
+          "so_am": 0,
+          "so_bang_0": 390507,
+          "std_ddof1": 36078.08495291852,
+          "ty_le_am": 0.0,
+          "ty_le_bang_0": 0.1271047584825038
+        },
+        "AMT_PAYMENT_TOTAL_CURRENT": {
+          "count": 3840312,
+          "k_lon_nhat": [
+            2115000.0,
+            2286980.73,
+            2436495.255,
+            2495250.0,
+            4278315.69
+          ],
+          "k_nho_nhat": [
+            0.0,
+            0.045,
+            0.09,
+            0.135,
+            0.18
+          ],
+          "max": 4278315.69,
+          "mean": 7588.856739464137,
+          "median": 0.0,
+          "min": 0.0,
+          "mode": 0.0,
+          "mode_tan_so": 2172223,
+          "mode_ty_le": 0.5656371149010809,
+          "phan_vi": {
+            "1": 0.0,
+            "25": 0.0,
+            "5": 0.0,
+            "50": 0.0,
+            "75": 6750.0,
+            "95": 23400.0,
+            "99": 128614.9293000005
+          },
+          "skewness": 14.479718504795914,
+          "so_am": 0,
+          "so_bang_0": 2172223,
+          "std_ddof1": 32005.987768274354,
+          "ty_le_am": 0.0,
+          "ty_le_bang_0": 0.5656371149010809
+        },
+        "AMT_RECEIVABLE_PRINCIPAL": {
+          "count": 3840312,
+          "k_lon_nhat": [
+            1305440.145,
+            1325147.4,
+            1329264.63,
+            1354829.265,
+            1472316.795
+          ],
+          "k_nho_nhat": [
+            -423305.82,
+            -270288.0,
+            -267615.0,
+            -241042.005,
+            -225000.0
+          ],
+          "max": 1472316.795,
+          "mean": 55965.87690549753,
+          "median": 0.0,
+          "min": -423305.82,
+          "mode": 0.0,
+          "mode_tan_so": 2296167,
+          "mode_ty_le": 0.5979115759344553,
+          "phan_vi": {
+            "1": 0.0,
+            "25": 0.0,
+            "5": 0.0,
+            "50": 0.0,
+            "75": 85359.23999999999,
+            "95": 247803.41474999976,
+            "99": 448121.8251
+          },
+          "skewness": 2.9423161776958646,
+          "so_am": 2428,
+          "so_bang_0": 2296167,
+          "std_ddof1": 102533.61684586096,
+          "ty_le_am": 0.0006322402971425239,
+          "ty_le_bang_0": 0.5979115759344553
+        },
+        "AMT_RECIVABLE": {
+          "count": 3840312,
+          "k_lon_nhat": [
+            1329264.63,
+            1334196.765,
+            1341252.0,
+            1354829.265,
+            1493338.185
+          ],
+          "k_nho_nhat": [
+            -420250.185,
+            -268834.545,
+            -261777.015,
+            -239950.485,
+            -224569.71
+          ],
+          "max": 1493338.185,
+          "mean": 58088.811176673924,
+          "median": 0.0,
+          "min": -420250.185,
+          "mode": 0.0,
+          "mode_tan_so": 2113816,
+          "mode_ty_le": 0.5504281943758736,
+          "phan_vi": {
+            "1": -487.26,
+            "25": 0.0,
+            "5": 0.0,
+            "50": 0.0,
+            "75": 88899.49124999999,
+            "95": 256445.4149999995,
+            "99": 464023.85670000024
+          },
+          "skewness": 2.9131724646595223,
+          "so_am": 109338,
+          "so_bang_0": 2113816,
+          "std_ddof1": 105965.36990809739,
+          "ty_le_am": 0.02847112422115703,
+          "ty_le_bang_0": 0.5504281943758736
+        },
+        "AMT_TOTAL_RECEIVABLE": {
+          "count": 3840312,
+          "k_lon_nhat": [
+            1329264.63,
+            1334196.765,
+            1341252.0,
+            1354829.265,
+            1493338.185
+          ],
+          "k_nho_nhat": [
+            -420250.185,
+            -268834.545,
+            -261777.015,
+            -239950.485,
+            -224569.71
+          ],
+          "max": 1493338.185,
+          "mean": 58098.28548873764,
+          "median": 0.0,
+          "min": -420250.185,
+          "mode": 0.0,
+          "mode_tan_so": 2113643,
+          "mode_ty_le": 0.5503831459527246,
+          "phan_vi": {
+            "1": -486.63,
+            "25": 0.0,
+            "5": 0.0,
+            "50": 0.0,
+            "75": 88914.51,
+            "95": 256468.5,
+            "99": 464025.50685000024
+          },
+          "skewness": 2.9126841285397322,
+          "so_am": 109330,
+          "so_bang_0": 2113643,
+          "std_ddof1": 105971.80110443605,
+          "ty_le_am": 0.028469041057080778,
+          "ty_le_bang_0": 0.5503831459527246
+        },
+        "CNT_DRAWINGS_ATM_CURRENT": {
+          "count": 3090496,
+          "k_lon_nhat": [
+            39.0,
+            41.0,
+            43.0,
+            44.0,
+            51.0
+          ],
+          "k_nho_nhat": [
+            0.0,
+            1.0,
+            2.0,
+            3.0,
+            4.0
+          ],
+          "max": 51.0,
+          "mean": 0.3094490334237611,
+          "median": 0.0,
+          "min": 0.0,
+          "mode": 0.0,
+          "mode_tan_so": 2665718,
+          "mode_ty_le": 0.8625534542028205,
+          "phan_vi": {
+            "1": 0.0,
+            "25": 0.0,
+            "5": 0.0,
+            "50": 0.0,
+            "75": 0.0,
+            "95": 2.0,
+            "99": 5.0
+          },
+          "skewness": 6.906655256763757,
+          "so_am": 0,
+          "so_bang_0": 2665718,
+          "std_ddof1": 1.1004011802220373,
+          "ty_le_am": 0.0,
+          "ty_le_bang_0": 0.8625534542028205
+        },
+        "CNT_DRAWINGS_CURRENT": {
+          "count": 3840312,
+          "k_lon_nhat": [
+            142,
+            143,
+            151,
+            162,
+            165
+          ],
+          "k_nho_nhat": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "max": 165,
+          "mean": 0.7031439112238798,
+          "median": 0.0,
+          "min": 0,
+          "mode": 0,
+          "mode_tan_so": 3229952,
+          "mode_ty_le": 0.8410649968023431,
+          "phan_vi": {
+            "1": 0.0,
+            "25": 0.0,
+            "5": 0.0,
+            "50": 0.0,
+            "75": 0.0,
+            "95": 4.0,
+            "99": 14.0
+          },
+          "skewness": 10.635287511675779,
+          "so_am": 0,
+          "so_bang_0": 3229952,
+          "std_ddof1": 3.190346795185438,
+          "ty_le_am": 0.0,
+          "ty_le_bang_0": 0.8410649968023431
+        },
+        "CNT_DRAWINGS_OTHER_CURRENT": {
+          "count": 3090496,
+          "k_lon_nhat": [
+            6.0,
+            7.0,
+            8.0,
+            10.0,
+            12.0
+          ],
+          "k_nho_nhat": [
+            0.0,
+            1.0,
+            2.0,
+            3.0,
+            4.0
+          ],
+          "max": 12.0,
+          "mean": 0.004812496117128124,
+          "median": 0.0,
+          "min": 0.0,
+          "mode": 0.0,
+          "mode_tan_so": 3077688,
+          "mode_ty_le": 0.9958556814181283,
+          "phan_vi": {
+            "1": 0.0,
+            "25": 0.0,
+            "5": 0.0,
+            "50": 0.0,
+            "75": 0.0,
+            "95": 0.0,
+            "99": 0.0
+          },
+          "skewness": 26.323818795186938,
+          "so_am": 0,
+          "so_bang_0": 3077688,
+          "std_ddof1": 0.08263861224197662,
+          "ty_le_am": 0.0,
+          "ty_le_bang_0": 0.9958556814181283
+        },
+        "CNT_DRAWINGS_POS_CURRENT": {
+          "count": 3090496,
+          "k_lon_nhat": [
+            142.0,
+            143.0,
+            151.0,
+            162.0,
+            165.0
+          ],
+          "k_nho_nhat": [
+            0.0,
+            1.0,
+            2.0,
+            3.0,
+            4.0
+          ],
+          "max": 165.0,
+          "mean": 0.5594791256807968,
+          "median": 0.0,
+          "min": 0.0,
+          "mode": 0.0,
+          "mode_tan_so": 2825594,
+          "mode_ty_le": 0.9142849562012052,
+          "phan_vi": {
+            "1": 0.0,
+            "25": 0.0,
+            "5": 0.0,
+            "50": 0.0,
+            "75": 0.0,
+            "95": 2.0,
+            "99": 14.0
+          },
+          "skewness": 11.352616094569688,
+          "so_am": 0,
+          "so_bang_0": 2825594,
+          "std_ddof1": 3.2406490896069795,
+          "ty_le_am": 0.0,
+          "ty_le_bang_0": 0.9142849562012052
+        },
+        "CNT_INSTALMENT_MATURE_CUM": {
+          "count": 3535076,
+          "k_lon_nhat": [
+            116.0,
+            117.0,
+            118.0,
+            119.0,
+            120.0
+          ],
+          "k_nho_nhat": [
+            0.0,
+            1.0,
+            2.0,
+            3.0,
+            4.0
+          ],
+          "max": 120.0,
+          "mean": 20.825083817151313,
+          "median": 15.0,
+          "min": 0.0,
+          "mode": 0.0,
+          "mode_tan_so": 551467,
+          "mode_ty_le": 0.1559986263378779,
+          "phan_vi": {
+            "1": 0.0,
+            "25": 4.0,
+            "5": 0.0,
+            "50": 15.0,
+            "75": 32.0,
+            "95": 61.0,
+            "99": 80.0
+          },
+          "skewness": 1.0755883484964348,
+          "so_am": 0,
+          "so_bang_0": 551467,
+          "std_ddof1": 20.05149383196059,
+          "ty_le_am": 0.0,
+          "ty_le_bang_0": 0.1559986263378779
+        },
+        "MONTHS_BALANCE": {
+          "count": 3840312,
+          "k_lon_nhat": [
+            -5,
+            -4,
+            -3,
+            -2,
+            -1
+          ],
+          "k_nho_nhat": [
+            -96,
+            -95,
+            -94,
+            -93,
+            -92
+          ],
+          "max": -1,
+          "mean": -34.52192061478338,
+          "median": -28.0,
+          "min": -96,
+          "mode": -4,
+          "mode_tan_so": 102115,
+          "mode_ty_le": 0.026590287455810883,
+          "phan_vi": {
+            "1": -93.0,
+            "25": -55.0,
+            "5": -84.0,
+            "50": -28.0,
+            "75": -11.0,
+            "95": -3.0,
+            "99": -1.0
+          },
+          "skewness": -0.5980400905631986,
+          "so_am": 3840312,
+          "so_bang_0": 0,
+          "std_ddof1": 26.667750992623386,
+          "ty_le_am": 1.0,
+          "ty_le_bang_0": 0.0
+        },
+        "SK_DPD": {
+          "count": 3840312,
+          "k_lon_nhat": [
+            3137,
+            3168,
+            3198,
+            3229,
+            3260
+          ],
+          "k_nho_nhat": [
+            0,
+            1,
+            5,
+            6,
+            7
+          ],
+          "max": 3260,
+          "mean": 9.283667316613858,
+          "median": 0.0,
+          "min": 0,
+          "mode": 0,
+          "mode_tan_so": 3686957,
+          "mode_ty_le": 0.9600670466357942,
+          "phan_vi": {
+            "1": 0.0,
+            "25": 0.0,
+            "5": 0.0,
+            "50": 0.0,
+            "75": 0.0,
+            "95": 0.0,
+            "99": 274.0
+          },
+          "skewness": 12.946989873986439,
+          "so_am": 0,
+          "so_bang_0": 3686957,
+          "std_ddof1": 97.51570009022507,
+          "ty_le_am": 0.0,
+          "ty_le_bang_0": 0.9600670466357942
+        },
+        "SK_DPD_DEF": {
+          "count": 3840312,
+          "k_lon_nhat": [
+            3137,
+            3168,
+            3198,
+            3229,
+            3260
+          ],
+          "k_nho_nhat": [
+            0,
+            1,
+            5,
+            6,
+            7
+          ],
+          "max": 3260,
+          "mean": 0.3316220140446922,
+          "median": 0.0,
+          "min": 0,
+          "mode": 0,
+          "mode_tan_so": 3750972,
+          "mode_ty_le": 0.9767362651784542,
+          "phan_vi": {
+            "1": 0.0,
+            "25": 0.0,
+            "5": 0.0,
+            "50": 0.0,
+            "75": 0.0,
+            "95": 0.0,
+            "99": 1.0
+          },
+          "skewness": 89.83043358351352,
+          "so_am": 0,
+          "so_bang_0": 3750972,
+          "std_ddof1": 21.47923146979365,
+          "ty_le_am": 0.0,
+          "ty_le_bang_0": 0.9767362651784542
+        },
+        "SK_ID_CURR": {
+          "count": 3840312,
+          "k_lon_nhat": [
+            456244,
+            456246,
+            456247,
+            456248,
+            456250
+          ],
+          "k_nho_nhat": [
+            100006,
+            100011,
+            100013,
+            100021,
+            100023
+          ],
+          "max": 456250,
+          "mean": 278324.20728888694,
+          "median": 278396.0,
+          "min": 100006,
+          "mode": 186401,
+          "mode_tan_so": 192,
+          "mode_ty_le": 4.999593783005131e-05,
+          "phan_vi": {
+            "1": 103570.0,
+            "25": 189517.0,
+            "5": 118195.0,
+            "50": 278396.0,
+            "75": 367580.0,
+            "95": 438161.0,
+            "99": 452749.0
+          },
+          "skewness": -0.0018338366651670063,
+          "so_am": 0,
+          "so_bang_0": 0,
+          "std_ddof1": 102704.47513278342,
+          "ty_le_am": 0.0,
+          "ty_le_bang_0": 0.0
+        },
+        "SK_ID_PREV": {
+          "count": 3840312,
+          "k_lon_nhat": [
+            2843476,
+            2843477,
+            2843478,
+            2843493,
+            2843496
+          ],
+          "k_nho_nhat": [
+            1000018,
+            1000030,
+            1000031,
+            1000035,
+            1000077
+          ],
+          "max": 2843496,
+          "mean": 1904503.589899727,
+          "median": 1897122.0,
+          "min": 1000018,
+          "mode": 2377894,
+          "mode_tan_so": 96,
+          "mode_ty_le": 2.4997968915025653e-05,
+          "phan_vi": {
+            "1": 1010017.0,
+            "25": 1434385.0,
+            "5": 1082648.0,
+            "50": 1897122.0,
+            "75": 2369327.75,
+            "95": 2748797.0,
+            "99": 2825323.0
+          },
+          "skewness": 0.03838548456568738,
+          "so_am": 0,
+          "so_bang_0": 0,
+          "std_ddof1": 536469.4705633145,
+          "ty_le_am": 0.0,
+          "ty_le_bang_0": 0.0
+        }
+      },
+      "E": {
+        "NAME_CONTRACT_STATUS": {
+          "cardinality": 7,
+          "day_du": true,
+          "so_hang_muc_tan_so_1": 0,
+          "so_nan": 0,
+          "tan_so": [
+            {
+              "hang_muc": "Active",
+              "so": 3698436,
+              "ty_le": 0.9630561266897064
+            },
+            {
+              "hang_muc": "Completed",
+              "so": 128918,
+              "ty_le": 0.03356966829778414
+            },
+            {
+              "hang_muc": "Signed",
+              "so": 11058,
+              "ty_le": 0.0028794535443995174
+            },
+            {
+              "hang_muc": "Demand",
+              "so": 1365,
+              "ty_le": 0.000355439870510521
+            },
+            {
+              "hang_muc": "Sent proposal",
+              "so": 513,
+              "ty_le": 0.00013358289638966834
+            },
+            {
+              "hang_muc": "Refused",
+              "so": 17,
+              "ty_le": 4.426723662035793e-06
+            },
+            {
+              "hang_muc": "Approved",
+              "so": 5,
+              "ty_le": 1.3019775476575862e-06
+            }
+          ],
+          "tan_so_day_du": [
+            {
+              "hang_muc": "Active",
+              "so": 3698436,
+              "ty_le": 0.9630561266897064
+            },
+            {
+              "hang_muc": "Completed",
+              "so": 128918,
+              "ty_le": 0.03356966829778414
+            },
+            {
+              "hang_muc": "Signed",
+              "so": 11058,
+              "ty_le": 0.0028794535443995174
+            },
+            {
+              "hang_muc": "Demand",
+              "so": 1365,
+              "ty_le": 0.000355439870510521
+            },
+            {
+              "hang_muc": "Sent proposal",
+              "so": 513,
+              "ty_le": 0.00013358289638966834
+            },
+            {
+              "hang_muc": "Refused",
+              "so": 17,
+              "ty_le": 4.426723662035793e-06
+            },
+            {
+              "hang_muc": "Approved",
+              "so": 5,
+              "ty_le": 1.3019775476575862e-06
+            }
+          ],
+          "tong_tan_so_tat_ca": 3840312,
+          "ty_le_nan": 0.0
+        }
+      },
+      "F": {
+        "khoa_duy_nhat": false,
+        "khoa_khai_bao": [
+          "SK_ID_CURR",
+          "SK_ID_PREV"
+        ],
+        "khoa_nan": {
+          "SK_ID_CURR": 0,
+          "SK_ID_PREV": 0
+        },
+        "so_to_hop_khoa_phan_biet": 104307,
+        "trung_lap_toan_bo_cot": 0,
+        "trung_lap_tren_khoa": 3839590
+      },
+      "G": {
+        "g1_ban_chat": "HEURISTIC SCREENING RULE. Mot finding G1 la candidate sentinel / candidate anomaly, KHONG phai ket luan rang gia tri do la sentinel, la bat thuong, hay la loi du lieu. Y nghia ngu nghia chua duoc xac dinh va duoc ban giao xuong sau.",
+        "g1_dieu_kien": [
+          "mode < p1",
+          "mode > p99",
+          "mode == max",
+          "mode == min"
+        ],
+        "g1_han_che_phuong_phap": [
+          "Sentinel nam GIUA dai gia tri ma khong phai cuc tri thi bon dieu kien khong bat duoc. Cach tinh lai p1/p99 sau khi loai mode KHONG duoc hien thuc hoa. Cau hoi mo.",
+          "Hai nhanh cuc tri co failure mode tren bien NHI PHAN va bien BI CHAN: voi cot chi nhan {0, 1} ma 0 chiem da so thi mode == min la he qua hien nhien cua mien gia tri, khong phai tin hieu sentinel. Da ghi nhan tu STEP 1.2; Owner KHONG phe duyet va them dieu kien. Ban giao PHASE 2."
+        ],
+        "g1_loai_tru": {
+          "ban_chat": "STRUCTURAL EXCLUSION theo vai tro cot. G1 chi sang loc cot DO LUONG; cot khoa va cot muc tieu khong phai bien do luong. Danh sach suy tu metadata nguon RAW_FILE_SPECS.key_columns cong TARGET_COLUMN neu bang co, KHONG hard-code danh sach rieng.",
+          "cot": [
+            "SK_ID_CURR",
+            "SK_ID_PREV"
+          ]
+        },
+        "g8_trang_thai": "KHONG AP DUNG trong lan chay nay: tu dien chinh thuc khong khai bao quan he cong/tru giua cac cot duoi dang may doc duoc. Kiem thu cong ban giao PHASE 2.",
+        "muc": [
+          {
+            "bang_chung": "mode = 0; kich hoat boi: mode == min; p1 = 0.0, p99 = 765000.0, min = 0, max = 1350000, median = 112500.0",
+            "classification": "candidate sentinel / candidate anomaly",
+            "cot": "AMT_CREDIT_LIMIT_ACTUAL",
+            "gia_tri": 0,
+            "handoff": "handoff for PHASE 2",
+            "loai": "G1 candidate anomaly - candidate sentinel",
+            "max": 1350000,
+            "median": 112500.0,
+            "min": 0,
+            "mode": 0,
+            "no_transformation_in_step": true,
+            "p1": 0.0,
+            "p99": 765000.0,
+            "quy_tac": "G1",
+            "semantic_interpretation": "unresolved - downstream",
+            "so_ban_ghi": 753823,
+            "tan_so": 753823,
+            "tan_so_phan_tram": 19.62921241815769,
+            "triggered_by": [
+              "mode == min"
+            ],
+            "ty_le": 0.1962921241815769
+          },
+          {
+            "bang_chung": "mode = 0.0; kich hoat boi: mode == min; p1 = 0.0, p99 = 0.0, min = 0.0, max = 1529847.0, median = 0.0",
+            "classification": "candidate sentinel / candidate anomaly",
+            "cot": "AMT_DRAWINGS_OTHER_CURRENT",
+            "gia_tri": 0.0,
+            "handoff": "handoff for PHASE 2",
+            "loai": "G1 candidate anomaly - candidate sentinel",
+            "max": 1529847.0,
+            "median": 0.0,
+            "min": 0.0,
+            "mode": 0.0,
+            "no_transformation_in_step": true,
+            "p1": 0.0,
+            "p99": 0.0,
+            "quy_tac": "G1",
+            "semantic_interpretation": "unresolved - downstream",
+            "so_ban_ghi": 3078163,
+            "tan_so": 3078163,
+            "tan_so_phan_tram": 99.60093784298701,
+            "triggered_by": [
+              "mode == min"
+            ],
+            "ty_le": 0.9960093784298701
+          },
+          {
+            "bang_chung": "mode = 0.0; kich hoat boi: mode == min; p1 = 0.0, p99 = 77080.6079999996, min = 0.0, max = 2239274.16, median = 0.0",
+            "classification": "candidate sentinel / candidate anomaly",
+            "cot": "AMT_DRAWINGS_POS_CURRENT",
+            "gia_tri": 0.0,
+            "handoff": "handoff for PHASE 2",
+            "loai": "G1 candidate anomaly - candidate sentinel",
+            "max": 2239274.16,
+            "median": 0.0,
+            "min": 0.0,
+            "mode": 0.0,
+            "no_transformation_in_step": true,
+            "p1": 0.0,
+            "p99": 77080.6079999996,
+            "quy_tac": "G1",
+            "semantic_interpretation": "unresolved - downstream",
+            "so_ban_ghi": 2825595,
+            "tan_so": 2825595,
+            "tan_so_phan_tram": 91.42852797738615,
+            "triggered_by": [
+              "mode == min"
+            ],
+            "ty_le": 0.9142852797738615
+          },
+          {
+            "bang_chung": "mode = 0.0; kich hoat boi: mode == min; p1 = 0.0, p99 = 23312.80125, min = 0.0, max = 202882.005, median = 0.0",
+            "classification": "candidate sentinel / candidate anomaly",
+            "cot": "AMT_INST_MIN_REGULARITY",
+            "gia_tri": 0.0,
+            "handoff": "handoff for PHASE 2",
+            "loai": "G1 candidate anomaly - candidate sentinel",
+            "max": 202882.005,
+            "median": 0.0,
+            "min": 0.0,
+            "mode": 0.0,
+            "no_transformation_in_step": true,
+            "p1": 0.0,
+            "p99": 23312.80125,
+            "quy_tac": "G1",
+            "semantic_interpretation": "unresolved - downstream",
+            "so_ban_ghi": 1928864,
+            "tan_so": 1928864,
+            "tan_so_phan_tram": 54.563579396878595,
+            "triggered_by": [
+              "mode == min"
+            ],
+            "ty_le": 0.5456357939687859
+          },
+          {
+            "bang_chung": "mode = 0.0; kich hoat boi: mode == min; p1 = 0.0, p99 = 150617.43, min = 0.0, max = 4289207.445, median = 2702.7",
+            "classification": "candidate sentinel / candidate anomaly",
+            "cot": "AMT_PAYMENT_CURRENT",
+            "gia_tri": 0.0,
+            "handoff": "handoff for PHASE 2",
+            "loai": "G1 candidate anomaly - candidate sentinel",
+            "max": 4289207.445,
+            "median": 2702.7,
+            "min": 0.0,
+            "mode": 0.0,
+            "no_transformation_in_step": true,
+            "p1": 0.0,
+            "p99": 150617.43,
+            "quy_tac": "G1",
+            "semantic_interpretation": "unresolved - downstream",
+            "so_ban_ghi": 390507,
+            "tan_so": 390507,
+            "tan_so_phan_tram": 12.710475848250379,
+            "triggered_by": [
+              "mode == min"
+            ],
+            "ty_le": 0.1271047584825038
+          },
+          {
+            "bang_chung": "mode = 0.0; kich hoat boi: mode == min; p1 = 0.0, p99 = 128614.9293000005, min = 0.0, max = 4278315.69, median = 0.0",
+            "classification": "candidate sentinel / candidate anomaly",
+            "cot": "AMT_PAYMENT_TOTAL_CURRENT",
+            "gia_tri": 0.0,
+            "handoff": "handoff for PHASE 2",
+            "loai": "G1 candidate anomaly - candidate sentinel",
+            "max": 4278315.69,
+            "median": 0.0,
+            "min": 0.0,
+            "mode": 0.0,
+            "no_transformation_in_step": true,
+            "p1": 0.0,
+            "p99": 128614.9293000005,
+            "quy_tac": "G1",
+            "semantic_interpretation": "unresolved - downstream",
+            "so_ban_ghi": 2172223,
+            "tan_so": 2172223,
+            "tan_so_phan_tram": 56.56371149010809,
+            "triggered_by": [
+              "mode == min"
+            ],
+            "ty_le": 0.5656371149010809
+          },
+          {
+            "bang_chung": "mode = 0.0; kich hoat boi: mode == min; p1 = 0.0, p99 = 5.0, min = 0.0, max = 51.0, median = 0.0",
+            "classification": "candidate sentinel / candidate anomaly",
+            "cot": "CNT_DRAWINGS_ATM_CURRENT",
+            "gia_tri": 0.0,
+            "handoff": "handoff for PHASE 2",
+            "loai": "G1 candidate anomaly - candidate sentinel",
+            "max": 51.0,
+            "median": 0.0,
+            "min": 0.0,
+            "mode": 0.0,
+            "no_transformation_in_step": true,
+            "p1": 0.0,
+            "p99": 5.0,
+            "quy_tac": "G1",
+            "semantic_interpretation": "unresolved - downstream",
+            "so_ban_ghi": 2665718,
+            "tan_so": 2665718,
+            "tan_so_phan_tram": 86.25534542028205,
+            "triggered_by": [
+              "mode == min"
+            ],
+            "ty_le": 0.8625534542028205
+          },
+          {
+            "bang_chung": "mode = 0; kich hoat boi: mode == min; p1 = 0.0, p99 = 14.0, min = 0, max = 165, median = 0.0",
+            "classification": "candidate sentinel / candidate anomaly",
+            "cot": "CNT_DRAWINGS_CURRENT",
+            "gia_tri": 0,
+            "handoff": "handoff for PHASE 2",
+            "loai": "G1 candidate anomaly - candidate sentinel",
+            "max": 165,
+            "median": 0.0,
+            "min": 0,
+            "mode": 0,
+            "no_transformation_in_step": true,
+            "p1": 0.0,
+            "p99": 14.0,
+            "quy_tac": "G1",
+            "semantic_interpretation": "unresolved - downstream",
+            "so_ban_ghi": 3229952,
+            "tan_so": 3229952,
+            "tan_so_phan_tram": 84.10649968023432,
+            "triggered_by": [
+              "mode == min"
+            ],
+            "ty_le": 0.8410649968023431
+          },
+          {
+            "bang_chung": "mode = 0.0; kich hoat boi: mode == min; p1 = 0.0, p99 = 0.0, min = 0.0, max = 12.0, median = 0.0",
+            "classification": "candidate sentinel / candidate anomaly",
+            "cot": "CNT_DRAWINGS_OTHER_CURRENT",
+            "gia_tri": 0.0,
+            "handoff": "handoff for PHASE 2",
+            "loai": "G1 candidate anomaly - candidate sentinel",
+            "max": 12.0,
+            "median": 0.0,
+            "min": 0.0,
+            "mode": 0.0,
+            "no_transformation_in_step": true,
+            "p1": 0.0,
+            "p99": 0.0,
+            "quy_tac": "G1",
+            "semantic_interpretation": "unresolved - downstream",
+            "so_ban_ghi": 3077688,
+            "tan_so": 3077688,
+            "tan_so_phan_tram": 99.58556814181283,
+            "triggered_by": [
+              "mode == min"
+            ],
+            "ty_le": 0.9958556814181283
+          },
+          {
+            "bang_chung": "mode = 0.0; kich hoat boi: mode == min; p1 = 0.0, p99 = 14.0, min = 0.0, max = 165.0, median = 0.0",
+            "classification": "candidate sentinel / candidate anomaly",
+            "cot": "CNT_DRAWINGS_POS_CURRENT",
+            "gia_tri": 0.0,
+            "handoff": "handoff for PHASE 2",
+            "loai": "G1 candidate anomaly - candidate sentinel",
+            "max": 165.0,
+            "median": 0.0,
+            "min": 0.0,
+            "mode": 0.0,
+            "no_transformation_in_step": true,
+            "p1": 0.0,
+            "p99": 14.0,
+            "quy_tac": "G1",
+            "semantic_interpretation": "unresolved - downstream",
+            "so_ban_ghi": 2825594,
+            "tan_so": 2825594,
+            "tan_so_phan_tram": 91.42849562012051,
+            "triggered_by": [
+              "mode == min"
+            ],
+            "ty_le": 0.9142849562012052
+          },
+          {
+            "bang_chung": "mode = 0.0; kich hoat boi: mode == min; p1 = 0.0, p99 = 80.0, min = 0.0, max = 120.0, median = 15.0",
+            "classification": "candidate sentinel / candidate anomaly",
+            "cot": "CNT_INSTALMENT_MATURE_CUM",
+            "gia_tri": 0.0,
+            "handoff": "handoff for PHASE 2",
+            "loai": "G1 candidate anomaly - candidate sentinel",
+            "max": 120.0,
+            "median": 15.0,
+            "min": 0.0,
+            "mode": 0.0,
+            "no_transformation_in_step": true,
+            "p1": 0.0,
+            "p99": 80.0,
+            "quy_tac": "G1",
+            "semantic_interpretation": "unresolved - downstream",
+            "so_ban_ghi": 551467,
+            "tan_so": 551467,
+            "tan_so_phan_tram": 15.59986263378779,
+            "triggered_by": [
+              "mode == min"
+            ],
+            "ty_le": 0.1559986263378779
+          },
+          {
+            "bang_chung": "mode = 0; kich hoat boi: mode == min; p1 = 0.0, p99 = 274.0, min = 0, max = 3260, median = 0.0",
+            "classification": "candidate sentinel / candidate anomaly",
+            "cot": "SK_DPD",
+            "gia_tri": 0,
+            "handoff": "handoff for PHASE 2",
+            "loai": "G1 candidate anomaly - candidate sentinel",
+            "max": 3260,
+            "median": 0.0,
+            "min": 0,
+            "mode": 0,
+            "no_transformation_in_step": true,
+            "p1": 0.0,
+            "p99": 274.0,
+            "quy_tac": "G1",
+            "semantic_interpretation": "unresolved - downstream",
+            "so_ban_ghi": 3686957,
+            "tan_so": 3686957,
+            "tan_so_phan_tram": 96.00670466357943,
+            "triggered_by": [
+              "mode == min"
+            ],
+            "ty_le": 0.9600670466357942
+          },
+          {
+            "bang_chung": "mode = 0; kich hoat boi: mode == min; p1 = 0.0, p99 = 1.0, min = 0, max = 3260, median = 0.0",
+            "classification": "candidate sentinel / candidate anomaly",
+            "cot": "SK_DPD_DEF",
+            "gia_tri": 0,
+            "handoff": "handoff for PHASE 2",
+            "loai": "G1 candidate anomaly - candidate sentinel",
+            "max": 3260,
+            "median": 0.0,
+            "min": 0,
+            "mode": 0,
+            "no_transformation_in_step": true,
+            "p1": 0.0,
+            "p99": 1.0,
+            "quy_tac": "G1",
+            "semantic_interpretation": "unresolved - downstream",
+            "so_ban_ghi": 3750972,
+            "tan_so": 3750972,
+            "tan_so_phan_tram": 97.67362651784542,
+            "triggered_by": [
+              "mode == min"
+            ],
+            "ty_le": 0.9767362651784542
+          },
+          {
+            "bang_chung": "min = -420250.185; mo ta chinh thuc: Balance during the month of previous credit",
+            "cot": "AMT_BALANCE",
+            "handoff": "handoff for STEP 1.6 va PHASE 2",
+            "loai": "G2 observed anomaly - co gia tri am",
+            "quy_tac": "G2",
+            "so_ban_ghi": 2345,
+            "ty_le": 0.0006106274698514079
+          },
+          {
+            "bang_chung": "min = -6827.31; mo ta chinh thuc: Amount drawing at ATM during the month of the previous credit",
+            "cot": "AMT_DRAWINGS_ATM_CURRENT",
+            "handoff": "handoff for STEP 1.6 va PHASE 2",
+            "loai": "G2 observed anomaly - co gia tri am",
+            "quy_tac": "G2",
+            "so_ban_ghi": 1,
+            "ty_le": 3.235726562985359e-07
+          },
+          {
+            "bang_chung": "min = -6211.62; mo ta chinh thuc: Amount drawing during the month of the previous credit",
+            "cot": "AMT_DRAWINGS_CURRENT",
+            "handoff": "handoff for STEP 1.6 va PHASE 2",
+            "loai": "G2 observed anomaly - co gia tri am",
+            "quy_tac": "G2",
+            "so_ban_ghi": 3,
+            "ty_le": 7.811865285945517e-07
+          },
+          {
+            "bang_chung": "min = -423305.82; mo ta chinh thuc: Amount receivable for principal on the previous credit",
+            "cot": "AMT_RECEIVABLE_PRINCIPAL",
+            "handoff": "handoff for STEP 1.6 va PHASE 2",
+            "loai": "G2 observed anomaly - co gia tri am",
+            "quy_tac": "G2",
+            "so_ban_ghi": 2428,
+            "ty_le": 0.0006322402971425239
+          },
+          {
+            "bang_chung": "min = -420250.185; mo ta chinh thuc: Amount receivable on the previous credit",
+            "cot": "AMT_RECIVABLE",
+            "handoff": "handoff for STEP 1.6 va PHASE 2",
+            "loai": "G2 observed anomaly - co gia tri am",
+            "quy_tac": "G2",
+            "so_ban_ghi": 109338,
+            "ty_le": 0.02847112422115703
+          },
+          {
+            "bang_chung": "min = -420250.185; mo ta chinh thuc: Total amount receivable on the previous credit",
+            "cot": "AMT_TOTAL_RECEIVABLE",
+            "handoff": "handoff for STEP 1.6 va PHASE 2",
+            "loai": "G2 observed anomaly - co gia tri am",
+            "quy_tac": "G2",
+            "so_ban_ghi": 109330,
+            "ty_le": 0.028469041057080778
+          },
+          {
+            "bang_chung": "min = -96; mo ta chinh thuc: Month of balance relative to application date (-1 means the freshest balance date)",
+            "cot": "MONTHS_BALANCE",
+            "handoff": "handoff for STEP 1.6 va PHASE 2",
+            "loai": "G2 observed anomaly - co gia tri am",
+            "quy_tac": "G2",
+            "so_ban_ghi": 3840312,
+            "ty_le": 1.0
+          },
+          {
+            "bang_chung": "ty le 0 = 0.996009; mo ta: Amount of other drawings during the month of the previous credit",
+            "cot": "AMT_DRAWINGS_OTHER_CURRENT",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 3078163,
+            "ty_le": 0.9960093784298701
+          },
+          {
+            "bang_chung": "ty le 0 = 0.995856; mo ta: Number of other drawings during this month on the previous credit",
+            "cot": "CNT_DRAWINGS_OTHER_CURRENT",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 3077688,
+            "ty_le": 0.9958556814181283
+          },
+          {
+            "bang_chung": "ty le 0 = 0.976736; mo ta: DPD (Days past due) during the month with tolerance (debts with low loan amounts are ignored) of the previous credit",
+            "cot": "SK_DPD_DEF",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 3750972,
+            "ty_le": 0.9767362651784542
+          },
+          {
+            "bang_chung": "ty le 0 = 0.960067; mo ta: DPD (Days past due) during the month on the previous credit",
+            "cot": "SK_DPD",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 3686957,
+            "ty_le": 0.9600670466357942
+          },
+          {
+            "bang_chung": "ty le 0 = 0.914285; mo ta: Amount drawing or buying goods during the month of the previous credit",
+            "cot": "AMT_DRAWINGS_POS_CURRENT",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 2825595,
+            "ty_le": 0.9142852797738615
+          },
+          {
+            "bang_chung": "ty le 0 = 0.914285; mo ta: Number of drawings for goods during this month on the previous credit",
+            "cot": "CNT_DRAWINGS_POS_CURRENT",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 2825594,
+            "ty_le": 0.9142849562012052
+          },
+          {
+            "bang_chung": "ty le 0 = 0.862553; mo ta: Amount drawing at ATM during the month of the previous credit",
+            "cot": "AMT_DRAWINGS_ATM_CURRENT",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 2665718,
+            "ty_le": 0.8625534542028205
+          },
+          {
+            "bang_chung": "ty le 0 = 0.862553; mo ta: Number of drawings at ATM during this month on the previous credit",
+            "cot": "CNT_DRAWINGS_ATM_CURRENT",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 2665718,
+            "ty_le": 0.8625534542028205
+          },
+          {
+            "bang_chung": "ty le 0 = 0.841065; mo ta: Number of drawings during this month on the previous credit",
+            "cot": "CNT_DRAWINGS_CURRENT",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 3229952,
+            "ty_le": 0.8410649968023431
+          },
+          {
+            "bang_chung": "ty le 0 = 0.839370; mo ta: Amount drawing during the month of the previous credit",
+            "cot": "AMT_DRAWINGS_CURRENT",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 3223443,
+            "ty_le": 0.8393700824308025
+          },
+          {
+            "bang_chung": "ty le 0 = 0.597912; mo ta: Amount receivable for principal on the previous credit",
+            "cot": "AMT_RECEIVABLE_PRINCIPAL",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 2296167,
+            "ty_le": 0.5979115759344553
+          },
+          {
+            "bang_chung": "ty le 0 = 0.565637; mo ta: How much did the client pay during the month in total on the previous credit",
+            "cot": "AMT_PAYMENT_TOTAL_CURRENT",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 2172223,
+            "ty_le": 0.5656371149010809
+          },
+          {
+            "bang_chung": "ty le 0 = 0.561522; mo ta: Balance during the month of previous credit",
+            "cot": "AMT_BALANCE",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 2156420,
+            "ty_le": 0.5615220846639544
+          },
+          {
+            "bang_chung": "ty le 0 = 0.550428; mo ta: Amount receivable on the previous credit",
+            "cot": "AMT_RECIVABLE",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 2113816,
+            "ty_le": 0.5504281943758736
+          },
+          {
+            "bang_chung": "ty le 0 = 0.550383; mo ta: Total amount receivable on the previous credit",
+            "cot": "AMT_TOTAL_RECEIVABLE",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 2113643,
+            "ty_le": 0.5503831459527246
+          },
+          {
+            "bang_chung": "ty le 0 = 0.545636; mo ta: Minimal installment for this month of the previous credit",
+            "cot": "AMT_INST_MIN_REGULARITY",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 1928864,
+            "ty_le": 0.5456357939687859
+          },
+          {
+            "bang_chung": "ty le 0 = 0.196292; mo ta: Credit card limit during the month of the previous credit",
+            "cot": "AMT_CREDIT_LIMIT_ACTUAL",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 753823,
+            "ty_le": 0.1962921241815769
+          },
+          {
+            "bang_chung": "ty le 0 = 0.155999; mo ta: Number of paid installments on the previous credit",
+            "cot": "CNT_INSTALMENT_MATURE_CUM",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 551467,
+            "ty_le": 0.1559986263378779
+          },
+          {
+            "bang_chung": "ty le 0 = 0.127105; mo ta: How much did the client pay during the month on the previous credit",
+            "cot": "AMT_PAYMENT_CURRENT",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G3 observed anomaly - ty le gia tri 0 cao",
+            "quy_tac": "G3",
+            "so_ban_ghi": 390507,
+            "ty_le": 0.1271047584825038
+          },
+          {
+            "bang_chung": "hang muc 'Completed': khong xuat hien trong mo ta chinh thuc",
+            "cot": "NAME_CONTRACT_STATUS",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 128918,
+            "ty_le": 0.03356966829778414
+          },
+          {
+            "bang_chung": "hang muc 'Demand': khong xuat hien trong mo ta chinh thuc",
+            "cot": "NAME_CONTRACT_STATUS",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 1365,
+            "ty_le": 0.000355439870510521
+          },
+          {
+            "bang_chung": "hang muc 'Sent proposal': khong xuat hien trong mo ta chinh thuc",
+            "cot": "NAME_CONTRACT_STATUS",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 513,
+            "ty_le": 0.00013358289638966834
+          },
+          {
+            "bang_chung": "hang muc 'Refused': khong xuat hien trong mo ta chinh thuc",
+            "cot": "NAME_CONTRACT_STATUS",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 17,
+            "ty_le": 4.426723662035793e-06
+          },
+          {
+            "bang_chung": "hang muc 'Approved': khong xuat hien trong mo ta chinh thuc",
+            "cot": "NAME_CONTRACT_STATUS",
+            "handoff": "handoff for PHASE 2",
+            "loai": "G4 candidate anomaly - hang muc lech voi mo ta",
+            "quy_tac": "G4",
+            "so_ban_ghi": 5,
+            "ty_le": 1.3019775476575862e-06
+          }
+        ],
+        "so_muc": 44
+      }
+    }
+  },
+  "bang_chung": {
+    "E1": {
+      "AMT_DRAWINGS_CURRENT_trong_do": {
+        "bang_0": 749816,
+        "khac_0": 0,
+        "nan": 0
+      },
+      "doi_chung_ATM_khong_NaN": {
+        "bang_0": 2473627,
+        "khac_0": 616869
+      },
+      "so_dong_ATM_NaN": 749816
+    },
+    "E2": {
+      "AMT_DRAWINGS_ATM_CURRENT": {
+        "-1": 0.20852844954775804,
+        "-10": 0.28999697061496515,
+        "-11": 0.28417536747364264,
+        "-12": 0.2773576065859046,
+        "-13": 0.27064162182666235,
+        "-14": 0.2658710450203044,
+        "-15": 0.2608820942154276,
+        "-16": 0.2544984716226011,
+        "-17": 0.24834572338861205,
+        "-18": 0.24172605847200826,
+        "-19": 0.23581932773109243,
+        "-2": 0.27567807444818954,
+        "-20": 0.23187806675413844,
+        "-21": 0.22865949318026615,
+        "-22": 0.22625248603087414,
+        "-23": 0.22278875158120073,
+        "-24": 0.21688053497198626,
+        "-25": 0.21037900149278488,
+        "-26": 0.2037408720160567,
+        "-27": 0.1969357249626308,
+        "-28": 0.1907706194290872,
+        "-29": 0.18518690073648617,
+        "-3": 0.29730456878082806,
+        "-30": 0.18016650458954958,
+        "-31": 0.17569894037486966,
+        "-32": 0.17099920776391364,
+        "-33": 0.16843591618548123,
+        "-34": 0.1656096746861119,
+        "-35": 0.16363066147453154,
+        "-36": 0.1606024256963881,
+        "-37": 0.15829043066110976,
+        "-38": 0.155428157960649,
+        "-39": 0.15164016045975703,
+        "-4": 0.3026098026734564,
+        "-40": 0.14761047558213808,
+        "-41": 0.14337831825596914,
+        "-42": 0.13950180090196435,
+        "-43": 0.13331891491070877,
+        "-44": 0.12758174880963644,
+        "-45": 0.12219723739158368,
+        "-46": 0.11746456795767748,
+        "-47": 0.11239757157549016,
+        "-48": 0.1074871519263713,
+        "-49": 0.10392476403884023,
+        "-5": 0.29776420742744614,
+        "-50": 0.09977728285077951,
+        "-51": 0.09716668964566387,
+        "-52": 0.09515235457063712,
+        "-53": 0.09475729502793102,
+        "-54": 0.09472805675337322,
+        "-55": 0.09482338187138577,
+        "-56": 0.09496894843346591,
+        "-57": 0.09485530546623794,
+        "-58": 0.09482788808348216,
+        "-59": 0.09494092486765067,
+        "-6": 0.29400367225620583,
+        "-60": 0.09485513608428446,
+        "-61": 0.09522133858821874,
+        "-62": 0.0951290004229522,
+        "-63": 0.09544476200557496,
+        "-64": 0.0958337750450546,
+        "-65": 0.09620629804116043,
+        "-66": 0.09698023491004577,
+        "-67": 0.09759481961147086,
+        "-68": 0.09877644205044055,
+        "-69": 0.10048668766103636,
+        "-7": 0.29402509126001763,
+        "-70": 0.10237719046251077,
+        "-71": 0.1051927871932931,
+        "-72": 0.10710115311633338,
+        "-73": 0.10767523580543739,
+        "-74": 0.10757256730335389,
+        "-75": 0.10845172902385784,
+        "-76": 0.1093737784379642,
+        "-77": 0.10849584398976982,
+        "-78": 0.10911099292230905,
+        "-79": 0.10948322908358171,
+        "-8": 0.29608724663363195,
+        "-80": 0.11110632060015521,
+        "-81": 0.11250444681607968,
+        "-82": 0.11219534542789078,
+        "-83": 0.1106751134644478,
+        "-84": 0.114599609375,
+        "-85": 0.11799230924913985,
+        "-86": 0.12081239530988275,
+        "-87": 0.1230977525047387,
+        "-88": 0.12641806132764236,
+        "-89": 0.12921348314606743,
+        "-9": 0.2943391446535087,
+        "-90": 0.1348184314922185,
+        "-91": 0.13700817577925395,
+        "-92": 0.14224398095365837,
+        "-93": 0.15108825808269352,
+        "-94": 0.1601851160707621,
+        "-95": 0.16316588131938345,
+        "-96": 0.16814536768469546
+      },
+      "AMT_PAYMENT_CURRENT": {
+        "-1": 0.21029251395214574,
+        "-10": 0.31286276885792186,
+        "-11": 0.3054397572697951,
+        "-12": 0.29923030586975435,
+        "-13": 0.29094255328116436,
+        "-14": 0.285459697916971,
+        "-15": 0.2803409470076137,
+        "-16": 0.2729335392178489,
+        "-17": 0.26667755902295565,
+        "-18": 0.2600429991027746,
+        "-19": 0.2524859943977591,
+        "-2": 0.2766184503872447,
+        "-20": 0.24922263961033125,
+        "-21": 0.2469684944906886,
+        "-22": 0.24466332039018845,
+        "-23": 0.24267782426778242,
+        "-24": 0.23633953852641726,
+        "-25": 0.22876928180461104,
+        "-26": 0.22133492761668874,
+        "-27": 0.21342214015651104,
+        "-28": 0.2050095904321336,
+        "-29": 0.19926814581499838,
+        "-3": 0.29859997010612327,
+        "-30": 0.19333032897701669,
+        "-31": 0.18818651342111006,
+        "-32": 0.18303129332541096,
+        "-33": 0.18147204921959706,
+        "-34": 0.17834493028988113,
+        "-35": 0.1768287902150903,
+        "-36": 0.17523657203785153,
+        "-37": 0.17109313284846503,
+        "-38": 0.16539114463028415,
+        "-39": 0.1594070955076958,
+        "-4": 0.30465651471380306,
+        "-40": 0.15321409906509495,
+        "-41": 0.14628503633397597,
+        "-42": 0.14089409485759255,
+        "-43": 0.13572885126367176,
+        "-44": 0.12877999558540662,
+        "-45": 0.12132990684227433,
+        "-46": 0.11423159819737444,
+        "-47": 0.10752081743688419,
+        "-48": 0.10258305061973061,
+        "-49": 0.09893393087526312,
+        "-5": 0.3021602052791757,
+        "-50": 0.09597395922562961,
+        "-51": 0.09385771404935889,
+        "-52": 0.09234764542936288,
+        "-53": 0.09191214739252629,
+        "-54": 0.09194602865488942,
+        "-55": 0.09189716435588378,
+        "-56": 0.09186379178005721,
+        "-57": 0.09177967286453237,
+        "-58": 0.0919564380011906,
+        "-59": 0.09196087368088911,
+        "-6": 0.30989987522444384,
+        "-60": 0.09190517998244074,
+        "-61": 0.09191357590259694,
+        "-62": 0.0918158748061469,
+        "-63": 0.09181045128965104,
+        "-64": 0.091805364147143,
+        "-65": 0.0919556515886791,
+        "-66": 0.09204783364678329,
+        "-67": 0.0922578808795275,
+        "-68": 0.09242678272036528,
+        "-69": 0.0925422273117664,
+        "-7": 0.31679813703688164,
+        "-70": 0.09282533754668199,
+        "-71": 0.09326780616485383,
+        "-72": 0.0931980732739746,
+        "-73": 0.09302755687072313,
+        "-74": 0.09230711385170702,
+        "-75": 0.09167847432313407,
+        "-76": 0.0907278555234149,
+        "-77": 0.09023337595907928,
+        "-78": 0.08935073436157591,
+        "-79": 0.08882918433315141,
+        "-8": 0.32126800774456077,
+        "-80": 0.08829869793912219,
+        "-81": 0.08791355389541089,
+        "-82": 0.08695253802455562,
+        "-83": 0.08684757942511347,
+        "-84": 0.087451171875,
+        "-85": 0.08793766444039668,
+        "-86": 0.08898659966499163,
+        "-87": 0.08989981045220688,
+        "-88": 0.09103672919240706,
+        "-89": 0.09123361423220974,
+        "-9": 0.318233113009834,
+        "-90": 0.09166920964296613,
+        "-91": 0.09204138988247318,
+        "-92": 0.09187847897525317,
+        "-93": 0.09276607734028317,
+        "-94": 0.09255803538105546,
+        "-95": 0.09280408913026116,
+        "-96": 0.09375533185463232
+      },
+      "CNT_INSTALMENT_MATURE_CUM": {
+        "-1": 0.0,
+        "-10": 0.0,
+        "-11": 0.0,
+        "-12": 0.0,
+        "-13": 0.0,
+        "-14": 0.0,
+        "-15": 0.0,
+        "-16": 0.0,
+        "-17": 0.0,
+        "-18": 0.0,
+        "-19": 0.0,
+        "-2": 0.0,
+        "-20": 0.0,
+        "-21": 0.02997360698399808,
+        "-22": 0.05629320958424093,
+        "-23": 0.08294249294541209,
+        "-24": 0.10420306444163303,
+        "-25": 0.12734284292585835,
+        "-26": 0.13167784088482726,
+        "-27": 0.13914534423634925,
+        "-28": 0.1534017826920907,
+        "-29": 0.17050349715132707,
+        "-3": 0.0,
+        "-30": 0.18329736011954176,
+        "-31": 0.1988797555830363,
+        "-32": 0.19372648049118638,
+        "-33": 0.19034771426410146,
+        "-34": 0.18866664954938764,
+        "-35": 0.1881190706426574,
+        "-36": 0.18707183793149407,
+        "-37": 0.1836779167007164,
+        "-38": 0.17975120362897615,
+        "-39": 0.17488406498051154,
+        "-4": 0.0,
+        "-40": 0.17080889611520816,
+        "-41": 0.16455583568144744,
+        "-42": 0.1592360543599988,
+        "-43": 0.15266019897423222,
+        "-44": 0.1443256708605304,
+        "-45": 0.1371024734982332,
+        "-46": 0.12961269675396775,
+        "-47": 0.1206581959327207,
+        "-48": 0.11517920123610224,
+        "-49": 0.10905140218646024,
+        "-5": 0.0,
+        "-50": 0.10344354976871681,
+        "-51": 0.09961395284709776,
+        "-52": 0.0967797783933518,
+        "-53": 0.09670032268137817,
+        "-54": 0.09622339685630825,
+        "-55": 0.09653034208876193,
+        "-56": 0.09681808666527109,
+        "-57": 0.09653292324898644,
+        "-58": 0.09619357775676717,
+        "-59": 0.09704449041124706,
+        "-6": 0.0,
+        "-60": 0.09713784021071115,
+        "-61": 0.09705116475473291,
+        "-62": 0.09703228535175525,
+        "-63": 0.09812638932994601,
+        "-64": 0.09904943637584367,
+        "-65": 0.09946512698806277,
+        "-66": 0.100670664632199,
+        "-67": 0.10218458692094215,
+        "-68": 0.10441265651196804,
+        "-69": 0.10682078442599485,
+        "-7": 0.0,
+        "-70": 0.11271904625107727,
+        "-71": 0.11791276695696166,
+        "-72": 0.12224492774777405,
+        "-73": 0.12454226003329018,
+        "-74": 0.12716197924499925,
+        "-75": 0.13077777352276643,
+        "-76": 0.13126417011961536,
+        "-77": 0.13307225063938619,
+        "-78": 0.1360307654543223,
+        "-79": 0.13853322698459342,
+        "-8": 0.0,
+        "-80": 0.14335604035526428,
+        "-81": 0.14220917822838847,
+        "-82": 0.141927799157046,
+        "-83": 0.1465109682299546,
+        "-84": 0.15302734375,
+        "-85": 0.1548775551507792,
+        "-86": 0.15797738693467336,
+        "-87": 0.16246953696181965,
+        "-88": 0.1694372683365158,
+        "-89": 0.175561797752809,
+        "-9": 0.0,
+        "-90": 0.18181263350625573,
+        "-91": 0.1899591211037302,
+        "-92": 0.1996512641673932,
+        "-93": 0.2180038036204832,
+        "-94": 0.22870791968351123,
+        "-95": 0.23232968612730612,
+        "-96": 0.24739805493943012
+      }
+    },
+    "E3": {
+      "phan_bo": [
+        {
+          "hang_muc": "Active",
+          "so": 721708
+        },
+        {
+          "hang_muc": "Completed",
+          "so": 22805
+        },
+        {
+          "hang_muc": "Signed",
+          "so": 4842
+        },
+        {
+          "hang_muc": "Sent proposal",
+          "so": 439
+        },
+        {
+          "hang_muc": "Refused",
+          "so": 17
+        },
+        {
+          "hang_muc": "Approved",
+          "so": 5
+        }
+      ],
+      "so_dong": 749816
+    }
+  },
+  "chan_doan_lien_tuc": {
+    "POS_CASH_balance": {
+      "ban_chat": "CHAN DOAN CAU TRUC. KHONG phai feature, khong phai feature cap khach hang, khong sinh cot dau ra, khong dung cho model, khong dien giai nghiep vu, khong ket luan ngu nghia thoi gian, khong ket luan ro ri. Nguyen nhan cua cac chuoi co lo hong KHONG duoc tu giai thich - ban giao PHASE 2.",
+      "bang": "POS_CASH_balance",
+      "output_purpose": "integrity_check",
+      "purpose": "structural",
+      "so_SK_ID_PREV": 936325,
+      "so_co_lo_hong": 1950,
+      "so_co_thang_trung": 0,
+      "ty_le_co_lo_hong": 0.0020826102047900035
+    },
+    "credit_card_balance": {
+      "ban_chat": "CHAN DOAN CAU TRUC. KHONG phai feature, khong phai feature cap khach hang, khong sinh cot dau ra, khong dung cho model, khong dien giai nghiep vu, khong ket luan ngu nghia thoi gian, khong ket luan ro ri. Nguyen nhan cua cac chuoi co lo hong KHONG duoc tu giai thich - ban giao PHASE 2.",
+      "bang": "credit_card_balance",
+      "output_purpose": "integrity_check",
+      "purpose": "structural",
+      "so_SK_ID_PREV": 104307,
+      "so_co_lo_hong": 14,
+      "so_co_thang_trung": 0,
+      "ty_le_co_lo_hong": 0.00013421917992081068
+    }
+  },
+  "cot_chung": {
+    "ghi_chu": "6 cot chung TONG CONG = 4 cot ngoai khoa + 2 cot khoa. CAM viet '4 cot chung' ma khong noi ro la 4 cot NGOAI KHOA.",
+    "khoa": [
+      "SK_ID_PREV",
+      "SK_ID_CURR"
+    ],
+    "ngoai_khoa": [
+      "MONTHS_BALANCE",
+      "NAME_CONTRACT_STATUS",
+      "SK_DPD",
+      "SK_DPD_DEF"
+    ],
+    "tong": 6
+  },
+  "dtype_kiem": {
+    "POS_CASH_balance": {
+      "DT1_nullability": {
+        "dat": true,
+        "vi_pham": []
+      },
+      "DT2_bao_toan_gia_tri": {
+        "dat": true,
+        "vi_pham": []
+      },
+      "DT3_tuong_thich_mien": {
+        "dat": true,
+        "vi_pham": []
+      },
+      "DT4_so_dong": {
+        "dat": true,
+        "sau": 10001358,
+        "truoc": 10001358
+      },
+      "DT5_toan_ven_khoa": {
+        "dat": true,
+        "hang_muc_lech": [],
+        "to_hop_khoa_panel_sau": 10001358,
+        "to_hop_khoa_panel_truoc": 10001358
+      },
+      "bang": "POS_CASH_balance"
+    },
+    "credit_card_balance": {
+      "DT1_nullability": {
+        "dat": true,
+        "vi_pham": []
+      },
+      "DT2_bao_toan_gia_tri": {
+        "dat": true,
+        "vi_pham": []
+      },
+      "DT3_tuong_thich_mien": {
+        "dat": true,
+        "vi_pham": []
+      },
+      "DT4_so_dong": {
+        "dat": true,
+        "sau": 3840312,
+        "truoc": 3840312
+      },
+      "DT5_toan_ven_khoa": {
+        "dat": true,
+        "hang_muc_lech": [],
+        "to_hop_khoa_panel_sau": 3840312,
+        "to_hop_khoa_panel_truoc": 3840312
+      },
+      "bang": "credit_card_balance"
+    }
+  },
+  "figure_inventory": [
+    "01-pos-missingness.png",
+    "02-card-missingness.png",
+    "03-months-balance-both.png",
+    "04-pos-instalment-counts.png",
+    "05-pos-dpd.png",
+    "06-card-balance-limit.png",
+    "07-card-drawings-amt.png",
+    "08-card-drawings-cnt.png",
+    "09-card-dpd.png",
+    "10-contract-status-both.png",
+    "11-months-per-prev-both.png",
+    "12-coverage.png",
+    "13-key-overlap.png"
+  ],
+  "gia_tri_am_card": {
+    "ban_chat": "TACH RIENG KHOI G1. Gia tri am o cot tien giu trang thai CHUA XAC DINH. KHONG goi la loi, khong goi la du lieu khong hop le, khong goi la sentinel. KHONG bien doi, khong clip, khong winsorize, khong thay the. Tu dien chinh thuc khong mo ta dau.",
+    "muc": [
+      {
+        "cot": "AMT_BALANCE",
+        "handoff": "handoff for PHASE 2",
+        "min": -420250.185,
+        "so_dong_am": 2345,
+        "trang_thai_ngu_nghia": "CHUA XAC DINH",
+        "ty_le_am": 0.0006106274698514079
+      },
+      {
+        "cot": "AMT_DRAWINGS_ATM_CURRENT",
+        "handoff": "handoff for PHASE 2",
+        "min": -6827.31,
+        "so_dong_am": 1,
+        "trang_thai_ngu_nghia": "CHUA XAC DINH",
+        "ty_le_am": 2.6039550953151724e-07
+      },
+      {
+        "cot": "AMT_DRAWINGS_CURRENT",
+        "handoff": "handoff for PHASE 2",
+        "min": -6211.62,
+        "so_dong_am": 3,
+        "trang_thai_ngu_nghia": "CHUA XAC DINH",
+        "ty_le_am": 7.811865285945517e-07
+      },
+      {
+        "cot": "AMT_RECEIVABLE_PRINCIPAL",
+        "handoff": "handoff for PHASE 2",
+        "min": -423305.82,
+        "so_dong_am": 2428,
+        "trang_thai_ngu_nghia": "CHUA XAC DINH",
+        "ty_le_am": 0.0006322402971425239
+      },
+      {
+        "cot": "AMT_RECIVABLE",
+        "handoff": "handoff for PHASE 2",
+        "min": -420250.185,
+        "so_dong_am": 109338,
+        "trang_thai_ngu_nghia": "CHUA XAC DINH",
+        "ty_le_am": 0.02847112422115703
+      },
+      {
+        "cot": "AMT_TOTAL_RECEIVABLE",
+        "handoff": "handoff for PHASE 2",
+        "min": -420250.185,
+        "so_dong_am": 109330,
+        "trang_thai_ngu_nghia": "CHUA XAC DINH",
+        "ty_le_am": 0.028469041057080778
+      }
+    ],
+    "so_muc": 6
+  },
+  "khoi_missing": {
+    "POS_CASH_balance": {
+      "cot_co_nan": [
+        "CNT_INSTALMENT",
+        "CNT_INSTALMENT_FUTURE"
+      ],
+      "giao_nhau_tung_cap": {
+        "CNT_INSTALMENT & CNT_INSTALMENT_FUTURE": 25974
+      },
+      "so_nan_moi_cot": {
+        "CNT_INSTALMENT": 26071,
+        "CNT_INSTALMENT_FUTURE": 26087
+      }
+    },
+    "credit_card_balance": {
+      "cot_co_nan": [
+        "AMT_DRAWINGS_ATM_CURRENT",
+        "AMT_DRAWINGS_OTHER_CURRENT",
+        "AMT_DRAWINGS_POS_CURRENT",
+        "AMT_INST_MIN_REGULARITY",
+        "AMT_PAYMENT_CURRENT",
+        "CNT_DRAWINGS_ATM_CURRENT",
+        "CNT_DRAWINGS_OTHER_CURRENT",
+        "CNT_DRAWINGS_POS_CURRENT",
+        "CNT_INSTALMENT_MATURE_CUM"
+      ],
+      "giao_nhau_tung_cap": {
+        "AMT_DRAWINGS_ATM_CURRENT & AMT_DRAWINGS_OTHER_CURRENT": 749816,
+        "AMT_DRAWINGS_ATM_CURRENT & AMT_DRAWINGS_POS_CURRENT": 749816,
+        "AMT_DRAWINGS_ATM_CURRENT & AMT_INST_MIN_REGULARITY": 262650,
+        "AMT_DRAWINGS_ATM_CURRENT & AMT_PAYMENT_CURRENT": 722223,
+        "AMT_DRAWINGS_ATM_CURRENT & CNT_DRAWINGS_ATM_CURRENT": 749816,
+        "AMT_DRAWINGS_ATM_CURRENT & CNT_DRAWINGS_OTHER_CURRENT": 749816,
+        "AMT_DRAWINGS_ATM_CURRENT & CNT_DRAWINGS_POS_CURRENT": 749816,
+        "AMT_DRAWINGS_ATM_CURRENT & CNT_INSTALMENT_MATURE_CUM": 262650,
+        "AMT_DRAWINGS_OTHER_CURRENT & AMT_DRAWINGS_POS_CURRENT": 749816,
+        "AMT_DRAWINGS_OTHER_CURRENT & AMT_INST_MIN_REGULARITY": 262650,
+        "AMT_DRAWINGS_OTHER_CURRENT & AMT_PAYMENT_CURRENT": 722223,
+        "AMT_DRAWINGS_OTHER_CURRENT & CNT_DRAWINGS_ATM_CURRENT": 749816,
+        "AMT_DRAWINGS_OTHER_CURRENT & CNT_DRAWINGS_OTHER_CURRENT": 749816,
+        "AMT_DRAWINGS_OTHER_CURRENT & CNT_DRAWINGS_POS_CURRENT": 749816,
+        "AMT_DRAWINGS_OTHER_CURRENT & CNT_INSTALMENT_MATURE_CUM": 262650,
+        "AMT_DRAWINGS_POS_CURRENT & AMT_INST_MIN_REGULARITY": 262650,
+        "AMT_DRAWINGS_POS_CURRENT & AMT_PAYMENT_CURRENT": 722223,
+        "AMT_DRAWINGS_POS_CURRENT & CNT_DRAWINGS_ATM_CURRENT": 749816,
+        "AMT_DRAWINGS_POS_CURRENT & CNT_DRAWINGS_OTHER_CURRENT": 749816,
+        "AMT_DRAWINGS_POS_CURRENT & CNT_DRAWINGS_POS_CURRENT": 749816,
+        "AMT_DRAWINGS_POS_CURRENT & CNT_INSTALMENT_MATURE_CUM": 262650,
+        "AMT_INST_MIN_REGULARITY & AMT_PAYMENT_CURRENT": 255222,
+        "AMT_INST_MIN_REGULARITY & CNT_DRAWINGS_ATM_CURRENT": 262650,
+        "AMT_INST_MIN_REGULARITY & CNT_DRAWINGS_OTHER_CURRENT": 262650,
+        "AMT_INST_MIN_REGULARITY & CNT_DRAWINGS_POS_CURRENT": 262650,
+        "AMT_INST_MIN_REGULARITY & CNT_INSTALMENT_MATURE_CUM": 305236,
+        "AMT_PAYMENT_CURRENT & CNT_DRAWINGS_ATM_CURRENT": 722223,
+        "AMT_PAYMENT_CURRENT & CNT_DRAWINGS_OTHER_CURRENT": 722223,
+        "AMT_PAYMENT_CURRENT & CNT_DRAWINGS_POS_CURRENT": 722223,
+        "AMT_PAYMENT_CURRENT & CNT_INSTALMENT_MATURE_CUM": 255222,
+        "CNT_DRAWINGS_ATM_CURRENT & CNT_DRAWINGS_OTHER_CURRENT": 749816,
+        "CNT_DRAWINGS_ATM_CURRENT & CNT_DRAWINGS_POS_CURRENT": 749816,
+        "CNT_DRAWINGS_ATM_CURRENT & CNT_INSTALMENT_MATURE_CUM": 262650,
+        "CNT_DRAWINGS_OTHER_CURRENT & CNT_DRAWINGS_POS_CURRENT": 749816,
+        "CNT_DRAWINGS_OTHER_CURRENT & CNT_INSTALMENT_MATURE_CUM": 262650,
+        "CNT_DRAWINGS_POS_CURRENT & CNT_INSTALMENT_MATURE_CUM": 262650
+      },
+      "so_nan_moi_cot": {
+        "AMT_DRAWINGS_ATM_CURRENT": 749816,
+        "AMT_DRAWINGS_OTHER_CURRENT": 749816,
+        "AMT_DRAWINGS_POS_CURRENT": 749816,
+        "AMT_INST_MIN_REGULARITY": 305236,
+        "AMT_PAYMENT_CURRENT": 767988,
+        "CNT_DRAWINGS_ATM_CURRENT": 749816,
+        "CNT_DRAWINGS_OTHER_CURRENT": 749816,
+        "CNT_DRAWINGS_POS_CURRENT": 749816,
+        "CNT_INSTALMENT_MATURE_CUM": 305236
+      }
+    }
+  },
+  "mien_thang": {
+    "POS_CASH_balance": {
+      "bang": "POS_CASH_balance",
+      "ghi_chu": "Chi mo ta mien gia tri THO. KHONG dinh nghia cot thoi gian, khong chot moc quy chieu, khong chot chieu dem, khong ket luan ro ri. Thuoc STEP 1.6.",
+      "lien_tuc": true,
+      "max": -1,
+      "min": -96,
+      "so_gia_tri_phan_biet": 96
+    },
+    "credit_card_balance": {
+      "bang": "credit_card_balance",
+      "ghi_chu": "Chi mo ta mien gia tri THO. KHONG dinh nghia cot thoi gian, khong chot moc quy chieu, khong chot chieu dem, khong ket luan ro ri. Thuoc STEP 1.6.",
+      "lien_tuc": true,
+      "max": -1,
+      "min": -96,
+      "so_gia_tri_phan_biet": 96
+    }
+  },
+  "provenance": {
+    "NGAY_LAP": "2026-09-28",
+    "dictionary_file": "docs/tu-dien-du-lieu.md",
+    "file_tho": [
+      {
+        "sha256": "0e13bc573ffa8fc29b3f00d975e557143193a405d675b0e4694b06fbdffcb0cd",
+        "ten": "data/raw/POS_CASH_balance.csv"
+      },
+      {
+        "sha256": "a9cdc48900d55131c90f3128b991859aeb94ca1326fb5f4d1624b9fd03782247",
+        "ten": "data/raw/credit_card_balance.csv"
+      },
+      {
+        "sha256": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f",
+        "ten": "data/raw/application_train.csv"
+      }
+    ],
+    "matplotlib": "3.11.2",
+    "module_chung_file": "scripts/khao_sat_chung.py",
+    "module_chung_sha256": "a0d19bd42aa66c5cff16f89b2cc4de14e2875ff66d3ac0b9810d898fd513f4ff",
+    "nhan": "DESCRIPTIVE ONLY - NON-PARAMETER",
+    "numpy": "2.5.3",
+    "pandas": "2.2.3",
+    "python": "3.12.4",
+    "raw_integrity": "DAT 8/8 SHA-256",
+    "script_file": "scripts/khao_sat_pos_card.py",
+    "script_sha256": "2b95695447d68f46891df6357c02ec4e2b0c950281d5971a9356fa11d9cc6d0b"
+  }
+}
