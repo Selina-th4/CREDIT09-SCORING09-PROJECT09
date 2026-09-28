@@ -164,7 +164,9 @@ PHASE 1 dùng **nguyên tiêu chí hoàn thành trong `plan.md`**, không thêm 
 | 1.0 | Config Governance Hardening | Xong | `tests/test_config.py` |
 | **1.1** | **Data Dictionary** | **COMPLETE** | `docs/tu-dien-du-lieu.md` |
 | **1.2** | **EDA `application_train`** | **COMPLETE** | `docs/01-khao-sat-application-train.md` · [`hop-dong-thuc-thi-step-1-2.md`](hop-dong-thuc-thi-step-1-2.md) |
-| 1.3–1.8 | — | Chưa bắt đầu | — |
+| **1.3** | **EDA `bureau` + `bureau_balance`** | **COMPLETE / CLOSED** — commit `0cb5627` | `docs/02-khao-sat-bureau.md` · [`phu-luc-step-1-3-bureau.md`](phu-luc-step-1-3-bureau.md) · [`ke-hoach-thuc-thi-step-1-3.md`](ke-hoach-thuc-thi-step-1-3.md) |
+| **1.4** | **EDA `previous_application` + `installments_payments`** | **COMPLETE / CLOSED** — commit `18e5436` | `docs/03-khao-sat-previous.md` · [`phu-luc-step-1-4-previous.md`](phu-luc-step-1-4-previous.md) · [`ke-hoach-thuc-thi-step-1-4.md`](ke-hoach-thuc-thi-step-1-4.md) |
+| 1.5–1.8 | — | Chưa bắt đầu | — |
 
 ### STEP 1.1 — COMPLETE
 
@@ -243,6 +245,61 @@ nghĩa ngữ nghĩa thời gian. `data/raw` không thay đổi, SHA-256 8/8 trư
 **Kiểm chứng.** 40/40 gate qua 4 layer · determinism: 3 lần build, 2 giá trị `PYTHONHASHSEED`, báo cáo
 và evidence và 12 figure đều giống từng byte · 11 test pass · DEC giữ 48, không có `DEC-049+`, 8 nhóm
 `[CHƯA CHỐT]` nguyên vẹn.
+
+### STEP 1.3 — COMPLETE / CLOSED
+
+**Checkpoint commit:** `0cb562740c8d3b8e34388a002d7b319e99a69811`
+
+**Hợp đồng thực thi:** [`hop-dong-chung-step-1-3-1-5.md`](hop-dong-chung-step-1-3-1-5.md) ·
+[`phu-luc-step-1-3-bureau.md`](phu-luc-step-1-3-bureau.md), khóa ở commit `49cfa61`.
+**Kế hoạch thực thi:** [`ke-hoach-thuc-thi-step-1-3.md`](ke-hoach-thuc-thi-step-1-3.md), khóa ở
+commit `e993a85`.
+
+**Output:** `docs/02-khao-sat-bureau.md` · `docs/evidence/02-khao-sat-bureau/` (evidence và 11
+figure) · `scripts/khao_sat_bureau.py` · `scripts/khao_sat_chung.py` — 15 file trong một commit.
+
+**Ghi chú bookkeeping.** Mục này lập ngày 2026-09-28, sau khi STEP 1.3 đã đóng. Nội dung kỹ thuật
+đầy đủ nằm trong báo cáo và evidence của chính STEP 1.3; ở đây **chỉ ghi trạng thái và commit
+checkpoint**, không dựng lại số liệu từ nguồn khác.
+
+### STEP 1.4 — COMPLETE / CLOSED
+
+**Checkpoint commit:** `18e543698399122f3153648443fb0afb299f1ff1`
+
+**Hợp đồng thực thi:** [`hop-dong-chung-step-1-3-1-5.md`](hop-dong-chung-step-1-3-1-5.md) ·
+[`phu-luc-step-1-4-previous.md`](phu-luc-step-1-4-previous.md).
+**Kế hoạch thực thi:** [`ke-hoach-thuc-thi-step-1-4.md`](ke-hoach-thuc-thi-step-1-4.md).
+
+**Output:** `docs/03-khao-sat-previous.md` · `docs/evidence/03-khao-sat-previous/` (evidence và 13
+figure) · `scripts/khao_sat_previous.py` — cùng phụ lục và kế hoạch, 18 file trong một commit.
+
+**Kiểm chứng.**
+
+| Mục | Kết quả |
+|---|---|
+| Gate kiểm định | **60/60 lần chạy PASS** — 56 gate được định nghĩa, bốn gate `L3.1`–`L3.4` chạy một lần cho mỗi bảng |
+| Test suite | **11 passed** |
+| Determinism | **15/15 sản phẩm giống từng byte** qua 3 lần build, `PYTHONHASHSEED` 0 và 1 |
+| Toàn vẹn dữ liệu thô | **8/8** SHA-256, trước và sau mỗi lần chạy |
+| `NGAY_LAP` | `2026-09-28` — hằng số tường minh, không đọc đồng hồ |
+| Figure | đúng **13**, danh sách cố định Owner duyệt |
+| Push | **chưa push** |
+
+**Hai đặc thù của STEP 1.4, ghi để không bị hiểu nhầm về sau.**
+
+Thứ nhất, **`installments_payments` không có tập khóa tự nhiên nào duy nhất** ngoài toàn bộ 8 cột.
+Bảng được xử lý ở hạt EVENT / TRANSACTION-RECORD. Ý nghĩa nghiệp vụ của nhiều dòng cùng
+`(SK_ID_PREV, NUM_INSTALMENT_VERSION, NUM_INSTALMENT_NUMBER)` giữ trạng thái `[CHƯA XÁC ĐỊNH]` —
+từ điển chính thức không phát biểu điều đó.
+
+Thứ hai, **bất biến `K8b ≤ K8a` của STEP 1.3 không áp dụng cho STEP 1.4.** Ở STEP 1.3 bảng con phải
+đi qua bảng cha mới tới khách hàng nên bất biến đó đúng. Ở STEP 1.4 cả hai bảng đều mang sẵn
+`SK_ID_CURR`, nên `K8b > K8a` là dữ liệu hợp lệ và không phải điều kiện dừng.
+
+**Ranh giới.** Không làm sạch, không impute, không encode ngoài chính sách `category` đã chốt, không
+feature engineering, không tạo dữ liệu đã xử lý, không tách Holdout, không huấn luyện, không kết
+luận rò rỉ, không định nghĩa ngữ nghĩa thời gian, không tính hiệu giữa hai cột tiền hay hai cột
+`DAYS_*`. `data/raw` không thay đổi.
 
 ### STEP 1.0 — trạng thái hiện tại
 
