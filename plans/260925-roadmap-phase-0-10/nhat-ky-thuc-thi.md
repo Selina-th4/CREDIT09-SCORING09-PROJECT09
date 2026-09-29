@@ -167,7 +167,8 @@ PHASE 1 dùng **nguyên tiêu chí hoàn thành trong `plan.md`**, không thêm 
 | **1.3** | **EDA `bureau` + `bureau_balance`** | **COMPLETE / CLOSED** — commit `0cb5627` | `docs/02-khao-sat-bureau.md` · [`phu-luc-step-1-3-bureau.md`](phu-luc-step-1-3-bureau.md) · [`ke-hoach-thuc-thi-step-1-3.md`](ke-hoach-thuc-thi-step-1-3.md) |
 | **1.4** | **EDA `previous_application` + `installments_payments`** | **COMPLETE / CLOSED** — commit `18e5436` | `docs/03-khao-sat-previous.md` · [`phu-luc-step-1-4-previous.md`](phu-luc-step-1-4-previous.md) · [`ke-hoach-thuc-thi-step-1-4.md`](ke-hoach-thuc-thi-step-1-4.md) |
 | **1.5** | **EDA `POS_CASH_balance` + `credit_card_balance`** | **COMPLETE / CLOSED** — commit `e851ba7` | `docs/04-khao-sat-pos-card.md` · [`phu-luc-step-1-5-pos-card.md`](phu-luc-step-1-5-pos-card.md) · [`ke-hoach-thuc-thi-step-1-5.md`](ke-hoach-thuc-thi-step-1-5.md) |
-| 1.6–1.8 | — | Chưa bắt đầu | — |
+| **1.6** | **Temporal semantics** | **COMPLETE** — Owner-accepted 2026-09-29; commit `224c3c6` | `docs/05-temporal-semantics.md` · [`execution-contract-step-1-6.md`](execution-contract-step-1-6.md) · [`execution-plan-step-1-6.md`](execution-plan-step-1-6.md) |
+| 1.7–1.8 | — | Chưa bắt đầu | — |
 
 ### STEP 1.1 — COMPLETE
 
@@ -352,6 +353,67 @@ thay đổi.
 `MONTHS_BALANCE` (**STEP 1.6**) · nguyên nhân các chuỗi tháng có lỗ hổng · nguyên nhân mức chồng lấn
 `SK_ID_PREV` giữa hai bảng.
 
+### STEP 1.6 — COMPLETE (Owner-accepted 2026-09-29)
+
+**Checkpoint commit:** `224c3c62dae078c01478753010616d5bea5369e2`
+
+| Item | Status |
+|---|---|
+| Technical execution | **COMPLETE** |
+| Validation | **COMPLETE** |
+| Owner acceptance | **COMPLETE** — 2026-09-29 |
+| Technical commit | **COMPLETE** — `224c3c6` |
+| Bookkeeping commit | PENDING |
+| STEP 1.7 | **NOT STARTED** |
+
+**Execution contract:** [`execution-contract-step-1-6.md`](execution-contract-step-1-6.md) — OD-1…OD-18,
+approved Q1–Q8.
+**Execution plan:** [`execution-plan-step-1-6.md`](execution-plan-step-1-6.md) — EXEC-1…EXEC-9, 57 gates.
+**Language:** English from STEP 1.6 onward — Owner decision 2026-09-28, a documentation convention,
+not a DEC.
+
+**Output:** `docs/05-temporal-semantics.md` · `docs/evidence/05-temporal-semantics/` (evidence and 1
+figure) · `scripts/temporal_semantics.py`.
+
+**Verification.**
+
+| Item | Result |
+|---|---|
+| Gates | **57 defined, 57 executions: 55 PASS, 0 FAIL, 2 NOT_APPLICABLE** — L3.14: a single evidence level, so the diagnostic cross-tab cannot show co-variation; L3.16: `evidence_basis_code` not used |
+| Mutation tests | **14/14** — every targeted gate fails on its injected violation |
+| Determinism | **3 products byte-identical** across 3 builds, `PYTHONHASHSEED` `0 → 1 → 0`, and the repository build |
+| Raw data integrity | **8/8** SHA-256, before and after every run |
+| `BUILD_DATE` | `2026-09-28` — explicit constant, the clock is never read |
+| Figure | exactly **1** |
+| Common module | `scripts/khao_sat_chung.py` unchanged, identical to `e851ba7` |
+| Push | **not pushed** |
+
+**Results recorded in the report and evidence.**
+
+| Item | Result |
+|---|---|
+| Classification of the 219 descriptions | A 18 · B 10 · C 4 · TEMPORAL-RELATED 13 · NOT TEMPORAL 174 |
+| Two axes of the 32 A/B/C columns | evidence level DIRECT 32 · consistency 19 CONSISTENT, 2 PARTIALLY_CONSISTENT, 3 CONFLICT, 8 NOT_TESTABLE |
+| Discrepancy registry | D1–D8, all `UNRESOLVED`; D7 and D8 were found during execution |
+| `365243` | 11 columns, 1,561,497 cells; status `[CHƯA XÁC ĐỊNH]` |
+| Keyword scan (auxiliary) | primary 112/219; historical comparison 146/219 |
+| Raw columns whose names start with `DAYS_` | 17 |
+| 47 building columns | NOT TEMPORAL |
+| Labelled numbers | 296 REUSED COMMITTED EVIDENCE · 97 NEW STEP 1.6 MEASUREMENT |
+
+**Post-cook Owner decisions of 2026-09-29 (1–7)** — keyword scan, `DAYS_*` count, D7/D8 framework,
+building columns, definition of "most", `dictionary_source` formatting, applicable observations — are
+recorded in the Document control of the contract and the plan. None of them creates a DEC.
+
+**Checker corrections during cook.** L3.13 matched its own rule table, and L4.21 missed a
+Vietnamese-style number at the end of a sentence. Both were validator faults, fixed before the accepted
+build, and both are covered by the mutation tests.
+
+**Boundaries.** No feature engineering, no difference between two columns, no absolute calendar date,
+no time window, no temporal split, no leakage conclusion, no handling of `365243`, no DEC created, no
+`[CHƯA CHỐT]` filled. The only aggregation is the permitted structural sequence check per parent key
+(contract §13, operation 7), kept as three counts. `data/raw` unchanged. **STEP 1.7 has not started.**
+
 ### STEP 1.0 — trạng thái hiện tại
 
 | Mục | Giá trị |
@@ -444,6 +506,12 @@ nghĩa nghiệp vụ**, không phải dựa trên mẫu tên cột.
 **Không được coi `DAYS_*`, `MONTHS_BALANCE`, `NUM_INSTALMENT_*` là một định nghĩa temporal chính
 thức.** Riêng `NUM_INSTALMENT_VERSION` và `NUM_INSTALMENT_NUMBER` là số thứ tự kỳ trả góp, không
 phải mốc thời gian — mọi con số đếm "cột thời gian" dựa trên mẫu tên đều **UNVERIFIED**.
+
+**Update 2026-09-29 — addressed by STEP 1.6.** The operational definition of a temporal variable is
+locked in [`execution-contract-step-1-6.md`](execution-contract-step-1-6.md) §3 (OD-1) and applied to
+all 219 dictionary descriptions in `docs/05-temporal-semantics.md`, without column-name patterns. What
+STEP 1.6 could not settle stays open: discrepancies D1–D8 are `UNRESOLVED`, and `365243` stays
+`[CHƯA XÁC ĐỊNH]`.
 
 ### Nguyên tắc chung
 
