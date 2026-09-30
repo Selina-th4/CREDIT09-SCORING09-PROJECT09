@@ -169,7 +169,7 @@ PHASE 1 dùng **nguyên tiêu chí hoàn thành trong `plan.md`**, không thêm 
 | **1.5** | **EDA `POS_CASH_balance` + `credit_card_balance`** | **COMPLETE / CLOSED** — commit `e851ba7` | `docs/04-khao-sat-pos-card.md` · [`phu-luc-step-1-5-pos-card.md`](phu-luc-step-1-5-pos-card.md) · [`ke-hoach-thuc-thi-step-1-5.md`](ke-hoach-thuc-thi-step-1-5.md) |
 | **1.6** | **Temporal semantics** | **COMPLETE** — Owner-accepted 2026-09-29; commit `224c3c6` | `docs/05-temporal-semantics.md` · [`execution-contract-step-1-6.md`](execution-contract-step-1-6.md) · [`execution-plan-step-1-6.md`](execution-plan-step-1-6.md) |
 | **1.7** | **Leakage evidence** | **COMPLETE** — technical commit Owner-approved 2026-09-30; commit `1b5a8c5` | `docs/06-leakage-evidence.md` · [`execution-contract-step-1-7.md`](execution-contract-step-1-7.md) · [`execution-plan-step-1-7.md`](execution-plan-step-1-7.md) |
-| 1.8 | — | Chưa bắt đầu | — |
+| **1.8** | **PHASE 1 handoff** | **COMPLETE** — Owner-approved 2026-09-30; commit `3c19fbe`; verdict READY WITH CARRY-FORWARD | `docs/07-phase-1-handoff.md` · [`execution-contract-step-1-8.md`](execution-contract-step-1-8.md) · [`execution-plan-step-1-8.md`](execution-plan-step-1-8.md) |
 
 ### STEP 1.1 — COMPLETE
 
@@ -489,6 +489,87 @@ DEC created, no `[CHƯA CHỐT]` filled. The phase wording of the leakage thresh
 `plan.md` PHASE 3 and DEC-030; it is recorded (B8), not resolved. `plan.md` and `data/raw` unchanged.
 **STEP 1.8 has not started.**
 
+### STEP 1.8 — COMPLETE (Owner-approved 2026-09-30)
+
+**Checkpoint commit:** `3c19fbe8e4fdba878030cf285b4ba363506d6b3d`
+
+| Item | Status |
+|---|---|
+| Technical execution | **COMPLETE** |
+| Validation | **COMPLETE** |
+| Owner approval | **COMPLETE** — 2026-09-30 |
+| Technical commit | **COMPLETE** — `3c19fbe`, pushed to `origin/main` |
+| Bookkeeping commit | the commit that adds this entry; Git history is the source of truth for its hash |
+| Readiness verdict | **READY WITH CARRY-FORWARD** |
+| PHASE 1 closure | **not declared** — a separate Owner decision |
+| PHASE 2 | **NOT STARTED** — not authorized |
+
+The STEP 1.7 bookkeeping commit is `6682940`, and both STEP 1.7 commits were pushed. The STEP 1.7 entry
+above records them as not pushed at that time and is left unchanged.
+
+**Execution contract:** [`execution-contract-step-1-8.md`](execution-contract-step-1-8.md) — OQ-1…OQ-11,
+IMM, C1–C6, R7, R8, FP-A, FP-B, FP-C, OD-DR8.
+**Execution plan:** [`execution-plan-step-1-8.md`](execution-plan-step-1-8.md) — EXEC-1…EXEC-16, 53 gates,
+mutation cases MT-1…MT-37.
+**Hierarchy:** PHASE → STEP → PHA; the EXEC stages are execution stages of STEP 1.8, not PHASEs.
+
+**Output:** `docs/07-phase-1-handoff.md` · `docs/evidence/07-phase-1-handoff/evidence.json` ·
+`scripts/phase1_handoff.py`. **No figure.**
+
+**Verification.**
+
+| Item | Result |
+|---|---|
+| Contract/plan consistency check | **55/55 PASS**, before cook |
+| Static gates (AST and runtime read guard) | **9/9 PASS**, before any raw read |
+| Gates | **53 defined, 53 executions: 53 PASS, 0 FAIL, 0 NOT_APPLICABLE** |
+| Mutation tests | **37/37** — every mutation case turns its targeted gate to FAIL; the unmutated baseline MT-0 has no FAIL |
+| Determinism | report and evidence **byte-identical** across 3 builds, `PYTHONHASHSEED` `0 → 1 → 0`, and the repository build |
+| Raw data integrity | **8/8** SHA-256, before and after every run |
+| Raw reads | seven key-only reads of the contract registry; `application_train.csv` read with `usecols=["SK_ID_CURR"]` only; the label column never read |
+| `BUILD_DATE` | `2026-09-30` — explicit constant, the clock is never read |
+| Stop conditions | one occurred and was resolved by an Owner decision (below) |
+| Test suite | **11 passed** |
+
+**Results recorded in the report and evidence.**
+
+| Item | Result |
+|---|---|
+| M-1 — `application_train` customers present in `bureau` | **263,491** (NEW) |
+| M-2 — customers reached from `bureau_balance` through `bureau` | **92,231** (NEW) |
+| M-3 — POS `SK_ID_PREV` absent from `previous_application` | **37,422** (NEW) |
+| M-4 — CARD `SK_ID_PREV` absent from `previous_application` | **11,372** (NEW) |
+| M-5, M-6 — `SK_ID_CURR` mismatches among matched `SK_ID_PREV` | **0**, **0** |
+| Dictionary reconciliation | 219 records, DR-8 = **0** |
+| PHASE 2 Entry Contract | sections A–E all present (**5/5**) |
+| Provenance records | **178** — 77 REUSED · 39 NEW · 62 DERIVED CALCULATION |
+| Carry-forward register | **64** items, **0** blockers |
+
+**Erratum — STEP 1.3 customer coverage.** The historical STEP 1.3 K8 definition was incorrect: it did not
+intersect `application_train` (`scripts/khao_sat_bureau.py:137-138`). M-1 and M-2 replace it as NEW
+measurements; the cross-check X-1 equals M-1. No STEP 1.3 file was changed.
+
+**Structural findings.** M-3 and M-4 are structural unmatched-key findings, carried forward to PHASE 2 as
+`CF-M-3` and `CF-M-4` with `blocks_phase2_start = false`. They are not read as data corruption, leakage,
+invalid data, an automatic feature rejection or a PHASE 2 blocker. Owner decision of 2026-09-30.
+
+**Stop condition and Owner decision OD-DR8.** The first build stopped at DR-8 = 1: the raw dictionary
+record `bureau_balance.csv #144` (`STATUS`) contains U+0085 with adjacent whitespace, and the historical
+STEP 1.1 dictionary renders it with the spacing already collapsed. The Owner approved a narrow rule: U+0085
+together with any immediately adjacent whitespace becomes exactly one ASCII space. It is not a
+whitespace-collapsing rule, and it changes neither the raw data nor `docs/tu-dien-du-lieu.md`. DR-8 stays a
+hard gate. The contract, the plan and the script pins were refreshed before the fresh build.
+
+**Validator corrections during cook.** Rendering order for L4.8, detection of a Vietnamese-style number at
+the end of a sentence for L4.5, and handling of a malformed formula without a crash. All three were
+validator faults, fixed before the accepted build and covered by the mutation tests.
+
+**Boundaries.** No feature engineering, no split, no Holdout, no model, no tuning, no calibration, no
+SHAP, no N2, no leakage threshold and no resolution of the threshold discrepancy, no DEC created, no
+`[CHƯA CHỐT]` filled. `plan.md`, `data/raw` and every STEP 1.1–1.7 artifact unchanged. DEC 48 ·
+`DEC-049+` 0 · `[CHƯA CHỐT]` 8. **PHASE 1 closure and PHASE 2 authorization are separate Owner
+decisions.**
+
 ### STEP 1.0 — trạng thái hiện tại
 
 | Mục | Giá trị |
@@ -652,3 +733,14 @@ phải tiêu chí của giảng viên, **không** phải nhật ký quyết đ�
 file thay đổi ngoài thao tác của phiên đó thì dừng và báo Owner, không tự ghi đè.
 
 **Không push.** `origin/main` giữ ở `7a18a6f` chờ Owner review.
+
+### 2026-09-30 — Commit `fa906c1` outside the execution session
+
+**Context.** Commit `fa906c1` `docs: add STEP 1.8 execution artifacts` was created outside the STEP 1.8
+execution session and reached `origin/main`. It contained earlier versions of the STEP 1.8 contract, plan
+and script, and the two untracked PHASE 4 files `docs/khao-sat-chi-so-credit-scoring.md` and
+`docs/tieu-chi-danh-gia-du-an.md`.
+
+**Handling.** Owner decision of 2026-09-30: `fa906c1` stays in history — no amend, reset, revert or force
+push. The corrective technical commit `3c19fbe` carries the approved STEP 1.8 versions and removes the two
+PHASE 4 files from Git tracking. The files stay in the working tree, unchanged and untracked.

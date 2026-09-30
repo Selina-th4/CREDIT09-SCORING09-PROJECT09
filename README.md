@@ -33,6 +33,7 @@ Luồng: 7 bảng nguồn → feature table cấp khách hàng → mô hình + h
 | 1.5 | EDA `POS_CASH_balance` + `credit_card_balance` | Xong |
 | 1.6 | Temporal semantics | Complete (Owner-accepted 2026-09-29) |
 | 1.7 | Leakage evidence | Complete (technical commit Owner-approved 2026-09-30) |
+| 1.8 | PHASE 1 handoff | Complete (Owner-approved 2026-09-30) — READY WITH CARRY-FORWARD |
 
 Chi tiết trạng thái từng STEP và execution breakdown của PHASE 1:
 [plans/260925-roadmap-phase-0-10/nhat-ky-thuc-thi.md](plans/260925-roadmap-phase-0-10/nhat-ky-thuc-thi.md)
@@ -51,6 +52,7 @@ Chi tiết trạng thái từng STEP và execution breakdown của PHASE 1:
 | [docs/04-khao-sat-pos-card.md](docs/04-khao-sat-pos-card.md) | **Khảo sát `POS_CASH_balance` + `credit_card_balance`** — hai bảng cùng kiểu hạt PANEL THÁNG, schema, missingness, phân phối, anomaly inventory, quan hệ khóa và độ phủ |
 | [docs/05-temporal-semantics.md](docs/05-temporal-semantics.md) | **Temporal semantics** — 219/219 classification, evidence and consistency axes, discrepancy registry D1–D8, `MONTHS_BALANCE` case study, `365243` investigation |
 | [docs/06-leakage-evidence.md](docs/06-leakage-evidence.md) | **Leakage evidence** — OUTCOME and AVAILABILITY evidence for 40 assessment units, evidence-only statuses, D1–D8 cross-reference, questions handed to PHASE 2; no leak-free, safety or feature-approval conclusion |
+| [docs/07-phase-1-handoff.md](docs/07-phase-1-handoff.md) | **PHASE 1 handoff** — customer coverage of the seven tables (STEP 1.3 erratum), relationship/key audit, dictionary reconciliation, provenance register, carry-forward register, PHASE 2 Entry Contract, readiness verdict |
 
 ## Lộ trình
 
