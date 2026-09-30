@@ -760,3 +760,28 @@ and script, and the two untracked PHASE 4 files `docs/khao-sat-chi-so-credit-sco
 **Handling.** Owner decision of 2026-09-30: `fa906c1` stays in history — no amend, reset, revert or force
 push. The corrective technical commit `3c19fbe` carries the approved STEP 1.8 versions and removes the two
 PHASE 4 files from Git tracking. The files stay in the working tree, unchanged and untracked.
+
+### 2026-10-01 — Source code hygiene cleanup after PHASE 1 closure
+
+**Principle.** If it is not implementation, do not put it in source code. Project-management narrative
+(PHASE/STEP status, Owner decisions, DEC references, contract/plan citations, run instructions) belongs in
+`docs/` or `plans/`; technical comments, functional docstrings, runtime strings and tool directives stay.
+
+| Checkpoint | Result |
+|---|---|
+| A | `9205409` — narrative removed from the 6 active files in `src/`, `scripts/`, `tests/` |
+| B1 | `2d956e9` — `phase1_handoff.py` argparse reads a string literal instead of `__doc__`; `--help` unchanged |
+| B2 | `0a011b8` — narrative removed from the 8 PHASE 1 scripts; code, AST and runtime strings unchanged |
+| C | `10d489b` — `tests/test_code_hygiene.py` added: 21/21 pass, full `pytest` 32/32 pass |
+| D | Local, git-ignored coding-rule file for the same principle; not part of the repository |
+
+**Measured.** The hygiene check finds 49 narrative violations in the source at `phase1-closed` (H2 42,
+H3 7) and 0 at `10d489b`.
+
+**Provenance.** The tag `phase1-closed` → `5ef25a0` is unchanged and remains the PHASE 1 reproduction
+anchor: all STEP 1.2–1.8 validators pass there. Committed evidence describes the scripts at their STEP
+commits; at the cleaned HEAD the STEP 1.6–1.8 validators report only provenance failures (script SHA,
+frozen common module, immutable paths, source line numbers). No validator or evidence file was changed.
+
+No DEC was created (DEC 48, DEC-049+ 0, `[CHƯA CHỐT]` 8). The two PHASE 4 files remain untracked and
+unchanged. Nothing has been pushed; `origin/main` is at `5ef25a0`.
