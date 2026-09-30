@@ -168,7 +168,8 @@ PHASE 1 dùng **nguyên tiêu chí hoàn thành trong `plan.md`**, không thêm 
 | **1.4** | **EDA `previous_application` + `installments_payments`** | **COMPLETE / CLOSED** — commit `18e5436` | `docs/03-khao-sat-previous.md` · [`phu-luc-step-1-4-previous.md`](phu-luc-step-1-4-previous.md) · [`ke-hoach-thuc-thi-step-1-4.md`](ke-hoach-thuc-thi-step-1-4.md) |
 | **1.5** | **EDA `POS_CASH_balance` + `credit_card_balance`** | **COMPLETE / CLOSED** — commit `e851ba7` | `docs/04-khao-sat-pos-card.md` · [`phu-luc-step-1-5-pos-card.md`](phu-luc-step-1-5-pos-card.md) · [`ke-hoach-thuc-thi-step-1-5.md`](ke-hoach-thuc-thi-step-1-5.md) |
 | **1.6** | **Temporal semantics** | **COMPLETE** — Owner-accepted 2026-09-29; commit `224c3c6` | `docs/05-temporal-semantics.md` · [`execution-contract-step-1-6.md`](execution-contract-step-1-6.md) · [`execution-plan-step-1-6.md`](execution-plan-step-1-6.md) |
-| 1.7–1.8 | — | Chưa bắt đầu | — |
+| **1.7** | **Leakage evidence** | **COMPLETE** — technical commit Owner-approved 2026-09-30; commit `1b5a8c5` | `docs/06-leakage-evidence.md` · [`execution-contract-step-1-7.md`](execution-contract-step-1-7.md) · [`execution-plan-step-1-7.md`](execution-plan-step-1-7.md) |
+| 1.8 | — | Chưa bắt đầu | — |
 
 ### STEP 1.1 — COMPLETE
 
@@ -413,6 +414,80 @@ build, and both are covered by the mutation tests.
 no time window, no temporal split, no leakage conclusion, no handling of `365243`, no DEC created, no
 `[CHƯA CHỐT]` filled. The only aggregation is the permitted structural sequence check per parent key
 (contract §13, operation 7), kept as three counts. `data/raw` unchanged. **STEP 1.7 has not started.**
+
+### STEP 1.7 — COMPLETE (technical commit Owner-approved 2026-09-30)
+
+**Checkpoint commit:** `1b5a8c538c4bda81e946ce6aa2ec55625261f793`
+
+| Item | Status |
+|---|---|
+| Technical execution | **COMPLETE** |
+| Validation | **COMPLETE** |
+| Owner approval of the technical commit | **COMPLETE** — 2026-09-30 |
+| Technical commit | **COMPLETE** — `1b5a8c5`, 5 files |
+| Push | **not pushed** at the time of this bookkeeping |
+| Bookkeeping commit | the commit that adds this entry; a commit cannot contain its own hash, so Git history is the source of truth for it |
+| STEP 1.8 | **NOT STARTED** |
+
+The STEP 1.6 bookkeeping commit is `4f534b7`. The STEP 1.6 entry above shows it as PENDING for the same
+reason and is left unchanged. The execution-status tables inside the STEP 1.7 contract (§28) and plan
+record the planning stage and are also left unchanged; this entry records the execution status.
+
+**Execution contract:** [`execution-contract-step-1-7.md`](execution-contract-step-1-7.md) — OD-A…OD-L,
+P1–P6 and the architecture lock, C1–C3, R1–R4 (§27).
+**Execution plan:** [`execution-plan-step-1-7.md`](execution-plan-step-1-7.md) — PGD-1…PGD-8, Q1–Q8,
+E1–E4, SF, A1–A5; EXEC-1…EXEC-14, 46 gates, mutation cases MT-1…MT-32.
+
+**Output:** `docs/06-leakage-evidence.md` · `docs/evidence/06-leakage-evidence/evidence.json` ·
+`scripts/leakage_evidence.py`. **No figure** (OD-J).
+
+**Verification.**
+
+| Item | Result |
+|---|---|
+| Gates | **46 defined, 46 executions: 44 PASS, 0 FAIL, 2 NOT_APPLICABLE** — L3.5: no assessment is SIGNAL_OBSERVED, so there is nothing for the gate to check; L3.16: no external source used |
+| Mutation tests | **32/32** — every mutation case turns its targeted gate to FAIL; the unmutated baseline has no FAIL |
+| Determinism | report and evidence **byte-identical** across 3 builds, `PYTHONHASHSEED` `0 → 1 → 0`, and the repository copy |
+| Raw data integrity | **8/8** SHA-256, before and after every run |
+| `BUILD_DATE` | `2026-09-29` — explicit constant, the clock is never read |
+| Figure | **0** — L4.17 |
+| Common module | `scripts/khao_sat_chung.py` unchanged, identical to `e851ba7` |
+| Stop conditions | none occurred |
+| Push | **not pushed** |
+
+**Results recorded in the report and evidence.**
+
+| Item | Result |
+|---|---|
+| Register | 17 candidates · 40 assessment units — 39 constituent columns and 1 predefined column-set structural/key unit (CS-15) · 80 dimension assessments · 34 derived candidate summaries |
+| OUTCOME statuses | SIGNAL_OBSERVED 0 · SIGNAL_NOT_EXCLUDED 5 · NO_SIGNAL_OBSERVED 0 · NOT_ASSESSABLE 35 |
+| AVAILABILITY statuses | SIGNAL_OBSERVED 0 · SIGNAL_NOT_EXCLUDED 3 · NO_SIGNAL_OBSERVED 7 · NOT_ASSESSABLE 30 |
+| Mixed candidate summaries | CS-06 OUTCOME, CS-13 AVAILABILITY — no uniform status; every constituent status kept |
+| Labelled numbers | 103 REUSED COMMITTED EVIDENCE, traced to evidence 01–05 by file, commit and key · 6 NEW STEP 1.7 MEASUREMENT (N-01…N-06) · no derived calculation |
+| NEW counts | six columns of `previous_application.csv`, the only raw read: N-01 `DAYS_LAST_DUE_1ST_VERSION` 224,392; N-02…N-06 0 |
+| Discrepancy registry | D1–D8 cited from STEP 1.6, unchanged, all `UNRESOLVED` |
+| `365243` | status `[CHƯA XÁC ĐỊNH]`, unchanged |
+| N2 | PENDING / DEFERRED — not executed |
+| Unresolved items | U1–U11 |
+| Questions handed to PHASE 2 | 34, one per candidate summary |
+
+**Interpretation boundary (B1, B2).** No assessment is SIGNAL_OBSERVED. This does not establish that any
+column is leak-free or safe, and it approves or rejects no feature. Eight assessments are
+SIGNAL_NOT_EXCLUDED and 65 are NOT_ASSESSABLE; the 7 NO_SIGNAL_OBSERVED statuses describe only the
+evidence observed within STEP 1.7 scope. These assessments, U1–U11 and the 34 PHASE 2 questions stay
+open and must be carried forward. Counts are descriptive only.
+
+**Checker corrections during cook.** L4.9 matched the `TARGET` literal in its own rule table — a
+validator fault, fixed before the accepted build and covered by MT-1. Two presentation defects, a
+misleading `status_rule` text and duplicated numbers for CS-08 and CS-09, were fixed before the accepted
+build; no status changed.
+
+**Boundaries.** No feature engineering, no leakage threshold (`[CHƯA CHỐT]` item 1 unchanged), no
+KEEP/DROP/SAFE/UNSAFE recommendation, no new `TARGET`-based statistic, `application_train.csv` not opened
+as data, no difference or ordering between two columns, no handling of `365243`, N2 not executed, no
+DEC created, no `[CHƯA CHỐT]` filled. The phase wording of the leakage threshold differs between
+`plan.md` PHASE 3 and DEC-030; it is recorded (B8), not resolved. `plan.md` and `data/raw` unchanged.
+**STEP 1.8 has not started.**
 
 ### STEP 1.0 — trạng thái hiện tại
 
