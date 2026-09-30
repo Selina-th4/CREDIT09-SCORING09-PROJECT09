@@ -1,15 +1,3 @@
-"""STEP 1.3 - Khao sat mo ta bureau va bureau_balance.
-
-Hop dong:  plans/260925-roadmap-phase-0-10/hop-dong-chung-step-1-3-1-5.md
-Phu luc:   plans/260925-roadmap-phase-0-10/phu-luc-step-1-3-bureau.md
-Ke hoach:  plans/260925-roadmap-phase-0-10/ke-hoach-thuc-thi-step-1-3.md
-
-Chay:
-    .venv/bin/python scripts/khao_sat_bureau.py build
-    .venv/bin/python scripts/khao_sat_bureau.py validate
-    .venv/bin/python scripts/khao_sat_bureau.py build --out-dir <thu-muc-tam>
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -31,9 +19,7 @@ from src.paths import DATA_RAW, DOCS_DIR, PROJECT_ROOT  # noqa: E402
 
 kc.khoa_determinism()
 
-# --------------------------------------------------------------------------
-# Build input. Owner chot 2026-09-27. KHONG phai dong ho.
-# --------------------------------------------------------------------------
+# Build input. KHONG phai dong ho.
 
 NGAY_LAP = "2026-09-27"
 
@@ -41,8 +27,7 @@ TOP_N_HIEN_THI = 20
 K_DAU_MUT = 5
 
 # Nguong doc duoc cua figure 07. Day la rang buoc KET XUAT HINH, khong phai
-# nguong chat luong du lieu. Vuot nguong => HARD STOP, bao Owner, KHONG tu
-# chuyen sang top-N.
+# nguong chat luong du lieu. Vuot nguong => HARD STOP, KHONG tu chuyen sang top-N.
 NGUONG_DOC_DUOC_STATUS = 50
 
 TEN_TAI_LIEU = "02-khao-sat-bureau"
@@ -50,9 +35,7 @@ F_BUREAU = "bureau.csv"
 F_BALANCE = "bureau_balance.csv"
 F_APP = config.APPLICATION_TABLE
 
-# --------------------------------------------------------------------------
-# FIXED FIGURE INVENTORY - Owner duyet 2026-09-27. Khong them, khong bot.
-# --------------------------------------------------------------------------
+# FIXED FIGURE INVENTORY. Khong them, khong bot.
 
 COT_TIEN = ("AMT_CREDIT_SUM", "AMT_CREDIT_SUM_DEBT", "AMT_CREDIT_SUM_LIMIT",
             "AMT_CREDIT_SUM_OVERDUE")
@@ -65,9 +48,7 @@ FIGURE_INVENTORY = (
     "10-loans-per-customer", "11-coverage",
 )
 
-# --------------------------------------------------------------------------
 # dtype tuong minh - giam bo nho VA lam dtype deterministic
-# --------------------------------------------------------------------------
 
 DTYPE_BUREAU = {
     "SK_ID_CURR": "int32", "SK_ID_BUREAU": "int32",
@@ -93,9 +74,7 @@ def bo_nho_dinh_mb() -> float:
     return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1048576
 
 
-# --------------------------------------------------------------------------
 # Nhom K - quan he khoa va do phu
-# --------------------------------------------------------------------------
 
 
 def nhom_k(b: pd.DataFrame, bb: pd.DataFrame, app_ids: pd.Index) -> dict:
@@ -131,7 +110,7 @@ def nhom_k(b: pd.DataFrame, bb: pd.DataFrame, app_ids: pd.Index) -> dict:
     # K6b - mo coi: SK_ID_CURR co o bureau nhung khong co o application_train.
     mo_coi_curr = idx_b_curr.difference(app_ids)
 
-    # K8b - PHEP NOI DUY NHAT cua STEP 1.3, hai chang, CHI mang khoa.
+    # K8b - PHEP NOI DUY NHAT, hai chang, CHI mang khoa.
     mapping = b[["SK_ID_BUREAU", "SK_ID_CURR"]]          # dung hai cot khoa
     khop = mapping[mapping["SK_ID_BUREAU"].isin(idx_bb_bureau)]
     k8b = int(khop["SK_ID_CURR"].nunique())
@@ -201,9 +180,7 @@ def nhom_k(b: pd.DataFrame, bb: pd.DataFrame, app_ids: pd.Index) -> dict:
     }
 
 
-# --------------------------------------------------------------------------
 # Figure
-# --------------------------------------------------------------------------
 
 
 def ve_figures(b, bb, ev, k_chuoi, fdir: Path) -> list[str]:
@@ -302,9 +279,7 @@ def ve_figures(b, bb, ev, k_chuoi, fdir: Path) -> list[str]:
     return da_ve
 
 
-# --------------------------------------------------------------------------
 # Render bao cao
-# --------------------------------------------------------------------------
 
 
 def _bang_cot(w, ten_bang, e, mo_ta):
@@ -631,9 +606,7 @@ def render(ev: dict, mo_ta_b: dict, mo_ta_bb: dict) -> str:
     return "\n".join(L)
 
 
-# --------------------------------------------------------------------------
 # Build
-# --------------------------------------------------------------------------
 
 
 def build(out_dir: Path | None) -> dict:
@@ -644,10 +617,8 @@ def build(out_dir: Path | None) -> dict:
     b = pd.read_csv(DATA_RAW / F_BUREAU, dtype=DTYPE_BUREAU, low_memory=False)
     bb = pd.read_csv(DATA_RAW / F_BALANCE, dtype=DTYPE_BALANCE, low_memory=False)
     mb_bb_object = bb.memory_usage(deep=True).sum() / 1048576
-    # Danh muc category phai SAP XEP TUONG MINH, khong de pandas tu suy thu tu:
-    # ma hoa category phai giong nhau giua moi lan chay. Danh muc lay tu chinh du
-    # lieu roi sort chu khong hard-code - neu hard-code, mot hang muc moi xuat hien
-    # se bi bien am tham thanh NaN.
+    # Danh muc category phai SAP XEP TUONG MINH; lay tu chinh du lieu roi sort chu khong hard-code:
+    # neu hard-code, mot hang muc moi xuat hien se bi bien am tham thanh NaN.
     bb["STATUS"] = pd.Categorical(
         bb["STATUS"], categories=sorted(bb["STATUS"].dropna().unique().tolist()),
         ordered=False,
@@ -772,9 +743,7 @@ def build(out_dir: Path | None) -> dict:
     return ev
 
 
-# --------------------------------------------------------------------------
 # Validate
-# --------------------------------------------------------------------------
 
 
 def validate(out_dir: Path | None) -> int:
@@ -883,8 +852,7 @@ def validate(out_dir: Path | None) -> int:
     ck("L4.9 muc 1 khai bao hat truoc moi con so",
        md.index("## 1. Hạt dữ liệu") < md.index("## 2. `bureau`"))
     # Chuan hoa khoang trang truoc khi tim chuoi: van ban Markdown ngat dong tu do,
-    # nen mot cau co the bi cat giua chung. Tim chuoi tho se bao dong sai - day dung
-    # la loi validator da gap o STEP 1.1.
+    # nen mot cau co the bi cat giua chung.
     md_phang = " ".join(md.split())
     ck("L4.10 cau cam join truc tiep co trong bao cao",
        "**Cấm** join trực tiếp `bureau_balance` → `application_train`" in md_phang)

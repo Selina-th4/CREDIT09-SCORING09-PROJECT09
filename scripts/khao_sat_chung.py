@@ -1,17 +1,3 @@
-"""Ha tang dung chung cho khao sat mo ta PHASE 1 - STEP 1.3 den 1.5.
-
-Hop dong: plans/260925-roadmap-phase-0-10/hop-dong-chung-step-1-3-1-5.md
-
-Module nay CHI chua phan khong phu thuoc bang. Logic rieng tung bang nam o
-analyzer rieng: khao_sat_bureau.py, khao_sat_previous.py, khao_sat_pos_card.py.
-
-KHONG dung cho STEP 1.2. STEP 1.2 da dong o cd91980 va khong duoc sua.
-
-DETERMINISM. Moi ham o day la ham thuan cua du lieu dau vao. Khong doc dong ho,
-khong doc ten may, khong doc thu muc lam viec. Khong import datetime / time /
-random / uuid / os / socket / getpass / platform.
-"""
-
 from __future__ import annotations
 
 import ast
@@ -28,9 +14,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-# --------------------------------------------------------------------------
 # Khoa determinism - goi mot lan o dau moi analyzer
-# --------------------------------------------------------------------------
 
 MAU = {"c0": "#4C72B0", "c1": "#C44E52", "nen": "#8C8C8C"}
 
@@ -54,9 +38,7 @@ def khoa_determinism() -> None:
     pd.set_option("compute.use_numexpr", False)
 
 
-# --------------------------------------------------------------------------
 # Tien ich so va chuoi
-# --------------------------------------------------------------------------
 
 
 def _py(x):
@@ -102,7 +84,7 @@ _KY_TU_XUONG_DONG = {"\u0085", " ", " ", "\n", "\r", "\v", "\f"}
 def esc(v) -> str:
     """Escape gia tri truoc khi chen vao o bang Markdown.
 
-    Hai bai hoc tu STEP 1.1: ky tu '|' lam vo bang, va U+0085 cat dong giua
+    Ky tu '|' lam vo bang, va U+0085 cat dong giua
     chung. Chuan hoa ky tu dieu khien CHI o tang hien thi; nguon khong doi.
     """
     if v is None:
@@ -123,13 +105,11 @@ def tuong_doi(p: Path, goc: Path) -> str:
     return p.resolve().relative_to(goc).as_posix()
 
 
-# --------------------------------------------------------------------------
 # Tu dien du lieu
-# --------------------------------------------------------------------------
 
 
 def nap_mo_ta(duong_dan_tu_dien: Path, ten_bang: str) -> dict[str, str]:
-    """Mo ta chinh thuc tung cot cua mot bang, tu tu dien sinh o STEP 1.1."""
+    """Mo ta chinh thuc tung cot cua mot bang, tu tu dien."""
     mo_ta: dict[str, str] = {}
     trong_muc = False
     tien_to = f"| `{ten_bang}` |"
@@ -146,9 +126,7 @@ def nap_mo_ta(duong_dan_tu_dien: Path, ten_bang: str) -> dict[str, str]:
     return mo_ta
 
 
-# --------------------------------------------------------------------------
 # Nhom A - Schema
-# --------------------------------------------------------------------------
 
 
 def nhom_a(df: pd.DataFrame) -> dict:
@@ -168,9 +146,7 @@ def nhom_a(df: pd.DataFrame) -> dict:
     }
 
 
-# --------------------------------------------------------------------------
 # Nhom C - Missingness
-# --------------------------------------------------------------------------
 
 
 def nhom_c(df: pd.DataFrame) -> dict:
@@ -195,9 +171,7 @@ def nhom_c(df: pd.DataFrame) -> dict:
     }
 
 
-# --------------------------------------------------------------------------
 # Nhom D - Phan phoi cot dtype so
-# --------------------------------------------------------------------------
 
 
 def nhom_d(df: pd.DataFrame, cot_so: list[str], k_dau_mut: int = 5) -> dict:
@@ -231,9 +205,7 @@ def nhom_d(df: pd.DataFrame, cot_so: list[str], k_dau_mut: int = 5) -> dict:
     return out
 
 
-# --------------------------------------------------------------------------
 # Nhom E - Phan phoi cot dtype object
-# --------------------------------------------------------------------------
 
 
 def nhom_e(df: pd.DataFrame, cot_obj: list[str], top_n: int) -> dict:
@@ -258,9 +230,7 @@ def nhom_e(df: pd.DataFrame, cot_obj: list[str], top_n: int) -> dict:
     return out
 
 
-# --------------------------------------------------------------------------
 # Nhom F - Trung lap tren tap khoa khai bao
-# --------------------------------------------------------------------------
 
 
 def nhom_f(df: pd.DataFrame, khoa: tuple[str, ...]) -> dict:
@@ -276,9 +246,7 @@ def nhom_f(df: pd.DataFrame, khoa: tuple[str, ...]) -> dict:
     }
 
 
-# --------------------------------------------------------------------------
 # Nhom G - Anomaly inventory, tam quy tac sang loc
-# --------------------------------------------------------------------------
 
 
 def nhom_g(df: pd.DataFrame, a: dict, c: dict, d: dict, e: dict, mo_ta: dict,
@@ -301,12 +269,8 @@ def nhom_g(df: pd.DataFrame, a: dict, c: dict, d: dict, e: dict, mo_ta: dict,
             ban_ghi.update(extra)
         muc.append(ban_ghi)
 
-    # G1 - HEURISTIC SCREENING cho candidate sentinel.
-    # Bon dieu kien: mode < p1 | mode > p99 | mode == max | mode == min.
-    # Hai dieu kien cuc tri la bat buoc: khi mot gia tri lap chiem hon 1 % so
-    # ban ghi, chinh no chiem luon phan vi 99 nen "mode > p99" that bai o bien.
-    # G1 CHI sang loc cot do luong. Cot khoa va cot muc tieu bi loai theo vai
-    # tro cot - structural exclusion, khong phai loc theo du lieu.
+    # G1 - candidate sentinel: mode < p1 | mode > p99 | mode == max | mode == min.
+    # Hai dieu kien cuc tri bat buoc: gia tri lap chiem luon phan vi 99 nen "mode > p99" that bai.
     for col in sorted(d):
         if col in loai_tru:
             continue
@@ -345,14 +309,14 @@ def nhom_g(df: pd.DataFrame, a: dict, c: dict, d: dict, e: dict, mo_ta: dict,
         )
 
     # G2 - cot co gia tri am. KHONG tu phan loai cai nao hop le: viec do can
-    # ngu nghia thoi gian, thuoc STEP 1.6.
+    # ngu nghia thoi gian.
     for col in sorted(d):
         if d[col].get("so_am", 0) > 0:
             them("G2 observed anomaly - co gia tri am", col,
                  f"min = {d[col]['min']}; mo ta chinh thuc: {mo_ta.get(col, 'khong co mo ta')}",
                  d[col]["so_am"], d[col]["ty_le_am"], "handoff for STEP 1.6 va PHASE 2")
 
-    # G3 - ty le gia tri 0 cao. Dung cua so hien thi da duyet, khong dat nguong
+    # G3 - ty le gia tri 0 cao. Dung cua so hien thi, khong dat nguong
     # chat luong du lieu moi.
     co_0 = sorted((col for col in d if d[col].get("so_bang_0", 0) > 0),
                   key=lambda x: (-d[x]["ty_le_bang_0"], x))[:top_n]
@@ -440,9 +404,7 @@ def nhom_g(df: pd.DataFrame, a: dict, c: dict, d: dict, e: dict, mo_ta: dict,
     }
 
 
-# --------------------------------------------------------------------------
 # Evidence
-# --------------------------------------------------------------------------
 
 
 def ghi_evidence(path: Path, ev: dict) -> None:
@@ -453,9 +415,7 @@ def ghi_evidence(path: Path, ev: dict) -> None:
     )
 
 
-# --------------------------------------------------------------------------
 # Figure
-# --------------------------------------------------------------------------
 
 
 def luu_figure(fig, path: Path) -> None:
@@ -495,9 +455,7 @@ def ve_tan_so(ax, rows: list[dict], tieu_de: str, nhan_dai: int = 26) -> None:
     ax.set_title(tieu_de, fontsize=10)
 
 
-# --------------------------------------------------------------------------
 # Validation helpers
-# --------------------------------------------------------------------------
 
 
 def kiem_bang_markdown(md: str) -> tuple[int, int]:

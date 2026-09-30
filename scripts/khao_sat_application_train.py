@@ -1,24 +1,3 @@
-"""STEP 1.2 - Khao sat mo ta application_train.csv.
-
-Hop dong thuc thi: plans/260925-roadmap-phase-0-10/hop-dong-thuc-thi-step-1-2.md
-
-Script nay sinh ra ba thu, tat ca deu la BUILD OUTPUT:
-
-    docs/evidence/01-khao-sat-application-train/evidence.json   nguon chan ly cua moi con so
-    docs/evidence/01-khao-sat-application-train/figures/*.png   12 figure co dinh
-    docs/01-khao-sat-application-train.md                       bao cao, render TU evidence
-
-DETERMINISM. Noi dung report va evidence la ham thuan cua
-(raw bytes, script bytes, phien ban thu vien, NGAY_LAP).
-Khong doc dong ho, khong doc ten may, khong doc thu muc lam viec.
-Khong import datetime / time / random / uuid / os / socket / getpass.
-
-Chay:
-    .venv/bin/python scripts/khao_sat_application_train.py build
-    .venv/bin/python scripts/khao_sat_application_train.py validate
-    .venv/bin/python scripts/khao_sat_application_train.py build --out-dir <thu-muc-tam>
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -50,20 +29,16 @@ from src.loading import (  # noqa: E402
 )
 from src.paths import DATA_RAW, DOCS_DIR, PROJECT_ROOT  # noqa: E402
 
-# --------------------------------------------------------------------------
-# Build input. KHONG phai dong ho.
-# --------------------------------------------------------------------------
 
-# Ngay lap tai lieu. Dat bang tay, commit cung script. KHONG BAO GIO dung
-# datetime.now(): report phai deterministic, chay lai thang sau van ra file
-# giong tung byte. Owner chot 2026-09-27.
+# Ngay lap tai lieu. KHONG BAO GIO dung datetime.now(): report phai
+# deterministic, chay lai thang sau van ra file giong tung byte.
 NGAY_LAP = "2026-09-27"
 
-# Tham so HIEN THI, khong phai nguong phan tich. Owner chot Q13.
+# Tham so HIEN THI, khong phai nguong phan tich.
 TOP_N_HIEN_THI = 20
 
 # Tham so HIEN THI cho bang bad rate theo bin phan vi. Ranh gioi bin la phan vi
-# cua chinh cot; KHONG duoc tai su dung lam ranh gioi binning o PHASE 2.
+# cua chinh cot; KHONG duoc tai su dung lam ranh gioi binning.
 SO_BIN_PHAN_VI = 10
 
 # So gia tri phan biet lay o moi dau, cho bang extreme-value descriptive.
@@ -71,10 +46,7 @@ K_DAU_MUT = 5
 
 PHAN_VI = (1, 5, 25, 50, 75, 95, 99)
 
-# --------------------------------------------------------------------------
-# FIXED FIGURE INVENTORY - Owner duyet trong Contract muc 13.B5.
-# KHONG them, KHONG bot, KHONG chon theo ranking cua du lieu.
-# --------------------------------------------------------------------------
+# FIXED FIGURE INVENTORY. KHONG them, KHONG bot, KHONG chon theo ranking cua du lieu.
 
 COT_TIEN = ("AMT_INCOME_TOTAL", "AMT_CREDIT", "AMT_ANNUITY")
 COT_DAYS = ("DAYS_BIRTH", "DAYS_EMPLOYED")
@@ -105,14 +77,12 @@ FIGURE_INVENTORY = (
     ("12-bad-rate-numeric-bins", "Bad rate theo bin phan vi", COT_BIN_SO),
 )
 
-# Token hang muc bat thuong can quet - quy tac G4 cua Contract.
+# Token hang muc bat thuong can quet - quy tac G4.
 TOKEN_QUET = ("XNA", "XAP", "UNKNOWN", "OTHER")
 
 TU_BI_CAM = ("data error", "invalid", "should be removed", "should be fixed", "outlier")
 
-# --------------------------------------------------------------------------
 # Duong dan
-# --------------------------------------------------------------------------
 
 TEN_TAI_LIEU = "01-khao-sat-application-train"
 RAW_FILE = DATA_RAW / config.APPLICATION_TABLE
@@ -134,9 +104,7 @@ def tuong_doi(p: Path) -> str:
     return p.resolve().relative_to(PROJECT_ROOT).as_posix()
 
 
-# --------------------------------------------------------------------------
 # Tien ich so va chuoi
-# --------------------------------------------------------------------------
 
 
 def _py(x):
@@ -156,7 +124,7 @@ def _py(x):
 
 
 def so(n) -> str:
-    """307511 -> '307.511'. Quy uoc so kieu Viet, Owner chot Q12."""
+    """307511 -> '307.511'. Quy uoc so kieu Viet."""
     if n is None:
         return "—"
     return f"{int(n):,}".replace(",", ".")
@@ -182,7 +150,7 @@ _KY_TU_XUONG_DONG = {"\u0085", " ", " ", "\n", "\r", "\v", "\f"}
 def esc(v) -> str:
     """Escape gia tri truoc khi chen vao o bang Markdown.
 
-    Hai bai hoc tu STEP 1.1: ky tu '|' lam vo bang, va U+0085 cat dong giua chung.
+    Ky tu '|' lam vo bang, va U+0085 cat dong giua chung.
     Chuan hoa ky tu xuong dong CHI o tang hien thi.
     """
     if v is None:
@@ -198,13 +166,11 @@ def code(v) -> str:
     return f"`{esc(v)}`"
 
 
-# --------------------------------------------------------------------------
 # Tu dien du lieu - nguon semantic
-# --------------------------------------------------------------------------
 
 
 def nap_mo_ta() -> dict[str, str]:
-    """Mo ta chinh thuc tung cot cua application_train, tu tu dien da sinh o STEP 1.1."""
+    """Mo ta chinh thuc tung cot cua application_train, tu tu dien."""
     p = DOCS_DIR / "tu-dien-du-lieu.md"
     mo_ta: dict[str, str] = {}
     trong_muc = False
@@ -222,9 +188,7 @@ def nap_mo_ta() -> dict[str, str]:
     return mo_ta
 
 
-# --------------------------------------------------------------------------
 # Tinh toan A - H
-# --------------------------------------------------------------------------
 
 
 def nhom_a(df: pd.DataFrame) -> dict:
@@ -379,28 +343,9 @@ def nhom_g(df: pd.DataFrame, a: dict, c: dict, d: dict, e: dict, mo_ta: dict) ->
             ban_ghi.update(extra)
         muc.append(ban_ghi)
 
-    # ----------------------------------------------------------------------
-    # G1 - HEURISTIC SCREENING RULE cho candidate sentinel.
-    #
-    # Kich hoat khi gia tri pho bien nhat cua cot thoa MOT trong bon dieu kien:
-    #     mode < p1   |   mode > p99   |   mode == max   |   mode == min
-    #
-    # Hai dieu kien cuc tri la bat buoc, khong phai tuy chon. Khi mot sentinel
-    # chiem hon 1 % so ban ghi, chinh no chiem luon phan vi 99, nen p99 == mode
-    # va phep so "mode > p99" that bai dung o bien. Vi du do duoc: DAYS_EMPLOYED
-    # co mode = max = p99 = 365243 o 18,01 % so ban ghi. Sentinel cang pho bien,
-    # tuc cang dang chu y, thi cang kho bi bat neu chi dua vao phan vi.
-    #
-    # Khong dung nguong phan tram nao: p1/p99/min/max deu da co san trong nhom D.
-    #
-    # DAY LA SANG LOC, KHONG PHAI KET LUAN. Mot finding G1 co nghia la
-    # "candidate sentinel / candidate anomaly", KHONG co nghia la gia tri do
-    # chac chan la sentinel, chac chan bat thuong, hay la loi du lieu. Y nghia
-    # ngu nghia cua tung finding chua duoc xac dinh va duoc ban giao xuong sau.
-    # ----------------------------------------------------------------------
-    # Hai cot co vai tro dac biet bi loai khoi G1. Day la STRUCTURAL EXCLUSION -
-    # loai theo vai tro cua cot trong bai toan, KHONG phai loc theo du lieu.
-    # Dung hai hang so da co trong config, khong dat tham so moi.
+    # G1 - HEURISTIC SCREENING cho candidate sentinel: mode < p1 | mode > p99 | mode == max | mode == min.
+    # Hai dieu kien cuc tri la bat buoc: sentinel chiem luon phan vi 99, nen p99 == mode.
+    # Hai cot co vai tro dac biet bi loai khoi G1: STRUCTURAL EXCLUSION theo vai tro cua cot, KHONG phai loc theo du lieu.
     g1_loai_tru = (config.ID_COLUMN, config.TARGET_COLUMN)
     for col in sorted(d):
         if col in g1_loai_tru:
@@ -449,7 +394,7 @@ def nhom_g(df: pd.DataFrame, a: dict, c: dict, d: dict, e: dict, mo_ta: dict) ->
         )
 
     # G2 - cot co gia tri am. KHONG tu phan loai cai nao hop le:
-    # viec do can ngu nghia thoi gian, thuoc STEP 1.6.
+    # viec do can ngu nghia thoi gian.
     for col in sorted(d):
         if d[col].get("so_am", 0) > 0:
             them(
@@ -461,7 +406,7 @@ def nhom_g(df: pd.DataFrame, a: dict, c: dict, d: dict, e: dict, mo_ta: dict) ->
                 "handoff for STEP 1.6 va PHASE 2",
             )
 
-    # G3 - ty le gia tri 0 cao. Dung TOP_N_HIEN_THI da duoc Owner duyet lam cua so
+    # G3 - ty le gia tri 0 cao. Dung TOP_N_HIEN_THI lam cua so
     # hien thi, khong dat mot nguong chat luong du lieu moi.
     co_0 = sorted(
         (col for col in d if d[col].get("so_bang_0", 0) > 0),
@@ -661,9 +606,7 @@ def nhom_h(df: pd.DataFrame, cot_obj: list[str], base: float) -> dict:
     }
 
 
-# --------------------------------------------------------------------------
 # Figure - FIXED INVENTORY, ve TU evidence
-# --------------------------------------------------------------------------
 
 MAU = {"c0": "#4C72B0", "c1": "#C44E52", "nen": "#8C8C8C"}
 
@@ -812,9 +755,7 @@ def ve_figures(df: pd.DataFrame, ev: dict, fdir: Path) -> list[str]:
     return ten_da_ve
 
 
-# --------------------------------------------------------------------------
 # Render bao cao TU evidence
-# --------------------------------------------------------------------------
 
 
 def render(ev: dict, mo_ta: dict) -> str:
@@ -1250,9 +1191,7 @@ def render(ev: dict, mo_ta: dict) -> str:
     return "\n".join(L)
 
 
-# --------------------------------------------------------------------------
 # Build
-# --------------------------------------------------------------------------
 
 
 def build(out_dir: Path | None) -> dict:
@@ -1335,9 +1274,7 @@ def build(out_dir: Path | None) -> dict:
     return ev
 
 
-# --------------------------------------------------------------------------
 # Validate - Layer 1..4
-# --------------------------------------------------------------------------
 
 
 def validate(out_dir: Path | None) -> int:
@@ -1448,8 +1385,7 @@ def validate(out_dir: Path | None) -> int:
        and all(k in de[0] for k in truong_bat_buoc),
        f"tim thay {len(de)} muc")
     # Quet AST chu KHONG quet chuoi tho: quet chuoi tho se khop ca docstring, comment
-    # va chinh pattern cua checker. Kiem dung thu can kiem - module thuc su duoc import
-    # va loi goi thuoc tinh thuc su xuat hien trong ma.
+    # va chinh pattern cua checker.
     cay = ast.parse(src)
     mod_cam = {"datetime", "time", "random", "uuid", "os", "socket", "getpass", "secrets", "platform"}
     da_import: set[str] = set()

@@ -1,15 +1,3 @@
-"""STEP 1.4 - Khao sat mo ta previous_application va installments_payments.
-
-Hop dong:  plans/260925-roadmap-phase-0-10/hop-dong-chung-step-1-3-1-5.md
-Phu luc:   plans/260925-roadmap-phase-0-10/phu-luc-step-1-4-previous.md
-Ke hoach:  plans/260925-roadmap-phase-0-10/ke-hoach-thuc-thi-step-1-4.md
-
-Chay:
-    .venv/bin/python scripts/khao_sat_previous.py build
-    .venv/bin/python scripts/khao_sat_previous.py validate
-    .venv/bin/python scripts/khao_sat_previous.py build --out-dir <thu-muc-tam>
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -38,9 +26,7 @@ from src.paths import DATA_RAW, DOCS_DIR, PROJECT_ROOT  # noqa: E402
 
 kc.khoa_determinism()
 
-# --------------------------------------------------------------------------
-# Build input. Owner chot 2026-09-28. KHONG phai dong ho.
-# --------------------------------------------------------------------------
+# Build input. KHONG phai dong ho.
 
 NGAY_LAP = "2026-09-28"
 
@@ -52,9 +38,7 @@ F_PREV = "previous_application.csv"
 F_INST = "installments_payments.csv"
 F_APP = config.APPLICATION_TABLE
 
-# --------------------------------------------------------------------------
-# FIXED FIGURE INVENTORY - Owner duyet 2026-09-28. Khong them, khong bot.
-# --------------------------------------------------------------------------
+# FIXED FIGURE INVENTORY. Khong them, khong bot.
 
 FIGURE_INVENTORY = (
     "01-prev-missingness", "02-prev-amt", "03-prev-days",
@@ -74,10 +58,8 @@ COT_AMT_INST = ("AMT_INSTALMENT", "AMT_PAYMENT")
 COT_DAYS_INST = ("DAYS_INSTALMENT", "DAYS_ENTRY_PAYMENT")
 COT_NUM_INST = ("NUM_INSTALMENT_NUMBER", "NUM_INSTALMENT_VERSION")
 
-# --------------------------------------------------------------------------
 # dtype tuong minh. Chi thu hep cot khoa va cot so thu tu NGUYEN co mien gia
 # tri chung minh an toan. Moi cot do luong giu float64.
-# --------------------------------------------------------------------------
 
 # 16 cot object cua previous_application. Doc object truoc, chuyen category
 # trong build() voi danh muc SAP XEP TUONG MINH.
@@ -98,16 +80,14 @@ DTYPE_PREV = {
 DTYPE_PREV.update({c: "object" for c in COT_HANG_MUC_PREV})
 
 # NUM_INSTALMENT_VERSION giu float64: nguon doc ra float64 va chua chung minh
-# moi gia tri deu la so nguyen, nen dieu kien thu hep cua phu luc 10.1 chua thoa.
+# moi gia tri deu la so nguyen, nen dieu kien thu hep chua thoa.
 DTYPE_INST = {
     "SK_ID_PREV": "int32", "SK_ID_CURR": "int32",
     "NUM_INSTALMENT_NUMBER": "int16", "NUM_INSTALMENT_VERSION": "float64",
 }
 
-# --------------------------------------------------------------------------
-# Bon tap khoa ung vien cua installments_payments. Phu luc muc 1 buoc khao
-# sat DU CA BON, khong duoc suy tu ket qua da biet.
-# --------------------------------------------------------------------------
+# Bon tap khoa ung vien cua installments_payments: khao sat DU CA BON,
+# khong duoc suy tu ket qua da biet.
 
 KHOA_UNG_VIEN_INST = (
     ("SK_ID_PREV",),
@@ -117,8 +97,7 @@ KHOA_UNG_VIEN_INST = (
      "DAYS_INSTALMENT", "DAYS_ENTRY_PAYMENT", "AMT_INSTALMENT", "AMT_PAYMENT"),
 )
 
-# Cap cot tuyet doi khong duoc tru cho nhau trong STEP 1.4. Hieu cua chung la
-# FEATURE PHAI SINH, thuoc PHASE 2.
+# Cap cot tuyet doi khong duoc tru cho nhau. Hieu cua chung la FEATURE PHAI SINH.
 CAP_COT_CAM_TRU = (
     ("AMT_PAYMENT", "AMT_INSTALMENT"),
     ("DAYS_ENTRY_PAYMENT", "DAYS_INSTALMENT"),
@@ -144,9 +123,7 @@ def bo_nho_dinh_mb() -> float:
     return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1048576
 
 
-# --------------------------------------------------------------------------
 # AST bo sung - quet phep tru giua hai cot bi cam
-# --------------------------------------------------------------------------
 
 
 def _ten_cot(nut) -> str | None:
@@ -164,7 +141,7 @@ def dem_loi_goi_merge(src: str) -> int:
     """Dem loi goi .merge() THUC SU bang AST.
 
     KHONG dem bang src.count(".merge(") - bieu thuc dem cua chinh gate se tu
-    khop va bao dong sai. Day dung la loi checker da gap o STEP 1.2 (L4.7).
+    khop va bao dong sai.
     """
     return sum(
         1 for n in ast.walk(ast.parse(src))
@@ -193,9 +170,7 @@ def quet_phep_tru_bi_cam(src: str) -> dict:
     }
 
 
-# --------------------------------------------------------------------------
 # Nhom K - quan he khoa va do phu
-# --------------------------------------------------------------------------
 
 
 def mo_ta_dem(s: pd.Series) -> dict:
@@ -234,7 +209,7 @@ def nhom_k(prev: pd.DataFrame, inst: pd.DataFrame, app_ids: pd.Index) -> dict:
     k8a = int(len(idx_prev_curr.intersection(app_ids)))
     k8b = int(len(idx_inst_curr.intersection(app_ids)))
 
-    # K9 - phep noi VAT LY duy nhat cua STEP 1.4, chi mang cot khoa.
+    # K9 - phep noi VAT LY duy nhat, chi mang cot khoa.
     map_inst = inst[["SK_ID_PREV", "SK_ID_CURR"]].drop_duplicates()
     map_prev = prev[["SK_ID_PREV", "SK_ID_CURR"]]
     ghep = map_inst.merge(map_prev, on="SK_ID_PREV", how="inner", suffixes=("_inst", "_prev"))
@@ -329,9 +304,7 @@ def nhom_k(prev: pd.DataFrame, inst: pd.DataFrame, app_ids: pd.Index) -> dict:
     }
 
 
-# --------------------------------------------------------------------------
 # Figure - dung 13, hard-code, khong chon dong theo do hap dan
-# --------------------------------------------------------------------------
 
 
 def ve_figures(prev, inst, ev, k_chuoi, fdir: Path) -> list[str]:
@@ -450,10 +423,8 @@ def ve_figures(prev, inst, ev, k_chuoi, fdir: Path) -> list[str]:
     return da_ve
 
 
-# --------------------------------------------------------------------------
 # Cau van bat buoc phai co trong bao cao. Dinh nghia MOT CHO, dung o ca render
 # lan validate, de hai ben khong the troi nhau.
-# --------------------------------------------------------------------------
 
 CAU_CAM_AMT = "**Cấm** tính hiệu `AMT_PAYMENT` − `AMT_INSTALMENT` trong STEP 1.4."
 CAU_CAM_DAYS = "**Cấm** tính hiệu `DAYS_ENTRY_PAYMENT` − `DAYS_INSTALMENT` trong STEP 1.4."
@@ -474,9 +445,7 @@ CAU_THAO_TAC_KHONG_LAM = (
 CAU_PHANTOM_STEP_11 = "đã ghi nhận từ **STEP 1.1**"
 
 
-# --------------------------------------------------------------------------
 # Render bao cao
-# --------------------------------------------------------------------------
 
 
 def _bang_schema(w, ten_bang, e, mo_ta):
@@ -924,9 +893,7 @@ def render(ev: dict, mo_ta_p: dict, mo_ta_i: dict) -> str:
     return "\n".join(L)
 
 
-# --------------------------------------------------------------------------
 # Build
-# --------------------------------------------------------------------------
 
 
 def build(out_dir: Path | None) -> dict:
@@ -936,10 +903,8 @@ def build(out_dir: Path | None) -> dict:
 
     prev = pd.read_csv(DATA_RAW / F_PREV, dtype=DTYPE_PREV, low_memory=False)
     mb_prev_object = prev.memory_usage(deep=True).sum() / 1048576
-    # Danh muc category phai SAP XEP TUONG MINH, khong de pandas tu suy thu tu:
-    # ma hoa category phai giong nhau giua moi lan chay. Danh muc lay tu chinh
-    # du lieu roi sort chu khong hard-code - neu hard-code, mot hang muc moi
-    # xuat hien se bi bien am tham thanh NaN.
+    # Danh muc category phai SAP XEP TUONG MINH; lay tu chinh du lieu roi sort chu khong hard-code:
+    # neu hard-code, mot hang muc moi xuat hien se bi bien am tham thanh NaN.
     for c in sorted(COT_HANG_MUC_PREV):
         prev[c] = pd.Categorical(
             prev[c], categories=sorted(prev[c].dropna().unique().tolist()), ordered=False
@@ -1070,9 +1035,7 @@ def build(out_dir: Path | None) -> dict:
     return ev
 
 
-# --------------------------------------------------------------------------
 # Validate
-# --------------------------------------------------------------------------
 
 
 def validate(out_dir: Path | None) -> int:
@@ -1186,8 +1149,7 @@ def validate(out_dir: Path | None) -> int:
        and all(m["cot"] not in RAW_FILE_SPECS[F_INST].key_columns
                for m in ei["G"]["muc"] if m["quy_tac"] == "G1"))
     # K8b > K8a la HOP LE. Gate nay kiem rang bat bien cu da bi bo tuong minh,
-    # va bao cao co ghi nhan tinh hop le - KHONG kiem bang cach tim chuoi trong
-    # ma nguon, vi chinh cau giai thich se tu khop.
+    # KHONG kiem bang cach tim chuoi trong ma nguon, vi chinh cau giai thich se tu khop.
     ck("L3.22 bat bien K8b <= K8a da bo, K8b > K8a duoc ghi nhan hop le",
        "KHONG ap dung" in d["bat_bien_da_bo"]
        and isinstance(d["K8b_lon_hon_K8a"], bool)
@@ -1230,9 +1192,8 @@ def validate(out_dir: Path | None) -> int:
     ck("L4.15 figure tren dia khop evidence", figs == ev["figure_inventory"], str(len(figs)))
     ck("L4.16 moi figure duoc bao cao tham chieu", all(x in md for x in figs))
     ck("L4.17 khong dinh nghia cot thoi gian", "STEP 1.6" in md and "STEP 1.7" in md)
-    # Doan tuyen bo ranh gioi liet ke chinh nhung thu KHONG lam, nen no chua
-    # cac tu bi quet. Bo doan do ra truoc khi quet phan van ban con lai, va
-    # kiem them phia evidence: khong bang nao mang cot muc tieu.
+    # Doan ranh gioi liet ke nhung thu KHONG lam nen chua tu bi quet; bo doan do truoc khi quet,
+    # va kiem them phia evidence: khong bang nao mang cot muc tieu.
     md_khong_ranh_gioi = md.replace(CAU_THAO_TAC_KHONG_LAM, "")
     ck("L4.18 khong WOE/IV/Gini/MI/bad rate/TARGET",
        not re.search(r"\bWOE\b|\bIV\b|\bGini\b|\bMI\b|bad rate", md_khong_ranh_gioi)

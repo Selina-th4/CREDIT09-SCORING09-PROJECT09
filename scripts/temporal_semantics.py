@@ -1,18 +1,3 @@
-"""STEP 1.6 - temporal semantics of the Home Credit Default Risk data.
-
-Contract: plans/260925-roadmap-phase-0-10/execution-contract-step-1-6.md
-Plan:     plans/260925-roadmap-phase-0-10/execution-plan-step-1-6.md
-
-Run:
-    .venv/bin/python scripts/temporal_semantics.py build
-    .venv/bin/python scripts/temporal_semantics.py validate
-    .venv/bin/python scripts/temporal_semantics.py build --out-dir <tmp-dir>
-
-Descriptive only. Columns are classified from their official descriptions, and
-published semantics are compared with observed raw values. No data are
-transformed, no feature is built, and no leakage conclusion is drawn.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -30,7 +15,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import khao_sat_chung as kc  # noqa: E402  frozen common module; its API names are Vietnamese
+import khao_sat_chung as kc  # noqa: E402  frozen common module
 import matplotlib.pyplot as plt  # noqa: E402
 from src import config  # noqa: E402
 from src.loading import (  # noqa: E402
@@ -41,9 +26,7 @@ from src.paths import DATA_RAW, DOCS_DIR, PLANS_DIR, PROJECT_ROOT  # noqa: E402
 
 kc.khoa_determinism()
 
-# --------------------------------------------------------------------------
-# Build inputs. Fixed by the contract; the clock is never read.
-# --------------------------------------------------------------------------
+# Build inputs. The clock is never read.
 
 BUILD_DATE = "2026-09-28"
 DOC_NAME = "05-temporal-semantics"
@@ -116,8 +99,8 @@ MOST_THRESHOLD = 0.50
 DIRECT_BASIS = ("The official description states this semantics explicitly and unambiguously; "
                 "the verbatim quote is the basis.")
 
-# Committed evidence of STEP 1.2-1.5 that may be reused (contract §9.3). The commit
-# is the last commit that touched the file; the SHA-256 pins the exact content.
+# Committed evidence that may be reused. The commit is the last commit that touched
+# the file; the SHA-256 pins the exact content.
 REUSE_FILES = {
     "01": ("docs/evidence/01-khao-sat-application-train/evidence.json", "cd91980"),
     "02": ("docs/evidence/02-khao-sat-bureau/evidence.json", "0cb5627"),
@@ -143,10 +126,8 @@ REUSE_POLICY = (
     "MEASUREMENT."
 )
 
-# --------------------------------------------------------------------------
 # Statements the report must contain verbatim. Shared by render and validate so
 # that the validator checks the exact wording and can exclude it from scans.
-# --------------------------------------------------------------------------
 
 STATEMENT_LEAKAGE = (
     "**STEP 1.6 draws no leakage conclusion.** No sentence of this report says that a column "
@@ -198,7 +179,7 @@ FORBIDDEN_AXIS_SOURCES = {
 CHECKER_RULE_TABLES = ("FORBIDDEN_AXIS_SOURCES",)
 DATE_CALLS = ("to_datetime", "Timedelta", "DateOffset", "Timestamp")
 AGGREGATION_METHODS = ("groupby", "agg", "aggregate")
-# Every aggregation call in this script, assessed on the six dimensions (contract §18.5).
+# Every aggregation call in this script, assessed on the six dimensions.
 ALLOWED_AGGREGATIONS = {
     ("bureau_balance_sequences", "groupby"): {
         "grain": "one SK_ID_BUREAU - the parent key of bureau_balance",
@@ -211,12 +192,8 @@ ALLOWED_AGGREGATIONS = {
     },
 }
 
-# --------------------------------------------------------------------------
-# V2 - classification. Every one of the 219 dictionary entries is listed once.
-# Keys are (raw file, column); a label was assigned by reading the official
-# description against the operational definition (contract §3), never from the
-# column name, a prefix, a keyword or a data pattern.
-# --------------------------------------------------------------------------
+# V2 - classification. Keys are (raw file, column); a label was assigned by reading the official
+# description, never from the column name, a prefix, a keyword or a data pattern.
 
 
 @dataclass(frozen=True)
@@ -509,9 +486,7 @@ NOT_TEMPORAL_GROUPS = {
         _cols(PREV, *DICTIONARY_PHANTOM_COLUMNS)),
 }
 
-# --------------------------------------------------------------------------
 # Formatting - English number style, rendering only
-# --------------------------------------------------------------------------
 
 
 def fmt_int(n) -> str:
@@ -560,9 +535,7 @@ def peak_rss_mb() -> float:
     return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1048576
 
 
-# --------------------------------------------------------------------------
 # Dictionary (V1) and raw sources
-# --------------------------------------------------------------------------
 
 
 @dataclass(frozen=True)
@@ -611,9 +584,7 @@ def raw_sources() -> dict:
     return out
 
 
-# --------------------------------------------------------------------------
 # Reuse of committed evidence
-# --------------------------------------------------------------------------
 
 
 def lookup(obj, key: str):
@@ -647,9 +618,7 @@ def new(quantity: str, value) -> dict:
     return {"quantity": quantity, "value": value, "label": "NEW"}
 
 
-# --------------------------------------------------------------------------
 # NEW measurements from the raw files
-# --------------------------------------------------------------------------
 
 
 def equals_investigated(s: pd.Series) -> pd.Series:
@@ -691,8 +660,8 @@ def scan_table(table: str, positive_cols: tuple[str, ...]) -> dict:
 
 
 def bureau_balance_sequences() -> dict:
-    """Structural check 8 for bureau_balance, same definition as STEP 1.5 used for
-    POS and CARD: months per key versus the width of the key's month range."""
+    """Structural check 8 for bureau_balance: months per key versus the width of the
+    key's month range."""
     bb = pd.read_csv(DATA_RAW / BB, usecols=["SK_ID_BUREAU", "MONTHS_BALANCE"])
     g = bb.groupby("SK_ID_BUREAU", sort=True)["MONTHS_BALANCE"]
     size = g.size()
@@ -708,9 +677,7 @@ def bureau_balance_sequences() -> dict:
     }
 
 
-# --------------------------------------------------------------------------
 # V2 - build the classification of the 219 entries
-# --------------------------------------------------------------------------
 
 
 def classification_map() -> dict[tuple[str, str], tuple[str, str, str]]:
@@ -732,10 +699,8 @@ def classification_map() -> dict[tuple[str, str], tuple[str, str, str]]:
     return out
 
 
-# --------------------------------------------------------------------------
 # V3 - consistency tests. Each test comes from a statement the description
-# publishes; the status follows from observed data only (contract §6).
-# --------------------------------------------------------------------------
+# publishes; the status follows from observed data only.
 
 
 def match_rate(mismatch: int, n: int) -> float:
@@ -838,9 +803,7 @@ def temporal_stats(reuse: Reuse, table: str, column: str, scans: dict) -> dict:
     return stats
 
 
-# --------------------------------------------------------------------------
 # Inventory rows
-# --------------------------------------------------------------------------
 
 
 def inventory_rows(entries: list[Entry], reuse: Reuse, scans: dict) -> list[dict]:
@@ -901,9 +864,7 @@ def unresolved_note(status: str, results: list[dict]) -> str:
             "the evidence level is not lowered and no side is chosen as correct.")
 
 
-# --------------------------------------------------------------------------
 # Keyword scan (auxiliary), cross-tab (diagnostic)
-# --------------------------------------------------------------------------
 
 
 def keyword_scan(rows: list[dict]) -> dict:
@@ -933,7 +894,7 @@ def keyword_scan(rows: list[dict]) -> dict:
 
 
 def historical_scan(rows: list[dict]) -> dict:
-    """The read-only survey that preceded the contract, recomputed for provenance only."""
+    """The read-only survey, recomputed for provenance only."""
     reproduced = sum(1 for r in rows if any(re.search(rf"\b{t}\b", r["dictionary_quote"].lower())
                                             for t in HISTORICAL_TOKENS))
     return {
@@ -966,9 +927,7 @@ def cross_tab(rows: list[dict]) -> dict:
     }
 
 
-# --------------------------------------------------------------------------
 # MONTHS_BALANCE case study - 9 checks x 3 tables
-# --------------------------------------------------------------------------
 
 
 def months_balance_study(reuse: Reuse, scans: dict, bb_seq: dict, rows: list[dict]) -> dict:
@@ -1021,9 +980,7 @@ def months_balance_study(reuse: Reuse, scans: dict, bb_seq: dict, rows: list[dic
     return out
 
 
-# --------------------------------------------------------------------------
 # 365243 - six operations, every table and every column
-# --------------------------------------------------------------------------
 
 
 def value_365243(reuse: Reuse, scans: dict, entries: list[Entry], rows: list[dict]) -> dict:
@@ -1074,9 +1031,7 @@ def value_365243(reuse: Reuse, scans: dict, entries: list[Entry], rows: list[dic
     }
 
 
-# --------------------------------------------------------------------------
 # Discrepancy registry and the D6 procedure
-# --------------------------------------------------------------------------
 
 
 def num(row: dict, quantity: str):
@@ -1268,9 +1223,7 @@ def registry(rows: list[dict], scans: dict, d6: dict) -> list[dict]:
     return entries
 
 
-# --------------------------------------------------------------------------
 # Figure - value ranges of the DAYS_* columns (display grouping by name only)
-# --------------------------------------------------------------------------
 
 
 def figure_rows(rows: list[dict]) -> list[dict]:
@@ -1311,9 +1264,7 @@ def draw_figure(frows: list[dict], path: Path) -> None:
     kc.luu_figure(fig, path)
 
 
-# --------------------------------------------------------------------------
 # AST helpers - shared by build (evidence) and validate (gates)
-# --------------------------------------------------------------------------
 
 
 def _axis_refs(node: ast.AST) -> set[str]:
@@ -1444,9 +1395,7 @@ def ast_report(src: str, common_src: str) -> dict:
     }
 
 
-# --------------------------------------------------------------------------
 # Report
-# --------------------------------------------------------------------------
 
 
 def render(ev: dict) -> str:
@@ -1822,9 +1771,7 @@ def fmt_value(x) -> str:
     return str(x)
 
 
-# --------------------------------------------------------------------------
 # Build
-# --------------------------------------------------------------------------
 
 
 def build(out_dir: Path | None) -> dict:
@@ -1966,9 +1913,7 @@ def build(out_dir: Path | None) -> dict:
     return ev
 
 
-# --------------------------------------------------------------------------
 # Validate - 57 gate definitions, 57 executions
-# --------------------------------------------------------------------------
 
 PASS, FAIL, NA = "PASS", "FAIL", "NOT_APPLICABLE"
 

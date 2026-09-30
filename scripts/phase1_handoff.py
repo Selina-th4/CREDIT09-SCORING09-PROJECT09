@@ -26,9 +26,7 @@ from src.loading import (  # noqa: E402
 )
 from src.paths import ARTIFACTS_DIR, DATA_INTERIM, DATA_PROCESSED, DATA_RAW, PROJECT_ROOT  # noqa: E402
 
-# --------------------------------------------------------------------------
 # Identity and pins
-# --------------------------------------------------------------------------
 
 STEP = "STEP 1.8"
 BUILD_DATE = "2026-09-30"
@@ -90,9 +88,7 @@ FROZEN_MODULE = ("scripts/khao_sat_chung.py", "e851ba7",
 IMMUTABLE_ROOTS = ("data", "docs", "plans", "scripts", "src", "tests")
 APPEND_ONLY = ("README.md", JOURNAL_REL)
 
-# --------------------------------------------------------------------------
-# Raw-read registry - the only raw reads (contract section 6)
-# --------------------------------------------------------------------------
+# Raw-read registry - the only raw reads
 
 READ_REGISTRY = {
     "HomeCredit_columns_description.csv": {
@@ -117,9 +113,7 @@ REPORT_OF = dict(zip(SHORTS, ("docs/01-khao-sat-application-train.md", "docs/02-
                               "docs/03-khao-sat-previous.md", "docs/04-khao-sat-pos-card.md",
                               "docs/04-khao-sat-pos-card.md")))
 
-# --------------------------------------------------------------------------
 # Rule constants - read by the checkers; the checkers exclude these assignments from their own scans
-# --------------------------------------------------------------------------
 
 LABEL_COLUMN = config.TARGET_COLUMN
 TARGET_TOKEN = "TARGET"
@@ -149,9 +143,7 @@ RULE_CONSTANTS = ("LABEL_COLUMN", "TARGET_TOKEN", "LABEL_DESCRIPTION_PREFIX", "E
                   "WRITE_ATTRS", "VERDICT_WORDS", "METRIC_WORDS", "THRESHOLD_VALUE",
                   "RESOLUTION_WORDS", "RULE_CONSTANTS")
 
-# --------------------------------------------------------------------------
 # Vocabularies
-# --------------------------------------------------------------------------
 
 CLASSES = ("REUSED", "NEW", "DERIVED CALCULATION")
 REUSABLE = ("DESCRIPTIVE_CONTEXT_ONLY", "NOT_REUSABLE")
@@ -180,9 +172,7 @@ TAB = chr(9)
 NUL = bytes([0])
 FAIL, PASS, NA = "FAIL", "PASS", "NOT_APPLICABLE"
 
-# --------------------------------------------------------------------------
 # Boundary statements - shared by render and validate
-# --------------------------------------------------------------------------
 
 BOUNDARY = {
     "execution_boundary": (
@@ -250,9 +240,7 @@ BOUNDARY = {
         "with the raw-column coverage universe."),
 }
 
-# --------------------------------------------------------------------------
-# Carry-forward harvest (contract section 14)
-# --------------------------------------------------------------------------
+# Carry-forward harvest
 
 HARVEST_TABLES = (
     # id, path, heading, header, destination column, title column, tables, origin, category
@@ -351,10 +339,6 @@ ITEM_TEXT = {
                   "structural finding only; escalated to the Owner; not a blocker by default",
                   "an Owner decision"),
 }
-
-# --------------------------------------------------------------------------
-# PHASE 2 Entry Contract (contract section 16)
-# --------------------------------------------------------------------------
 
 
 def src(path: str, **anchor: object) -> dict:
@@ -512,13 +496,11 @@ PEC = {
     ),
 }
 
-# --------------------------------------------------------------------------
 # Errors
-# --------------------------------------------------------------------------
 
 
 class StopCondition(RuntimeError):
-    """A stop condition of the contract: execution stops and reports to the Owner."""
+    """A stop condition: execution stops."""
 
 
 class GuardError(RuntimeError):
@@ -529,9 +511,7 @@ class AnchorError(RuntimeError):
     """A harvest or declared anchor is missing or not deterministically parseable."""
 
 
-# --------------------------------------------------------------------------
 # Sources
-# --------------------------------------------------------------------------
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -605,9 +585,7 @@ def key_text(path) -> str:
     return ".".join(f'"{p}"' if "." in str(p) else str(p) for p in path)
 
 
-# --------------------------------------------------------------------------
 # Raw reads - the only read_csv call site
-# --------------------------------------------------------------------------
 
 
 def guard_spec(name: str, spec: dict) -> None:
@@ -642,9 +620,7 @@ def boundary_listing() -> list:
     return sorted(out)
 
 
-# --------------------------------------------------------------------------
 # Markdown helpers
-# --------------------------------------------------------------------------
 
 
 def md_cells(line: str) -> list:
@@ -683,16 +659,14 @@ def cell(value) -> str:
     return re.sub(r"(?<!\\)\|", r"\\|", text)
 
 
-# --------------------------------------------------------------------------
-# Dictionary reconciliation (contract section 12)
-# --------------------------------------------------------------------------
+# Dictionary reconciliation
 
 DICT_MD_HEADER = "| Table | Column | Official Description | Dictionary Source | Raw Schema Status | Notes |"
 LABEL_TO_TABLE = {"application_{train|test}.csv": "application_train.csv"}
 
 
 def rule_a(text: str) -> str:
-    """Rule (a), OD-DR8: U+0085 with any immediately adjacent whitespace becomes one ASCII space."""
+    """Rule (a): U+0085 with any immediately adjacent whitespace becomes one ASCII space."""
     return NEL_RUN.sub(" ", text)
 
 
@@ -789,9 +763,7 @@ def reconcile_dictionary(ctx: Context) -> dict:
             "labels": sorted({k[0]: True for k in raw}.keys()), "raw": raw}
 
 
-# --------------------------------------------------------------------------
-# Key measurements (contract section 10) - key columns only
-# --------------------------------------------------------------------------
+# Key measurements - key columns only
 
 
 def curr_by_prev(frame: pd.DataFrame):
@@ -840,9 +812,7 @@ def key_measurements(ctx: Context) -> dict:
     return out
 
 
-# --------------------------------------------------------------------------
 # Records and formulas
-# --------------------------------------------------------------------------
 
 
 def expr_ref(rid: str) -> dict:
@@ -1184,9 +1154,7 @@ def evaluate_derived(records: dict, lists: dict) -> None:
         values[rid] = value
 
 
-# --------------------------------------------------------------------------
-# Harvest (contract section 14)
-# --------------------------------------------------------------------------
+# Harvest
 
 
 def classify_destination(dest: str) -> str:
@@ -1408,9 +1376,7 @@ def exact_cover(register: dict, harvested: list, declared: list, km: dict) -> li
     return problems
 
 
-# --------------------------------------------------------------------------
 # Leakage handoff and no-status set
-# --------------------------------------------------------------------------
 
 
 def leakage_handoff(ctx: Context, dr: dict) -> dict:
@@ -1463,9 +1429,7 @@ def leakage_handoff(ctx: Context, dr: dict) -> dict:
                                     "B2": e06["boundary_statements"]["B2"]}}
 
 
-# --------------------------------------------------------------------------
 # Coverage matrix and relationship audit
-# --------------------------------------------------------------------------
 
 
 def coverage_matrix(ctx: Context, register: dict) -> dict:
@@ -1597,9 +1561,7 @@ def erratum() -> dict:
     }
 
 
-# --------------------------------------------------------------------------
 # Governance checks
-# --------------------------------------------------------------------------
 
 
 def governance_counts(ctx: Context) -> dict:
@@ -1648,9 +1610,7 @@ def integrity_count(problems: list) -> int:
     return len(names)
 
 
-# --------------------------------------------------------------------------
-# Readiness (contract section 17)
-# --------------------------------------------------------------------------
+# Readiness
 
 
 def x_ok(records: dict, rid: str) -> bool:
@@ -1700,9 +1660,7 @@ def readiness(ev: dict, checks: dict) -> dict:
             "verdict": verdict, "semantics": BOUNDARY["readiness_semantics"]}
 
 
-# --------------------------------------------------------------------------
 # Structural checks shared by build and validate
-# --------------------------------------------------------------------------
 
 
 def provenance_problems(records: dict, lists: dict) -> list:
@@ -1816,9 +1774,7 @@ def pec_expected() -> dict:
     return out
 
 
-# --------------------------------------------------------------------------
 # Assembly
-# --------------------------------------------------------------------------
 
 
 def provenance_block(script_path: Path, ctx: Context, listing: dict) -> dict:
@@ -1928,9 +1884,7 @@ def assemble(ctx: Context, script_path: Path) -> tuple:
     return ev, stops
 
 
-# --------------------------------------------------------------------------
 # Rendering
-# --------------------------------------------------------------------------
 
 
 def fmt(records: dict, rid: str) -> str:
@@ -2261,9 +2215,7 @@ def render(ev: dict) -> str:
     return "\n".join(out)
 
 
-# --------------------------------------------------------------------------
 # Output
-# --------------------------------------------------------------------------
 
 
 def serialize(ev: dict) -> str:
@@ -2279,9 +2231,7 @@ def write_outputs(out_dir: Path, ev: dict, report: str) -> None:
     evidence_path.write_text(serialize(ev), encoding="utf-8")
 
 
-# --------------------------------------------------------------------------
 # Static gates (AST and runtime guard)
-# --------------------------------------------------------------------------
 
 
 def rule_constant_ids(tree: ast.Module) -> dict:
@@ -2487,9 +2437,7 @@ GATES = (
 )
 
 
-# --------------------------------------------------------------------------
 # Validation
-# --------------------------------------------------------------------------
 
 
 def exempt_strings(ctx: Context, ev_re: dict) -> list:
@@ -2795,9 +2743,7 @@ def validate(out_dir: Path, ctx: Context | None = None, script_path: Path | None
     return [(g, title, *res[g]) for g, title in GATES]
 
 
-# --------------------------------------------------------------------------
 # CLI
-# --------------------------------------------------------------------------
 
 
 def build(out_dir: Path) -> int:

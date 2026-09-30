@@ -1,15 +1,3 @@
-"""STEP 1.5 - Khao sat mo ta POS_CASH_balance va credit_card_balance.
-
-Hop dong:  plans/260925-roadmap-phase-0-10/hop-dong-chung-step-1-3-1-5.md
-Phu luc:   plans/260925-roadmap-phase-0-10/phu-luc-step-1-5-pos-card.md
-Ke hoach:  plans/260925-roadmap-phase-0-10/ke-hoach-thuc-thi-step-1-5.md
-
-Chay:
-    .venv/bin/python scripts/khao_sat_pos_card.py build
-    .venv/bin/python scripts/khao_sat_pos_card.py validate
-    .venv/bin/python scripts/khao_sat_pos_card.py build --out-dir <thu-muc-tam>
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -33,9 +21,7 @@ from src.paths import DATA_RAW, DOCS_DIR, PROJECT_ROOT  # noqa: E402
 
 kc.khoa_determinism()
 
-# --------------------------------------------------------------------------
-# Build input. Owner chot 2026-09-28. KHONG phai dong ho.
-# --------------------------------------------------------------------------
+# Build input. KHONG phai dong ho.
 
 NGAY_LAP = "2026-09-28"
 
@@ -47,10 +33,8 @@ F_POS = "POS_CASH_balance.csv"
 F_CARD = "credit_card_balance.csv"
 F_APP = config.APPLICATION_TABLE
 
-# --------------------------------------------------------------------------
-# FIXED FIGURE INVENTORY - Owner duyet 2026-09-28. Khong them, khong bot.
+# FIXED FIGURE INVENTORY. Khong them, khong bot.
 # KHONG co figure 14.
-# --------------------------------------------------------------------------
 
 FIGURE_INVENTORY = (
     "01-pos-missingness", "02-card-missingness", "03-months-balance-both",
@@ -60,10 +44,8 @@ FIGURE_INVENTORY = (
     "13-key-overlap",
 )
 
-# --------------------------------------------------------------------------
 # Cot chung: 6 TONG CONG = 4 ngoai khoa + 2 khoa.
 # CAM viet "4 cot chung" ma khong noi ro la 4 cot NGOAI KHOA.
-# --------------------------------------------------------------------------
 
 COT_CHUNG_NGOAI_KHOA = ("MONTHS_BALANCE", "NAME_CONTRACT_STATUS", "SK_DPD", "SK_DPD_DEF")
 COT_CHUNG_KHOA = ("SK_ID_PREV", "SK_ID_CURR")
@@ -88,10 +70,8 @@ COT_TIEN_CARD = (
 
 COT_HANG_MUC = ("NAME_CONTRACT_STATUS",)
 
-# --------------------------------------------------------------------------
 # dtype thu hep THAN TRONG. Doc dtype mac dinh truoc, ep sau, de kiem duoc
 # TRUOC va SAU. Cot co NaN KHONG duoc ep sang kieu nguyen.
-# --------------------------------------------------------------------------
 
 THU_HEP_POS = {
     "SK_ID_PREV": "int32", "SK_ID_CURR": "int32", "MONTHS_BALANCE": "int8",
@@ -129,15 +109,12 @@ def bo_nho_dinh_mb() -> float:
     """Peak RSS. CHI in ra stdout - khong bao gio ghi vao evidence.
 
     Dai luong phu thuoc may, dao dong giua cac lan chay cung mot ma nguon, nen
-    KHONG tat dinh. Dua vao evidence se pha determinism. Cung KHONG phai tieu
-    chi nghiem thu.
+    KHONG tat dinh. Dua vao evidence se pha determinism.
     """
     return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1048576
 
 
-# --------------------------------------------------------------------------
 # DT1-DT5: nam kiem CHONG CAST MU. Loi = HARD STOP.
-# --------------------------------------------------------------------------
 
 
 def ep_dtype_co_kiem(df: pd.DataFrame, thu_hep: dict[str, str],
@@ -200,16 +177,14 @@ def dt_tat_ca_dat(kq: dict) -> bool:
     return all(kq[k]["dat"] for k in sorted(kq) if k.startswith("DT"))
 
 
-# --------------------------------------------------------------------------
 # AST bo sung - dem loi goi merge THUC SU, va quet fillna(0)
-# --------------------------------------------------------------------------
 
 
 def dem_loi_goi_merge(src: str) -> int:
     """Dem loi goi .merge() THUC SU bang AST.
 
     KHONG dem bang src.count(".merge(") - bieu thuc dem cua chinh gate se tu
-    khop va bao dong sai. Day dung la loi checker da gap o STEP 1.2 va 1.4.
+    khop va bao dong sai.
     """
     return sum(
         1 for n in ast.walk(ast.parse(src))
@@ -235,7 +210,7 @@ def quet_thay_nan_bang_0(src: str) -> dict:
 
     .fillna( luon tinh la ung vien. .replace( CHI tinh khi doi so nhac toi NaN
     hoac hang so 0 - neu khong, phep goi .replace( tren mot chuoi van ban se bi
-    bat nham, dung loi checker da gap nhieu lan trong du an nay.
+    bat nham.
     """
     hit = []
     for n in ast.walk(ast.parse(src)):
@@ -254,9 +229,7 @@ def quet_thay_nan_bang_0(src: str) -> dict:
     }
 
 
-# --------------------------------------------------------------------------
 # Chan doan lien tuc chuoi thang - CHAN DOAN CAU TRUC, KHONG phai feature
-# --------------------------------------------------------------------------
 
 
 def chan_doan_lien_tuc(df: pd.DataFrame, ten_bang: str) -> dict:
@@ -304,9 +277,7 @@ def mien_thang(df: pd.DataFrame, ten_bang: str) -> dict:
     }
 
 
-# --------------------------------------------------------------------------
 # Bang chung missing E1, E2, E3
-# --------------------------------------------------------------------------
 
 
 def khoi_missing(df: pd.DataFrame) -> dict:
@@ -387,9 +358,7 @@ def gia_tri_am_card(card: pd.DataFrame) -> dict:
     }
 
 
-# --------------------------------------------------------------------------
 # Nhom K - quan he khoa va do phu. KHONG mot phep noi pandas nao.
-# --------------------------------------------------------------------------
 
 
 def mo_ta_dem(s: pd.Series) -> dict:
@@ -548,9 +517,7 @@ def nhom_k(pos: pd.DataFrame, card: pd.DataFrame, app_ids: pd.Index) -> dict:
     }
 
 
-# --------------------------------------------------------------------------
 # Figure - dung 13, hard-code, khong chon dong theo do hap dan. KHONG co 14.
-# --------------------------------------------------------------------------
 
 
 def ve_figures(pos, card, ev, k_chuoi, fdir: Path) -> list[str]:
@@ -678,10 +645,8 @@ def ve_figures(pos, card, ev, k_chuoi, fdir: Path) -> list[str]:
     return da_ve
 
 
-# --------------------------------------------------------------------------
 # Cau van bat buoc phai co trong bao cao. Dinh nghia MOT CHO, dung o ca render
 # lan validate, de hai ben khong the troi nhau.
-# --------------------------------------------------------------------------
 
 CAU_COT_CHUNG = (
     "Hai bảng có **6 cột chung tổng cộng**: **4 cột chung ngoài khóa** và **2 cột khóa**."
@@ -719,9 +684,7 @@ CAU_THAO_TAC_KHONG_LAM = (
 )
 
 
-# --------------------------------------------------------------------------
 # Render bao cao
-# --------------------------------------------------------------------------
 
 
 def _bang_schema(w, ten_bang, e, mo_ta):
@@ -1247,9 +1210,7 @@ def render(ev: dict, mo_ta_p: dict, mo_ta_c: dict) -> str:
     return "\n".join(L)
 
 
-# --------------------------------------------------------------------------
 # Build
-# --------------------------------------------------------------------------
 
 
 def build(out_dir: Path | None) -> dict:
@@ -1403,9 +1364,7 @@ def build(out_dir: Path | None) -> dict:
     return ev
 
 
-# --------------------------------------------------------------------------
 # Validate - 62 gate dinh nghia, 66 lan chay
-# --------------------------------------------------------------------------
 
 
 def validate(out_dir: Path | None) -> int:
@@ -1558,10 +1517,8 @@ def validate(out_dir: Path | None) -> int:
     ck("L4.15 so cot chung viet dung", CAU_COT_CHUNG in md_phang)
     ck("L4.16 AMT_RECIVABLE giu nguyen cach viet nguon",
        "AMT_RECIVABLE" in md and "AMT_RECIVABLE" in ec["A"]["cot_theo_thu_tu"])
-    # Bao cao liet ke moi bang mot muc rieng, tieu de co TEN BANG dung truoc ten
-    # cot. Kiem su hien dien cua ca hai tieu de, va kiem tap gia tri hai bang
-    # duoc giu rieng trong evidence - KHONG kiem bang cach dem chuoi con, vi
-    # chuoi con nam trong chinh tieu de da co tien to.
+    # Kiem ca hai tieu de va tap gia tri hai bang duoc giu rieng trong evidence -
+    # KHONG dem chuoi con, vi chuoi con nam trong chinh tieu de da co tien to.
     ck("L4.17 NAME_CONTRACT_STATUS liet ke rieng hai bang",
        all(f"**`{t}` · `NAME_CONTRACT_STATUS`** — cardinality" in md_phang
            for t in ("POS_CASH_balance", "credit_card_balance"))
@@ -1598,8 +1555,7 @@ def validate(out_dir: Path | None) -> int:
     ck("L4.28 khong thay NaN bang 0", not ev["ast"]["thay_nan_bang_0"]["hit"],
        str(ev["ast"]["thay_nan_bang_0"]["hit"]))
     # CAU_TUONG_THICH chua chinh cum "chứng minh" trong menh de phu dinh cua no.
-    # Bo cau do ra truoc khi quet phan con lai, neu khong gate se tu khop cau bat
-    # buoc cua chinh minh.
+    # Bo cau do ra truoc khi quet phan con lai, neu khong gate se tu khop.
     md_ngoai_cau_tuong_thich = md_phang.replace(CAU_TUONG_THICH, "")
     ck("L4.29 ngon ngu bang chung dung tuong thich voi",
        CAU_TUONG_THICH in md_phang and "chứng minh" not in md_ngoai_cau_tuong_thich)

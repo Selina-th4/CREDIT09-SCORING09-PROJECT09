@@ -1,19 +1,3 @@
-"""STEP 1.7 - leakage evidence for the Home Credit Default Risk data.
-
-Contract: plans/260925-roadmap-phase-0-10/execution-contract-step-1-7.md
-Plan:     plans/260925-roadmap-phase-0-10/execution-plan-step-1-7.md
-
-Run:
-    .venv/bin/python scripts/leakage_evidence.py build
-    .venv/bin/python scripts/leakage_evidence.py validate
-    .venv/bin/python scripts/leakage_evidence.py build --out-dir <tmp-dir>
-
-Evidence only. Each assessment unit is assessed in two leakage dimensions, OUTCOME and
-AVAILABILITY, from verbatim dictionary wording, committed evidence and six direct counts on
-previous_application.csv. No feature is built, no model is trained, no threshold is set and no
-column is recommended for any use. application_train.csv is never opened as data.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -30,7 +14,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import khao_sat_chung as kc  # noqa: E402  frozen common module; its API names are Vietnamese
+import khao_sat_chung as kc  # noqa: E402  frozen common module
 from src import config  # noqa: E402
 from src.loading import (  # noqa: E402
     RAW_FILE_SPECS, count_data_rows, read_header, sha256_of, verify_raw_data,
@@ -39,9 +23,7 @@ from src.paths import DATA_RAW, DOCS_DIR, PLANS_DIR, PROJECT_ROOT  # noqa: E402
 
 kc.khoa_determinism()
 
-# --------------------------------------------------------------------------
-# Build inputs, fixed by the contract and the plan. The clock is never read.
-# --------------------------------------------------------------------------
+# Build inputs. The clock is never read.
 
 BUILD_DATE = "2026-09-29"
 DOC_NAME = "06-leakage-evidence"
@@ -58,7 +40,7 @@ DICTIONARY_SHA256 = "3b78e35f89c381180d48fcf02f157b1f9767f7aef229894c8f7250bbce3
 FROZEN_COMMON_MODULE_SHA256 = "a0d19bd42aa66c5cff16f89b2cc4de14e2875ff66d3ac0b9810d898fd513f4ff"
 FROZEN_COMMON_MODULE_COMMIT = "e851ba7"
 
-# Committed evidence reused under contract §14: file, commit, pinned SHA-256.
+# Committed evidence reused: file, commit, pinned SHA-256.
 REUSE_FILES = {
     "01": ("docs/evidence/01-khao-sat-application-train/evidence.json", "cd91980",
            "6d62d55c56bedf37d5a7a5cc61f467abce9bbe8dd791953f76d1db119e6526d5"),
@@ -113,16 +95,14 @@ PER_TABLE = "PER_TABLE_CONVENTION"
 WORDING_CLASSES = (BEFORE_OR_AT, SCHED_AS_OF, SCHEDULED, REALIZED, EVENT_UNRESOLVED,
                    AS_OF_UNANCHORED, NO_TIMING, PER_TABLE)
 
-# Q4, A1: the only constituent whose own description states what 0 denotes.
+# The only constituent whose own description states what 0 denotes.
 ZERO_EXPLICIT = {(POS, "MONTHS_BALANCE")}
 
 LABEL_REUSED, LABEL_NEW, LABEL_DERIVED = "REUSED", "NEW", "derived calculation"
 NUMBER_LABELS = (LABEL_REUSED, LABEL_NEW, LABEL_DERIVED)
 
-# --------------------------------------------------------------------------
-# Boundary statements B1-B8 (plan §13.3). Shared by render and validate, so the
-# validator checks the exact wording and excludes it from forbidden-term scans.
-# --------------------------------------------------------------------------
+# Boundary statements B1-B8. Shared by render and validate, so the validator checks
+# the exact wording and excludes it from forbidden-term scans.
 
 BOUNDARY = {
     "B1": ("STEP 1.7 records evidence and status only. It does not recommend keeping, dropping "
@@ -154,10 +134,8 @@ AGGREGATION_RULE = (
     "no constituent status is replaced, erased or collapsed."
 )
 
-# --------------------------------------------------------------------------
-# Status rules (plan §8.3). Every status is reachable in both dimensions by at
-# least one rule; a rule with no qualifying evidence today is not a prohibition.
-# --------------------------------------------------------------------------
+# Status rules. Every status is reachable in both dimensions by at least one rule;
+# a rule with no qualifying evidence today is not a prohibition.
 
 STATUS_RULES = {
     "OE1": {"dimensions": [OUTCOME], "result": ESTABLISHED,
@@ -198,10 +176,8 @@ STATUS_RULES = {
 }
 STATUS_BY_RESULT = {ESTABLISHED: SO, TRIGGER: SNE, ABSENT: NSO}
 
-# --------------------------------------------------------------------------
 # Notes attached to checks, one per reason. Plain descriptions of what the
 # evidence does not establish.
-# --------------------------------------------------------------------------
 
 NOTES = {
     "OUTCOME_TIMING": (
@@ -257,10 +233,8 @@ BOUNDARY_BY_STATUS = {
          "leakage verdict and not a feature-level audit result."),
 }
 
-# --------------------------------------------------------------------------
-# Unit registry (plan §6.1, §8.2). Each unit is one constituent column, or the
+# Unit registry. Each unit is one constituent column, or the
 # single predefined column-set structural/key unit CS-15 (R1).
-# --------------------------------------------------------------------------
 
 
 @dataclass(frozen=True)
@@ -499,9 +473,7 @@ BASIS_PHRASES = {
     ("CS-17", "CODE_REJECT_REASON"): "Why was the previous application rejected",
 }
 
-# --------------------------------------------------------------------------
 # Formatting (English)
-# --------------------------------------------------------------------------
 
 
 def fmt_int(n) -> str:
@@ -539,9 +511,7 @@ def flatten(text: str) -> str:
     return " ".join(text.split())
 
 
-# --------------------------------------------------------------------------
 # Dictionary
-# --------------------------------------------------------------------------
 
 
 @dataclass(frozen=True)
@@ -581,9 +551,7 @@ def column_set_cs15(entries: list[Entry]) -> tuple[list[str], str]:
     return sorted(e.column for e in app if e.column not in keep_out), outcome_col
 
 
-# --------------------------------------------------------------------------
 # Committed evidence
-# --------------------------------------------------------------------------
 
 SEGMENT = re.compile(r"(?:'([^']*)'|([^.\[\]']+))(?:\[([^\]]*)\])?\.?")
 
@@ -626,9 +594,7 @@ class Reuse:
                 for k, (p, c, s) in sorted(REUSE_FILES.items())]
 
 
-# --------------------------------------------------------------------------
-# NEW measurements - the only raw-data read (plan §6.2)
-# --------------------------------------------------------------------------
+# NEW measurements - the only raw-data read
 
 
 def measure_new() -> dict[str, dict]:
@@ -651,9 +617,7 @@ def measure_new() -> dict[str, dict]:
     return out
 
 
-# --------------------------------------------------------------------------
-# Checks and rules (plan §8.3, §8.4)
-# --------------------------------------------------------------------------
+# Checks and rules
 
 
 def evaluate(check: dict, dimension: str) -> tuple[str, str]:
@@ -952,9 +916,7 @@ def assess(cands: list[Candidate], reuse: Reuse, new: dict, desc: dict) -> tuple
     return units_out, assessments, summaries
 
 
-# --------------------------------------------------------------------------
 # Unresolved items and D1-D8
-# --------------------------------------------------------------------------
 
 CONTRACT_UNRESOLVED = (
     ("U1", "DAYS_ sign convention not published; not inferred from MONTHS_BALANCE (P2)"),
@@ -1004,9 +966,7 @@ def cross_tab(assessments: list[dict]) -> dict:
     return tab
 
 
-# --------------------------------------------------------------------------
-# AST checks (plan §9.4)
-# --------------------------------------------------------------------------
+# AST checks
 
 FORBIDDEN_MODULES = ("sklearn", "scipy", "statsmodels", "xgboost", "lightgbm", "shap",
                      "matplotlib")
@@ -1022,8 +982,8 @@ FORBIDDEN_AXIS_SOURCES = {
     "evidence_level": ("consistency_status", "leakage_assessment_status"),
     "consistency_status": ("evidence_level", "leakage_assessment_status"),
 }
-# The column name the L4.9 checker forbids. Rule constants are excluded from their own scans
-# (checker principle 2), so the checker never matches its own prohibition.
+# The column name the L4.9 checker forbids. Rule constants are excluded from their own scans,
+# so the checker never matches its own prohibition.
 TARGET_LITERAL = "TARGET"
 CHECKER_RULE_TABLES = ("FORBIDDEN_AXIS_SOURCES", "TARGET_LITERAL")
 DEFINITION_PATTERNS = (
@@ -1202,9 +1162,7 @@ def ast_report(src: str) -> dict:
     }
 
 
-# --------------------------------------------------------------------------
-# Provenance (plan §7.3). BUILD_DATE is referenced here and nowhere else.
-# --------------------------------------------------------------------------
+# Provenance. BUILD_DATE is referenced here and nowhere else.
 
 
 def provenance_block() -> dict:
@@ -1241,9 +1199,7 @@ def provenance_block() -> dict:
     }
 
 
-# --------------------------------------------------------------------------
 # Report
-# --------------------------------------------------------------------------
 
 
 def status_short(s: str | None) -> str:
@@ -1460,9 +1416,7 @@ def render(ev: dict) -> str:
     return "\n".join(L)
 
 
-# --------------------------------------------------------------------------
 # Build
-# --------------------------------------------------------------------------
 
 
 def hard_stop_inputs() -> None:
@@ -1552,9 +1506,7 @@ def build(out_dir: Path | None) -> dict:
     return ev
 
 
-# --------------------------------------------------------------------------
-# Validate - 46 gate definitions, 46 executions (plan §9)
-# --------------------------------------------------------------------------
+# Validate - 46 gate definitions, 46 executions
 
 PASS, FAIL, NA_GATE = "PASS", "FAIL", "NOT_APPLICABLE"
 VERDICT_TERMS = (r"\bKEEP\b", r"\bDROP\b", r"\bSAFE\b", r"\bUNSAFE\b", r"APPROVED FEATURE",
