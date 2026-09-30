@@ -1,20 +1,3 @@
-"""STEP 1.8 - PHASE 1 handoff.
-
-Consolidates the committed STEP 1.1-1.7 evidence into one handoff package for PHASE 2: a coverage
-matrix, a relationship/key audit, a provenance register, a carry-forward register, the leakage
-handoff, the PHASE 2 Entry Contract and a readiness verdict. Two structural gaps are measured anew
-from key columns only: customer coverage of bureau and bureau_balance (the STEP 1.3 K8 definition
-did not intersect application_train) and the relationship of POS/CARD SK_ID_PREV to
-previous_application.
-
-Modes:
-  build     measure, assemble the evidence and render the report under --out-dir
-  validate  run the 53 gates of the execution plan against --out-dir
-
-The raw reads are exactly the registry of the execution contract, section 6. The label column of
-application_train is never read, and no split or Holdout artifact is created, read or consulted.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -2843,7 +2826,7 @@ def build(out_dir: Path) -> int:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(description="STEP 1.8 - PHASE 1 handoff.")
     ap.add_argument("mode", choices=["build", "validate"])
     ap.add_argument("--out-dir", type=Path, default=PROJECT_ROOT)
     args = ap.parse_args()
