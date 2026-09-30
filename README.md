@@ -13,7 +13,7 @@ Luồng: 7 bảng nguồn → feature table cấp khách hàng → mô hình + h
 
 ## Trạng thái
 
-**PHASE 0 — Khởi tạo và khóa phạm vi: xong. PHASE 1 — Khảo sát dữ liệu và nghiệp vụ: đang thực hiện.**
+**PHASE 0 — Khởi tạo và khóa phạm vi: xong. PHASE 1 — Khảo sát dữ liệu và nghiệp vụ: xong (bàn giao READY WITH CARRY-FORWARD). PHASE 2: chưa bắt đầu.**
 
 | STEP | Nội dung | Trạng thái |
 |---|---|---|

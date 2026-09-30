@@ -570,6 +570,22 @@ SHAP, no N2, no leakage threshold and no resolution of the threshold discrepancy
 `DEC-049+` 0 · `[CHƯA CHỐT]` 8. **PHASE 1 closure and PHASE 2 authorization are separate Owner
 decisions.**
 
+### PHASE 1 — CLOSED (Owner-approved 2026-09-30)
+
+**PHASE 1 — CLOSED (Owner-approved 2026-09-30).** The PHASE 1 investigation and handoff are complete: STEP 1.1–1.8 are complete, and the STEP 1.8 handoff (`3c19fbe`) reached READY WITH CARRY-FORWARD with 53/53 gates, 0 blockers and 64 carry-forward items handed to PHASE 2 through the PHASE 2 Entry Contract. Closure does not mean that the data is clean, that leakage has been disproven, that every carry-forward item is resolved, that any feature is final, or that the dataset is ready for model training without further validation. DEC 48 · DEC-049+ 0 · `[CHƯA CHỐT]` 8. PHASE 2 requires a separate Owner authorization.
+
+| Mục | Giá trị |
+|---|---|
+| STEP 1.1–1.8 | COMPLETE; STEP 1.3 kèm erratum K8, đã đối soát ở STEP 1.8 |
+| STEP 1.8 handoff | `3c19fbe`; bookkeeping `3030303` |
+| Validation / mutation / determinism / raw | 53/53 · 37/37 · byte-identical · 8/8 |
+| Entry Contract | 5/5 mục (A–E) |
+| Carry-forward | 64 mục, 0 blocker, giữ nguyên trạng thái |
+| Mục cần Owner quyết ở PHASE 2 | CF-THRESHOLD · CF-365243 · CF-N2 · CF-SAME-PERSON · CF-M-3 · CF-M-4 · CF-DCL-2 — **không giải quyết khi đóng** |
+| `plan.md` | header "PHASE 0 đang thực hiện" đã cũ, **cố ý giữ nguyên**, xử lý riêng nếu Owner quyết |
+| Closure bookkeeping commit | chính commit thêm mục này; Git history là nguồn chân lý cho hash của nó |
+| PHASE 2 | NOT STARTED — cần Owner cho phép riêng |
+
 ### STEP 1.0 — trạng thái hiện tại
 
 | Mục | Giá trị |
