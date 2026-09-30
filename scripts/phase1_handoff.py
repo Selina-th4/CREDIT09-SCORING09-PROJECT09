@@ -53,8 +53,8 @@ BASE_COMMIT = "6682940649df1ceaccb884ccaa09d5c517560e57"
 PLAN_DIR = "plans/260925-roadmap-phase-0-10"
 CONTRACT_REL = f"{PLAN_DIR}/execution-contract-step-1-8.md"
 PLAN_REL = f"{PLAN_DIR}/execution-plan-step-1-8.md"
-CONTRACT_SHA256 = "d6e52c20d603318c67c732e7aeb3620ebe82f1f9e65bd1ec9eaa7cc5ac495db4"
-PLAN_SHA256 = "5aab607cc193ef75b4b33a3f7507fbed7a6066873a321ce31f653594ed421c66"
+CONTRACT_SHA256 = "c9386b71ee2ce5cca024cde947090dae0f64613b7bb86808aeaaaedc303f4380"
+PLAN_SHA256 = "b0174a32b14fbe12add7e8f982f38b28f8a11faf6e8984ae1f9859614677545b"
 REPORT_REL = "docs/07-phase-1-handoff.md"
 EVIDENCE_REL = "docs/evidence/07-phase-1-handoff/evidence.json"
 JOURNAL_REL = f"{PLAN_DIR}/nhat-ky-thuc-thi.md"
@@ -191,7 +191,8 @@ MATRIX_DIMENSIONS = (
 TEMPORAL_CLASSES = ("A", "B", "C", "TEMPORAL-RELATED", "NOT TEMPORAL")
 CATEGORIES = ("SEMANTIC", "TEMPORAL", "LEAKAGE", "STRUCTURAL", "DATA_QUALITY", "GOVERNANCE", "DEFERRED")
 VERDICTS = ("BLOCKED", "READY WITH CARRY-FORWARD", "READY")
-LINE_SEPARATORS = "".join(chr(code) for code in (10, 11, 12, 13, 28, 29, 30, 133, 8232, 8233))
+NEL = chr(133)
+NEL_RUN = re.compile(r"\s*" + NEL + r"\s*")
 TAB = chr(9)
 NUL = bytes([0])
 FAIL, PASS, NA = "FAIL", "PASS", "NOT_APPLICABLE"
@@ -252,6 +253,15 @@ BOUNDARY = {
     "coverage_cell": (
         "COVERED means that committed or NEW STEP 1.8 evidence exists and is traced; it does not mean "
         "complete or resolved."),
+    "dictionary_rule": (
+        "Rule (a) is a narrow STEP 1.8 reconciliation rule: U+0085 (NEL) together with any immediately "
+        "adjacent whitespace characters is replaced by exactly one ASCII space. It is not a "
+        "whitespace-collapsing rule, it modifies no raw data and it does not modify the historical "
+        "STEP 1.1 dictionary. The raw record bureau_balance.csv #144 (STATUS) contains U+0085 with "
+        "adjacent whitespace; the historical STEP 1.1 artifact renders that record with the spacing "
+        "already collapsed to one space; the STEP 1.1 wording did not fully describe this specific "
+        "rendering behaviour; STEP 1.8 therefore adopts the narrow reconstruction rule, and this does "
+        "not retroactively rewrite STEP 1.1."),
     "importance": (
         "\"Important business columns\" is UNDEFINED / OWNER DECISION REQUIRED and is never equated "
         "with the raw-column coverage universe."),
@@ -699,7 +709,8 @@ LABEL_TO_TABLE = {"application_{train|test}.csv": "application_train.csv"}
 
 
 def rule_a(text: str) -> str:
-    return "".join(" " if ch in LINE_SEPARATORS else ch for ch in text)
+    """Rule (a), OD-DR8: U+0085 with any immediately adjacent whitespace becomes one ASCII space."""
+    return NEL_RUN.sub(" ", text)
 
 
 def parse_dictionary_md(text: str) -> dict:
@@ -771,7 +782,7 @@ def reconcile_dictionary(ctx: Context) -> dict:
             counts["dict_only"] += 1
         if m["status"] == "MATCHED":
             counts["matched"] += 1
-        needs_a = any(ch in LINE_SEPARATORS for ch in r["description"])
+        needs_a = NEL in r["description"]
         if rule_a(r["description"]).strip() == m["description"]:
             counts["desc"] += 1
             if needs_a:
@@ -1733,7 +1744,12 @@ def provenance_problems(records: dict, lists: dict) -> list:
                 continue
             if not expr_literal_free(formula):
                 problems.append(f"{rid}: numeric literal in formula")
-            refs = expr_refs(formula)
+                continue
+            try:
+                refs = expr_refs(formula)
+            except (KeyError, TypeError):
+                problems.append(f"{rid}: formula is malformed")
+                continue
             if sorted(refs) != sorted(rec["operands"]) or any(r not in records for r in refs):
                 problems.append(f"{rid}: operands do not resolve")
                 continue
@@ -1899,7 +1915,8 @@ def assemble(ctx: Context, script_path: Path) -> tuple:
         "erratum": erratum(),
         "dictionary_reconciliation": {"labels": dr["labels"], "rule_a_records": dr["rule_a_records"],
                                       "mismatches": dr["mismatches"],
-                                      "normalisation_set": ["(a) Unicode line separators become one space",
+                                      "normalisation_set": ["(a) U+0085 (NEL) with any immediately adjacent whitespace becomes exactly one "
+                                                            "ASCII space",
                                                             "(b) Markdown \\| is unescaped",
                                                             "(c) cell-boundary whitespace is trimmed"]},
         "relationship_audit": relationship_audit(),
@@ -2021,6 +2038,8 @@ def render(ev: dict) -> str:
     w("Per table: " + " · ".join(f"{TABLE_OF[s]} {num(rec, f'DR-1.{s}')}" for s in SHORTS) + ".")
     w("")
     w("Closed normalisation set: " + "; ".join(d["normalisation_set"]) + ".")
+    w("")
+    w(b["dictionary_rule"])
     w("")
     w("Records whose equality needed rule (a): " + (", ".join(f"`{x}`" for x in d["rule_a_records"]) or "none")
       + ". Mismatches: " + ("none" if not d["mismatches"] else json.dumps(d["mismatches"])) + ".")
@@ -2230,7 +2249,7 @@ def render(ev: dict) -> str:
     w("")
     w("| Condition | Meaning when it holds | Holds |")
     w("|---|---|---|")
-    for k, v in rd["conditions"].items():
+    for k, v in sorted(rd["conditions"].items()):
         w(f"| {k} | {v['meaning']} | {'yes' if v['holds'] else 'no'} |")
     w("")
 
@@ -2245,9 +2264,9 @@ def render(ev: dict) -> str:
     w(f"| Contract SHA-256 | `{p['contract']['sha256']}` |")
     w(f"| Plan SHA-256 | `{p['plan']['sha256']}` |")
     w(f"| Frozen module | `{p['frozen_module']['path']}` `{p['frozen_module']['sha256']}` — not imported |")
-    for eid, v in p["evidence_pins"].items():
+    for eid, v in sorted(p["evidence_pins"].items()):
         w(f"| `{v['path']}` | `{v['commit']}` · `{v['sha256']}` |")
-    for path, v in p["text_pins"].items():
+    for path, v in sorted(p["text_pins"].items()):
         w(f"| `{path}` | `{v['commit']}` · `{v['sha256']}` |")
     w(f"| Raw integrity | before {num(rec, 'RI-1')}, after {num(rec, 'RI-2')} |")
     w("| Raw reads | " + cell("; ".join(f"`{r['file']}` {r['columns']}" for r in p["read_log"])) + " |")
@@ -2764,13 +2783,20 @@ def validate(out_dir: Path, ctx: Context | None = None, script_path: Path | None
     res["L4.3"] = (PASS if not broken else FAIL, str(broken))
     abs_url = re.findall(r"https?://|www\.|/Users/|/home/|/private/|[A-Za-z]:\\\\", report + serialize(ev))
     res["L4.4"] = (PASS if not abs_url else FAIL, str(abs_url[:5]))
-    vn = re.findall(r"(?<![\d.,])\d{1,3}(?:\.\d{3})+(?![\d.,%])|\d,\d{1,2}(?!\d)|\d,\d{4,}", plain)
+    vn = re.findall(r"(?<![\d.,])\d{1,3}(?:\.\d{3})+(?!\d|[.,]\d|%)|\d,\d{1,2}(?!\d)|\d,\d{4,}", plain)
     res["L4.5"] = (PASS if not vn else FAIL, str(vn[:5]))
     verdict = [m for pat in VERDICT_WORDS for m in re.findall(pat, plain, re.I)]
     res["L4.6"] = (PASS if not verdict else FAIL, str(verdict[:5]))
     metric = [m for pat in METRIC_WORDS for m in re.findall(pat, plain)] + tvalue
     res["L4.7"] = (PASS if not metric else FAIL, str(metric[:5]))
-    res["L4.8"] = (PASS if report == render(ev) else FAIL, "")
+    try:
+        rendered = render(ev)
+    except (KeyError, TypeError, ValueError, AttributeError) as exc:
+        rendered = None
+        render_error = f"{type(exc).__name__}: {exc}"
+    else:
+        render_error = ""
+    res["L4.8"] = (PASS if report == rendered else FAIL, render_error)
     fig_dir = out_dir / Path(EVIDENCE_REL).parent
     images = sorted(p.name for p in fig_dir.rglob("*") if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".svg",
                                                                                 ".gif", ".pdf"))

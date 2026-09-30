@@ -73,6 +73,7 @@ artifacts keep their committed wording; they are not renamed.
 | FP-A | semantics of READY WITH CARRY-FORWARD | §17 |
 | FP-B | semantics of non-zero M-3/M-4 | §11 |
 | FP-C | meaning of the coverage-matrix gate | §13 |
+| OD-DR8 | narrow dictionary normalisation rule (a): U+0085 with adjacent whitespace becomes one ASCII space; DR-8 stays a hard gate | §12 |
 
 `[CONSEQUENCE]` None of these creates a DEC. DEC stays 48, `DEC-049+` stays 0, `[CHƯA CHỐT]` stays 8.
 
@@ -301,9 +302,24 @@ Owner decision ID.
 | DR-7 | the raw `Special` equals the md `Special:` segment of `Notes`; a missing `Special` means no such segment |
 | DR-8 | mismatches: any record failing DR-2, DR-3, DR-5 or DR-7, or present on one side only. **DR-8 > 0 is a stop** |
 
-- Closed normalisation set: (a) every Unicode line separator, including U+0085, becomes one space;
-  (b) Markdown `\|` is unescaped; (c) whitespace at the cell boundary is trimmed. `Notes` segments are
-  separated by `; `. No other rule may be added during cook; needing one is a stop.
+- Closed normalisation set: (a) U+0085 (NEL) together with any immediately adjacent whitespace
+  characters is replaced by exactly one ASCII space; (b) Markdown `\|` is unescaped; (c) whitespace at
+  the cell boundary is trimmed. `Notes` segments are separated by `; `. No other rule may be added during
+  cook; needing one is a stop.
+
+`[OWNER-LOCKED]` OD-DR8 of 2026-09-30 — rule (a) is intentionally narrow. It applies to U+0085 only. It is
+not a generic whitespace-collapsing rule, it normalises no other whitespace, it modifies no raw data and it
+does not modify `docs/tu-dien-du-lieu.md`. It only reconstructs the rendering already present in the
+historical STEP 1.1 artifact, so that DR-8 stays a hard gate. DR-8 > 0 remains a stop and RG-5 is unchanged.
+
+Provenance of the rule, recorded in the report and the evidence:
+
+- the raw dictionary record `bureau_balance.csv #144` (`STATUS`) contains U+0085 with adjacent whitespace;
+- the historical STEP 1.1 artifact renders that record with the spacing already collapsed to one space;
+- the STEP 1.1 wording (section 8.1 of the dictionary: U+0085 replaced by one space) did not fully describe
+  this specific rendering behaviour;
+- STEP 1.8 therefore adopts rule (a) as a STEP 1.8 reconciliation rule, and this does not retroactively
+  rewrite STEP 1.1.
 
 ## 13. Coverage matrix semantics
 

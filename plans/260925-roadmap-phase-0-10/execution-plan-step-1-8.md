@@ -16,7 +16,7 @@ and the contract.
 |---|---|
 | Language | English — project convention from STEP 1.6 onward |
 | Hierarchy | **PHASE → STEP → PHA**. `EXEC-1 … EXEC-16` are execution stages of STEP 1.8, never called PHASE |
-| Contract pinned | SHA-256 `d6e52c20d603318c67c732e7aeb3620ebe82f1f9e65bd1ec9eaa7cc5ac495db4`. Any contract edit invalidates this plan until it is re-pinned |
+| Contract pinned | SHA-256 `c9386b71ee2ce5cca024cde947090dae0f64613b7bb86808aeaaaedc303f4380`. Any contract edit invalidates this plan until it is re-pinned |
 | Identifiers | `M-1 … M-6` NEW structural measurements · `DR-1 … DR-8` dictionary reconciliation · `P-1 … P-3` preconditions · `X-1 … X-8` derived cross-checks · `DV-*` derived values · `H-*` harvest sources · `DCL-*` declared items · `PEC-*` Entry Contract items · `RG-*` readiness conditions. None reuses a STEP 1.6 or 1.7 identifier |
 | Correction carried from the brainstorm | raw columns outside the STEP 1.7 register: **181**, not 179 — 39 constituent units cover 37 distinct physical columns; derived at run time (DV-3 … DV-5) |
 
@@ -114,6 +114,14 @@ working-tree bytes), before and after the build. The journal is read from the gi
 
 Contract §12. Output: DR-1 … DR-8, the list of records needing rule (a), and the mismatch list. DR-8 > 0
 is a stop.
+
+`[OWNER-LOCKED]` OD-DR8 (2026-09-30) — rule (a) of the closed normalisation set is: *U+0085 (NEL) together with
+any immediately adjacent whitespace characters is replaced by exactly one ASCII space.* It is narrow: it
+applies to U+0085 only, is not a whitespace-collapsing rule, and touches no raw data and no historical
+artifact. It reconstructs the rendering already present in `docs/tu-dien-du-lieu.md`, which the STEP 1.1
+wording did not fully describe; it is a STEP 1.8 reconciliation rule and does not rewrite STEP 1.1. DR-8 > 0
+stays a stop and RG-5 is unchanged. The report and the evidence record this provenance. The contract hash
+recorded above was refreshed for this decision; no other requirement of this plan changed.
 
 ## 11. Coverage matrix design
 
