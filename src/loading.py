@@ -1,10 +1,3 @@
-"""Nạp dữ liệu thô và kiểm tra toàn vẹn.
-
-Dữ liệu thô là **bất biến**. Module này chỉ đọc, không bao giờ ghi đè file trong
-``data/raw``. Mọi con số kỳ vọng dưới đây đã được đo thực tế ở STEP 0.4 bằng trình
-đọc CSV của pandas, không phải chép từ tài liệu.
-"""
-
 from __future__ import annotations
 
 import csv
@@ -22,7 +15,7 @@ _CHUNK_BYTES = 8 << 20
 
 @dataclass(frozen=True)
 class RawFileSpec:
-    """Đặc tả một file thô. Số liệu đo thực tế ngày 2026-09-25."""
+    """Đặc tả một file thô."""
 
     rows: int
     columns: int
@@ -64,18 +57,8 @@ RAW_FILE_SPECS: dict[str, RawFileSpec] = {
 TARGET_CLASS_COUNTS = {0: 282_686, 1: 24_825}
 TARGET_POSITIVE_RATE = 0.080729
 
-# --------------------------------------------------------------------------
 # Lỗi trong từ điển chính thức của Home Credit
-# --------------------------------------------------------------------------
-# Ba sai sót đã xác minh ở STEP 0.4. Đây là lỗi của tài liệu gốc, KHÔNG phải lỗi
-# dữ liệu. PHASE 1 phải áp bảng sửa tên này trước khi ghép mô tả vào tên cột,
-# nếu không 8 cột khóa sẽ mất mô tả.
-#
-#   1. "SK_ID_PREV " thừa một dấu cách ở cuối, xuất hiện ở 4 bảng.
-#   2. "SK_BUREAU_ID" bị viết đảo, tên thật là "SK_ID_BUREAU", ở 2 bảng.
-#   3. "NFLAG_MICRO_CASH" có mô tả cho previous_application.csv nhưng cột này
-#      KHÔNG tồn tại trong file. Đây là lý do từ điển có 38 mô tả còn file chỉ
-#      có 37 cột.
+# Phải áp bảng sửa tên này trước khi ghép mô tả vào tên cột.
 DICTIONARY_NAME_FIXES = {
     "SK_ID_PREV ": "SK_ID_PREV",
     "SK_BUREAU_ID": "SK_ID_BUREAU",
@@ -97,8 +80,7 @@ def count_data_rows(path: Path) -> int:
     """Đếm số dòng dữ liệu (không tính dòng tiêu đề).
 
     Dùng phép đếm ký tự xuống dòng vì nhanh hơn pandas nhiều lần. Cách này chỉ
-    đúng khi không có ô nào chứa ký tự xuống dòng - điều này đã được đối chiếu
-    với pandas trên cả 8 file ở STEP 0.4 và khớp tuyệt đối.
+    đúng khi không có ô nào chứa ký tự xuống dòng.
     """
     newlines = 0
     with path.open("rb") as handle:

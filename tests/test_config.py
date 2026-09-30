@@ -1,13 +1,3 @@
-"""Bảo vệ các hằng số đã được Owner chốt.
-
-Đây là test hồi quy thuần: nếu ai đó sửa giá trị trong ``src/config.py``, test ở đây
-fail và thông điệp lỗi nêu rõ quyết định nào bị vi phạm.
-
-Các test này không đọc dữ liệu, không chạm mạng, không phụ thuộc thứ tự chạy và
-không để lại tác dụng phụ. Giá trị luôn được đọc trực tiếp từ ``src.config`` — không
-chép lại một bản sao khác của cấu hình ở đây.
-"""
-
 from src import config
 
 

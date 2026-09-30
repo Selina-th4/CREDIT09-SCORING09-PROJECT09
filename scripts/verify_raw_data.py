@@ -1,10 +1,3 @@
-"""Kiểm tra toàn vẹn dữ liệu thô trong data/raw.
-
-Đọc toàn bộ 2,5 GB nên mất khoảng nửa phút. Chạy từ gốc dự án:
-
-    .venv/bin/python scripts/verify_raw_data.py
-"""
-
 import sys
 from pathlib import Path
 

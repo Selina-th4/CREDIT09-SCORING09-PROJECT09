@@ -1,9 +1,3 @@
-"""Đường dẫn của dự án.
-
-Mọi module khác lấy đường dẫn từ đây, không tự ghép chuỗi đường dẫn và không
-hard-code đường dẫn tuyệt đối. Nhờ vậy dự án chạy được ở bất kỳ vị trí nào trên đĩa.
-"""
-
 from __future__ import annotations
 
 from pathlib import Path

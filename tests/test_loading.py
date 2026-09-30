@@ -1,9 +1,3 @@
-"""Kiểm tra bảng đặc tả dữ liệu thô.
-
-Các test ở đây KHÔNG đọc 2,5 GB dữ liệu nên chạy tức thì. Việc kiểm tra toàn vẹn
-file thật nằm ở ``scripts/verify_raw_data.py``.
-"""
-
 from src import config
 from src.loading import (
     DICTIONARY_NAME_FIXES,
@@ -43,7 +37,7 @@ def test_phan_bo_lop_khop_ty_le_vo_no():
 
 
 def test_tu_dien_doc_bang_latin1_khong_phai_utf8():
-    # Đọc bằng utf-8 sẽ lỗi giải mã, đã xác minh ở STEP 0.4.
+    # Đọc bằng utf-8 sẽ lỗi giải mã.
     assert RAW_FILE_SPECS[config.COLUMNS_DESCRIPTION_TABLE].encoding == "latin-1"
 
 
