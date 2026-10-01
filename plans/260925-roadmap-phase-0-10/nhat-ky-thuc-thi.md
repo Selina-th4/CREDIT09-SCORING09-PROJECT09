@@ -858,3 +858,140 @@ dictionary was checked for integrity only and not staged.
 
 The seven Parquet files in `data/interim/` are not committed; their SHA-256 values are in the evidence.
 STEP 2.2 has not started.
+
+### 2026-10-01 — STEP 2.2 planning and Owner decisions
+
+The STEP 2.1 checkpoint `f10668c` was audited and verified. The STEP 2.2 brainstorm surfaced six
+documentation facts (contract, *Provenance and reconciliation notes* P1–P6); none of them was reconciled
+silently and no historical document was edited.
+
+The Owner approved the STEP 2.2 execution contract and execution plan (O-1), and three decisions that the
+registry now records:
+
+- **DEC-055** — the Holdout access boundary: integrity access; one stratified split access; routed
+  construction access.
+- **DEC-056** — Holdout unlock governance.
+- **DEC-057** — the authority of the stored membership.
+
+The Owner further decided:
+
+- validate and determinism re-executions count as integrity verification, not a second split access (O-3);
+- the STEP 2.1 validator gates G15 and G18 are accepted as known historical failures after STEP 2.2, and
+  any other failure stops (O-4);
+- cook is authorized for STEP 2.2 only (O-5).
+
+The Owner instructed that nothing be committed during the cook, so the documentation checkpoint planned as
+Pha 0 was not committed separately.
+
+The registry now holds 57 DEC; `[CHƯA CHỐT]` stays at 8. The DEC-055 … 057 entries follow the DEC-049 …
+054 precedent: they have no rows in the registry's table of contents, which ends at DEC-048.
+
+### STEP 2.2 — COMPLETE (pending Owner review)
+
+**Scope.** `data/interim/application_train.parquet` (`SK_ID_CURR`, `TARGET` only, SHA-256 checked against
+the STEP 2.1 evidence) → sort by `SK_ID_CURR` → one stratified 80/20 split, seed 42 → five stratified
+folds on Development → `artifacts/splits.json` and `data/sealed/holdout_ids.parquet` (IDs only, no
+`TARGET`) → seal hashes → initial unlock log → access-controlled loader and static access scan. No
+feature, model or statistic beyond the split counts.
+
+**Run history.**
+
+1. Code and synthetic tests first; real data was not read until the suite passed.
+2. **Canonical build — PASS.** This was the establishing split access.
+3. **First validate:** a fault in the write-scope check, fixed. `artifacts/.gitkeep` is tracked, so the
+   check now ignores it.
+4. **The first repository access scan flagged** the error message `"data/sealed exists"` on line 440 of
+   `scripts/prepare_inputs.py`. It belongs to the same STEP 2.1 existence guard as the Owner-approved
+   literal on line 439 and reads nothing. That exact string was added to the allow-list, and the
+   evidence records both allowed literals. This extends the single literal named in the contract (§L) and
+   is listed for Owner confirmation.
+5. **Code review** found two faults of high severity and several smaller ones; all were fixed.
+   - **A rebuild could replace the recorded seal hash.** A rebuilt sealed file is now written beside its
+     target and placed only if its bytes equal the recorded SHA-256, and the whole seal record must equal
+     the recorded evidence.
+   - **The access scan missed aliased imports, the sealed path constants, the private reader,
+     case-variant and bytes literals.** It now flags every reference to the gated names, matches the
+     markers case-insensitively and reads bytes literals.
+   - **Smaller faults:**
+     - a missing unlock log next to existing sealed artifacts now stops the build;
+     - the `TARGET` value check no longer truncates fractions;
+     - a non-integer `unlock_count` is refused;
+     - the refusal probe accepts only a "sealed" refusal;
+     - the split artifact's own recorded hashes are cross-checked;
+     - the write-scope check matches exact paths;
+     - the test fixture compares file metadata instead of reading the real sealed files.
+
+   Ten tests were added.
+6. **Canonical rebuild with the corrected code.** The membership equalled the stored one, so the sealed
+   file and `splits.json` were not rewritten (same bytes, same modification time). Evidence, report and
+   unlock log were byte-identical to the first build.
+
+**Final results.** Report `docs/09-holdout-seal.md`, evidence `docs/evidence/09-holdout-seal/evidence.json`,
+unlock log `docs/evidence/09-holdout-seal/unlock_log.json`.
+
+| Item | Result |
+|---|---|
+| Source | 307,511 rows, 307,511 distinct `SK_ID_CURR`, `TARGET` ∈ {0, 1}, class counts 282,686 / 24,825 equal PHASE 1 |
+| Development | 246,008 (class 0: 226,148; class 1: 19,860) |
+| Holdout | 61,503 (class 0: 56,538; class 1: 4,965 — DERIVED, split-integrity evidence) |
+| Folds | 49,202 × 3 and 49,201 × 2; class 1 = 3,972 in every fold |
+| Overlap · missing · extra · duplicates | 0 · 0 · 0 · 0; union equals the source ID set |
+| Seal | Holdout file and content SHA-256, `splits.json` SHA-256 recorded; unlock log `{"unlock_count": 0, "events": []}` |
+| Gates | G1–G18, G20, G22, G23 PASS; G19 layers M, A and E PASS (`PYTHONHASHSEED` 0 and 1, canonical outputs); G21 `pytest` 89/89 |
+| STEP 2.1 validator | 16 PASS; G15 and G18 FAIL, the known baseline failures accepted by the Owner (O-4) |
+| STEP 1.8 validator | 47 PASS, the six known baseline failures, no new failure |
+| Raw data | 8/8, SHA-256 unchanged |
+| Governance | DEC 57 · DEC-049+ 9 · `[CHƯA CHỐT]` 8 |
+
+`artifacts/splits.json` and `data/sealed/holdout_ids.parquet` are not committed; their SHA-256 values are in
+the evidence. The Holdout has not been unlocked. STEP 2.3 has not started.
+
+**Final validation after the corrective changes.**
+
+The statement of the access-scan limit was rewritten to match the corrected scanner. The scan is defense in
+depth and cannot detect a path built at runtime by other means. The extended violation rules were recorded
+in contract §L as a dated corrective extension. Only the `notes` text of the evidence and the report
+changed; the seal record did not.
+
+The full sequence was then run in order:
+
+| Pha | Check | Result |
+|---|---|---|
+| A | Repository integrity | Changes only in the STEP 2.2 scope; the two PHASE 4 files untouched |
+| B | Tests | `tests/test_holdout_seal.py` 39/39; full suite 89/89 |
+| C | Build, then validate | G1–G18, G20, G22, G23 PASS |
+| D | Determinism | G19 PASS for M, A and E |
+| E | Seal immutability | See below |
+| G | STEP 2.1 regression | Only G15 and G18 FAIL, as accepted |
+| H | STEP 1.8 regression | Only the six known baseline failures |
+
+**Seal immutability (Pha E).** `holdout_ids.parquet`, `splits.json` and the unlock log kept the same
+SHA-256, size, modification time and inode across build, validate and determinism. The evidence seal record
+equals the files on disk; `unlock_count` = 0. A read-only negative check on the real root refused an
+altered Holdout membership, on three grounds: the stored file, the split artifact and the recorded evidence.
+
+**Open Owner point.** With only the line-439 literal of `scripts/prepare_inputs.py` allowed, the access scan
+reports exactly one violation: the message string on line 440 of the same existence guard. The allow-list
+therefore holds that string as well, pending Owner confirmation.
+
+**Owner decision O-6 (2026-10-01).** The static-scan exception covers exactly lines 439–440 of
+`scripts/prepare_inputs.py`: the existence check and its runtime error message.
+
+- Neither line reads the Holdout, opens the Holdout ID file, reads the unlock log or imports the loader.
+- The exception grants no Holdout access.
+- The scan remains defense in depth, not proof against every path built at runtime.
+- O-6 is a clarification of scope and creates no DEC. The counts stay DEC 57 · DEC-049+ 9 · `[CHƯA CHỐT]` 8.
+
+Recorded in contract §L and §T. Code, evidence, report and sealed artifacts were not changed, since the
+evidence already lists both allowed literals.
+
+Full chronology of STEP 2.2:
+
+1. initial cook;
+2. code review found HIGH-1 (a rebuild could replace the recorded seal) and HIGH-2 (the scan missed
+   aliases and path constants);
+3. corrective changes and tests;
+4. canonical rebuild, with the sealed files untouched;
+5. validate, determinism and seal-immutability checks;
+6. STEP 2.1 and STEP 1.8 regressions, with no new failure;
+7. Owner decision O-6.

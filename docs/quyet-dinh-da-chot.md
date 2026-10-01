@@ -1029,6 +1029,75 @@ trong hợp đồng và plan thực thi của từng STEP.
 
 ---
 
+## DEC-055 — Ranh giới truy cập Holdout trước PHASE 4
+
+- **Ngày:** 2026-10-01
+- **Trạng thái:** [OWNER-CHỐT]
+- **PHASE/STEP liên quan:** PHASE 2 / STEP 2.2–2.8; PHASE 3
+- **Bối cảnh:** DEC-051 ghi rằng chỉ phép kiểm toàn vẹn dữ liệu thô được đọc toàn bộ dữ liệu, trong khi phép
+  tách phân tầng phải đọc `TARGET` của toàn bộ nguồn và STEP 2.3–2.7 phải xử lý các dòng Holdout để ghi
+  artifact niêm phong.
+- **Quyết định:** Trước PHASE 4, Holdout chỉ được truy cập theo ba loại:
+  (a) **kiểm toàn vẹn** — kiểm hash, schema, số dòng, toàn vẹn ID và các kiểm tra toàn vẹn tương đương;
+  (b) **tách phân tầng một lần** — STEP 2.2 đọc `SK_ID_CURR` và `TARGET` của toàn bộ nguồn để thực hiện
+  phép tách phân tầng duy nhất; đây là phép dùng `TARGET` được phép cho mục đích tạo membership. Các lần
+  chạy lại trong validate và determinism chỉ để tái lập và kiểm toàn vẹn, không thay membership đã lưu,
+  không ghi đè membership niêm phong, chỉ dùng để so sánh và phải cho hash membership giống membership
+  đã lưu;
+  (c) **xây dựng theo tuyến** — STEP 2.3–2.7 được xử lý các dòng Holdout để dựng artifact tương ứng, nhưng
+  không dùng Holdout để học tham số model, tinh chỉnh, chọn model, chọn phương pháp hiệu chuẩn, chọn
+  ngưỡng, SHAP hay so sánh model, hoặc cho bất kỳ quyết định phân tích nào trước PHASE 4.
+  Holdout không được dùng như Development. Số dòng mỗi lớp của Holdout được ghi làm bằng chứng toàn vẹn
+  phép tách (DERIVED), không phải thống kê phân tích.
+- **Các phương án đã cân nhắc:** Không được ghi nhận trong artifact hiện có.
+- **Lý do chọn:** Phân định rõ các truy cập cần thiết để tách và dựng artifact với việc dùng Holdout.
+- **Ảnh hưởng tới project:** Ràng buộc STEP 2.2–2.8 và PHASE 3; loader và quét tĩnh của STEP 2.2 cưỡng chế
+  ranh giới.
+- **Artifact:** `plans/260925-roadmap-phase-0-10/execution-contract-step-2-2.md` §H
+- **Nguồn phê chuẩn:** Owner Decisions O-2, O-3 (2026-10-01)
+- **Các phase bị ảnh hưởng:** 2, 3, 4
+
+---
+
+## DEC-056 — Quản trị mở niêm phong Holdout
+
+- **Ngày:** 2026-10-01
+- **Trạng thái:** [OWNER-CHỐT]
+- **PHASE/STEP liên quan:** PHASE 2 / STEP 2.2; PHASE 3, 4
+- **Bối cảnh:** DEC-028 và DEC-051 chốt "mở đúng một lần" nhưng chưa định nghĩa thế nào là một lần mở.
+- **Quyết định:** Trong PHASE 2 và PHASE 3, `unlock_count` phải bằng 0. PHASE 4 có tối đa một sự kiện mở
+  hợp lệ theo quản trị; lần mở thứ hai bị từ chối và dừng. STEP 2.2 chỉ hiện thực cơ chế cưỡng chế, không
+  phụ thuộc vào model cuối và không định nghĩa trước toàn bộ schema quản trị của PHASE 4. Nhật ký mở thật
+  được tạo và giữ nguyên ở trạng thái `{"unlock_count": 0, "events": []}`.
+- **Các phương án đã cân nhắc:** Không được ghi nhận trong artifact hiện có.
+- **Lý do chọn:** Một sự kiện mở duy nhất, có audit, là cách kiểm chứng được nguyên tắc DEC-028.
+- **Ảnh hưởng tới project:** PHASE 4 tạo sự kiện mở; mọi STEP trước đó kiểm `unlock_count = 0`.
+- **Artifact:** `docs/evidence/09-holdout-seal/unlock_log.json`;
+  `plans/260925-roadmap-phase-0-10/execution-contract-step-2-2.md` §I
+- **Nguồn phê chuẩn:** Owner Decision O-2 (2026-10-01)
+- **Các phase bị ảnh hưởng:** 2, 3, 4
+
+---
+
+## DEC-057 — Thẩm quyền của membership đã lưu
+
+- **Ngày:** 2026-10-01
+- **Trạng thái:** [OWNER-CHỐT]
+- **PHASE/STEP liên quan:** PHASE 2 / STEP 2.2; PHASE 3, 4
+- **Bối cảnh:** Kết quả tách phụ thuộc vào thư viện; một lần build lại về sau có thể cho membership khác.
+- **Quyết định:** Membership được tạo và lưu ở STEP 2.2 là chuẩn. Nếu build lại về sau cho membership khác
+  thì dừng; không tự ghi đè, sinh lại, niêm phong lại hay thay membership chuẩn bằng kết quả mới.
+- **Các phương án đã cân nhắc:** Không được ghi nhận trong artifact hiện có.
+- **Lý do chọn:** Holdout chỉ độc lập khi membership của nó không bao giờ bị sinh lại.
+- **Ảnh hưởng tới project:** Hash membership trong evidence 09 là bằng chứng chính của phép tách cho PHASE
+  3 và PHASE 4.
+- **Artifact:** `docs/evidence/09-holdout-seal/evidence.json`;
+  `plans/260925-roadmap-phase-0-10/execution-contract-step-2-2.md` §F
+- **Nguồn phê chuẩn:** Owner Decision O-2 (2026-10-01)
+- **Các phase bị ảnh hưởng:** 2, 3, 4
+
+---
+
 ## Chưa chốt
 
 Các mục dưới đây **chưa phải quyết định**. Theo DEC-043, không được suy diễn giá trị, không được

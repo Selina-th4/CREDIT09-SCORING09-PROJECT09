@@ -1,0 +1,269 @@
+{
+ "access_scan": {
+  "allowed_literals": [
+   {
+    "file": "scripts/prepare_inputs.py",
+    "literal": "data/sealed"
+   },
+   {
+    "file": "scripts/prepare_inputs.py",
+    "literal": "data/sealed exists"
+   }
+  ],
+  "owners": [
+   "src/pipeline/splits.py",
+   "tests/test_holdout_seal.py"
+  ],
+  "scope": [
+   "src",
+   "scripts",
+   "tests"
+  ],
+  "violations": []
+ },
+ "artifacts": {
+  "holdout_ids": {
+   "columns": [
+    "SK_ID_CURR"
+   ],
+   "content_sha256": "4203a275c90edd44bc1581fe1caa883270c0cfbf453a349f804a15e3131a0c3e",
+   "file_sha256": "77f9c7c38cae643abdaf827aeb73b4eb7dc601f1abffc87aad49bc6b96f0562b",
+   "path": "data/sealed/holdout_ids.parquet",
+   "rows": 61503
+  },
+  "splits": {
+   "path": "artifacts/splits.json",
+   "sha256": "524b713a924adbb40cec66338edd035ca099a889db7e08824f5340226ef57f6f"
+  }
+ },
+ "governance": {
+  "chua_chot": 8,
+  "dec": 57,
+  "dec_049_plus": 9,
+  "provenance": "NEW"
+ },
+ "membership": {
+  "checks": {
+   "duplicates_development": 0,
+   "duplicates_holdout": 0,
+   "extra": 0,
+   "missing": 0,
+   "overlap": 0,
+   "provenance": "NEW",
+   "union_equals_source": true
+  },
+  "development": {
+   "class_counts": {
+    "0": 226148,
+    "1": 19860
+   },
+   "provenance": "NEW",
+   "rows": 246008
+  },
+  "expected": {
+   "basis": "ceil(holdout_ratio × rows); rows − holdout; development rows / n_folds",
+   "development_rows": 246008,
+   "fold_sizes": [
+    49201,
+    49202
+   ],
+   "holdout_rows": 61503,
+   "provenance": "DERIVED"
+  },
+  "folds": {
+   "class_counts": [
+    {
+     "0": 45230,
+     "1": 3972
+    },
+    {
+     "0": 45230,
+     "1": 3972
+    },
+    {
+     "0": 45230,
+     "1": 3972
+    },
+    {
+     "0": 45229,
+     "1": 3972
+    },
+    {
+     "0": 45229,
+     "1": 3972
+    }
+   ],
+   "multiple": 0,
+   "provenance": "NEW",
+   "sizes": [
+    49202,
+    49202,
+    49202,
+    49201,
+    49201
+   ],
+   "unassigned": 0
+  },
+  "hashes": {
+   "development_ids": "fb728b110eed2e031af6efb04337343d326b91b6d841fbb1b646b9a406869266",
+   "fold_assignment": "398609295b9fda58fc24f480f0020afc87262685dc8f1e04018ec710ddfca239",
+   "holdout_ids": "4203a275c90edd44bc1581fe1caa883270c0cfbf453a349f804a15e3131a0c3e",
+   "provenance": "NEW"
+  },
+  "holdout": {
+   "class_counts": {
+    "0": 56538,
+    "1": 4965
+   },
+   "class_counts_basis": "source minus development",
+   "provenance": {
+    "class_counts": "DERIVED",
+    "rows": "NEW"
+   },
+   "rows": 61503
+  }
+ },
+ "notes": {
+  "holdout_class_counts": "Holdout class counts are derived as source minus Development. They are split-integrity evidence only, not an analytical statistic for any model decision.",
+  "same_person": "Different `SK_ID_CURR` values cannot be assumed to represent different real-world persons beyond what the available dataset evidence can establish; same-person leakage across `SK_ID_CURR` is not claimed to be solved.",
+  "scan_limit": "The static access scan is defense in depth, not proof: it detects literal sealed paths (any case, text or bytes) and any reference to the gated loader, unlock and path names, including aliased imports, but it cannot detect a path built at runtime by other means.",
+  "seal_scope": "The seal is a procedural governance seal, not encryption: `TARGET` of every Holdout customer remains in the raw source and the staged Parquet file. The seal makes any use of the Holdout detectable through the access-controlled loader, the committed unlock log, the recorded hashes and the static access scan."
+ },
+ "params": {
+  "fold_function": "sklearn.model_selection.StratifiedKFold",
+  "holdout_ratio": 0.2,
+  "n_folds": 5,
+  "ordering": "SK_ID_CURR ascending",
+  "seed": 42,
+  "shuffle": true,
+  "source": "src/config.py",
+  "split_function": "sklearn.model_selection.train_test_split",
+  "stratify": "TARGET"
+ },
+ "provenance": {
+  "numpy": "2.5.3",
+  "pandas": "2.2.3",
+  "parquet_writer_options": {
+   "compression": "zstd",
+   "compression_level": 3,
+   "engine": "pyarrow",
+   "index": false,
+   "row_group_size": 1000000,
+   "version": "2.6"
+  },
+  "pins": [
+   {
+    "file": "docs/evidence/01-khao-sat-application-train/evidence.json",
+    "sha256": "6d62d55c56bedf37d5a7a5cc61f467abce9bbe8dd791953f76d1db119e6526d5"
+   },
+   {
+    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+    "sha256": "bbf9a42cea7e13d2f3cf396135d8bc25bd4d51e5bcfbb060ec525a4a49da2b76"
+   },
+   {
+    "file": "docs/evidence/08-input-staging/evidence.json",
+    "sha256": "d8ce45e401931142080d2cbdfc9eb1e816a2ebce5e946c1a2a96a9fdf8d8668a"
+   }
+  ],
+  "pyarrow": "25.0.1",
+  "python": "3.12.4",
+  "raw_files": [
+   {
+    "file": "data/raw/HomeCredit_columns_description.csv",
+    "sha256": "eef7665398228a80f7367c9258220c5fbe1038f3f54094244f354d54e2d4fb03"
+   },
+   {
+    "file": "data/raw/POS_CASH_balance.csv",
+    "sha256": "0e13bc573ffa8fc29b3f00d975e557143193a405d675b0e4694b06fbdffcb0cd"
+   },
+   {
+    "file": "data/raw/application_train.csv",
+    "sha256": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f"
+   },
+   {
+    "file": "data/raw/bureau.csv",
+    "sha256": "9d799143423f280720cf51c1bfbbab2a0422da8ff2763335bb30bf43155494f7"
+   },
+   {
+    "file": "data/raw/bureau_balance.csv",
+    "sha256": "33e09f06174c26f0be6b8b7398886c69e7bf0abbb29b4122f7841ffe545729a9"
+   },
+   {
+    "file": "data/raw/credit_card_balance.csv",
+    "sha256": "a9cdc48900d55131c90f3128b991859aeb94ca1326fb5f4d1624b9fd03782247"
+   },
+   {
+    "file": "data/raw/installments_payments.csv",
+    "sha256": "428c2e2496e4d6d697ee8270e98497e5213c41be16d882eed1bc95b133726797"
+   },
+   {
+    "file": "data/raw/previous_application.csv",
+    "sha256": "5046cd657ee04df2eaa6dc8308ae86be6b3b1763674a3f63574886a2f2896505"
+   }
+  ],
+  "scikit_learn": "1.9.0"
+ },
+ "raw_integrity": {
+  "after": [],
+  "before": [],
+  "sha256_unchanged": true
+ },
+ "scope_scan": [],
+ "source": {
+  "checks": {
+   "class_counts": {
+    "0": 282686,
+    "1": 24825
+   },
+   "distinct_ids": 307511,
+   "null_ids": 0,
+   "null_targets": 0,
+   "provenance": "NEW",
+   "rows": 307511,
+   "target_values": [
+    0,
+    1
+   ]
+  },
+  "class_counts_phase1": {
+   "0": 282686,
+   "1": 24825,
+   "provenance": "REUSED",
+   "source": "docs/evidence/01-khao-sat-application-train/evidence.json · B.lop_0, B.lop_1"
+  },
+  "columns_read": [
+   "SK_ID_CURR",
+   "TARGET"
+  ],
+  "expected_rows": {
+   "provenance": "REUSED",
+   "source": "docs/evidence/08-input-staging/evidence.json · tables.application_train.csv.parquet.rows",
+   "value": 307511
+  },
+  "ordering": "SK_ID_CURR ascending",
+  "path": "data/interim/application_train.parquet",
+  "raw_csv": {
+   "file": "data/raw/application_train.csv",
+   "provenance": "REUSED",
+   "sha256": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f",
+   "source": "docs/evidence/08-input-staging/evidence.json · tables.application_train.csv.csv.sha256"
+  },
+  "sha256": "eaad092c6c7e5fd4c66fc62dd1511001741397848a1994825dc633fd39f74b15",
+  "sha256_reference": {
+   "provenance": "REUSED",
+   "source": "docs/evidence/08-input-staging/evidence.json · tables.application_train.csv.parquet.sha256",
+   "value": "eaad092c6c7e5fd4c66fc62dd1511001741397848a1994825dc633fd39f74b15"
+  }
+ },
+ "step": "STEP 2.2",
+ "title": "Development/Holdout split and Holdout seal",
+ "unlock_log": {
+  "path": "docs/evidence/09-holdout-seal/unlock_log.json",
+  "sha256": "0c16a6e89b6a4a50443896430f0c2f19ce4602cbadb511d6bf4dc8dc0678beba",
+  "state": {
+   "events": [],
+   "unlock_count": 0
+  }
+ },
+ "verdict": "PASS"
+}
