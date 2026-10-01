@@ -45,8 +45,12 @@ validation. Nothing else.
 ## 4. Staging behaviour
 
 - One Parquet file per feature table: `data/interim/<table stem>.parquet` (seven files).
-- Reading: `pandas.read_csv(path, low_memory=False)` with the default missing-value handling — the
-  configuration of the PHASE 1 measurements — and the encoding of `RAW_FILE_SPECS`.
+- Reading: `pandas.read_csv(path, low_memory=False, float_precision="round_trip")` with the default
+  missing-value handling and the encoding of `RAW_FILE_SPECS`. [OWNER-DECIDED] 2026-10-01: `round_trip`
+  parses each numeric field to the float64 value its text denotes, so the staged values preserve the CSV
+  text; the default pandas float parser does not round every 17-significant-digit field correctly (first
+  build: 430,424 mismatches in three tables). This is a STEP 2.1 pipeline choice: PHASE 1 measurements used
+  the default parser, that remains a historical fact, and no PHASE 1 artifact is changed or rebuilt.
 - Writing: `pyarrow` through `DataFrame.to_parquet` with no index, `zstd` compression at a fixed level,
   a fixed row-group size and fixed writer options, all pinned as constants in code and recorded in
   evidence. No date, timestamp, host or path is written into a Parquet file.
@@ -163,8 +167,11 @@ DERIVED (computed from recorded operands).
 
 - For a column parsed as numeric, the Parquet file keeps the parsed value, not the source text: two texts
   that parse to the same number (for example `1.50` and `1.5`) are not distinguished.
-- Numeric equality is defined against an independent numpy float64 / int64 parse of the raw text; a value
-  that pandas and numpy parse differently is a mismatch and stops the STEP (S3), never a tolerance.
+- Numeric equality is defined against a correctly rounded float64 / int64 parse of the raw text through
+  numpy and is exact: floats are compared bit for bit, with no tolerance, no rounding and no approximate
+  comparison. The `round_trip` reader uses the same correctly rounded conversion, whose result is unique;
+  the check proves that staging, typing and writing preserved every value. Any mismatch stops the STEP (S3).
+- The parser choice does not change the raw source and does not alter any historical PHASE 1 artifact.
 - Missing is defined as an empty raw field; any other default missing-value token stops the STEP (S4).
 
 ## 13. Raw-data integrity requirements

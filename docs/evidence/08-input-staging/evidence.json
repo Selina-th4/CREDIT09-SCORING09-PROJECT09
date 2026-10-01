@@ -1,0 +1,1081 @@
+{
+ "limitations": [
+  "For a column parsed as numeric, the Parquet file keeps the parsed value, not the source text: two texts that parse to the same number (for example `1.50` and `1.5`) are not distinguished.",
+  "Numeric values are compared bit for bit with a correctly rounded parse of the raw text (Python float and int conversion through numpy). The `round_trip` reader uses the same correctly rounded conversion, which has a single correct result; the check therefore proves that staging, typing and writing preserved every value, not that two different algorithms agree.",
+  "Missing is defined as an empty raw field; any other default missing-value token stops the STEP.",
+  "CSV and Parquet are compared by value; byte equality is claimed only between two Parquet builds."
+ ],
+ "n2": {
+  "compared_columns": [
+   "NAME_CONTRACT_TYPE",
+   "CODE_GENDER",
+   "FLAG_OWN_CAR",
+   "FLAG_OWN_REALTY",
+   "CNT_CHILDREN",
+   "AMT_INCOME_TOTAL",
+   "AMT_CREDIT",
+   "AMT_ANNUITY",
+   "AMT_GOODS_PRICE",
+   "NAME_TYPE_SUITE",
+   "NAME_INCOME_TYPE",
+   "NAME_EDUCATION_TYPE",
+   "NAME_FAMILY_STATUS",
+   "NAME_HOUSING_TYPE",
+   "REGION_POPULATION_RELATIVE",
+   "DAYS_BIRTH",
+   "DAYS_EMPLOYED",
+   "DAYS_REGISTRATION",
+   "DAYS_ID_PUBLISH",
+   "OWN_CAR_AGE",
+   "FLAG_MOBIL",
+   "FLAG_EMP_PHONE",
+   "FLAG_WORK_PHONE",
+   "FLAG_CONT_MOBILE",
+   "FLAG_PHONE",
+   "FLAG_EMAIL",
+   "OCCUPATION_TYPE",
+   "CNT_FAM_MEMBERS",
+   "REGION_RATING_CLIENT",
+   "REGION_RATING_CLIENT_W_CITY",
+   "WEEKDAY_APPR_PROCESS_START",
+   "HOUR_APPR_PROCESS_START",
+   "REG_REGION_NOT_LIVE_REGION",
+   "REG_REGION_NOT_WORK_REGION",
+   "LIVE_REGION_NOT_WORK_REGION",
+   "REG_CITY_NOT_LIVE_CITY",
+   "REG_CITY_NOT_WORK_CITY",
+   "LIVE_CITY_NOT_WORK_CITY",
+   "ORGANIZATION_TYPE",
+   "EXT_SOURCE_1",
+   "EXT_SOURCE_2",
+   "EXT_SOURCE_3",
+   "APARTMENTS_AVG",
+   "BASEMENTAREA_AVG",
+   "YEARS_BEGINEXPLUATATION_AVG",
+   "YEARS_BUILD_AVG",
+   "COMMONAREA_AVG",
+   "ELEVATORS_AVG",
+   "ENTRANCES_AVG",
+   "FLOORSMAX_AVG",
+   "FLOORSMIN_AVG",
+   "LANDAREA_AVG",
+   "LIVINGAPARTMENTS_AVG",
+   "LIVINGAREA_AVG",
+   "NONLIVINGAPARTMENTS_AVG",
+   "NONLIVINGAREA_AVG",
+   "APARTMENTS_MODE",
+   "BASEMENTAREA_MODE",
+   "YEARS_BEGINEXPLUATATION_MODE",
+   "YEARS_BUILD_MODE",
+   "COMMONAREA_MODE",
+   "ELEVATORS_MODE",
+   "ENTRANCES_MODE",
+   "FLOORSMAX_MODE",
+   "FLOORSMIN_MODE",
+   "LANDAREA_MODE",
+   "LIVINGAPARTMENTS_MODE",
+   "LIVINGAREA_MODE",
+   "NONLIVINGAPARTMENTS_MODE",
+   "NONLIVINGAREA_MODE",
+   "APARTMENTS_MEDI",
+   "BASEMENTAREA_MEDI",
+   "YEARS_BEGINEXPLUATATION_MEDI",
+   "YEARS_BUILD_MEDI",
+   "COMMONAREA_MEDI",
+   "ELEVATORS_MEDI",
+   "ENTRANCES_MEDI",
+   "FLOORSMAX_MEDI",
+   "FLOORSMIN_MEDI",
+   "LANDAREA_MEDI",
+   "LIVINGAPARTMENTS_MEDI",
+   "LIVINGAREA_MEDI",
+   "NONLIVINGAPARTMENTS_MEDI",
+   "NONLIVINGAREA_MEDI",
+   "FONDKAPREMONT_MODE",
+   "HOUSETYPE_MODE",
+   "TOTALAREA_MODE",
+   "WALLSMATERIAL_MODE",
+   "EMERGENCYSTATE_MODE",
+   "OBS_30_CNT_SOCIAL_CIRCLE",
+   "DEF_30_CNT_SOCIAL_CIRCLE",
+   "OBS_60_CNT_SOCIAL_CIRCLE",
+   "DEF_60_CNT_SOCIAL_CIRCLE",
+   "DAYS_LAST_PHONE_CHANGE",
+   "FLAG_DOCUMENT_2",
+   "FLAG_DOCUMENT_3",
+   "FLAG_DOCUMENT_4",
+   "FLAG_DOCUMENT_5",
+   "FLAG_DOCUMENT_6",
+   "FLAG_DOCUMENT_7",
+   "FLAG_DOCUMENT_8",
+   "FLAG_DOCUMENT_9",
+   "FLAG_DOCUMENT_10",
+   "FLAG_DOCUMENT_11",
+   "FLAG_DOCUMENT_12",
+   "FLAG_DOCUMENT_13",
+   "FLAG_DOCUMENT_14",
+   "FLAG_DOCUMENT_15",
+   "FLAG_DOCUMENT_16",
+   "FLAG_DOCUMENT_17",
+   "FLAG_DOCUMENT_18",
+   "FLAG_DOCUMENT_19",
+   "FLAG_DOCUMENT_20",
+   "FLAG_DOCUMENT_21",
+   "AMT_REQ_CREDIT_BUREAU_HOUR",
+   "AMT_REQ_CREDIT_BUREAU_DAY",
+   "AMT_REQ_CREDIT_BUREAU_WEEK",
+   "AMT_REQ_CREDIT_BUREAU_MON",
+   "AMT_REQ_CREDIT_BUREAU_QRT",
+   "AMT_REQ_CREDIT_BUREAU_YEAR"
+  ],
+  "excluded_columns": [
+   "SK_ID_CURR",
+   "TARGET"
+  ],
+  "group_ids": [],
+  "group_sizes": [],
+  "groups": 0,
+  "provenance": "NEW",
+  "rows_in_groups": 0,
+  "table": "application_train.csv",
+  "verdict": "PASS"
+ },
+ "orphan_customers": {
+  "POS_CASH_balance.csv": {
+   "distinct_ids_absent": 47808,
+   "provenance": "NEW",
+   "rows_with_absent_ids": 1457983
+  },
+  "bureau.csv": {
+   "distinct_ids_absent": 42320,
+   "provenance": "NEW",
+   "rows_with_absent_ids": 251103
+  },
+  "credit_card_balance.csv": {
+   "distinct_ids_absent": 16653,
+   "provenance": "NEW",
+   "rows_with_absent_ids": 612347
+  },
+  "installments_payments.csv": {
+   "distinct_ids_absent": 47944,
+   "provenance": "NEW",
+   "rows_with_absent_ids": 2013809
+  },
+  "previous_application.csv": {
+   "distinct_ids_absent": 47800,
+   "provenance": "NEW",
+   "rows_with_absent_ids": 256513
+  }
+ },
+ "orphan_note": "Counts only: the origin of `SK_ID_CURR` values absent from `application_train.csv` is not inferred.",
+ "provenance": {
+  "na_tokens_checked": [
+   "#N/A",
+   "#N/A N/A",
+   "#NA",
+   "-1.#IND",
+   "-1.#QNAN",
+   "-NaN",
+   "-nan",
+   "1.#IND",
+   "1.#QNAN",
+   "<NA>",
+   "N/A",
+   "NA",
+   "NULL",
+   "NaN",
+   "None",
+   "n/a",
+   "nan",
+   "null"
+  ],
+  "numpy": "2.5.3",
+  "pandas": "2.2.3",
+  "parquet_writer_options": {
+   "compression": "zstd",
+   "compression_level": 3,
+   "engine": "pyarrow",
+   "index": false,
+   "row_group_size": 1000000,
+   "version": "2.6"
+  },
+  "phase1_pins": [
+   {
+    "file": "docs/evidence/01-khao-sat-application-train/evidence.json",
+    "sha256": "6d62d55c56bedf37d5a7a5cc61f467abce9bbe8dd791953f76d1db119e6526d5"
+   },
+   {
+    "file": "docs/evidence/02-khao-sat-bureau/evidence.json",
+    "sha256": "b8d8ecb17b44b364880c3270ec5297f65d47e0d72ebc0c2a9d70321e8dfa7db8"
+   },
+   {
+    "file": "docs/evidence/03-khao-sat-previous/evidence.json",
+    "sha256": "b9348465daa2b73761406681f5f09b80f8a7c6d147a65c13afcca6f0ef847cb2"
+   },
+   {
+    "file": "docs/evidence/04-khao-sat-pos-card/evidence.json",
+    "sha256": "1146b795792ca5f59ccd15dad12ca754332d78446703cb1f23d2f4e48a2576ce"
+   },
+   {
+    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+    "sha256": "bbf9a42cea7e13d2f3cf396135d8bc25bd4d51e5bcfbb060ec525a4a49da2b76"
+   }
+  ],
+  "pyarrow": "25.0.1",
+  "python": "3.12.4",
+  "raw_files": [
+   {
+    "file": "data/raw/HomeCredit_columns_description.csv",
+    "sha256": "eef7665398228a80f7367c9258220c5fbe1038f3f54094244f354d54e2d4fb03"
+   },
+   {
+    "file": "data/raw/POS_CASH_balance.csv",
+    "sha256": "0e13bc573ffa8fc29b3f00d975e557143193a405d675b0e4694b06fbdffcb0cd"
+   },
+   {
+    "file": "data/raw/application_train.csv",
+    "sha256": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f"
+   },
+   {
+    "file": "data/raw/bureau.csv",
+    "sha256": "9d799143423f280720cf51c1bfbbab2a0422da8ff2763335bb30bf43155494f7"
+   },
+   {
+    "file": "data/raw/bureau_balance.csv",
+    "sha256": "33e09f06174c26f0be6b8b7398886c69e7bf0abbb29b4122f7841ffe545729a9"
+   },
+   {
+    "file": "data/raw/credit_card_balance.csv",
+    "sha256": "a9cdc48900d55131c90f3128b991859aeb94ca1326fb5f4d1624b9fd03782247"
+   },
+   {
+    "file": "data/raw/installments_payments.csv",
+    "sha256": "428c2e2496e4d6d697ee8270e98497e5213c41be16d882eed1bc95b133726797"
+   },
+   {
+    "file": "data/raw/previous_application.csv",
+    "sha256": "5046cd657ee04df2eaa6dc8308ae86be6b3b1763674a3f63574886a2f2896505"
+   }
+  ],
+  "read_options": {
+   "float_precision": "round_trip",
+   "low_memory": false
+  }
+ },
+ "raw_integrity": {
+  "after": [],
+  "before": [],
+  "sha256_unchanged": true
+ },
+ "same_person_note": "N2 compares column values only. A group of identical rows does not show that the rows belong to one person, and the absence of groups does not show that every `SK_ID_CURR` is a different person.",
+ "step": "STEP 2.1",
+ "tables": {
+  "POS_CASH_balance.csv": {
+   "csv": {
+    "columns": 8,
+    "key_sequence_sha256": "88f300e204ce88b0105733b8aaaf77654b1d202df6b39877bd36601be4beccbb",
+    "ordered_columns": [
+     "SK_ID_PREV",
+     "SK_ID_CURR",
+     "MONTHS_BALANCE",
+     "CNT_INSTALMENT",
+     "CNT_INSTALMENT_FUTURE",
+     "NAME_CONTRACT_STATUS",
+     "SK_DPD",
+     "SK_DPD_DEF"
+    ],
+    "rows": 10001358,
+    "sha256": "0e13bc573ffa8fc29b3f00d975e557143193a405d675b0e4694b06fbdffcb0cd"
+   },
+   "expected_rows": {
+    "provenance": "REUSED",
+    "source": "src/loading.py · RAW_FILE_SPECS",
+    "value": 10001358
+   },
+   "keys": {
+    "columns": [
+     "SK_ID_CURR",
+     "SK_ID_PREV"
+    ],
+    "duplicates": {
+     "distinct": 936325,
+     "duplicated_rows": 9992302,
+     "provenance": "NEW"
+    },
+    "phase1_reference": {
+     "distinct": 936325,
+     "duplicated_rows": 9992302,
+     "provenance": "REUSED",
+     "source": "docs/evidence/04-khao-sat-pos-card/evidence.json · bang.POS_CASH_balance.F"
+    },
+    "unique": false
+   },
+   "na_tokens": {},
+   "oracle": {
+    "columns_equal": true,
+    "key_order_equal": true,
+    "missing_mismatches": 0,
+    "numeric_mismatches": 0,
+    "parse_errors": [],
+    "rows_equal": true,
+    "string_mismatches": 0,
+    "unsupported_columns": []
+   },
+   "parquet": {
+    "columns": 8,
+    "dtypes": {
+     "CNT_INSTALMENT": "double",
+     "CNT_INSTALMENT_FUTURE": "double",
+     "MONTHS_BALANCE": "int64",
+     "NAME_CONTRACT_STATUS": "string",
+     "SK_DPD": "int64",
+     "SK_DPD_DEF": "int64",
+     "SK_ID_CURR": "int64",
+     "SK_ID_PREV": "int64"
+    },
+    "key_sequence_sha256": "88f300e204ce88b0105733b8aaaf77654b1d202df6b39877bd36601be4beccbb",
+    "path": "data/interim/POS_CASH_balance.parquet",
+    "rows": 10001358,
+    "sha256": "49c763d42226f93a45818b291c9734705478df32bb8e35b37af1de9fd96fd557"
+   }
+  },
+  "application_train.csv": {
+   "csv": {
+    "columns": 122,
+    "key_sequence_sha256": "71139355944f857ab4970a597a2b07608d12a49c2b2f7f320caa4fc481c41797",
+    "ordered_columns": [
+     "SK_ID_CURR",
+     "TARGET",
+     "NAME_CONTRACT_TYPE",
+     "CODE_GENDER",
+     "FLAG_OWN_CAR",
+     "FLAG_OWN_REALTY",
+     "CNT_CHILDREN",
+     "AMT_INCOME_TOTAL",
+     "AMT_CREDIT",
+     "AMT_ANNUITY",
+     "AMT_GOODS_PRICE",
+     "NAME_TYPE_SUITE",
+     "NAME_INCOME_TYPE",
+     "NAME_EDUCATION_TYPE",
+     "NAME_FAMILY_STATUS",
+     "NAME_HOUSING_TYPE",
+     "REGION_POPULATION_RELATIVE",
+     "DAYS_BIRTH",
+     "DAYS_EMPLOYED",
+     "DAYS_REGISTRATION",
+     "DAYS_ID_PUBLISH",
+     "OWN_CAR_AGE",
+     "FLAG_MOBIL",
+     "FLAG_EMP_PHONE",
+     "FLAG_WORK_PHONE",
+     "FLAG_CONT_MOBILE",
+     "FLAG_PHONE",
+     "FLAG_EMAIL",
+     "OCCUPATION_TYPE",
+     "CNT_FAM_MEMBERS",
+     "REGION_RATING_CLIENT",
+     "REGION_RATING_CLIENT_W_CITY",
+     "WEEKDAY_APPR_PROCESS_START",
+     "HOUR_APPR_PROCESS_START",
+     "REG_REGION_NOT_LIVE_REGION",
+     "REG_REGION_NOT_WORK_REGION",
+     "LIVE_REGION_NOT_WORK_REGION",
+     "REG_CITY_NOT_LIVE_CITY",
+     "REG_CITY_NOT_WORK_CITY",
+     "LIVE_CITY_NOT_WORK_CITY",
+     "ORGANIZATION_TYPE",
+     "EXT_SOURCE_1",
+     "EXT_SOURCE_2",
+     "EXT_SOURCE_3",
+     "APARTMENTS_AVG",
+     "BASEMENTAREA_AVG",
+     "YEARS_BEGINEXPLUATATION_AVG",
+     "YEARS_BUILD_AVG",
+     "COMMONAREA_AVG",
+     "ELEVATORS_AVG",
+     "ENTRANCES_AVG",
+     "FLOORSMAX_AVG",
+     "FLOORSMIN_AVG",
+     "LANDAREA_AVG",
+     "LIVINGAPARTMENTS_AVG",
+     "LIVINGAREA_AVG",
+     "NONLIVINGAPARTMENTS_AVG",
+     "NONLIVINGAREA_AVG",
+     "APARTMENTS_MODE",
+     "BASEMENTAREA_MODE",
+     "YEARS_BEGINEXPLUATATION_MODE",
+     "YEARS_BUILD_MODE",
+     "COMMONAREA_MODE",
+     "ELEVATORS_MODE",
+     "ENTRANCES_MODE",
+     "FLOORSMAX_MODE",
+     "FLOORSMIN_MODE",
+     "LANDAREA_MODE",
+     "LIVINGAPARTMENTS_MODE",
+     "LIVINGAREA_MODE",
+     "NONLIVINGAPARTMENTS_MODE",
+     "NONLIVINGAREA_MODE",
+     "APARTMENTS_MEDI",
+     "BASEMENTAREA_MEDI",
+     "YEARS_BEGINEXPLUATATION_MEDI",
+     "YEARS_BUILD_MEDI",
+     "COMMONAREA_MEDI",
+     "ELEVATORS_MEDI",
+     "ENTRANCES_MEDI",
+     "FLOORSMAX_MEDI",
+     "FLOORSMIN_MEDI",
+     "LANDAREA_MEDI",
+     "LIVINGAPARTMENTS_MEDI",
+     "LIVINGAREA_MEDI",
+     "NONLIVINGAPARTMENTS_MEDI",
+     "NONLIVINGAREA_MEDI",
+     "FONDKAPREMONT_MODE",
+     "HOUSETYPE_MODE",
+     "TOTALAREA_MODE",
+     "WALLSMATERIAL_MODE",
+     "EMERGENCYSTATE_MODE",
+     "OBS_30_CNT_SOCIAL_CIRCLE",
+     "DEF_30_CNT_SOCIAL_CIRCLE",
+     "OBS_60_CNT_SOCIAL_CIRCLE",
+     "DEF_60_CNT_SOCIAL_CIRCLE",
+     "DAYS_LAST_PHONE_CHANGE",
+     "FLAG_DOCUMENT_2",
+     "FLAG_DOCUMENT_3",
+     "FLAG_DOCUMENT_4",
+     "FLAG_DOCUMENT_5",
+     "FLAG_DOCUMENT_6",
+     "FLAG_DOCUMENT_7",
+     "FLAG_DOCUMENT_8",
+     "FLAG_DOCUMENT_9",
+     "FLAG_DOCUMENT_10",
+     "FLAG_DOCUMENT_11",
+     "FLAG_DOCUMENT_12",
+     "FLAG_DOCUMENT_13",
+     "FLAG_DOCUMENT_14",
+     "FLAG_DOCUMENT_15",
+     "FLAG_DOCUMENT_16",
+     "FLAG_DOCUMENT_17",
+     "FLAG_DOCUMENT_18",
+     "FLAG_DOCUMENT_19",
+     "FLAG_DOCUMENT_20",
+     "FLAG_DOCUMENT_21",
+     "AMT_REQ_CREDIT_BUREAU_HOUR",
+     "AMT_REQ_CREDIT_BUREAU_DAY",
+     "AMT_REQ_CREDIT_BUREAU_WEEK",
+     "AMT_REQ_CREDIT_BUREAU_MON",
+     "AMT_REQ_CREDIT_BUREAU_QRT",
+     "AMT_REQ_CREDIT_BUREAU_YEAR"
+    ],
+    "rows": 307511,
+    "sha256": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f"
+   },
+   "expected_rows": {
+    "provenance": "REUSED",
+    "source": "src/loading.py · RAW_FILE_SPECS",
+    "value": 307511
+   },
+   "keys": {
+    "columns": [
+     "SK_ID_CURR"
+    ],
+    "duplicates": {
+     "distinct": 307511,
+     "duplicated_rows": 0,
+     "provenance": "NEW"
+    },
+    "phase1_reference": {
+     "distinct": 307511,
+     "duplicated_rows": 0,
+     "provenance": "REUSED",
+     "source": "docs/evidence/01-khao-sat-application-train/evidence.json · F"
+    },
+    "unique": true
+   },
+   "na_tokens": {},
+   "oracle": {
+    "columns_equal": true,
+    "key_order_equal": true,
+    "missing_mismatches": 0,
+    "numeric_mismatches": 0,
+    "parse_errors": [],
+    "rows_equal": true,
+    "string_mismatches": 0,
+    "unsupported_columns": []
+   },
+   "parquet": {
+    "columns": 122,
+    "dtypes": {
+     "AMT_ANNUITY": "double",
+     "AMT_CREDIT": "double",
+     "AMT_GOODS_PRICE": "double",
+     "AMT_INCOME_TOTAL": "double",
+     "AMT_REQ_CREDIT_BUREAU_DAY": "double",
+     "AMT_REQ_CREDIT_BUREAU_HOUR": "double",
+     "AMT_REQ_CREDIT_BUREAU_MON": "double",
+     "AMT_REQ_CREDIT_BUREAU_QRT": "double",
+     "AMT_REQ_CREDIT_BUREAU_WEEK": "double",
+     "AMT_REQ_CREDIT_BUREAU_YEAR": "double",
+     "APARTMENTS_AVG": "double",
+     "APARTMENTS_MEDI": "double",
+     "APARTMENTS_MODE": "double",
+     "BASEMENTAREA_AVG": "double",
+     "BASEMENTAREA_MEDI": "double",
+     "BASEMENTAREA_MODE": "double",
+     "CNT_CHILDREN": "int64",
+     "CNT_FAM_MEMBERS": "double",
+     "CODE_GENDER": "string",
+     "COMMONAREA_AVG": "double",
+     "COMMONAREA_MEDI": "double",
+     "COMMONAREA_MODE": "double",
+     "DAYS_BIRTH": "int64",
+     "DAYS_EMPLOYED": "int64",
+     "DAYS_ID_PUBLISH": "int64",
+     "DAYS_LAST_PHONE_CHANGE": "double",
+     "DAYS_REGISTRATION": "double",
+     "DEF_30_CNT_SOCIAL_CIRCLE": "double",
+     "DEF_60_CNT_SOCIAL_CIRCLE": "double",
+     "ELEVATORS_AVG": "double",
+     "ELEVATORS_MEDI": "double",
+     "ELEVATORS_MODE": "double",
+     "EMERGENCYSTATE_MODE": "string",
+     "ENTRANCES_AVG": "double",
+     "ENTRANCES_MEDI": "double",
+     "ENTRANCES_MODE": "double",
+     "EXT_SOURCE_1": "double",
+     "EXT_SOURCE_2": "double",
+     "EXT_SOURCE_3": "double",
+     "FLAG_CONT_MOBILE": "int64",
+     "FLAG_DOCUMENT_10": "int64",
+     "FLAG_DOCUMENT_11": "int64",
+     "FLAG_DOCUMENT_12": "int64",
+     "FLAG_DOCUMENT_13": "int64",
+     "FLAG_DOCUMENT_14": "int64",
+     "FLAG_DOCUMENT_15": "int64",
+     "FLAG_DOCUMENT_16": "int64",
+     "FLAG_DOCUMENT_17": "int64",
+     "FLAG_DOCUMENT_18": "int64",
+     "FLAG_DOCUMENT_19": "int64",
+     "FLAG_DOCUMENT_2": "int64",
+     "FLAG_DOCUMENT_20": "int64",
+     "FLAG_DOCUMENT_21": "int64",
+     "FLAG_DOCUMENT_3": "int64",
+     "FLAG_DOCUMENT_4": "int64",
+     "FLAG_DOCUMENT_5": "int64",
+     "FLAG_DOCUMENT_6": "int64",
+     "FLAG_DOCUMENT_7": "int64",
+     "FLAG_DOCUMENT_8": "int64",
+     "FLAG_DOCUMENT_9": "int64",
+     "FLAG_EMAIL": "int64",
+     "FLAG_EMP_PHONE": "int64",
+     "FLAG_MOBIL": "int64",
+     "FLAG_OWN_CAR": "string",
+     "FLAG_OWN_REALTY": "string",
+     "FLAG_PHONE": "int64",
+     "FLAG_WORK_PHONE": "int64",
+     "FLOORSMAX_AVG": "double",
+     "FLOORSMAX_MEDI": "double",
+     "FLOORSMAX_MODE": "double",
+     "FLOORSMIN_AVG": "double",
+     "FLOORSMIN_MEDI": "double",
+     "FLOORSMIN_MODE": "double",
+     "FONDKAPREMONT_MODE": "string",
+     "HOUR_APPR_PROCESS_START": "int64",
+     "HOUSETYPE_MODE": "string",
+     "LANDAREA_AVG": "double",
+     "LANDAREA_MEDI": "double",
+     "LANDAREA_MODE": "double",
+     "LIVE_CITY_NOT_WORK_CITY": "int64",
+     "LIVE_REGION_NOT_WORK_REGION": "int64",
+     "LIVINGAPARTMENTS_AVG": "double",
+     "LIVINGAPARTMENTS_MEDI": "double",
+     "LIVINGAPARTMENTS_MODE": "double",
+     "LIVINGAREA_AVG": "double",
+     "LIVINGAREA_MEDI": "double",
+     "LIVINGAREA_MODE": "double",
+     "NAME_CONTRACT_TYPE": "string",
+     "NAME_EDUCATION_TYPE": "string",
+     "NAME_FAMILY_STATUS": "string",
+     "NAME_HOUSING_TYPE": "string",
+     "NAME_INCOME_TYPE": "string",
+     "NAME_TYPE_SUITE": "string",
+     "NONLIVINGAPARTMENTS_AVG": "double",
+     "NONLIVINGAPARTMENTS_MEDI": "double",
+     "NONLIVINGAPARTMENTS_MODE": "double",
+     "NONLIVINGAREA_AVG": "double",
+     "NONLIVINGAREA_MEDI": "double",
+     "NONLIVINGAREA_MODE": "double",
+     "OBS_30_CNT_SOCIAL_CIRCLE": "double",
+     "OBS_60_CNT_SOCIAL_CIRCLE": "double",
+     "OCCUPATION_TYPE": "string",
+     "ORGANIZATION_TYPE": "string",
+     "OWN_CAR_AGE": "double",
+     "REGION_POPULATION_RELATIVE": "double",
+     "REGION_RATING_CLIENT": "int64",
+     "REGION_RATING_CLIENT_W_CITY": "int64",
+     "REG_CITY_NOT_LIVE_CITY": "int64",
+     "REG_CITY_NOT_WORK_CITY": "int64",
+     "REG_REGION_NOT_LIVE_REGION": "int64",
+     "REG_REGION_NOT_WORK_REGION": "int64",
+     "SK_ID_CURR": "int64",
+     "TARGET": "int64",
+     "TOTALAREA_MODE": "double",
+     "WALLSMATERIAL_MODE": "string",
+     "WEEKDAY_APPR_PROCESS_START": "string",
+     "YEARS_BEGINEXPLUATATION_AVG": "double",
+     "YEARS_BEGINEXPLUATATION_MEDI": "double",
+     "YEARS_BEGINEXPLUATATION_MODE": "double",
+     "YEARS_BUILD_AVG": "double",
+     "YEARS_BUILD_MEDI": "double",
+     "YEARS_BUILD_MODE": "double"
+    },
+    "key_sequence_sha256": "71139355944f857ab4970a597a2b07608d12a49c2b2f7f320caa4fc481c41797",
+    "path": "data/interim/application_train.parquet",
+    "rows": 307511,
+    "sha256": "eaad092c6c7e5fd4c66fc62dd1511001741397848a1994825dc633fd39f74b15"
+   }
+  },
+  "bureau.csv": {
+   "csv": {
+    "columns": 17,
+    "key_sequence_sha256": "02442278ef9ec6c314c1783170a28d6e0643d2a6c766828fef9e38d8628a3040",
+    "ordered_columns": [
+     "SK_ID_CURR",
+     "SK_ID_BUREAU",
+     "CREDIT_ACTIVE",
+     "CREDIT_CURRENCY",
+     "DAYS_CREDIT",
+     "CREDIT_DAY_OVERDUE",
+     "DAYS_CREDIT_ENDDATE",
+     "DAYS_ENDDATE_FACT",
+     "AMT_CREDIT_MAX_OVERDUE",
+     "CNT_CREDIT_PROLONG",
+     "AMT_CREDIT_SUM",
+     "AMT_CREDIT_SUM_DEBT",
+     "AMT_CREDIT_SUM_LIMIT",
+     "AMT_CREDIT_SUM_OVERDUE",
+     "CREDIT_TYPE",
+     "DAYS_CREDIT_UPDATE",
+     "AMT_ANNUITY"
+    ],
+    "rows": 1716428,
+    "sha256": "9d799143423f280720cf51c1bfbbab2a0422da8ff2763335bb30bf43155494f7"
+   },
+   "expected_rows": {
+    "provenance": "REUSED",
+    "source": "src/loading.py · RAW_FILE_SPECS",
+    "value": 1716428
+   },
+   "keys": {
+    "columns": [
+     "SK_ID_BUREAU"
+    ],
+    "duplicates": {
+     "distinct": 1716428,
+     "duplicated_rows": 0,
+     "provenance": "NEW"
+    },
+    "phase1_reference": {
+     "distinct": 1716428,
+     "duplicated_rows": 0,
+     "provenance": "REUSED",
+     "source": "docs/evidence/02-khao-sat-bureau/evidence.json · bang.bureau.F"
+    },
+    "unique": true
+   },
+   "na_tokens": {},
+   "oracle": {
+    "columns_equal": true,
+    "key_order_equal": true,
+    "missing_mismatches": 0,
+    "numeric_mismatches": 0,
+    "parse_errors": [],
+    "rows_equal": true,
+    "string_mismatches": 0,
+    "unsupported_columns": []
+   },
+   "parquet": {
+    "columns": 17,
+    "dtypes": {
+     "AMT_ANNUITY": "double",
+     "AMT_CREDIT_MAX_OVERDUE": "double",
+     "AMT_CREDIT_SUM": "double",
+     "AMT_CREDIT_SUM_DEBT": "double",
+     "AMT_CREDIT_SUM_LIMIT": "double",
+     "AMT_CREDIT_SUM_OVERDUE": "double",
+     "CNT_CREDIT_PROLONG": "int64",
+     "CREDIT_ACTIVE": "string",
+     "CREDIT_CURRENCY": "string",
+     "CREDIT_DAY_OVERDUE": "int64",
+     "CREDIT_TYPE": "string",
+     "DAYS_CREDIT": "int64",
+     "DAYS_CREDIT_ENDDATE": "double",
+     "DAYS_CREDIT_UPDATE": "int64",
+     "DAYS_ENDDATE_FACT": "double",
+     "SK_ID_BUREAU": "int64",
+     "SK_ID_CURR": "int64"
+    },
+    "key_sequence_sha256": "02442278ef9ec6c314c1783170a28d6e0643d2a6c766828fef9e38d8628a3040",
+    "path": "data/interim/bureau.parquet",
+    "rows": 1716428,
+    "sha256": "8b2f1f7ad5f9880110b77ad99faed8a5d140d1d1f765664514c2a5ed7cc75937"
+   }
+  },
+  "bureau_balance.csv": {
+   "csv": {
+    "columns": 3,
+    "key_sequence_sha256": "f63d30d729f0ffbb8bdf1189684d1fabd4453f7c01fe629c6590716c94098769",
+    "ordered_columns": [
+     "SK_ID_BUREAU",
+     "MONTHS_BALANCE",
+     "STATUS"
+    ],
+    "rows": 27299925,
+    "sha256": "33e09f06174c26f0be6b8b7398886c69e7bf0abbb29b4122f7841ffe545729a9"
+   },
+   "expected_rows": {
+    "provenance": "REUSED",
+    "source": "src/loading.py · RAW_FILE_SPECS",
+    "value": 27299925
+   },
+   "keys": {
+    "columns": [
+     "SK_ID_BUREAU",
+     "MONTHS_BALANCE"
+    ],
+    "duplicates": {
+     "distinct": 27299925,
+     "duplicated_rows": 0,
+     "provenance": "NEW"
+    },
+    "phase1_reference": {
+     "distinct": 27299925,
+     "duplicated_rows": 0,
+     "provenance": "REUSED",
+     "source": "docs/evidence/02-khao-sat-bureau/evidence.json · bang.bureau_balance.F"
+    },
+    "unique": true
+   },
+   "na_tokens": {},
+   "oracle": {
+    "columns_equal": true,
+    "key_order_equal": true,
+    "missing_mismatches": 0,
+    "numeric_mismatches": 0,
+    "parse_errors": [],
+    "rows_equal": true,
+    "string_mismatches": 0,
+    "unsupported_columns": []
+   },
+   "parquet": {
+    "columns": 3,
+    "dtypes": {
+     "MONTHS_BALANCE": "int64",
+     "SK_ID_BUREAU": "int64",
+     "STATUS": "string"
+    },
+    "key_sequence_sha256": "f63d30d729f0ffbb8bdf1189684d1fabd4453f7c01fe629c6590716c94098769",
+    "path": "data/interim/bureau_balance.parquet",
+    "rows": 27299925,
+    "sha256": "ac476f814147f43c5eafea4b80e6e00aef22ea3cedc89947ff0c13d90aa0b228"
+   }
+  },
+  "credit_card_balance.csv": {
+   "csv": {
+    "columns": 23,
+    "key_sequence_sha256": "14763e7a810defe4e4dd9ebb90a02bb99b93c4c85c6226636e9de92bf4e001a6",
+    "ordered_columns": [
+     "SK_ID_PREV",
+     "SK_ID_CURR",
+     "MONTHS_BALANCE",
+     "AMT_BALANCE",
+     "AMT_CREDIT_LIMIT_ACTUAL",
+     "AMT_DRAWINGS_ATM_CURRENT",
+     "AMT_DRAWINGS_CURRENT",
+     "AMT_DRAWINGS_OTHER_CURRENT",
+     "AMT_DRAWINGS_POS_CURRENT",
+     "AMT_INST_MIN_REGULARITY",
+     "AMT_PAYMENT_CURRENT",
+     "AMT_PAYMENT_TOTAL_CURRENT",
+     "AMT_RECEIVABLE_PRINCIPAL",
+     "AMT_RECIVABLE",
+     "AMT_TOTAL_RECEIVABLE",
+     "CNT_DRAWINGS_ATM_CURRENT",
+     "CNT_DRAWINGS_CURRENT",
+     "CNT_DRAWINGS_OTHER_CURRENT",
+     "CNT_DRAWINGS_POS_CURRENT",
+     "CNT_INSTALMENT_MATURE_CUM",
+     "NAME_CONTRACT_STATUS",
+     "SK_DPD",
+     "SK_DPD_DEF"
+    ],
+    "rows": 3840312,
+    "sha256": "a9cdc48900d55131c90f3128b991859aeb94ca1326fb5f4d1624b9fd03782247"
+   },
+   "expected_rows": {
+    "provenance": "REUSED",
+    "source": "src/loading.py · RAW_FILE_SPECS",
+    "value": 3840312
+   },
+   "keys": {
+    "columns": [
+     "SK_ID_CURR",
+     "SK_ID_PREV"
+    ],
+    "duplicates": {
+     "distinct": 104307,
+     "duplicated_rows": 3839590,
+     "provenance": "NEW"
+    },
+    "phase1_reference": {
+     "distinct": 104307,
+     "duplicated_rows": 3839590,
+     "provenance": "REUSED",
+     "source": "docs/evidence/04-khao-sat-pos-card/evidence.json · bang.credit_card_balance.F"
+    },
+    "unique": false
+   },
+   "na_tokens": {},
+   "oracle": {
+    "columns_equal": true,
+    "key_order_equal": true,
+    "missing_mismatches": 0,
+    "numeric_mismatches": 0,
+    "parse_errors": [],
+    "rows_equal": true,
+    "string_mismatches": 0,
+    "unsupported_columns": []
+   },
+   "parquet": {
+    "columns": 23,
+    "dtypes": {
+     "AMT_BALANCE": "double",
+     "AMT_CREDIT_LIMIT_ACTUAL": "int64",
+     "AMT_DRAWINGS_ATM_CURRENT": "double",
+     "AMT_DRAWINGS_CURRENT": "double",
+     "AMT_DRAWINGS_OTHER_CURRENT": "double",
+     "AMT_DRAWINGS_POS_CURRENT": "double",
+     "AMT_INST_MIN_REGULARITY": "double",
+     "AMT_PAYMENT_CURRENT": "double",
+     "AMT_PAYMENT_TOTAL_CURRENT": "double",
+     "AMT_RECEIVABLE_PRINCIPAL": "double",
+     "AMT_RECIVABLE": "double",
+     "AMT_TOTAL_RECEIVABLE": "double",
+     "CNT_DRAWINGS_ATM_CURRENT": "double",
+     "CNT_DRAWINGS_CURRENT": "int64",
+     "CNT_DRAWINGS_OTHER_CURRENT": "double",
+     "CNT_DRAWINGS_POS_CURRENT": "double",
+     "CNT_INSTALMENT_MATURE_CUM": "double",
+     "MONTHS_BALANCE": "int64",
+     "NAME_CONTRACT_STATUS": "string",
+     "SK_DPD": "int64",
+     "SK_DPD_DEF": "int64",
+     "SK_ID_CURR": "int64",
+     "SK_ID_PREV": "int64"
+    },
+    "key_sequence_sha256": "14763e7a810defe4e4dd9ebb90a02bb99b93c4c85c6226636e9de92bf4e001a6",
+    "path": "data/interim/credit_card_balance.parquet",
+    "rows": 3840312,
+    "sha256": "c2206a77617bfcdcdfea2be8a833baa9e9b3d7487eea4d68d1d342477db28dee"
+   }
+  },
+  "installments_payments.csv": {
+   "csv": {
+    "columns": 8,
+    "key_sequence_sha256": "bbed92a383751de58f091bb45fc0554ffd26727ec51fd8968d4b7aa29da7bb63",
+    "ordered_columns": [
+     "SK_ID_PREV",
+     "SK_ID_CURR",
+     "NUM_INSTALMENT_VERSION",
+     "NUM_INSTALMENT_NUMBER",
+     "DAYS_INSTALMENT",
+     "DAYS_ENTRY_PAYMENT",
+     "AMT_INSTALMENT",
+     "AMT_PAYMENT"
+    ],
+    "rows": 13605401,
+    "sha256": "428c2e2496e4d6d697ee8270e98497e5213c41be16d882eed1bc95b133726797"
+   },
+   "expected_rows": {
+    "provenance": "REUSED",
+    "source": "src/loading.py · RAW_FILE_SPECS",
+    "value": 13605401
+   },
+   "keys": {
+    "columns": [
+     "SK_ID_CURR",
+     "SK_ID_PREV"
+    ],
+    "duplicates": {
+     "distinct": 997752,
+     "duplicated_rows": 13577304,
+     "provenance": "NEW"
+    },
+    "phase1_reference": {
+     "distinct": 997752,
+     "duplicated_rows": 13577304,
+     "provenance": "REUSED",
+     "source": "docs/evidence/03-khao-sat-previous/evidence.json · bang.installments_payments.F"
+    },
+    "unique": false
+   },
+   "na_tokens": {},
+   "oracle": {
+    "columns_equal": true,
+    "key_order_equal": true,
+    "missing_mismatches": 0,
+    "numeric_mismatches": 0,
+    "parse_errors": [],
+    "rows_equal": true,
+    "string_mismatches": 0,
+    "unsupported_columns": []
+   },
+   "parquet": {
+    "columns": 8,
+    "dtypes": {
+     "AMT_INSTALMENT": "double",
+     "AMT_PAYMENT": "double",
+     "DAYS_ENTRY_PAYMENT": "double",
+     "DAYS_INSTALMENT": "double",
+     "NUM_INSTALMENT_NUMBER": "int64",
+     "NUM_INSTALMENT_VERSION": "double",
+     "SK_ID_CURR": "int64",
+     "SK_ID_PREV": "int64"
+    },
+    "key_sequence_sha256": "bbed92a383751de58f091bb45fc0554ffd26727ec51fd8968d4b7aa29da7bb63",
+    "path": "data/interim/installments_payments.parquet",
+    "rows": 13605401,
+    "sha256": "129401f7bf1b3aa7787d6edc49bce0ff8583b5c52c7dfaa788fe1217f9ae0732"
+   }
+  },
+  "previous_application.csv": {
+   "csv": {
+    "columns": 37,
+    "key_sequence_sha256": "9c2907be00787ad5d25f1fda7f41c43588c8c38185dec06eea41d8ff219b55e6",
+    "ordered_columns": [
+     "SK_ID_PREV",
+     "SK_ID_CURR",
+     "NAME_CONTRACT_TYPE",
+     "AMT_ANNUITY",
+     "AMT_APPLICATION",
+     "AMT_CREDIT",
+     "AMT_DOWN_PAYMENT",
+     "AMT_GOODS_PRICE",
+     "WEEKDAY_APPR_PROCESS_START",
+     "HOUR_APPR_PROCESS_START",
+     "FLAG_LAST_APPL_PER_CONTRACT",
+     "NFLAG_LAST_APPL_IN_DAY",
+     "RATE_DOWN_PAYMENT",
+     "RATE_INTEREST_PRIMARY",
+     "RATE_INTEREST_PRIVILEGED",
+     "NAME_CASH_LOAN_PURPOSE",
+     "NAME_CONTRACT_STATUS",
+     "DAYS_DECISION",
+     "NAME_PAYMENT_TYPE",
+     "CODE_REJECT_REASON",
+     "NAME_TYPE_SUITE",
+     "NAME_CLIENT_TYPE",
+     "NAME_GOODS_CATEGORY",
+     "NAME_PORTFOLIO",
+     "NAME_PRODUCT_TYPE",
+     "CHANNEL_TYPE",
+     "SELLERPLACE_AREA",
+     "NAME_SELLER_INDUSTRY",
+     "CNT_PAYMENT",
+     "NAME_YIELD_GROUP",
+     "PRODUCT_COMBINATION",
+     "DAYS_FIRST_DRAWING",
+     "DAYS_FIRST_DUE",
+     "DAYS_LAST_DUE_1ST_VERSION",
+     "DAYS_LAST_DUE",
+     "DAYS_TERMINATION",
+     "NFLAG_INSURED_ON_APPROVAL"
+    ],
+    "rows": 1670214,
+    "sha256": "5046cd657ee04df2eaa6dc8308ae86be6b3b1763674a3f63574886a2f2896505"
+   },
+   "expected_rows": {
+    "provenance": "REUSED",
+    "source": "src/loading.py · RAW_FILE_SPECS",
+    "value": 1670214
+   },
+   "keys": {
+    "columns": [
+     "SK_ID_CURR",
+     "SK_ID_PREV"
+    ],
+    "duplicates": {
+     "distinct": 1670214,
+     "duplicated_rows": 0,
+     "provenance": "NEW"
+    },
+    "phase1_reference": {
+     "distinct": 1670214,
+     "duplicated_rows": 0,
+     "provenance": "REUSED",
+     "source": "docs/evidence/03-khao-sat-previous/evidence.json · bang.previous_application.F"
+    },
+    "unique": true
+   },
+   "na_tokens": {},
+   "oracle": {
+    "columns_equal": true,
+    "key_order_equal": true,
+    "missing_mismatches": 0,
+    "numeric_mismatches": 0,
+    "parse_errors": [],
+    "rows_equal": true,
+    "string_mismatches": 0,
+    "unsupported_columns": []
+   },
+   "parquet": {
+    "columns": 37,
+    "dtypes": {
+     "AMT_ANNUITY": "double",
+     "AMT_APPLICATION": "double",
+     "AMT_CREDIT": "double",
+     "AMT_DOWN_PAYMENT": "double",
+     "AMT_GOODS_PRICE": "double",
+     "CHANNEL_TYPE": "string",
+     "CNT_PAYMENT": "double",
+     "CODE_REJECT_REASON": "string",
+     "DAYS_DECISION": "int64",
+     "DAYS_FIRST_DRAWING": "double",
+     "DAYS_FIRST_DUE": "double",
+     "DAYS_LAST_DUE": "double",
+     "DAYS_LAST_DUE_1ST_VERSION": "double",
+     "DAYS_TERMINATION": "double",
+     "FLAG_LAST_APPL_PER_CONTRACT": "string",
+     "HOUR_APPR_PROCESS_START": "int64",
+     "NAME_CASH_LOAN_PURPOSE": "string",
+     "NAME_CLIENT_TYPE": "string",
+     "NAME_CONTRACT_STATUS": "string",
+     "NAME_CONTRACT_TYPE": "string",
+     "NAME_GOODS_CATEGORY": "string",
+     "NAME_PAYMENT_TYPE": "string",
+     "NAME_PORTFOLIO": "string",
+     "NAME_PRODUCT_TYPE": "string",
+     "NAME_SELLER_INDUSTRY": "string",
+     "NAME_TYPE_SUITE": "string",
+     "NAME_YIELD_GROUP": "string",
+     "NFLAG_INSURED_ON_APPROVAL": "double",
+     "NFLAG_LAST_APPL_IN_DAY": "int64",
+     "PRODUCT_COMBINATION": "string",
+     "RATE_DOWN_PAYMENT": "double",
+     "RATE_INTEREST_PRIMARY": "double",
+     "RATE_INTEREST_PRIVILEGED": "double",
+     "SELLERPLACE_AREA": "int64",
+     "SK_ID_CURR": "int64",
+     "SK_ID_PREV": "int64",
+     "WEEKDAY_APPR_PROCESS_START": "string"
+    },
+    "key_sequence_sha256": "9c2907be00787ad5d25f1fda7f41c43588c8c38185dec06eea41d8ff219b55e6",
+    "path": "data/interim/previous_application.parquet",
+    "rows": 1670214,
+    "sha256": "2fa0c6373cdcd488e9f4c6a23ed81a8c6ef8e542cd8941a6d07bf462eaad3166"
+   }
+  }
+ },
+ "title": "Input validation and data preparation",
+ "verdict": "PASS"
+}

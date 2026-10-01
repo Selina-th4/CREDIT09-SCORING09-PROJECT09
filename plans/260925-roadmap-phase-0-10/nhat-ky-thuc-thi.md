@@ -810,3 +810,51 @@ registry at its base commit and checks the governance counts 48 / 0 / 8. At HEAD
 failures — L1.3 and L1.4 (the two updated documents), L1.5, L3.20, L3.21 (the new counts) and L4.19 — all
 pin, governance or provenance gates; every measurement gate still passes. Reproduction of PHASE 1 stays
 anchored at the tag `phase1-closed`.
+
+### STEP 2.1 — COMPLETE (pending Owner review)
+
+**Scope.** Raw integrity → deterministic Parquet staging of the seven data tables → value oracle → key
+re-measurement → N2. No cleaning, imputation, encoding, clipping, aggregation, split or model. The data
+dictionary was checked for integrity only and not staged.
+
+**Run history.**
+
+1. **First build — STOP at G7.** The default pandas float parser does not round every 17-significant-digit
+   field correctly: 430,424 numeric values differed from the text they came from (`application_train`
+   189,630; `previous_application` 240,793; `bureau` 1), by 1 to about 7,000 ULP. Strings, missing
+   positions, row order, keys and missing-value tokens all matched; N2 did not run. No tolerance was added
+   and the read configuration was not changed without a decision.
+2. **Owner decision A (2026-10-01).** Read with `float_precision="round_trip"`. Recorded in the STEP 2.1
+   contract (§4, §12); `READ_OPTIONS` in `src/pipeline/staging.py` is the single source of the read
+   configuration. Comparison stays exact. PHASE 1 used the default parser; that remains a historical fact
+   and no PHASE 1 artifact was changed.
+3. **Second build — PASS; validate found two implementation faults, fixed:** G13 (report table order
+   differed between the in-memory and the serialized evidence; the report now follows the fixed table order)
+   and G15 (the write-scope check treated the approved contract and journal updates as unexpected; both
+   files are now named in the allowed scope). The contract's carry-forward line for CF-DCL-3 / CF-DCL-4 was
+   not yet implemented; the count of `SK_ID_CURR` values absent from `application_train` was added.
+4. **Code review — oracle fault, fixed.** In float columns a null staged value was dropped from both the
+   missing check and the value check (`pc.or_` returned null), so a value turned into null would not have
+   been detected. The oracle now uses `pc.is_null(..., nan_is_null=True)`, compares floats bit for bit (a
+   lost sign of zero is caught), records an integer overflow as a parse error, and the evidence layout
+   follows contract §9. Regression tests cover a 17-digit value, value → null, null → value, the sign of
+   zero and an integer overflow.
+5. **Final build and validation on the corrected code** — results below.
+
+**Final results.** Report `docs/08-input-staging.md`, evidence `docs/evidence/08-input-staging/evidence.json`.
+
+| Item | Result |
+|---|---|
+| Value oracle, seven tables | 0 numeric, 0 string, 0 missing-position mismatches |
+| Default missing-value tokens (S4) | 0 |
+| Key uniqueness | equal to PHASE 1 for all seven tables |
+| N2 | 120 compared columns, 0 structural duplicate groups of size ≥ 2 — PASS (DEC-049) |
+| `SK_ID_CURR` absent from `application_train` | counted only; `bureau` 42,320 equals the PHASE 1 K6b value |
+| Gates | G1–G13, G15, G16, G18 PASS; G14 two builds (`PYTHONHASHSEED` 0 and 1) byte-identical with the canonical outputs; G17 `pytest` 50/50 |
+| STEP 1.8 validator at HEAD | 47 PASS, the six known baseline failures, no new failure |
+| Raw data | 8/8, SHA-256 unchanged |
+| Holdout | sealed: not created, not read; no `data/sealed/` |
+| Governance | DEC 54 · DEC-049+ 6 · `[CHƯA CHỐT]` 8 |
+
+The seven Parquet files in `data/interim/` are not committed; their SHA-256 values are in the evidence.
+STEP 2.2 has not started.
