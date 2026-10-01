@@ -152,7 +152,13 @@ bảng kết quả thí nghiệm mất cân bằng
 không có model nào chạm vào Holdout; tham số tuning được ghi lại đầy đủ.
 
 > **Cổng an toàn rò rỉ:** AUC cao bất thường phải điều tra rò rỉ **trước khi** ghi nhận là
-> thành công. Ngưỡng cụ thể cho phạm vi 7 bảng sẽ chốt ở đầu PHASE 3.
+> thành công.
+>
+> **Quyết định hiện hành:** DEC-030 / DEC-054 — ngưỡng cảnh báo rò rỉ cho phạm vi 7 bảng được chốt ở
+> PHASE 2, STEP 2.8. PHASE 3 áp ngưỡng đó như cổng điều tra, không dùng nó để chọn model.
+>
+> *Câu lịch sử DCL-1, giữ lại chỉ để bảo toàn provenance của PHASE 1, không phải quy tắc thực thi hiện
+> hành (đối chiếu ngày 2026-10-01):* "Ngưỡng cụ thể cho phạm vi 7 bảng sẽ chốt ở đầu PHASE 3."
 
 ---
 
