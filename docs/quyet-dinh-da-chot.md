@@ -2,7 +2,7 @@
 
 **Dự án:** CREDIT09-SCORING09-PROJECT09
 **Khởi tạo:** STEP 0.6, PHASE 0
-**Cập nhật lần cuối:** 2026-09-26
+**Cập nhật lần cuối:** 2026-10-01
 
 Đây là sổ ghi chính thức các quyết định đã được chốt. Mục đích là để các PHASE sau truy
 ngược được **tại sao** dự án được thiết kế như vậy, chứ không phải chỉ biết nó được thiết
@@ -894,6 +894,138 @@ Nhật ký này ghi thêm chứ không sửa các mục cũ.
 - **Artifact:** `src/config.py` khối "Chưa chốt", dòng PHASE 6
 - **Nguồn phê chuẩn:** Owner Decision DEC-048 (2026-09-26)
 - **Các phase bị ảnh hưởng:** 6
+
+---
+
+# Nhóm L — PHASE 2: dữ liệu, niêm phong và hợp đồng feature
+
+Owner mở lại sổ quyết định cho PHASE 2 ngày 2026-10-01 (OD-P2-8). Chỉ các quyết định thực chất về quản
+trị, phương pháp, kiến trúc, tái lập hoặc ràng buộc xuyên STEP được ghi ở đây; chi tiết triển khai nằm
+trong hợp đồng và plan thực thi của từng STEP.
+
+## DEC-049 — N2 chạy trước khi tách Holdout
+
+- **Ngày:** 2026-10-01
+- **Trạng thái:** [OWNER-CHỐT]
+- **PHASE/STEP liên quan:** PHASE 2 / STEP 2.1, 2.2
+- **Bối cảnh:** N2 — phép so sánh cấu trúc các dòng của `application_train` — được STEP 1.7 ghi là
+  PENDING / DEFERRED và chưa từng chạy. Nếu có dòng trùng, đơn vị tách Holdout có thể bị ảnh hưởng.
+- **Quyết định:** N2 chạy ở STEP 2.1, **trước** khi tách Development/Holdout. Một nhóm N2 là các dòng có
+  cùng giá trị ở mọi cột trừ `SK_ID_CURR` và `TARGET`; giá trị thiếu ở cùng một cột được coi là cùng
+  trạng thái. N2 không dùng `TARGET` và không suy ra rằng các dòng trùng thuộc cùng một người. **Mọi nhóm có
+  từ 2 dòng trở lên** đều phải ghi bằng chứng và trình Owner trước khi các STEP phụ thuộc tiếp tục; không
+  tự loại trùng, không bỏ dòng, không sửa dữ liệu thô, không đặt ngưỡng nào khác.
+- **Các phương án đã cân nhắc:** chạy N2 trước khi tách; hoãn N2 và ghi giới hạn. Owner chọn chạy trước.
+- **Lý do chọn:** Một phát hiện về dòng trùng chỉ còn xử lý được nếu nó có trước khi Holdout bị niêm phong.
+- **Ảnh hưởng tới project:** STEP 2.2 chỉ bắt đầu khi N2 đã chạy và mọi phát hiện đã được Owner xem xét.
+- **Artifact:** `plans/260925-roadmap-phase-0-10/execution-plan-phase-2.md`;
+  `plans/260925-roadmap-phase-0-10/execution-contract-step-2-1.md`
+- **Nguồn phê chuẩn:** Owner Decision OD-P2-3 (2026-10-01)
+- **Các phase bị ảnh hưởng:** 2
+
+---
+
+## DEC-050 — Tách Development/Holdout theo `SK_ID_CURR`
+
+- **Ngày:** 2026-10-01
+- **Trạng thái:** [OWNER-CHỐT]
+- **PHASE/STEP liên quan:** PHASE 2 / STEP 2.2; PHASE 3, 4
+- **Bối cảnh:** STEP 1.7 ghi việc nối cùng một người qua nhiều `SK_ID_CURR` là NOT_TESTABLE; PHASE 1
+  Entry Contract cấm suy ra hai `SK_ID_CURR` là cùng một người (PEC-C-08).
+- **Quyết định:** Tách 80/20 theo `SK_ID_CURR`, seed 42 (DEC-041, DEC-045). Hợp đồng và báo cáo phải ghi
+  nguyên văn giới hạn: *"Different `SK_ID_CURR` values cannot be assumed to represent different real-world
+  persons beyond what the available dataset evidence can establish; same-person leakage across `SK_ID_CURR`
+  is not claimed to be solved."*
+- **Các phương án đã cân nhắc:** Không được ghi nhận trong artifact hiện có — Owner chọn trực tiếp đơn vị
+  `SK_ID_CURR`.
+- **Lý do chọn:** Dữ liệu không có bằng chứng nào xác lập danh tính người vượt ra ngoài `SK_ID_CURR`.
+- **Ảnh hưởng tới project:** Giới hạn này đi theo kết quả đánh giá ở PHASE 4 và báo cáo ở PHASE 11.
+- **Artifact:** `plans/260925-roadmap-phase-0-10/execution-plan-phase-2.md`
+- **Nguồn phê chuẩn:** Owner Decision OD-P2-4 (2026-10-01)
+- **Các phase bị ảnh hưởng:** 2, 3, 4, 11
+
+---
+
+## DEC-051 — Cơ chế niêm phong Holdout
+
+- **Ngày:** 2026-10-01
+- **Trạng thái:** [OWNER-CHỐT]
+- **PHASE/STEP liên quan:** PHASE 2 / STEP 2.2, 2.3–2.8; PHASE 3, 4
+- **Bối cảnh:** DEC-028 chốt nguyên tắc niêm phong nhưng chưa có cơ chế cưỡng chế (CF-H-7.r2).
+- **Quyết định:** Holdout được **tách vật lý** khỏi Development, có SHA-256, chỉ đọc được qua một loader có
+  chặn và một thao tác mở tường minh, và mọi lần mở được ghi vào nhật ký mở niêm phong đã commit tại
+  `docs/evidence/09-holdout-seal/unlock_log.json` (trạng thái ban đầu `unlock_count = 0`, không có sự
+  kiện). Holdout **không được mở** trong PHASE 2 và PHASE 3, và mở đúng một lần ở PHASE 4.
+  `data/processed/feature_table.parquet` chỉ chứa Development; bảng feature của Holdout là một file riêng
+  được niêm phong. Mọi thống kê dùng để ra quyết định trong PHASE 2 tính trên Development; chỉ phép kiểm
+  toàn vẹn dữ liệu thô được đọc toàn bộ dữ liệu.
+- **Các phương án đã cân nhắc:** file Holdout tách vật lý; bảng chung kèm cờ phân vùng. Owner chọn tách vật lý.
+- **Lý do chọn:** Một cờ logic không chứng minh được rằng Holdout chưa bị đọc; tách vật lý cộng nhật ký thì có.
+- **Ảnh hưởng tới project:** Ràng buộc mọi STEP của PHASE 2 và toàn bộ PHASE 3; PHASE 4 là nơi duy nhất mở.
+- **Artifact:** `plans/260925-roadmap-phase-0-10/execution-plan-phase-2.md`
+- **Nguồn phê chuẩn:** Owner Decision OD-P2-5 (2026-10-01)
+- **Các phase bị ảnh hưởng:** 2, 3, 4
+
+---
+
+## DEC-052 — Schema dòng nguồn gốc của hợp đồng feature
+
+- **Ngày:** 2026-10-01
+- **Trạng thái:** [OWNER-CHỐT]
+- **PHASE/STEP liên quan:** PHASE 2 / STEP 2.3–2.8; PHASE 3, 7, 8
+- **Bối cảnh:** DEC-017 chốt hợp đồng feature là nguồn chân lý; DEC-027 cần biết mỗi feature đến từ bảng
+  nào; PHASE 7 cần dựng lại đường đi từ trường gốc tới feature.
+- **Quyết định:** Mỗi feature trong hợp đồng có 14 trường: `name`, `order`, `dtype`, `categories`, `kind`,
+  `source_tables`, `source_columns`, `transform_ref`, `grain_path`, `ablation_groups`, `leakage`,
+  `missing_semantics`, `is_raw_input`, `derived_from`. **Không có `whatif_editable`**; danh sách trường được
+  sửa trong What-if vẫn thuộc [CHƯA CHỐT] số 8, quyết ở PHASE 7.
+- **Các phương án đã cân nhắc:** Không được ghi nhận trong artifact hiện có.
+- **Lý do chọn:** Đủ để PHASE 7 dựng lại đường trường gốc → feature phái sinh → feature của model mà không
+  chốt sớm trường nào được sửa.
+- **Ảnh hưởng tới project:** Mọi STEP 2.3–2.7 ghi vào cùng schema; schema được duyệt ở STEP 2.3 trước khi
+  2.4–2.6 bắt đầu.
+- **Artifact:** `plans/260925-roadmap-phase-0-10/execution-plan-phase-2.md`
+- **Nguồn phê chuẩn:** Owner Decision OD-P2-6 (2026-10-01)
+- **Các phase bị ảnh hưởng:** 2, 3, 7, 8
+
+---
+
+## DEC-053 — Báo cáo PHASE 2 sinh từ evidence
+
+- **Ngày:** 2026-10-01
+- **Trạng thái:** [OWNER-CHỐT]
+- **PHASE/STEP liên quan:** PHASE 2 / mọi STEP
+- **Bối cảnh:** PHASE 1 đã dùng quy trình build → evidence → validate → report và chứng minh tái lập được.
+- **Quyết định:** Mọi báo cáo của PHASE 2 được sinh từ evidence hoặc artifact; không gõ tay số đo. Mỗi con số
+  truy được tới evidence và mang một trong ba nhãn xuất xứ REUSED / NEW / DERIVED.
+- **Các phương án đã cân nhắc:** Không được ghi nhận trong artifact hiện có.
+- **Lý do chọn:** Báo cáo tái lập được và kiểm được bằng validator.
+- **Ảnh hưởng tới project:** Không đòi mọi script có cùng giao diện `build` / `validate`; mỗi STEP dùng điểm
+  vào phù hợp.
+- **Artifact:** `plans/260925-roadmap-phase-0-10/execution-plan-phase-2.md`
+- **Nguồn phê chuẩn:** Owner Decision OD-P2-2 (2026-10-01)
+- **Các phase bị ảnh hưởng:** 2
+
+---
+
+## DEC-054 — Ngưỡng cảnh báo rò rỉ chốt ở STEP 2.8
+
+- **Ngày:** 2026-10-01
+- **Trạng thái:** [OWNER-CHỐT]
+- **PHASE/STEP liên quan:** PHASE 2 / STEP 2.8
+- **Bối cảnh:** DEC-030 và `docs/00-pham-vi-du-an.md` §13 đặt việc chốt ngưỡng ở PHASE 2, còn một câu trong
+  `plans/260925-roadmap-phase-0-10/plan.md` ghi "đầu PHASE 3" (CF-THRESHOLD).
+- **Quyết định:** Mâu thuẫn được giải theo DEC-030: ngưỡng cảnh báo rò rỉ ([CHƯA CHỐT] số 1) được chốt ở
+  **STEP 2.8**. Nếu cần một baseline thực nghiệm thì baseline chỉ dùng Development (OOF/CV), cấu hình cố
+  định, không tinh chỉnh, không chọn model, không Holdout, không SHAP. Ngưỡng không trở thành tiêu chí chọn
+  model ở PHASE 3.
+- **Các phương án đã cân nhắc:** chốt ở PHASE 2 theo DEC-030; dời sang đầu PHASE 3. Owner chọn PHASE 2.
+- **Lý do chọn:** DEC-030 là quyết định Owner đã ghi; câu trong `plan.md` là mâu thuẫn tài liệu.
+- **Ảnh hưởng tới project:** Câu trong `plan.md` được đối chiếu lại bằng một thay đổi tài liệu riêng, có ghi
+  vào nhật ký thực thi. Giá trị ngưỡng vẫn [CHƯA CHỐT] cho tới STEP 2.8.
+- **Artifact:** `plans/260925-roadmap-phase-0-10/plan.md` PHASE 3; `plans/260925-roadmap-phase-0-10/nhat-ky-thuc-thi.md`
+- **Nguồn phê chuẩn:** Owner Decision OD-P2-9 (2026-10-01)
+- **Các phase bị ảnh hưởng:** 2, 3
 
 ---
 

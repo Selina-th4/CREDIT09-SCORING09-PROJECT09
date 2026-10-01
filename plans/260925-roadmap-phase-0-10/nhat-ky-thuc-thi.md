@@ -785,3 +785,28 @@ frozen common module, immutable paths, source line numbers). No validator or evi
 
 No DEC was created (DEC 48, DEC-049+ 0, `[CHƯA CHỐT]` 8). The two PHASE 4 files remain untracked and
 unchanged. Nothing has been pushed; `origin/main` is at `5ef25a0`.
+
+### 2026-10-01 — PHASE 2 planning: decision registry reopened and roadmap reconciled
+
+**Decision registry.** The Owner reopened the registry for PHASE 2 (OD-P2-8). Six decisions were recorded:
+DEC-049 (N2 before the split), DEC-050 (split by `SK_ID_CURR` with the same-person limitation), DEC-051
+(Holdout sealing mechanism), DEC-052 (fourteen-field lineage schema), DEC-053 (reports generated from
+evidence) and DEC-054 (leakage threshold decided in STEP 2.8). The registry now holds 54 DEC;
+`[CHƯA CHỐT]` stays at 8.
+
+**Roadmap reconciliation.** `plan.md` PHASE 3 said the leakage threshold for the seven-table scope would be
+decided at the start of PHASE 3. DEC-030 and `docs/00-pham-vi-du-an.md` §13 place that decision in PHASE 2.
+Under DEC-054, DEC-030 governs. `plan.md` now states the current governing decision (PHASE 2, STEP 2.8)
+and, separately labelled, keeps the old sentence as the historical DCL-1 statement retained only for PHASE 1
+provenance, because STEP 1.8 cites it verbatim as the anchor of the threshold discrepancy. No other part of
+`plan.md` and no historical record was changed.
+
+**Planning artifacts.** `execution-plan-phase-2.md` is the canonical PHASE 2 plan. The STEP 2.1 execution
+contract and execution plan are drafts awaiting Owner approval. No PHASE 2 code was written and no data was
+staged or split.
+
+**Effect on the PHASE 1 validators at HEAD.** The STEP 1.8 validator pins `plan.md` and the decision
+registry at its base commit and checks the governance counts 48 / 0 / 8. At HEAD it now reports six
+failures — L1.3 and L1.4 (the two updated documents), L1.5, L3.20, L3.21 (the new counts) and L4.19 — all
+pin, governance or provenance gates; every measurement gate still passes. Reproduction of PHASE 1 stays
+anchored at the tag `phase1-closed`.
