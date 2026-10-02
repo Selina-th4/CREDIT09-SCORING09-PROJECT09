@@ -995,3 +995,116 @@ Full chronology of STEP 2.2:
 5. validate, determinism and seal-immutability checks;
 6. STEP 2.1 and STEP 1.8 regressions, with no new failure;
 7. Owner decision O-6.
+
+### 2026-10-01 — STEP 2.3 planning and Owner decisions
+
+**Brainstorm and decisions.** The Owner decided W1–W9:
+
+- W1: no parameter learned from data.
+- W2: 365243 kept, with no flag, no NaN, and no DEC-058.
+- W3: no derived feature.
+- W4: `TARGET` kept as the label in both blocks.
+- W5: `CODE_GENDER` moved to a separate fairness artifact.
+- W6: `categories` null.
+- W7: the four CS-02 columns kept, with eligibility decided at STEP 2.8.
+- W8: block paths, and acceptance of the known historical validator failures.
+- W9: first creation of the feature contract and the leakage-audit template.
+
+The Owner also fixed the plan choices P6–P10:
+
+- P6: descriptive observations deferred to STEP 2.8.
+- P7: 7 audit records.
+- P8: the script name.
+- P9: clip policy deferred to STEP 2.7.
+- P10: the sealed file names.
+
+**Corrections and reconciliation.** Two final corrections followed:
+
+- partition invariance in three layers, with byte hashes as a separate layer, and a `route_block` that
+  returns only Development data;
+- no Holdout statistic in the evidence, and a single canonical unlock log.
+
+Before the first line of code, the cook found that evidence 06 holds more application_train assessments
+than the contract named: CS-03, CS-14.C1, CS-16.C1 and CS-15.C1. The cook stopped. The Owner chose
+Option A:
+
+- the contract carries every assessment verbatim;
+- CS-15.C1 stays at block level;
+- the 7 audit records are unchanged.
+
+No DEC was created.
+
+### STEP 2.3 — COMPLETE (pending Owner review)
+
+**Scope.** `application_train` (staged) → a 121-column application block (key, label, 119 predictors)
+selected and sorted by `SK_ID_CURR`. Every value is unchanged. The block is built through `route_block`:
+the Development block goes to `data/processed/blocks/`, the Holdout block straight to `data/sealed/`.
+`CODE_GENDER` goes to a separate fairness artifact, in a Development portion and a sealed Holdout portion.
+
+Two modules were created:
+
+- `src/contracts/feature_contract.py`: the 14-field schema of DEC-052;
+- `src/contracts/leakage_audit.py`: the audit template and the STEP 1.7 provenance.
+
+**Run history.**
+
+1. Code and synthetic tests first (144 tests). Real data was not read until the suite passed.
+2. **Canonical build — PASS.** **First validate: G11 and G17 FAIL**, both validator or report-order
+   defects, not data defects:
+   - G11 compared the Holdout evidence keys in insertion order, while the evidence is written with sorted
+     keys;
+   - G17: the report listed checks in insertion order.
+
+   Both were fixed. The rebuild left every Development and sealed file untouched (same bytes, same mtime).
+3. **Independent code review** found one High and four Medium defects, plus six Low.
+   - **H1:** the access scan could be bypassed through a public accessor of the sealed block paths, and
+     the new sealed file names were not markers.
+   - **M1:** the oracle's expected columns came from the build under test.
+   - **M2:** tests missing for a row-wise value change, a dropped column, a duplicated ID and a different
+     sealed file on disk.
+   - **M3:** the no-fit scan could shrink silently.
+   - **M4:** the `TARGET`-independence check built Holdout rows outside `route_block`.
+
+   **Fixes:**
+   - the accessor was removed and replaced by metadata-only helpers; the names were added to the
+     markers and gated names;
+   - the expected columns now come from the STEP 2.1 evidence;
+   - the missing tests were added;
+   - routing-coverage checks were added to the no-fit scan;
+   - the `TARGET` check now uses Development rows only.
+
+   The six Low points were fixed as well. A re-review found no Critical, High or Medium defect. Two of its
+   Low points were then fixed:
+   - the scan-limit note now says the caller-supplied build function receives Holdout rows inside the
+     routing function;
+   - the sealed-directory check now catches stray subdirectories.
+
+   Two Low points are kept as known limits:
+   - a run that stops after the first routing call can leave a sealed file without PASS evidence; the
+     next run compares against it and fails safe;
+   - the routing helper allowlist lives in the scanned module.
+4. **Rebuild after each correction.** The sealed blocks and the Development files were never rewritten.
+   The SHA-256 and the mtime of every sealed file, of `holdout_ids.parquet`, `splits.json` and
+   `unlock_log.json` stayed unchanged. There was no reseal and no unlock.
+
+**Final results.** Report `docs/10-application-block.md`, evidence
+`docs/evidence/10-application-block/evidence.json`.
+
+| Item | Result |
+|---|---|
+| Block | 121 columns: key `SK_ID_CURR`, label `TARGET`, 119 predictors (65 `double`, 39 `int64`, 15 `string`); `CODE_GENDER` only in the fairness artifact |
+| Development | 246,008 rows; block SHA-256 `d698d74d…`, fairness `c3a0549a…` |
+| Holdout | sealed block `c5ae3e14…`, sealed fairness `2b985775…`; no Holdout statistic recorded |
+| Partition invariance | conservation, disjointness and membership, canonical value equivalence: PASS for both artifacts |
+| Value-preservation oracle | values, dtypes, `TARGET`, missing positions, NaN counts and 365243 counts per column: PASS |
+| Feature contract | 14 fields, 121 entries, `categories` null, identity transform with parameter source NONE, no problem |
+| Leakage provenance | 32 of 32 STEP 1.7 application assessments (30 feature-level, 2 block-level CS-15.C1), statuses verbatim; 7 audit records with 14 assessments |
+| Gates | G1–G17, G19, G21 PASS; G18 determinism (M, A, E) PASS; G20 `pytest` 155/155 |
+| STEP 2.2 validator | only G20 FAIL (accepted); determinism G19 PASS |
+| STEP 2.1 validator | only G15 and G18 FAIL (accepted) |
+| STEP 1.8 validator | 47 PASS, the six known failures |
+| Raw data and seal | 8/8, SHA-256 unchanged; `unlock_count` 0; one unlock log |
+| Governance | DEC 57 · DEC-049+ 9 · `[CHƯA CHỐT]` 8 |
+
+The Development and sealed Parquet files are not committed; their SHA-256 values are in the evidence. The
+Holdout has not been unlocked. STEP 2.4 has not started.

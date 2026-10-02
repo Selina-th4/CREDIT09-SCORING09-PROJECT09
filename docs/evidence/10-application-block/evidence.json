@@ -1,0 +1,5019 @@
+{
+ "access_scan": {
+  "allowed_literals": [
+   {
+    "file": "scripts/prepare_inputs.py",
+    "literal": "data/sealed"
+   },
+   {
+    "file": "scripts/prepare_inputs.py",
+    "literal": "data/sealed exists"
+   }
+  ],
+  "owners": [
+   "src/pipeline/splits.py",
+   "tests/test_holdout_seal.py"
+  ],
+  "scope": [
+   "src",
+   "scripts",
+   "tests"
+  ],
+  "violations": []
+ },
+ "block": {
+  "checks": {
+   "canonical_equivalence": "PASS",
+   "conservation": "PASS",
+   "disjointness": "PASS",
+   "dtypes_equal": "PASS",
+   "membership_equal": "PASS",
+   "missing_preserved": "PASS",
+   "sealed_bytes_equal": "PASS",
+   "target_preserved": "PASS",
+   "value_365243_preserved": "PASS",
+   "value_preservation": "PASS"
+  },
+  "columns": [
+   "SK_ID_CURR",
+   "TARGET",
+   "NAME_CONTRACT_TYPE",
+   "FLAG_OWN_CAR",
+   "FLAG_OWN_REALTY",
+   "CNT_CHILDREN",
+   "AMT_INCOME_TOTAL",
+   "AMT_CREDIT",
+   "AMT_ANNUITY",
+   "AMT_GOODS_PRICE",
+   "NAME_TYPE_SUITE",
+   "NAME_INCOME_TYPE",
+   "NAME_EDUCATION_TYPE",
+   "NAME_FAMILY_STATUS",
+   "NAME_HOUSING_TYPE",
+   "REGION_POPULATION_RELATIVE",
+   "DAYS_BIRTH",
+   "DAYS_EMPLOYED",
+   "DAYS_REGISTRATION",
+   "DAYS_ID_PUBLISH",
+   "OWN_CAR_AGE",
+   "FLAG_MOBIL",
+   "FLAG_EMP_PHONE",
+   "FLAG_WORK_PHONE",
+   "FLAG_CONT_MOBILE",
+   "FLAG_PHONE",
+   "FLAG_EMAIL",
+   "OCCUPATION_TYPE",
+   "CNT_FAM_MEMBERS",
+   "REGION_RATING_CLIENT",
+   "REGION_RATING_CLIENT_W_CITY",
+   "WEEKDAY_APPR_PROCESS_START",
+   "HOUR_APPR_PROCESS_START",
+   "REG_REGION_NOT_LIVE_REGION",
+   "REG_REGION_NOT_WORK_REGION",
+   "LIVE_REGION_NOT_WORK_REGION",
+   "REG_CITY_NOT_LIVE_CITY",
+   "REG_CITY_NOT_WORK_CITY",
+   "LIVE_CITY_NOT_WORK_CITY",
+   "ORGANIZATION_TYPE",
+   "EXT_SOURCE_1",
+   "EXT_SOURCE_2",
+   "EXT_SOURCE_3",
+   "APARTMENTS_AVG",
+   "BASEMENTAREA_AVG",
+   "YEARS_BEGINEXPLUATATION_AVG",
+   "YEARS_BUILD_AVG",
+   "COMMONAREA_AVG",
+   "ELEVATORS_AVG",
+   "ENTRANCES_AVG",
+   "FLOORSMAX_AVG",
+   "FLOORSMIN_AVG",
+   "LANDAREA_AVG",
+   "LIVINGAPARTMENTS_AVG",
+   "LIVINGAREA_AVG",
+   "NONLIVINGAPARTMENTS_AVG",
+   "NONLIVINGAREA_AVG",
+   "APARTMENTS_MODE",
+   "BASEMENTAREA_MODE",
+   "YEARS_BEGINEXPLUATATION_MODE",
+   "YEARS_BUILD_MODE",
+   "COMMONAREA_MODE",
+   "ELEVATORS_MODE",
+   "ENTRANCES_MODE",
+   "FLOORSMAX_MODE",
+   "FLOORSMIN_MODE",
+   "LANDAREA_MODE",
+   "LIVINGAPARTMENTS_MODE",
+   "LIVINGAREA_MODE",
+   "NONLIVINGAPARTMENTS_MODE",
+   "NONLIVINGAREA_MODE",
+   "APARTMENTS_MEDI",
+   "BASEMENTAREA_MEDI",
+   "YEARS_BEGINEXPLUATATION_MEDI",
+   "YEARS_BUILD_MEDI",
+   "COMMONAREA_MEDI",
+   "ELEVATORS_MEDI",
+   "ENTRANCES_MEDI",
+   "FLOORSMAX_MEDI",
+   "FLOORSMIN_MEDI",
+   "LANDAREA_MEDI",
+   "LIVINGAPARTMENTS_MEDI",
+   "LIVINGAREA_MEDI",
+   "NONLIVINGAPARTMENTS_MEDI",
+   "NONLIVINGAREA_MEDI",
+   "FONDKAPREMONT_MODE",
+   "HOUSETYPE_MODE",
+   "TOTALAREA_MODE",
+   "WALLSMATERIAL_MODE",
+   "EMERGENCYSTATE_MODE",
+   "OBS_30_CNT_SOCIAL_CIRCLE",
+   "DEF_30_CNT_SOCIAL_CIRCLE",
+   "OBS_60_CNT_SOCIAL_CIRCLE",
+   "DEF_60_CNT_SOCIAL_CIRCLE",
+   "DAYS_LAST_PHONE_CHANGE",
+   "FLAG_DOCUMENT_2",
+   "FLAG_DOCUMENT_3",
+   "FLAG_DOCUMENT_4",
+   "FLAG_DOCUMENT_5",
+   "FLAG_DOCUMENT_6",
+   "FLAG_DOCUMENT_7",
+   "FLAG_DOCUMENT_8",
+   "FLAG_DOCUMENT_9",
+   "FLAG_DOCUMENT_10",
+   "FLAG_DOCUMENT_11",
+   "FLAG_DOCUMENT_12",
+   "FLAG_DOCUMENT_13",
+   "FLAG_DOCUMENT_14",
+   "FLAG_DOCUMENT_15",
+   "FLAG_DOCUMENT_16",
+   "FLAG_DOCUMENT_17",
+   "FLAG_DOCUMENT_18",
+   "FLAG_DOCUMENT_19",
+   "FLAG_DOCUMENT_20",
+   "FLAG_DOCUMENT_21",
+   "AMT_REQ_CREDIT_BUREAU_HOUR",
+   "AMT_REQ_CREDIT_BUREAU_DAY",
+   "AMT_REQ_CREDIT_BUREAU_WEEK",
+   "AMT_REQ_CREDIT_BUREAU_MON",
+   "AMT_REQ_CREDIT_BUREAU_QRT",
+   "AMT_REQ_CREDIT_BUREAU_YEAR"
+  ],
+  "development": {
+   "content_sha256": "9cd393785dc53b2aa7f053254d32978bd6d66ac44d5b32c737b794316655cb96",
+   "path": "data/processed/blocks/application.parquet",
+   "provenance": "NEW",
+   "rows": 246008,
+   "sha256": "d698d74d220728aae7d5187cbedd54181cb9d21700609c2c07066891cd3760e8"
+  },
+  "dtypes": {
+   "AMT_ANNUITY": "double",
+   "AMT_CREDIT": "double",
+   "AMT_GOODS_PRICE": "double",
+   "AMT_INCOME_TOTAL": "double",
+   "AMT_REQ_CREDIT_BUREAU_DAY": "double",
+   "AMT_REQ_CREDIT_BUREAU_HOUR": "double",
+   "AMT_REQ_CREDIT_BUREAU_MON": "double",
+   "AMT_REQ_CREDIT_BUREAU_QRT": "double",
+   "AMT_REQ_CREDIT_BUREAU_WEEK": "double",
+   "AMT_REQ_CREDIT_BUREAU_YEAR": "double",
+   "APARTMENTS_AVG": "double",
+   "APARTMENTS_MEDI": "double",
+   "APARTMENTS_MODE": "double",
+   "BASEMENTAREA_AVG": "double",
+   "BASEMENTAREA_MEDI": "double",
+   "BASEMENTAREA_MODE": "double",
+   "CNT_CHILDREN": "int64",
+   "CNT_FAM_MEMBERS": "double",
+   "COMMONAREA_AVG": "double",
+   "COMMONAREA_MEDI": "double",
+   "COMMONAREA_MODE": "double",
+   "DAYS_BIRTH": "int64",
+   "DAYS_EMPLOYED": "int64",
+   "DAYS_ID_PUBLISH": "int64",
+   "DAYS_LAST_PHONE_CHANGE": "double",
+   "DAYS_REGISTRATION": "double",
+   "DEF_30_CNT_SOCIAL_CIRCLE": "double",
+   "DEF_60_CNT_SOCIAL_CIRCLE": "double",
+   "ELEVATORS_AVG": "double",
+   "ELEVATORS_MEDI": "double",
+   "ELEVATORS_MODE": "double",
+   "EMERGENCYSTATE_MODE": "string",
+   "ENTRANCES_AVG": "double",
+   "ENTRANCES_MEDI": "double",
+   "ENTRANCES_MODE": "double",
+   "EXT_SOURCE_1": "double",
+   "EXT_SOURCE_2": "double",
+   "EXT_SOURCE_3": "double",
+   "FLAG_CONT_MOBILE": "int64",
+   "FLAG_DOCUMENT_10": "int64",
+   "FLAG_DOCUMENT_11": "int64",
+   "FLAG_DOCUMENT_12": "int64",
+   "FLAG_DOCUMENT_13": "int64",
+   "FLAG_DOCUMENT_14": "int64",
+   "FLAG_DOCUMENT_15": "int64",
+   "FLAG_DOCUMENT_16": "int64",
+   "FLAG_DOCUMENT_17": "int64",
+   "FLAG_DOCUMENT_18": "int64",
+   "FLAG_DOCUMENT_19": "int64",
+   "FLAG_DOCUMENT_2": "int64",
+   "FLAG_DOCUMENT_20": "int64",
+   "FLAG_DOCUMENT_21": "int64",
+   "FLAG_DOCUMENT_3": "int64",
+   "FLAG_DOCUMENT_4": "int64",
+   "FLAG_DOCUMENT_5": "int64",
+   "FLAG_DOCUMENT_6": "int64",
+   "FLAG_DOCUMENT_7": "int64",
+   "FLAG_DOCUMENT_8": "int64",
+   "FLAG_DOCUMENT_9": "int64",
+   "FLAG_EMAIL": "int64",
+   "FLAG_EMP_PHONE": "int64",
+   "FLAG_MOBIL": "int64",
+   "FLAG_OWN_CAR": "string",
+   "FLAG_OWN_REALTY": "string",
+   "FLAG_PHONE": "int64",
+   "FLAG_WORK_PHONE": "int64",
+   "FLOORSMAX_AVG": "double",
+   "FLOORSMAX_MEDI": "double",
+   "FLOORSMAX_MODE": "double",
+   "FLOORSMIN_AVG": "double",
+   "FLOORSMIN_MEDI": "double",
+   "FLOORSMIN_MODE": "double",
+   "FONDKAPREMONT_MODE": "string",
+   "HOUR_APPR_PROCESS_START": "int64",
+   "HOUSETYPE_MODE": "string",
+   "LANDAREA_AVG": "double",
+   "LANDAREA_MEDI": "double",
+   "LANDAREA_MODE": "double",
+   "LIVE_CITY_NOT_WORK_CITY": "int64",
+   "LIVE_REGION_NOT_WORK_REGION": "int64",
+   "LIVINGAPARTMENTS_AVG": "double",
+   "LIVINGAPARTMENTS_MEDI": "double",
+   "LIVINGAPARTMENTS_MODE": "double",
+   "LIVINGAREA_AVG": "double",
+   "LIVINGAREA_MEDI": "double",
+   "LIVINGAREA_MODE": "double",
+   "NAME_CONTRACT_TYPE": "string",
+   "NAME_EDUCATION_TYPE": "string",
+   "NAME_FAMILY_STATUS": "string",
+   "NAME_HOUSING_TYPE": "string",
+   "NAME_INCOME_TYPE": "string",
+   "NAME_TYPE_SUITE": "string",
+   "NONLIVINGAPARTMENTS_AVG": "double",
+   "NONLIVINGAPARTMENTS_MEDI": "double",
+   "NONLIVINGAPARTMENTS_MODE": "double",
+   "NONLIVINGAREA_AVG": "double",
+   "NONLIVINGAREA_MEDI": "double",
+   "NONLIVINGAREA_MODE": "double",
+   "OBS_30_CNT_SOCIAL_CIRCLE": "double",
+   "OBS_60_CNT_SOCIAL_CIRCLE": "double",
+   "OCCUPATION_TYPE": "string",
+   "ORGANIZATION_TYPE": "string",
+   "OWN_CAR_AGE": "double",
+   "REGION_POPULATION_RELATIVE": "double",
+   "REGION_RATING_CLIENT": "int64",
+   "REGION_RATING_CLIENT_W_CITY": "int64",
+   "REG_CITY_NOT_LIVE_CITY": "int64",
+   "REG_CITY_NOT_WORK_CITY": "int64",
+   "REG_REGION_NOT_LIVE_REGION": "int64",
+   "REG_REGION_NOT_WORK_REGION": "int64",
+   "SK_ID_CURR": "int64",
+   "TARGET": "int64",
+   "TOTALAREA_MODE": "double",
+   "WALLSMATERIAL_MODE": "string",
+   "WEEKDAY_APPR_PROCESS_START": "string",
+   "YEARS_BEGINEXPLUATATION_AVG": "double",
+   "YEARS_BEGINEXPLUATATION_MEDI": "double",
+   "YEARS_BEGINEXPLUATATION_MODE": "double",
+   "YEARS_BUILD_AVG": "double",
+   "YEARS_BUILD_MEDI": "double",
+   "YEARS_BUILD_MODE": "double"
+  },
+  "excluded_columns": [
+   "CODE_GENDER"
+  ],
+  "holdout": {
+   "columns": [
+    "SK_ID_CURR",
+    "TARGET",
+    "NAME_CONTRACT_TYPE",
+    "FLAG_OWN_CAR",
+    "FLAG_OWN_REALTY",
+    "CNT_CHILDREN",
+    "AMT_INCOME_TOTAL",
+    "AMT_CREDIT",
+    "AMT_ANNUITY",
+    "AMT_GOODS_PRICE",
+    "NAME_TYPE_SUITE",
+    "NAME_INCOME_TYPE",
+    "NAME_EDUCATION_TYPE",
+    "NAME_FAMILY_STATUS",
+    "NAME_HOUSING_TYPE",
+    "REGION_POPULATION_RELATIVE",
+    "DAYS_BIRTH",
+    "DAYS_EMPLOYED",
+    "DAYS_REGISTRATION",
+    "DAYS_ID_PUBLISH",
+    "OWN_CAR_AGE",
+    "FLAG_MOBIL",
+    "FLAG_EMP_PHONE",
+    "FLAG_WORK_PHONE",
+    "FLAG_CONT_MOBILE",
+    "FLAG_PHONE",
+    "FLAG_EMAIL",
+    "OCCUPATION_TYPE",
+    "CNT_FAM_MEMBERS",
+    "REGION_RATING_CLIENT",
+    "REGION_RATING_CLIENT_W_CITY",
+    "WEEKDAY_APPR_PROCESS_START",
+    "HOUR_APPR_PROCESS_START",
+    "REG_REGION_NOT_LIVE_REGION",
+    "REG_REGION_NOT_WORK_REGION",
+    "LIVE_REGION_NOT_WORK_REGION",
+    "REG_CITY_NOT_LIVE_CITY",
+    "REG_CITY_NOT_WORK_CITY",
+    "LIVE_CITY_NOT_WORK_CITY",
+    "ORGANIZATION_TYPE",
+    "EXT_SOURCE_1",
+    "EXT_SOURCE_2",
+    "EXT_SOURCE_3",
+    "APARTMENTS_AVG",
+    "BASEMENTAREA_AVG",
+    "YEARS_BEGINEXPLUATATION_AVG",
+    "YEARS_BUILD_AVG",
+    "COMMONAREA_AVG",
+    "ELEVATORS_AVG",
+    "ENTRANCES_AVG",
+    "FLOORSMAX_AVG",
+    "FLOORSMIN_AVG",
+    "LANDAREA_AVG",
+    "LIVINGAPARTMENTS_AVG",
+    "LIVINGAREA_AVG",
+    "NONLIVINGAPARTMENTS_AVG",
+    "NONLIVINGAREA_AVG",
+    "APARTMENTS_MODE",
+    "BASEMENTAREA_MODE",
+    "YEARS_BEGINEXPLUATATION_MODE",
+    "YEARS_BUILD_MODE",
+    "COMMONAREA_MODE",
+    "ELEVATORS_MODE",
+    "ENTRANCES_MODE",
+    "FLOORSMAX_MODE",
+    "FLOORSMIN_MODE",
+    "LANDAREA_MODE",
+    "LIVINGAPARTMENTS_MODE",
+    "LIVINGAREA_MODE",
+    "NONLIVINGAPARTMENTS_MODE",
+    "NONLIVINGAREA_MODE",
+    "APARTMENTS_MEDI",
+    "BASEMENTAREA_MEDI",
+    "YEARS_BEGINEXPLUATATION_MEDI",
+    "YEARS_BUILD_MEDI",
+    "COMMONAREA_MEDI",
+    "ELEVATORS_MEDI",
+    "ENTRANCES_MEDI",
+    "FLOORSMAX_MEDI",
+    "FLOORSMIN_MEDI",
+    "LANDAREA_MEDI",
+    "LIVINGAPARTMENTS_MEDI",
+    "LIVINGAREA_MEDI",
+    "NONLIVINGAPARTMENTS_MEDI",
+    "NONLIVINGAREA_MEDI",
+    "FONDKAPREMONT_MODE",
+    "HOUSETYPE_MODE",
+    "TOTALAREA_MODE",
+    "WALLSMATERIAL_MODE",
+    "EMERGENCYSTATE_MODE",
+    "OBS_30_CNT_SOCIAL_CIRCLE",
+    "DEF_30_CNT_SOCIAL_CIRCLE",
+    "OBS_60_CNT_SOCIAL_CIRCLE",
+    "DEF_60_CNT_SOCIAL_CIRCLE",
+    "DAYS_LAST_PHONE_CHANGE",
+    "FLAG_DOCUMENT_2",
+    "FLAG_DOCUMENT_3",
+    "FLAG_DOCUMENT_4",
+    "FLAG_DOCUMENT_5",
+    "FLAG_DOCUMENT_6",
+    "FLAG_DOCUMENT_7",
+    "FLAG_DOCUMENT_8",
+    "FLAG_DOCUMENT_9",
+    "FLAG_DOCUMENT_10",
+    "FLAG_DOCUMENT_11",
+    "FLAG_DOCUMENT_12",
+    "FLAG_DOCUMENT_13",
+    "FLAG_DOCUMENT_14",
+    "FLAG_DOCUMENT_15",
+    "FLAG_DOCUMENT_16",
+    "FLAG_DOCUMENT_17",
+    "FLAG_DOCUMENT_18",
+    "FLAG_DOCUMENT_19",
+    "FLAG_DOCUMENT_20",
+    "FLAG_DOCUMENT_21",
+    "AMT_REQ_CREDIT_BUREAU_HOUR",
+    "AMT_REQ_CREDIT_BUREAU_DAY",
+    "AMT_REQ_CREDIT_BUREAU_WEEK",
+    "AMT_REQ_CREDIT_BUREAU_MON",
+    "AMT_REQ_CREDIT_BUREAU_QRT",
+    "AMT_REQ_CREDIT_BUREAU_YEAR"
+   ],
+   "content_sha256": "6ae4f2fdc923ed8e8410d55398c40be913dc59bcd4ae39f479cb3b88d85cd099",
+   "file_sha256": "c5ae3e1431f8a2d02d74ed9c001f7b79c41aaf93695da8f1bbc5c2063ab5a076",
+   "path": "data/sealed/holdout_application.parquet"
+  },
+  "roles": {
+   "check": "PASS",
+   "key": "SK_ID_CURR",
+   "label": "TARGET",
+   "predictors": 119
+  },
+  "shape": {
+   "check": "PASS",
+   "predictor_dtypes": {
+    "double": 65,
+    "int64": 39,
+    "string": 15
+   },
+   "provenance": "DERIVED",
+   "source": "docs/evidence/08-input-staging/evidence.json · tables.application_train.csv.parquet.dtypes"
+  },
+  "target_independence": "PASS"
+ },
+ "contract": {
+  "entries": [
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "key",
+    "leakage": {
+     "block_references": [],
+     "direct": [
+      {
+       "assessment_id": "CS-14.C1.OUTCOME",
+       "constituent_id": "CS-14.C1",
+       "dimension": "OUTCOME",
+       "status": "NOT_ASSESSABLE"
+      },
+      {
+       "assessment_id": "CS-14.C1.AVAILABILITY",
+       "constituent_id": "CS-14.C1",
+       "dimension": "AVAILABILITY",
+       "status": "NOT_ASSESSABLE"
+      },
+      {
+       "assessment_id": "CS-16.C1.OUTCOME",
+       "constituent_id": "CS-16.C1",
+       "dimension": "OUTCOME",
+       "status": "NOT_ASSESSABLE"
+      },
+      {
+       "assessment_id": "CS-16.C1.AVAILABILITY",
+       "constituent_id": "CS-16.C1",
+       "dimension": "AVAILABILITY",
+       "status": "NOT_ASSESSABLE"
+      }
+     ]
+    },
+    "missing_semantics": "NOT_APPLICABLE",
+    "name": "SK_ID_CURR",
+    "order": 0,
+    "source_columns": [
+     "SK_ID_CURR"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "label",
+    "leakage": "NOT_APPLICABLE",
+    "missing_semantics": "NOT_APPLICABLE",
+    "name": "TARGET",
+    "order": 1,
+    "source_columns": [
+     "TARGET"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "string",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "NAME_CONTRACT_TYPE",
+    "order": 2,
+    "source_columns": [
+     "NAME_CONTRACT_TYPE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "string",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLAG_OWN_CAR",
+    "order": 3,
+    "source_columns": [
+     "FLAG_OWN_CAR"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "string",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLAG_OWN_REALTY",
+    "order": 4,
+    "source_columns": [
+     "FLAG_OWN_REALTY"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "CNT_CHILDREN",
+    "order": 5,
+    "source_columns": [
+     "CNT_CHILDREN"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "AMT_INCOME_TOTAL",
+    "order": 6,
+    "source_columns": [
+     "AMT_INCOME_TOTAL"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "AMT_CREDIT",
+    "order": 7,
+    "source_columns": [
+     "AMT_CREDIT"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "AMT_ANNUITY",
+    "order": 8,
+    "source_columns": [
+     "AMT_ANNUITY"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "AMT_GOODS_PRICE",
+    "order": 9,
+    "source_columns": [
+     "AMT_GOODS_PRICE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "string",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "NAME_TYPE_SUITE",
+    "order": 10,
+    "source_columns": [
+     "NAME_TYPE_SUITE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "string",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "NAME_INCOME_TYPE",
+    "order": 11,
+    "source_columns": [
+     "NAME_INCOME_TYPE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "string",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "NAME_EDUCATION_TYPE",
+    "order": 12,
+    "source_columns": [
+     "NAME_EDUCATION_TYPE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "string",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "NAME_FAMILY_STATUS",
+    "order": 13,
+    "source_columns": [
+     "NAME_FAMILY_STATUS"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "string",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "NAME_HOUSING_TYPE",
+    "order": 14,
+    "source_columns": [
+     "NAME_HOUSING_TYPE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "REGION_POPULATION_RELATIVE",
+    "order": 15,
+    "source_columns": [
+     "REGION_POPULATION_RELATIVE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "DAYS_BIRTH",
+    "order": 16,
+    "source_columns": [
+     "DAYS_BIRTH"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "DAYS_EMPLOYED",
+    "order": 17,
+    "source_columns": [
+     "DAYS_EMPLOYED"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "DAYS_REGISTRATION",
+    "order": 18,
+    "source_columns": [
+     "DAYS_REGISTRATION"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "DAYS_ID_PUBLISH",
+    "order": 19,
+    "source_columns": [
+     "DAYS_ID_PUBLISH"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "OWN_CAR_AGE",
+    "order": 20,
+    "source_columns": [
+     "OWN_CAR_AGE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLAG_MOBIL",
+    "order": 21,
+    "source_columns": [
+     "FLAG_MOBIL"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLAG_EMP_PHONE",
+    "order": 22,
+    "source_columns": [
+     "FLAG_EMP_PHONE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLAG_WORK_PHONE",
+    "order": 23,
+    "source_columns": [
+     "FLAG_WORK_PHONE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLAG_CONT_MOBILE",
+    "order": 24,
+    "source_columns": [
+     "FLAG_CONT_MOBILE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLAG_PHONE",
+    "order": 25,
+    "source_columns": [
+     "FLAG_PHONE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLAG_EMAIL",
+    "order": 26,
+    "source_columns": [
+     "FLAG_EMAIL"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "string",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "OCCUPATION_TYPE",
+    "order": 27,
+    "source_columns": [
+     "OCCUPATION_TYPE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "CNT_FAM_MEMBERS",
+    "order": 28,
+    "source_columns": [
+     "CNT_FAM_MEMBERS"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "REGION_RATING_CLIENT",
+    "order": 29,
+    "source_columns": [
+     "REGION_RATING_CLIENT"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "REGION_RATING_CLIENT_W_CITY",
+    "order": 30,
+    "source_columns": [
+     "REGION_RATING_CLIENT_W_CITY"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "string",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "WEEKDAY_APPR_PROCESS_START",
+    "order": 31,
+    "source_columns": [
+     "WEEKDAY_APPR_PROCESS_START"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "HOUR_APPR_PROCESS_START",
+    "order": 32,
+    "source_columns": [
+     "HOUR_APPR_PROCESS_START"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "REG_REGION_NOT_LIVE_REGION",
+    "order": 33,
+    "source_columns": [
+     "REG_REGION_NOT_LIVE_REGION"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "REG_REGION_NOT_WORK_REGION",
+    "order": 34,
+    "source_columns": [
+     "REG_REGION_NOT_WORK_REGION"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "LIVE_REGION_NOT_WORK_REGION",
+    "order": 35,
+    "source_columns": [
+     "LIVE_REGION_NOT_WORK_REGION"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "REG_CITY_NOT_LIVE_CITY",
+    "order": 36,
+    "source_columns": [
+     "REG_CITY_NOT_LIVE_CITY"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "REG_CITY_NOT_WORK_CITY",
+    "order": 37,
+    "source_columns": [
+     "REG_CITY_NOT_WORK_CITY"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "LIVE_CITY_NOT_WORK_CITY",
+    "order": 38,
+    "source_columns": [
+     "LIVE_CITY_NOT_WORK_CITY"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "string",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "ORGANIZATION_TYPE",
+    "order": 39,
+    "source_columns": [
+     "ORGANIZATION_TYPE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": [
+      {
+       "assessment_id": "CS-01.C1.OUTCOME",
+       "constituent_id": "CS-01.C1",
+       "dimension": "OUTCOME",
+       "status": "NOT_ASSESSABLE"
+      },
+      {
+       "assessment_id": "CS-01.C1.AVAILABILITY",
+       "constituent_id": "CS-01.C1",
+       "dimension": "AVAILABILITY",
+       "status": "NOT_ASSESSABLE"
+      }
+     ]
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "EXT_SOURCE_1",
+    "order": 40,
+    "source_columns": [
+     "EXT_SOURCE_1"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": [
+      {
+       "assessment_id": "CS-01.C2.OUTCOME",
+       "constituent_id": "CS-01.C2",
+       "dimension": "OUTCOME",
+       "status": "NOT_ASSESSABLE"
+      },
+      {
+       "assessment_id": "CS-01.C2.AVAILABILITY",
+       "constituent_id": "CS-01.C2",
+       "dimension": "AVAILABILITY",
+       "status": "NOT_ASSESSABLE"
+      }
+     ]
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "EXT_SOURCE_2",
+    "order": 41,
+    "source_columns": [
+     "EXT_SOURCE_2"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": [
+      {
+       "assessment_id": "CS-01.C3.OUTCOME",
+       "constituent_id": "CS-01.C3",
+       "dimension": "OUTCOME",
+       "status": "NOT_ASSESSABLE"
+      },
+      {
+       "assessment_id": "CS-01.C3.AVAILABILITY",
+       "constituent_id": "CS-01.C3",
+       "dimension": "AVAILABILITY",
+       "status": "NOT_ASSESSABLE"
+      }
+     ]
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "EXT_SOURCE_3",
+    "order": 42,
+    "source_columns": [
+     "EXT_SOURCE_3"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "APARTMENTS_AVG",
+    "order": 43,
+    "source_columns": [
+     "APARTMENTS_AVG"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "BASEMENTAREA_AVG",
+    "order": 44,
+    "source_columns": [
+     "BASEMENTAREA_AVG"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "YEARS_BEGINEXPLUATATION_AVG",
+    "order": 45,
+    "source_columns": [
+     "YEARS_BEGINEXPLUATATION_AVG"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "YEARS_BUILD_AVG",
+    "order": 46,
+    "source_columns": [
+     "YEARS_BUILD_AVG"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "COMMONAREA_AVG",
+    "order": 47,
+    "source_columns": [
+     "COMMONAREA_AVG"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "ELEVATORS_AVG",
+    "order": 48,
+    "source_columns": [
+     "ELEVATORS_AVG"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "ENTRANCES_AVG",
+    "order": 49,
+    "source_columns": [
+     "ENTRANCES_AVG"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLOORSMAX_AVG",
+    "order": 50,
+    "source_columns": [
+     "FLOORSMAX_AVG"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLOORSMIN_AVG",
+    "order": 51,
+    "source_columns": [
+     "FLOORSMIN_AVG"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "LANDAREA_AVG",
+    "order": 52,
+    "source_columns": [
+     "LANDAREA_AVG"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "LIVINGAPARTMENTS_AVG",
+    "order": 53,
+    "source_columns": [
+     "LIVINGAPARTMENTS_AVG"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "LIVINGAREA_AVG",
+    "order": 54,
+    "source_columns": [
+     "LIVINGAREA_AVG"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "NONLIVINGAPARTMENTS_AVG",
+    "order": 55,
+    "source_columns": [
+     "NONLIVINGAPARTMENTS_AVG"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "NONLIVINGAREA_AVG",
+    "order": 56,
+    "source_columns": [
+     "NONLIVINGAREA_AVG"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "APARTMENTS_MODE",
+    "order": 57,
+    "source_columns": [
+     "APARTMENTS_MODE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "BASEMENTAREA_MODE",
+    "order": 58,
+    "source_columns": [
+     "BASEMENTAREA_MODE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "YEARS_BEGINEXPLUATATION_MODE",
+    "order": 59,
+    "source_columns": [
+     "YEARS_BEGINEXPLUATATION_MODE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "YEARS_BUILD_MODE",
+    "order": 60,
+    "source_columns": [
+     "YEARS_BUILD_MODE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "COMMONAREA_MODE",
+    "order": 61,
+    "source_columns": [
+     "COMMONAREA_MODE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "ELEVATORS_MODE",
+    "order": 62,
+    "source_columns": [
+     "ELEVATORS_MODE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "ENTRANCES_MODE",
+    "order": 63,
+    "source_columns": [
+     "ENTRANCES_MODE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLOORSMAX_MODE",
+    "order": 64,
+    "source_columns": [
+     "FLOORSMAX_MODE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLOORSMIN_MODE",
+    "order": 65,
+    "source_columns": [
+     "FLOORSMIN_MODE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "LANDAREA_MODE",
+    "order": 66,
+    "source_columns": [
+     "LANDAREA_MODE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "LIVINGAPARTMENTS_MODE",
+    "order": 67,
+    "source_columns": [
+     "LIVINGAPARTMENTS_MODE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "LIVINGAREA_MODE",
+    "order": 68,
+    "source_columns": [
+     "LIVINGAREA_MODE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "NONLIVINGAPARTMENTS_MODE",
+    "order": 69,
+    "source_columns": [
+     "NONLIVINGAPARTMENTS_MODE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "NONLIVINGAREA_MODE",
+    "order": 70,
+    "source_columns": [
+     "NONLIVINGAREA_MODE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "APARTMENTS_MEDI",
+    "order": 71,
+    "source_columns": [
+     "APARTMENTS_MEDI"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "BASEMENTAREA_MEDI",
+    "order": 72,
+    "source_columns": [
+     "BASEMENTAREA_MEDI"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "YEARS_BEGINEXPLUATATION_MEDI",
+    "order": 73,
+    "source_columns": [
+     "YEARS_BEGINEXPLUATATION_MEDI"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "YEARS_BUILD_MEDI",
+    "order": 74,
+    "source_columns": [
+     "YEARS_BUILD_MEDI"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "COMMONAREA_MEDI",
+    "order": 75,
+    "source_columns": [
+     "COMMONAREA_MEDI"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "ELEVATORS_MEDI",
+    "order": 76,
+    "source_columns": [
+     "ELEVATORS_MEDI"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "ENTRANCES_MEDI",
+    "order": 77,
+    "source_columns": [
+     "ENTRANCES_MEDI"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLOORSMAX_MEDI",
+    "order": 78,
+    "source_columns": [
+     "FLOORSMAX_MEDI"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLOORSMIN_MEDI",
+    "order": 79,
+    "source_columns": [
+     "FLOORSMIN_MEDI"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "LANDAREA_MEDI",
+    "order": 80,
+    "source_columns": [
+     "LANDAREA_MEDI"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "LIVINGAPARTMENTS_MEDI",
+    "order": 81,
+    "source_columns": [
+     "LIVINGAPARTMENTS_MEDI"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "LIVINGAREA_MEDI",
+    "order": 82,
+    "source_columns": [
+     "LIVINGAREA_MEDI"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "NONLIVINGAPARTMENTS_MEDI",
+    "order": 83,
+    "source_columns": [
+     "NONLIVINGAPARTMENTS_MEDI"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "NONLIVINGAREA_MEDI",
+    "order": 84,
+    "source_columns": [
+     "NONLIVINGAREA_MEDI"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "string",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FONDKAPREMONT_MODE",
+    "order": 85,
+    "source_columns": [
+     "FONDKAPREMONT_MODE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "string",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "HOUSETYPE_MODE",
+    "order": 86,
+    "source_columns": [
+     "HOUSETYPE_MODE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "TOTALAREA_MODE",
+    "order": 87,
+    "source_columns": [
+     "TOTALAREA_MODE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "string",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "WALLSMATERIAL_MODE",
+    "order": 88,
+    "source_columns": [
+     "WALLSMATERIAL_MODE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "string",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "EMERGENCYSTATE_MODE",
+    "order": 89,
+    "source_columns": [
+     "EMERGENCYSTATE_MODE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": [
+      {
+       "assessment_id": "CS-02.C1.OUTCOME",
+       "constituent_id": "CS-02.C1",
+       "dimension": "OUTCOME",
+       "status": "SIGNAL_NOT_EXCLUDED"
+      },
+      {
+       "assessment_id": "CS-02.C1.AVAILABILITY",
+       "constituent_id": "CS-02.C1",
+       "dimension": "AVAILABILITY",
+       "status": "NOT_ASSESSABLE"
+      }
+     ]
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "OBS_30_CNT_SOCIAL_CIRCLE",
+    "order": 90,
+    "source_columns": [
+     "OBS_30_CNT_SOCIAL_CIRCLE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": [
+      {
+       "assessment_id": "CS-02.C2.OUTCOME",
+       "constituent_id": "CS-02.C2",
+       "dimension": "OUTCOME",
+       "status": "SIGNAL_NOT_EXCLUDED"
+      },
+      {
+       "assessment_id": "CS-02.C2.AVAILABILITY",
+       "constituent_id": "CS-02.C2",
+       "dimension": "AVAILABILITY",
+       "status": "NOT_ASSESSABLE"
+      }
+     ]
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "DEF_30_CNT_SOCIAL_CIRCLE",
+    "order": 91,
+    "source_columns": [
+     "DEF_30_CNT_SOCIAL_CIRCLE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": [
+      {
+       "assessment_id": "CS-02.C3.OUTCOME",
+       "constituent_id": "CS-02.C3",
+       "dimension": "OUTCOME",
+       "status": "SIGNAL_NOT_EXCLUDED"
+      },
+      {
+       "assessment_id": "CS-02.C3.AVAILABILITY",
+       "constituent_id": "CS-02.C3",
+       "dimension": "AVAILABILITY",
+       "status": "NOT_ASSESSABLE"
+      }
+     ]
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "OBS_60_CNT_SOCIAL_CIRCLE",
+    "order": 92,
+    "source_columns": [
+     "OBS_60_CNT_SOCIAL_CIRCLE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": [
+      {
+       "assessment_id": "CS-02.C4.OUTCOME",
+       "constituent_id": "CS-02.C4",
+       "dimension": "OUTCOME",
+       "status": "SIGNAL_NOT_EXCLUDED"
+      },
+      {
+       "assessment_id": "CS-02.C4.AVAILABILITY",
+       "constituent_id": "CS-02.C4",
+       "dimension": "AVAILABILITY",
+       "status": "NOT_ASSESSABLE"
+      }
+     ]
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "DEF_60_CNT_SOCIAL_CIRCLE",
+    "order": 93,
+    "source_columns": [
+     "DEF_60_CNT_SOCIAL_CIRCLE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "DAYS_LAST_PHONE_CHANGE",
+    "order": 94,
+    "source_columns": [
+     "DAYS_LAST_PHONE_CHANGE"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLAG_DOCUMENT_2",
+    "order": 95,
+    "source_columns": [
+     "FLAG_DOCUMENT_2"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLAG_DOCUMENT_3",
+    "order": 96,
+    "source_columns": [
+     "FLAG_DOCUMENT_3"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLAG_DOCUMENT_4",
+    "order": 97,
+    "source_columns": [
+     "FLAG_DOCUMENT_4"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLAG_DOCUMENT_5",
+    "order": 98,
+    "source_columns": [
+     "FLAG_DOCUMENT_5"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLAG_DOCUMENT_6",
+    "order": 99,
+    "source_columns": [
+     "FLAG_DOCUMENT_6"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLAG_DOCUMENT_7",
+    "order": 100,
+    "source_columns": [
+     "FLAG_DOCUMENT_7"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLAG_DOCUMENT_8",
+    "order": 101,
+    "source_columns": [
+     "FLAG_DOCUMENT_8"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLAG_DOCUMENT_9",
+    "order": 102,
+    "source_columns": [
+     "FLAG_DOCUMENT_9"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLAG_DOCUMENT_10",
+    "order": 103,
+    "source_columns": [
+     "FLAG_DOCUMENT_10"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLAG_DOCUMENT_11",
+    "order": 104,
+    "source_columns": [
+     "FLAG_DOCUMENT_11"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLAG_DOCUMENT_12",
+    "order": 105,
+    "source_columns": [
+     "FLAG_DOCUMENT_12"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLAG_DOCUMENT_13",
+    "order": 106,
+    "source_columns": [
+     "FLAG_DOCUMENT_13"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLAG_DOCUMENT_14",
+    "order": 107,
+    "source_columns": [
+     "FLAG_DOCUMENT_14"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLAG_DOCUMENT_15",
+    "order": 108,
+    "source_columns": [
+     "FLAG_DOCUMENT_15"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLAG_DOCUMENT_16",
+    "order": 109,
+    "source_columns": [
+     "FLAG_DOCUMENT_16"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLAG_DOCUMENT_17",
+    "order": 110,
+    "source_columns": [
+     "FLAG_DOCUMENT_17"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLAG_DOCUMENT_18",
+    "order": 111,
+    "source_columns": [
+     "FLAG_DOCUMENT_18"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLAG_DOCUMENT_19",
+    "order": 112,
+    "source_columns": [
+     "FLAG_DOCUMENT_19"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLAG_DOCUMENT_20",
+    "order": 113,
+    "source_columns": [
+     "FLAG_DOCUMENT_20"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "int64",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "FLAG_DOCUMENT_21",
+    "order": 114,
+    "source_columns": [
+     "FLAG_DOCUMENT_21"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": [
+      {
+       "assessment_id": "CS-03.C1.OUTCOME",
+       "constituent_id": "CS-03.C1",
+       "dimension": "OUTCOME",
+       "status": "NOT_ASSESSABLE"
+      },
+      {
+       "assessment_id": "CS-03.C1.AVAILABILITY",
+       "constituent_id": "CS-03.C1",
+       "dimension": "AVAILABILITY",
+       "status": "NO_SIGNAL_OBSERVED"
+      }
+     ]
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "AMT_REQ_CREDIT_BUREAU_HOUR",
+    "order": 115,
+    "source_columns": [
+     "AMT_REQ_CREDIT_BUREAU_HOUR"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": [
+      {
+       "assessment_id": "CS-03.C2.OUTCOME",
+       "constituent_id": "CS-03.C2",
+       "dimension": "OUTCOME",
+       "status": "NOT_ASSESSABLE"
+      },
+      {
+       "assessment_id": "CS-03.C2.AVAILABILITY",
+       "constituent_id": "CS-03.C2",
+       "dimension": "AVAILABILITY",
+       "status": "NO_SIGNAL_OBSERVED"
+      }
+     ]
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "AMT_REQ_CREDIT_BUREAU_DAY",
+    "order": 116,
+    "source_columns": [
+     "AMT_REQ_CREDIT_BUREAU_DAY"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": [
+      {
+       "assessment_id": "CS-03.C3.OUTCOME",
+       "constituent_id": "CS-03.C3",
+       "dimension": "OUTCOME",
+       "status": "NOT_ASSESSABLE"
+      },
+      {
+       "assessment_id": "CS-03.C3.AVAILABILITY",
+       "constituent_id": "CS-03.C3",
+       "dimension": "AVAILABILITY",
+       "status": "NO_SIGNAL_OBSERVED"
+      }
+     ]
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "AMT_REQ_CREDIT_BUREAU_WEEK",
+    "order": 117,
+    "source_columns": [
+     "AMT_REQ_CREDIT_BUREAU_WEEK"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": [
+      {
+       "assessment_id": "CS-03.C4.OUTCOME",
+       "constituent_id": "CS-03.C4",
+       "dimension": "OUTCOME",
+       "status": "NOT_ASSESSABLE"
+      },
+      {
+       "assessment_id": "CS-03.C4.AVAILABILITY",
+       "constituent_id": "CS-03.C4",
+       "dimension": "AVAILABILITY",
+       "status": "NO_SIGNAL_OBSERVED"
+      }
+     ]
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "AMT_REQ_CREDIT_BUREAU_MON",
+    "order": 118,
+    "source_columns": [
+     "AMT_REQ_CREDIT_BUREAU_MON"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": [
+      {
+       "assessment_id": "CS-03.C5.OUTCOME",
+       "constituent_id": "CS-03.C5",
+       "dimension": "OUTCOME",
+       "status": "NOT_ASSESSABLE"
+      },
+      {
+       "assessment_id": "CS-03.C5.AVAILABILITY",
+       "constituent_id": "CS-03.C5",
+       "dimension": "AVAILABILITY",
+       "status": "NO_SIGNAL_OBSERVED"
+      }
+     ]
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "AMT_REQ_CREDIT_BUREAU_QRT",
+    "order": 119,
+    "source_columns": [
+     "AMT_REQ_CREDIT_BUREAU_QRT"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   },
+   {
+    "ablation_groups": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "categories": null,
+    "derived_from": [],
+    "dtype": "double",
+    "grain_path": [
+     "SK_ID_CURR"
+    ],
+    "is_raw_input": true,
+    "kind": "predictor",
+    "leakage": {
+     "block_references": [
+      "CS-15.C1"
+     ],
+     "direct": [
+      {
+       "assessment_id": "CS-03.C6.OUTCOME",
+       "constituent_id": "CS-03.C6",
+       "dimension": "OUTCOME",
+       "status": "NOT_ASSESSABLE"
+      },
+      {
+       "assessment_id": "CS-03.C6.AVAILABILITY",
+       "constituent_id": "CS-03.C6",
+       "dimension": "AVAILABILITY",
+       "status": "NO_SIGNAL_OBSERVED"
+      }
+     ]
+    },
+    "missing_semantics": "UNRESOLVED",
+    "name": "AMT_REQ_CREDIT_BUREAU_YEAR",
+    "order": 120,
+    "source_columns": [
+     "AMT_REQ_CREDIT_BUREAU_YEAR"
+    ],
+    "source_tables": [
+     "application_train.csv"
+    ],
+    "transform_ref": "identity"
+   }
+  ],
+  "excluded": {
+   "CODE_GENDER": "fairness audit only; never a predictor"
+  },
+  "fields": [
+   "name",
+   "order",
+   "dtype",
+   "categories",
+   "kind",
+   "source_tables",
+   "source_columns",
+   "transform_ref",
+   "grain_path",
+   "ablation_groups",
+   "leakage",
+   "missing_semantics",
+   "is_raw_input",
+   "derived_from"
+  ],
+  "problems": [],
+  "transforms": {
+   "identity": "NONE"
+  },
+  "vocabularies": {
+   "ablation_groups": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "dtype": [
+    "int64",
+    "double",
+    "string"
+   ],
+   "kind": [
+    "key",
+    "label",
+    "predictor"
+   ],
+   "leakage_status": [
+    "NO_SIGNAL_OBSERVED",
+    "SIGNAL_OBSERVED",
+    "SIGNAL_NOT_EXCLUDED",
+    "NOT_ASSESSABLE"
+   ],
+   "missing_semantics": [
+    "UNRESOLVED",
+    "NOT_APPLICABLE"
+   ]
+  }
+ },
+ "fairness": {
+  "checks": {
+   "canonical_equivalence": "PASS",
+   "conservation": "PASS",
+   "disjointness": "PASS",
+   "dtypes_equal": "PASS",
+   "membership_equal": "PASS",
+   "missing_preserved": "PASS",
+   "sealed_bytes_equal": "PASS",
+   "value_365243_preserved": "PASS",
+   "value_preservation": "PASS"
+  },
+  "columns": [
+   "SK_ID_CURR",
+   "CODE_GENDER"
+  ],
+  "development": {
+   "content_sha256": "6a51c923b177c33b3775fd74a03a0774f0b7280e38c15dffd568d0c564d6db1f",
+   "path": "data/processed/fairness_code_gender.parquet",
+   "provenance": "NEW",
+   "rows": 246008,
+   "sha256": "c3a0549a3cf31f1016f51cf50947ff132e2fd1d989e3e384bef5e7c41f8c7c9b"
+  },
+  "holdout": {
+   "columns": [
+    "SK_ID_CURR",
+    "CODE_GENDER"
+   ],
+   "content_sha256": "0f3a9bf038cb33357244ea448f843aa0ef3db29686bd6fa275d0790bcf6ac7e9",
+   "file_sha256": "2b985775aeaf5c183083733a1079ab3de35e21e341dcf98e5da824c126ef47a1",
+   "path": "data/sealed/holdout_fairness_code_gender.parquet"
+  }
+ },
+ "governance": {
+  "chua_chot": 8,
+  "dec": 57,
+  "dec_049_plus": 9,
+  "provenance": "NEW"
+ },
+ "leakage_audit": {
+  "problems": [],
+  "records": [
+   {
+    "feature": "EXT_SOURCE_1",
+    "finding": "STEP 1.7 statuses carried verbatim; no PHASE 2 verdict. Eligibility is decided at STEP 2.8 (DEC-054).",
+    "owner_decision_ref": "P7 (2026-10-01)",
+    "phase2_evidence": "docs/evidence/10-application-block/evidence.json",
+    "source_columns": [
+     "EXT_SOURCE_1"
+    ],
+    "status_source": "STEP 1.7",
+    "step17_assessments": [
+     {
+      "assessment_id": "CS-01.C1.OUTCOME",
+      "dimension": "OUTCOME",
+      "status": "NOT_ASSESSABLE"
+     },
+     {
+      "assessment_id": "CS-01.C1.AVAILABILITY",
+      "dimension": "AVAILABILITY",
+      "status": "NOT_ASSESSABLE"
+     }
+    ]
+   },
+   {
+    "feature": "EXT_SOURCE_2",
+    "finding": "STEP 1.7 statuses carried verbatim; no PHASE 2 verdict. Eligibility is decided at STEP 2.8 (DEC-054).",
+    "owner_decision_ref": "P7 (2026-10-01)",
+    "phase2_evidence": "docs/evidence/10-application-block/evidence.json",
+    "source_columns": [
+     "EXT_SOURCE_2"
+    ],
+    "status_source": "STEP 1.7",
+    "step17_assessments": [
+     {
+      "assessment_id": "CS-01.C2.OUTCOME",
+      "dimension": "OUTCOME",
+      "status": "NOT_ASSESSABLE"
+     },
+     {
+      "assessment_id": "CS-01.C2.AVAILABILITY",
+      "dimension": "AVAILABILITY",
+      "status": "NOT_ASSESSABLE"
+     }
+    ]
+   },
+   {
+    "feature": "EXT_SOURCE_3",
+    "finding": "STEP 1.7 statuses carried verbatim; no PHASE 2 verdict. Eligibility is decided at STEP 2.8 (DEC-054).",
+    "owner_decision_ref": "P7 (2026-10-01)",
+    "phase2_evidence": "docs/evidence/10-application-block/evidence.json",
+    "source_columns": [
+     "EXT_SOURCE_3"
+    ],
+    "status_source": "STEP 1.7",
+    "step17_assessments": [
+     {
+      "assessment_id": "CS-01.C3.OUTCOME",
+      "dimension": "OUTCOME",
+      "status": "NOT_ASSESSABLE"
+     },
+     {
+      "assessment_id": "CS-01.C3.AVAILABILITY",
+      "dimension": "AVAILABILITY",
+      "status": "NOT_ASSESSABLE"
+     }
+    ]
+   },
+   {
+    "feature": "OBS_30_CNT_SOCIAL_CIRCLE",
+    "finding": "STEP 1.7 statuses carried verbatim; no PHASE 2 verdict. Eligibility is decided at STEP 2.8 (DEC-054).",
+    "owner_decision_ref": "W7 (2026-10-01)",
+    "phase2_evidence": "docs/evidence/10-application-block/evidence.json",
+    "source_columns": [
+     "OBS_30_CNT_SOCIAL_CIRCLE"
+    ],
+    "status_source": "STEP 1.7",
+    "step17_assessments": [
+     {
+      "assessment_id": "CS-02.C1.OUTCOME",
+      "dimension": "OUTCOME",
+      "status": "SIGNAL_NOT_EXCLUDED"
+     },
+     {
+      "assessment_id": "CS-02.C1.AVAILABILITY",
+      "dimension": "AVAILABILITY",
+      "status": "NOT_ASSESSABLE"
+     }
+    ]
+   },
+   {
+    "feature": "DEF_30_CNT_SOCIAL_CIRCLE",
+    "finding": "STEP 1.7 statuses carried verbatim; no PHASE 2 verdict. Eligibility is decided at STEP 2.8 (DEC-054).",
+    "owner_decision_ref": "W7 (2026-10-01)",
+    "phase2_evidence": "docs/evidence/10-application-block/evidence.json",
+    "source_columns": [
+     "DEF_30_CNT_SOCIAL_CIRCLE"
+    ],
+    "status_source": "STEP 1.7",
+    "step17_assessments": [
+     {
+      "assessment_id": "CS-02.C2.OUTCOME",
+      "dimension": "OUTCOME",
+      "status": "SIGNAL_NOT_EXCLUDED"
+     },
+     {
+      "assessment_id": "CS-02.C2.AVAILABILITY",
+      "dimension": "AVAILABILITY",
+      "status": "NOT_ASSESSABLE"
+     }
+    ]
+   },
+   {
+    "feature": "OBS_60_CNT_SOCIAL_CIRCLE",
+    "finding": "STEP 1.7 statuses carried verbatim; no PHASE 2 verdict. Eligibility is decided at STEP 2.8 (DEC-054).",
+    "owner_decision_ref": "W7 (2026-10-01)",
+    "phase2_evidence": "docs/evidence/10-application-block/evidence.json",
+    "source_columns": [
+     "OBS_60_CNT_SOCIAL_CIRCLE"
+    ],
+    "status_source": "STEP 1.7",
+    "step17_assessments": [
+     {
+      "assessment_id": "CS-02.C3.OUTCOME",
+      "dimension": "OUTCOME",
+      "status": "SIGNAL_NOT_EXCLUDED"
+     },
+     {
+      "assessment_id": "CS-02.C3.AVAILABILITY",
+      "dimension": "AVAILABILITY",
+      "status": "NOT_ASSESSABLE"
+     }
+    ]
+   },
+   {
+    "feature": "DEF_60_CNT_SOCIAL_CIRCLE",
+    "finding": "STEP 1.7 statuses carried verbatim; no PHASE 2 verdict. Eligibility is decided at STEP 2.8 (DEC-054).",
+    "owner_decision_ref": "W7 (2026-10-01)",
+    "phase2_evidence": "docs/evidence/10-application-block/evidence.json",
+    "source_columns": [
+     "DEF_60_CNT_SOCIAL_CIRCLE"
+    ],
+    "status_source": "STEP 1.7",
+    "step17_assessments": [
+     {
+      "assessment_id": "CS-02.C4.OUTCOME",
+      "dimension": "OUTCOME",
+      "status": "SIGNAL_NOT_EXCLUDED"
+     },
+     {
+      "assessment_id": "CS-02.C4.AVAILABILITY",
+      "dimension": "AVAILABILITY",
+      "status": "NOT_ASSESSABLE"
+     }
+    ]
+   }
+  ]
+ },
+ "leakage_provenance": {
+  "block_level": [
+   {
+    "assessments": [
+     {
+      "assessment_id": "CS-15.C1.OUTCOME",
+      "dimension": "OUTCOME",
+      "status": "NOT_ASSESSABLE"
+     },
+     {
+      "assessment_id": "CS-15.C1.AVAILABILITY",
+      "dimension": "AVAILABILITY",
+      "status": "NOT_ASSESSABLE"
+     }
+    ],
+    "columns": [
+     "AMT_ANNUITY",
+     "AMT_CREDIT",
+     "AMT_GOODS_PRICE",
+     "AMT_INCOME_TOTAL",
+     "AMT_REQ_CREDIT_BUREAU_DAY",
+     "AMT_REQ_CREDIT_BUREAU_HOUR",
+     "AMT_REQ_CREDIT_BUREAU_MON",
+     "AMT_REQ_CREDIT_BUREAU_QRT",
+     "AMT_REQ_CREDIT_BUREAU_WEEK",
+     "AMT_REQ_CREDIT_BUREAU_YEAR",
+     "APARTMENTS_AVG",
+     "APARTMENTS_MEDI",
+     "APARTMENTS_MODE",
+     "BASEMENTAREA_AVG",
+     "BASEMENTAREA_MEDI",
+     "BASEMENTAREA_MODE",
+     "CNT_CHILDREN",
+     "CNT_FAM_MEMBERS",
+     "CODE_GENDER",
+     "COMMONAREA_AVG",
+     "COMMONAREA_MEDI",
+     "COMMONAREA_MODE",
+     "DAYS_BIRTH",
+     "DAYS_EMPLOYED",
+     "DAYS_ID_PUBLISH",
+     "DAYS_LAST_PHONE_CHANGE",
+     "DAYS_REGISTRATION",
+     "DEF_30_CNT_SOCIAL_CIRCLE",
+     "DEF_60_CNT_SOCIAL_CIRCLE",
+     "ELEVATORS_AVG",
+     "ELEVATORS_MEDI",
+     "ELEVATORS_MODE",
+     "EMERGENCYSTATE_MODE",
+     "ENTRANCES_AVG",
+     "ENTRANCES_MEDI",
+     "ENTRANCES_MODE",
+     "EXT_SOURCE_1",
+     "EXT_SOURCE_2",
+     "EXT_SOURCE_3",
+     "FLAG_CONT_MOBILE",
+     "FLAG_DOCUMENT_10",
+     "FLAG_DOCUMENT_11",
+     "FLAG_DOCUMENT_12",
+     "FLAG_DOCUMENT_13",
+     "FLAG_DOCUMENT_14",
+     "FLAG_DOCUMENT_15",
+     "FLAG_DOCUMENT_16",
+     "FLAG_DOCUMENT_17",
+     "FLAG_DOCUMENT_18",
+     "FLAG_DOCUMENT_19",
+     "FLAG_DOCUMENT_2",
+     "FLAG_DOCUMENT_20",
+     "FLAG_DOCUMENT_21",
+     "FLAG_DOCUMENT_3",
+     "FLAG_DOCUMENT_4",
+     "FLAG_DOCUMENT_5",
+     "FLAG_DOCUMENT_6",
+     "FLAG_DOCUMENT_7",
+     "FLAG_DOCUMENT_8",
+     "FLAG_DOCUMENT_9",
+     "FLAG_EMAIL",
+     "FLAG_EMP_PHONE",
+     "FLAG_MOBIL",
+     "FLAG_OWN_CAR",
+     "FLAG_OWN_REALTY",
+     "FLAG_PHONE",
+     "FLAG_WORK_PHONE",
+     "FLOORSMAX_AVG",
+     "FLOORSMAX_MEDI",
+     "FLOORSMAX_MODE",
+     "FLOORSMIN_AVG",
+     "FLOORSMIN_MEDI",
+     "FLOORSMIN_MODE",
+     "FONDKAPREMONT_MODE",
+     "HOUR_APPR_PROCESS_START",
+     "HOUSETYPE_MODE",
+     "LANDAREA_AVG",
+     "LANDAREA_MEDI",
+     "LANDAREA_MODE",
+     "LIVE_CITY_NOT_WORK_CITY",
+     "LIVE_REGION_NOT_WORK_REGION",
+     "LIVINGAPARTMENTS_AVG",
+     "LIVINGAPARTMENTS_MEDI",
+     "LIVINGAPARTMENTS_MODE",
+     "LIVINGAREA_AVG",
+     "LIVINGAREA_MEDI",
+     "LIVINGAREA_MODE",
+     "NAME_CONTRACT_TYPE",
+     "NAME_EDUCATION_TYPE",
+     "NAME_FAMILY_STATUS",
+     "NAME_HOUSING_TYPE",
+     "NAME_INCOME_TYPE",
+     "NAME_TYPE_SUITE",
+     "NONLIVINGAPARTMENTS_AVG",
+     "NONLIVINGAPARTMENTS_MEDI",
+     "NONLIVINGAPARTMENTS_MODE",
+     "NONLIVINGAREA_AVG",
+     "NONLIVINGAREA_MEDI",
+     "NONLIVINGAREA_MODE",
+     "OBS_30_CNT_SOCIAL_CIRCLE",
+     "OBS_60_CNT_SOCIAL_CIRCLE",
+     "OCCUPATION_TYPE",
+     "ORGANIZATION_TYPE",
+     "OWN_CAR_AGE",
+     "REGION_POPULATION_RELATIVE",
+     "REGION_RATING_CLIENT",
+     "REGION_RATING_CLIENT_W_CITY",
+     "REG_CITY_NOT_LIVE_CITY",
+     "REG_CITY_NOT_WORK_CITY",
+     "REG_REGION_NOT_LIVE_REGION",
+     "REG_REGION_NOT_WORK_REGION",
+     "TOTALAREA_MODE",
+     "WALLSMATERIAL_MODE",
+     "WEEKDAY_APPR_PROCESS_START",
+     "YEARS_BEGINEXPLUATATION_AVG",
+     "YEARS_BEGINEXPLUATATION_MEDI",
+     "YEARS_BEGINEXPLUATATION_MODE",
+     "YEARS_BUILD_AVG",
+     "YEARS_BUILD_MEDI",
+     "YEARS_BUILD_MODE"
+    ],
+    "constituent_id": "CS-15.C1"
+   }
+  ],
+  "coverage": {
+   "block_level": 2,
+   "duplicated": [],
+   "expected": 32,
+   "feature_level": 30,
+   "missing": [],
+   "provenance": "DERIVED"
+  }
+ },
+ "membership": {
+  "hashes": {
+   "provenance": "REUSED",
+   "source": "docs/evidence/09-holdout-seal/evidence.json · membership.hashes",
+   "value": {
+    "development_ids": "fb728b110eed2e031af6efb04337343d326b91b6d841fbb1b646b9a406869266",
+    "fold_assignment": "398609295b9fda58fc24f480f0020afc87262685dc8f1e04018ec710ddfca239",
+    "holdout_ids": "4203a275c90edd44bc1581fe1caa883270c0cfbf453a349f804a15e3131a0c3e"
+   }
+  },
+  "verified": "PASS",
+  "verified_provenance": "NEW"
+ },
+ "notes": {
+  "clip_reconciliation": "The fourteen-field contract schema has no clip field; no clip policy is instantiated here.",
+  "no_fit": "The block is built by column selection and sorting by `SK_ID_CURR` only. No parameter is learned from data; every value, missing value and occurrence of 365243 is kept exactly.",
+  "same_person": "Different `SK_ID_CURR` values cannot be assumed to represent different real-world persons beyond what the available dataset evidence can establish; same-person leakage across `SK_ID_CURR` is not claimed to be solved.",
+  "scan_limit": "The no-fit scan and the access scan are defense in depth: they detect named calls, imports and literals, not behaviour built at runtime by other means. The routing function hands Holdout rows to the caller-supplied build function; that function is reviewed code, and the scans do not prove what it does with them.",
+  "seal_scope": "Holdout rows are built inside the access-controlled routing function and written straight to the sealed directory. Every comparison on Holdout rows runs inside that function and is reported as PASS or FAIL only; no Holdout statistic is recorded.",
+  "unresolved_preserved": "365243, XNA, Unknown, 0, -1 and missing values keep their values and their unresolved status; no meaning is assigned to them."
+ },
+ "provenance": {
+  "numpy": "2.5.3",
+  "pandas": "2.2.3",
+  "parquet_writer_options": {
+   "compression": "zstd",
+   "compression_level": 3,
+   "engine": "pyarrow",
+   "index": false,
+   "row_group_size": 1000000,
+   "version": "2.6"
+  },
+  "pins": [
+   {
+    "file": "docs/evidence/01-khao-sat-application-train/evidence.json",
+    "sha256": "6d62d55c56bedf37d5a7a5cc61f467abce9bbe8dd791953f76d1db119e6526d5"
+   },
+   {
+    "file": "docs/evidence/05-temporal-semantics/evidence.json",
+    "sha256": "6f5e4b271ef441ea3d1b6965fffcee1668bb8b2feca577757ed18d036f2d9983"
+   },
+   {
+    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+    "sha256": "ecde38cc8b1578d894dc8b83a8c8e0e9fa5b2e9ba3ec50ca7ba58df18988be0d"
+   },
+   {
+    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+    "sha256": "bbf9a42cea7e13d2f3cf396135d8bc25bd4d51e5bcfbb060ec525a4a49da2b76"
+   },
+   {
+    "file": "docs/evidence/08-input-staging/evidence.json",
+    "sha256": "d8ce45e401931142080d2cbdfc9eb1e816a2ebce5e946c1a2a96a9fdf8d8668a"
+   },
+   {
+    "file": "docs/evidence/09-holdout-seal/evidence.json",
+    "sha256": "a08e2708d85a6d4fd1f81d7ab402eb8ee647c6eefa49441f1f79acd4d3973508"
+   }
+  ],
+  "pyarrow": "25.0.1",
+  "python": "3.12.4",
+  "raw_files": [
+   {
+    "file": "data/raw/HomeCredit_columns_description.csv",
+    "sha256": "eef7665398228a80f7367c9258220c5fbe1038f3f54094244f354d54e2d4fb03"
+   },
+   {
+    "file": "data/raw/POS_CASH_balance.csv",
+    "sha256": "0e13bc573ffa8fc29b3f00d975e557143193a405d675b0e4694b06fbdffcb0cd"
+   },
+   {
+    "file": "data/raw/application_train.csv",
+    "sha256": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f"
+   },
+   {
+    "file": "data/raw/bureau.csv",
+    "sha256": "9d799143423f280720cf51c1bfbbab2a0422da8ff2763335bb30bf43155494f7"
+   },
+   {
+    "file": "data/raw/bureau_balance.csv",
+    "sha256": "33e09f06174c26f0be6b8b7398886c69e7bf0abbb29b4122f7841ffe545729a9"
+   },
+   {
+    "file": "data/raw/credit_card_balance.csv",
+    "sha256": "a9cdc48900d55131c90f3128b991859aeb94ca1326fb5f4d1624b9fd03782247"
+   },
+   {
+    "file": "data/raw/installments_payments.csv",
+    "sha256": "428c2e2496e4d6d697ee8270e98497e5213c41be16d882eed1bc95b133726797"
+   },
+   {
+    "file": "data/raw/previous_application.csv",
+    "sha256": "5046cd657ee04df2eaa6dc8308ae86be6b3b1763674a3f63574886a2f2896505"
+   }
+  ]
+ },
+ "raw_integrity": {
+  "after": [],
+  "before": [],
+  "sha256_unchanged": true
+ },
+ "scope_scan": [],
+ "source": {
+  "columns": 122,
+  "path": "data/interim/application_train.parquet",
+  "rows": {
+   "provenance": "REUSED",
+   "source": "docs/evidence/08-input-staging/evidence.json · tables.application_train.csv.parquet.rows",
+   "value": 307511
+  },
+  "sha256": "eaad092c6c7e5fd4c66fc62dd1511001741397848a1994825dc633fd39f74b15",
+  "sha256_reference": {
+   "provenance": "REUSED",
+   "source": "docs/evidence/08-input-staging/evidence.json · tables.application_train.csv.parquet.sha256",
+   "value": "eaad092c6c7e5fd4c66fc62dd1511001741397848a1994825dc633fd39f74b15"
+  }
+ },
+ "step": "STEP 2.3",
+ "title": "Application block, feature contract and leakage-audit template",
+ "verdict": "PASS"
+}

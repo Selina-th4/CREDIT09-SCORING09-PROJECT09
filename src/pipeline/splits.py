@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import ast
+import hashlib
 import math
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pyarrow as pa
+import pyarrow.compute as pc
 import pyarrow.parquet as pq
 from sklearn.model_selection import StratifiedKFold, train_test_split
 
@@ -21,6 +24,15 @@ SPLITS_REL = Path("artifacts/splits.json")
 HOLDOUT_IDS_REL = Path("data/sealed/holdout_ids.parquet")
 UNLOCK_LOG_REL = Path("docs/evidence/09-holdout-seal/unlock_log.json")
 SEAL_EVIDENCE_REL = Path("docs/evidence/09-holdout-seal/evidence.json")
+SEALED_BLOCKS = {
+    "application": Path("data/sealed/holdout_application.parquet"),
+    "fairness_code_gender": Path("data/sealed/holdout_fairness_code_gender.parquet"),
+}
+# Values whose per-column counts must survive routing unchanged.
+WATCHED_VALUES = (365243,)
+# Membership helpers the routing code may call; they read the seal and write nothing derived from data.
+MEMBERSHIP_HELPERS = ("load_development", "stored_hashes", "seal_record", "initial_unlock_log", "_holdout_ids_from_file",
+                      "_ids_text", "_folds_text", "_place")
 HOLDOUT_KEY = "holdout_ids"
 LOG_KEY = "unlock_log"
 
@@ -32,8 +44,10 @@ SCAN_OWNERS = ("src/pipeline/splits.py", "tests/test_holdout_seal.py")
 # An existence check and its message; neither reads sealed data.
 SCAN_ALLOWED_LITERALS = (("scripts/prepare_inputs.py", "data/sealed"),
                          ("scripts/prepare_inputs.py", "data/sealed exists"))
-SEALED_MARKERS = ("data/sealed", "holdout_ids", "holdout_feature_table", "unlock_log")
-GATED_NAMES = ("open_holdout_ids", "record_unlock", "HOLDOUT_IDS_REL", "UNLOCK_LOG_REL", "_holdout_ids_from_file")
+SEALED_MARKERS = ("data/sealed", "holdout_ids", "holdout_feature_table", "unlock_log", "holdout_application",
+                  "holdout_fairness")
+GATED_NAMES = ("open_holdout_ids", "record_unlock", "HOLDOUT_IDS_REL", "UNLOCK_LOG_REL", "_holdout_ids_from_file",
+               "SEALED_BLOCKS", "_verified_membership")
 
 
 class HoldoutAccessError(RuntimeError):
@@ -358,6 +372,187 @@ def sealed_access_refused(root: Path) -> bool:
     except HoldoutAccessError as exc:
         return str(exc).startswith("Holdout is sealed")
     return False
+
+
+def _is_numeric(dtype) -> bool:
+    return pa.types.is_floating(dtype) or pa.types.is_integer(dtype)
+
+
+def _missing(column):
+    return pc.is_null(column, nan_is_null=True)
+
+
+def canonical(table: pa.Table) -> pa.Table:
+    return table.sort_by([(ID, "ascending")])
+
+
+def _column_equal(a, b) -> bool:
+    if a.type != b.type or len(a) != len(b):
+        return False
+    if len(a) == 0:
+        return True
+    a_missing, b_missing = _missing(a), _missing(b)
+    if not pc.all(pc.equal(a_missing, b_missing)).as_py():
+        return False
+    a_values, b_values = pc.filter(a, pc.invert(a_missing)), pc.filter(b, pc.invert(b_missing))
+    if pa.types.is_floating(a.type):
+        # Bit-level comparison: no tolerance, and the sign of zero counts.
+        x, y = a_values.to_numpy(), b_values.to_numpy()
+        return bool(np.array_equal(x.view(f"i{x.dtype.itemsize}"), y.view(f"i{y.dtype.itemsize}")))
+    return a_values.equals(b_values)
+
+
+def canonical_problems(expected: pa.Table, actual: pa.Table) -> list:
+    if expected.column_names != actual.column_names:
+        return ["column names or order differ"]
+    if [f.type for f in expected.schema] != [f.type for f in actual.schema]:
+        return ["column types differ"]
+    if expected.num_rows != actual.num_rows:
+        return ["row counts differ"]
+    e, a = canonical(expected), canonical(actual)
+    return [f"{name}: values differ" for name in e.column_names if not _column_equal(e.column(name), a.column(name))]
+
+
+def canonical_sha256(table: pa.Table) -> str:
+    t = canonical(table)
+    digest = hashlib.sha256()
+    for name in t.column_names:
+        column = t.column(name)
+        missing = _missing(column)
+        digest.update(f"{name}\t{column.type}\n".encode("utf-8"))
+        digest.update(np.packbits(missing.to_numpy(zero_copy_only=False)).tobytes())
+        present = pc.filter(column, pc.invert(missing))
+        if _is_numeric(column.type):
+            digest.update(present.to_numpy().tobytes())
+        else:
+            for value in present.to_pylist():
+                data = value.encode("utf-8")
+                digest.update(len(data).to_bytes(8, "little") + data)
+    return digest.hexdigest()
+
+
+def _value_count(column, value) -> int:
+    if not _is_numeric(column.type):
+        return 0
+    return int(pc.sum(pc.equal(column, value)).as_py() or 0)
+
+
+def _counts(table: pa.Table) -> dict:
+    return {name: (int(pc.sum(_missing(table.column(name))).as_py() or 0),
+                   tuple(_value_count(table.column(name), v) for v in WATCHED_VALUES))
+            for name in table.column_names}
+
+
+def _parquet_bytes(table: pa.Table) -> bytes:
+    sink = pa.BufferOutputStream()
+    # The pandas-only keys are dropped; every other staging option goes to the Arrow writer unchanged.
+    options = {k: v for k, v in PARQUET_OPTIONS.items() if k not in ("engine", "index")}
+    pq.write_table(table, sink, **options)
+    return sink.getvalue().to_pybytes()
+
+
+class ArtifactMismatch(RuntimeError):
+    pass
+
+
+def settle_parquet(path: Path, table: pa.Table, expected_sha: str | None = None) -> str:
+    data = _parquet_bytes(table)
+    sha = ev.sha256_bytes(data)
+    if expected_sha is not None and sha != expected_sha:
+        raise ArtifactMismatch(f"rebuilt {path.name} differs from the recorded artifact")
+    if path.exists():
+        if ev.sha256_bytes(path.read_bytes()) != sha:
+            raise ArtifactMismatch(f"{path.name} on disk differs from the rebuild")
+        return sha
+    _place(path, lambda target: target.write_bytes(data), sha)
+    return sha
+
+
+def sealed_file_stats(root: Path) -> dict:
+    files = {"membership": HOLDOUT_IDS_REL, **SEALED_BLOCKS}
+    stats = {}
+    for name, rel in files.items():
+        path = root / rel
+        stats[name] = (path.stat().st_size, path.stat().st_mtime_ns, path.stat().st_ino) if path.exists() else None
+    return stats
+
+
+def sealed_dir_problems(root: Path) -> list:
+    folder = root / HOLDOUT_IDS_REL.parent
+    expected = {HOLDOUT_IDS_REL.name, *(rel.name for rel in SEALED_BLOCKS.values())}
+    names = {f.name for f in folder.iterdir() if f.name != ".gitkeep"} if folder.exists() else set()
+    return [] if names == expected else ["sealed directory holds unexpected or missing files"]
+
+
+def _verified_membership(root: Path) -> tuple:
+    seal = ev.read_json(root / SEAL_EVIDENCE_REL)
+    hashes = {k: v for k, v in seal["membership"]["hashes"].items() if k != "provenance"}
+    if stored_hashes(root) != hashes:
+        raise HoldoutAccessError("membership differs from the sealed evidence")
+    if seal_record(root)["artifacts"] != seal["artifacts"]:
+        raise HoldoutAccessError("sealed membership artifacts differ from the evidence")
+    if ev.read_json(root / UNLOCK_LOG_REL) != initial_unlock_log():
+        raise HoldoutAccessError("unlock log is not in its initial state")
+    return load_development(root)[ID].to_numpy(), _holdout_ids_from_file(root / HOLDOUT_IDS_REL)
+
+
+def route_block(membership_root: Path, out_root: Path, source: pa.Table, build, block: str, expected_columns: list,
+                recorded: dict | None = None, compare_only: bool = False) -> tuple:
+    rel = SEALED_BLOCKS[block]
+    dev_ids, hold_ids = _verified_membership(membership_root)
+    ids = source.column(ID)
+    in_dev = pc.is_in(ids, value_set=pa.array(dev_ids))
+    in_hold = pc.is_in(ids, value_set=pa.array(hold_ids))
+    all_ids = ids.to_numpy()
+    n_dev, n_hold = int(pc.sum(in_dev).as_py() or 0), int(pc.sum(in_hold).as_py() or 0)
+
+    development = build(source.filter(in_dev))
+    holdout = build(source.filter(in_hold))
+    built = build(source)
+    union = pa.concat_tables([development, holdout])
+    # The oracle's expectation comes from the caller, never from the build under test.
+    expected = source.select(list(expected_columns))
+    names = list(expected_columns)
+    checks = {
+        "conservation": n_dev + n_hold == source.num_rows == len(dev_ids) + len(hold_ids),
+        "disjointness": (np.intersect1d(dev_ids, hold_ids).size == 0
+                         and not pc.any(pc.and_(in_dev, in_hold)).as_py()
+                         and np.unique(all_ids).size == all_ids.size
+                         and np.array_equal(np.union1d(dev_ids, hold_ids), np.unique(all_ids))),
+        "membership_equal": (np.array_equal(np.sort(development.column(ID).to_numpy()), np.sort(dev_ids))
+                             and np.array_equal(np.sort(holdout.column(ID).to_numpy()), np.sort(hold_ids))),
+        "canonical_equivalence": not canonical_problems(built, union),
+        "value_preservation": not canonical_problems(expected, union),
+        "dtypes_equal": names == union.column_names and [f.type for f in expected.schema] == [f.type for f in union.schema],
+        "missing_preserved": {k: v[0] for k, v in _counts(expected).items()} == {k: v[0] for k, v in _counts(union).items()},
+        "value_365243_preserved": {k: v[1] for k, v in _counts(expected).items()} == {k: v[1] for k, v in _counts(union).items()},
+    }
+    if TARGET in names:
+        checks["target_preserved"] = (TARGET in union.column_names and expected.num_rows == union.num_rows
+                                      and _column_equal(canonical(expected).column(TARGET),
+                                                        canonical(union).column(TARGET)))
+    data = _parquet_bytes(holdout)
+    sha = ev.sha256_bytes(data)
+    record = {"block": block, "path": rel.as_posix(), "file_sha256": sha,
+              "content_sha256": canonical_sha256(holdout), "columns": holdout.column_names, "checks": checks}
+    path = out_root / rel
+    recorded_sha = recorded["file_sha256"] if recorded else None
+    if compare_only:
+        checks["sealed_bytes_equal"] = (path.exists() and ev.sha256_bytes(path.read_bytes()) == sha
+                                        and recorded_sha in (None, sha))
+        return development, record
+    failed = [k for k, ok in checks.items() if not ok]
+    if failed:
+        raise HoldoutAccessError("routing checks failed: " + ", ".join(failed))
+    if recorded_sha is not None and recorded_sha != sha:
+        raise HoldoutAccessError(f"rebuilt {block} block differs from the recorded seal")
+    if path.exists():
+        if ev.sha256_bytes(path.read_bytes()) != sha:
+            raise HoldoutAccessError(f"sealed {block} block on disk differs from the rebuild")
+    else:
+        _place(path, lambda target: target.write_bytes(data), sha)
+    checks["sealed_bytes_equal"] = True
+    return development, record
 
 
 def scan_source(rel: str, source: str) -> list:
