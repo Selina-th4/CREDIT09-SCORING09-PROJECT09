@@ -212,7 +212,7 @@ khác biệt quần thể).
 - Thiết lập SHAP, kiểm tra khả thi và tính cộng tính
 - Giải thích toàn cục: xếp hạng độ quan trọng, biểu đồ tổng hợp
 - Giải thích cục bộ cho từng khách hàng
-- Gắn nhãn nghiệp vụ tiếng Việt cho feature, lấy từ từ điển dữ liệu của PHASE 1
+- Gắn nhãn nghiệp vụ tiếng Anh cho feature, lấy từ mô tả chính thức của bộ dữ liệu (DEC-059)
 - Đối chiếu SHAP với thẻ điểm WOE: **giải thích hậu kiểm** so với **minh bạch từ thiết kế**
 
 **Đầu ra:** artifact SHAP toàn cục và cục bộ · từ điển nhãn nghiệp vụ · báo cáo đối chiếu

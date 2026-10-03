@@ -1098,6 +1098,34 @@ trong hợp đồng và plan thực thi của từng STEP.
 
 ---
 
+## DEC-059 — Ngôn ngữ đầu ra của hệ thống và nguồn nhãn nghiệp vụ
+
+- **Ngày:** 2026-10-03
+- **Trạng thái:** [OWNER-CHỐT]
+- **PHASE/STEP liên quan:** PHASE 5, 8, 9, 10
+- **Bối cảnh:** `plans/260925-roadmap-phase-0-10/plan.md` PHASE 5 ghi nhãn nghiệp vụ bằng tiếng Việt, lấy từ từ
+  điển dữ liệu của PHASE 1. Owner yêu cầu toàn bộ đầu ra của hệ thống bằng tiếng Anh, để phù hợp chương trình
+  đào tạo của người thực hiện.
+- **Quyết định:**
+  1. Mọi đầu ra của hệ thống hướng tới người dùng đều bằng tiếng Anh: nhãn nghiệp vụ của feature, phản hồi API,
+     thông báo lỗi, giao diện frontend và phần giải thích SHAP.
+  2. Nhãn nghiệp vụ được lấy từ mô tả chính thức của bộ dữ liệu, file `data/raw/HomeCredit_columns_description.csv`
+     (đã bằng tiếng Anh). Không dùng bản dịch thủ công và không tạo một nguồn nhãn thứ hai song song với
+     từ điển dữ liệu của STEP 1.1.
+  3. Tài liệu nội bộ của dự án (nhật ký, hợp đồng, quyết định) không thuộc phạm vi quyết định này và giữ nguyên
+     ngôn ngữ hiện tại.
+- **Các phương án đã cân nhắc:** (a) lấy nhãn từ mô tả chính thức bằng tiếng Anh (được chọn); (b) dịch từ điển
+  dữ liệu tiếng Việt của STEP 1.1 sang tiếng Anh.
+- **Lý do chọn:** Mô tả chính thức đã bằng tiếng Anh, nên không có bước dịch có thể sai nghĩa và nhãn bám đúng
+  nguồn gốc dữ liệu.
+- **Ảnh hưởng tới project:** Sửa dòng nhãn tiếng Việt của PHASE 5 trong `plan.md` thành nhãn tiếng Anh. Phần
+  còn lại của DEC-059 áp dụng cho PHASE 5, 8, 9 và 10 khi các phase này được thực hiện.
+- **Artifact:** `plans/260925-roadmap-phase-0-10/plan.md` PHASE 5
+- **Nguồn phê chuẩn:** Owner, 2026-10-03
+- **Các phase bị ảnh hưởng:** 5, 8, 9, 10
+
+---
+
 ## Chưa chốt
 
 Các mục dưới đây **chưa phải quyết định**. Theo DEC-043, không được suy diễn giá trị, không được
