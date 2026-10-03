@@ -77,3 +77,41 @@ def test_fairness_column_is_never_a_contract_entry():
     assert names == ["SK_ID_CURR", "TARGET"]
     assert "CODE_GENDER" in fc.EXCLUDED_SOURCE_COLUMNS
     assert la.feature_leakage(ASSESSMENTS, "TARGET", "label") == fc.NOT_APPLICABLE
+
+
+def _derived_entries():
+    key = {"name": "SK_ID_CURR", "order": 0, "dtype": "int64", "categories": None, "kind": "key",
+           "source_tables": ["bureau.csv"], "source_columns": ["bureau.csv:SK_ID_CURR"], "transform_ref": "identity",
+           "grain_path": ["SK_ID_CURR"], "ablation_groups": ["A"],
+           "leakage": {"direct": fc.NO_STATUS, "block_references": []},
+           "missing_semantics": fc.NOT_APPLICABLE, "is_raw_input": True, "derived_from": []}
+    count = dict(key, name="ROWS", order=1, kind="predictor", source_columns=[], transform_ref="aggregate.count",
+                 grain_path=["SK_ID_BUREAU", "SK_ID_CURR"], is_raw_input=False, derived_from=["bureau.csv rows"])
+    total = dict(count, name="TOTAL", order=2, dtype="double", source_columns=["bureau.csv:AMT_CREDIT_SUM"],
+                 transform_ref="aggregate.sum", missing_semantics=fc.NO_SOURCE_ROWS,
+                 derived_from=["bureau.csv:AMT_CREDIT_SUM"])
+    return [key, count, total]
+
+
+def test_derived_block_without_label_is_valid():
+    assert fc.validate(_derived_entries()) == []
+
+
+@pytest.mark.parametrize("change", ["sum_without_source", "count_missing", "sum_not_applicable", "no_derivation",
+                                    "unknown_transform", "derived_identity"])
+def test_derived_rules_are_enforced(change):
+    entries = copy.deepcopy(_derived_entries())
+    count, total = entries[1], entries[2]
+    if change == "sum_without_source":
+        total["source_columns"] = []
+    elif change == "count_missing":
+        count["missing_semantics"] = fc.NO_SOURCE_ROWS
+    elif change == "sum_not_applicable":
+        total["missing_semantics"] = fc.NOT_APPLICABLE
+    elif change == "no_derivation":
+        total["derived_from"] = []
+    elif change == "unknown_transform":
+        total["transform_ref"] = "aggregate.median"
+    else:
+        total["transform_ref"] = "identity"
+    assert fc.validate(entries)

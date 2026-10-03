@@ -1,0 +1,714 @@
+{
+ "append_only": [
+  "README.md",
+  "plans/260925-roadmap-phase-0-10/nhat-ky-thuc-thi.md"
+ ],
+ "base_commit": "6682940649df1ceaccb884ccaa09d5c517560e57",
+ "files": [
+  {
+   "base_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+   "classification": "unchanged",
+   "path": "data/interim/.gitkeep",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "base_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+   "classification": "unchanged",
+   "path": "data/processed/.gitkeep",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "base_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+   "classification": "unchanged",
+   "path": "data/raw/.gitkeep",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "base_blob_sha1": "13bb8ac5b96a105bf4dd6a9116135957e236def8",
+   "classification": "unchanged",
+   "path": "data/raw/CHECKSUMS.txt",
+   "sha256": "10e22270babad71f7404203815ac1ee102b5e324c18c5ee103aca89907799fb0"
+  },
+  {
+   "base_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+   "classification": "unchanged",
+   "path": "docs/.gitkeep",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "base_blob_sha1": "37984e1b1ec758cad46a554ad145dd170ab69eb0",
+   "classification": "unchanged",
+   "path": "docs/00-pham-vi-du-an.md",
+   "sha256": "9aff0f50a735a2aef85202a75b8fb51b7c02f939958844fa7a7143d2753cd0e8"
+  },
+  {
+   "base_blob_sha1": "5ac671ea814fb93b5d61ab720034eb102a2e4e55",
+   "classification": "unchanged",
+   "path": "docs/01-khao-sat-application-train.md",
+   "sha256": "372118f1816d72cfb853e7a685c52b94f1431419cda7a374f08f175a2ad30cbe"
+  },
+  {
+   "base_blob_sha1": "ec334a944c223f7f02fdbbc60025689b4fa6762a",
+   "classification": "unchanged",
+   "path": "docs/02-khao-sat-bureau.md",
+   "sha256": "47d5cf2d31ec877ec8cb35e6df9e58c326a5cae476823f53f9162f6d0348b573"
+  },
+  {
+   "base_blob_sha1": "71222b39ebe5f1c0e9dbe8a6e6d1b4464206b84b",
+   "classification": "unchanged",
+   "path": "docs/03-khao-sat-previous.md",
+   "sha256": "f2a7eedf6ae1d4778f1c3e978f59d0e4a3800eb48b97ad6a24cb8485d1c62a09"
+  },
+  {
+   "base_blob_sha1": "8301ee7647404b82338f8a9f150b31d87e9da59a",
+   "classification": "unchanged",
+   "path": "docs/04-khao-sat-pos-card.md",
+   "sha256": "3c4473c9ad2546e7feb821c9e661fdce652f00933106e32aa5f5dab09d08e588"
+  },
+  {
+   "base_blob_sha1": "4f67d3f48abe7600c912946a205a652a4c30eb7f",
+   "classification": "unchanged",
+   "path": "docs/05-temporal-semantics.md",
+   "sha256": "184f6b831ac2b910bbb0ddeb9fef88071d9878f34f505048a33c926d36a96c38"
+  },
+  {
+   "base_blob_sha1": "4379b9ca4644f4c07202224ecddd99825c4e411d",
+   "classification": "unchanged",
+   "path": "docs/06-leakage-evidence.md",
+   "sha256": "43a2348326c752efbaf25fa36e69e98c3bff64b45da9dbf49753aad389d5de23"
+  },
+  {
+   "base_blob_sha1": "36885361bbae3a54213ed0ab3d49c83be3781abd",
+   "classification": "unchanged",
+   "path": "docs/evidence/01-khao-sat-application-train/evidence.json",
+   "sha256": "6d62d55c56bedf37d5a7a5cc61f467abce9bbe8dd791953f76d1db119e6526d5"
+  },
+  {
+   "base_blob_sha1": "5ab0bd79d7c8dd8096c8920eec7a668ee6ce0f98",
+   "classification": "unchanged",
+   "path": "docs/evidence/01-khao-sat-application-train/figures/01-target-distribution.png",
+   "sha256": "d26fafecb52f9f2b7d6cc04e4b71ffc1ec93a72a21242da248e9c01b830b1e8b"
+  },
+  {
+   "base_blob_sha1": "92705fa1503850b56e03111935c2a2fc53e2a9f1",
+   "classification": "unchanged",
+   "path": "docs/evidence/01-khao-sat-application-train/figures/02-missingness-all.png",
+   "sha256": "e2a13405be3d231598cdc6aa0a6d3937c59070dd660ea091d5fdb2ed1c02cb6d"
+  },
+  {
+   "base_blob_sha1": "90cb0c83a145f215dc4ee5540c4ecece02d43d67",
+   "classification": "unchanged",
+   "path": "docs/evidence/01-khao-sat-application-train/figures/03-missingness-top20.png",
+   "sha256": "396a4d2a463e7aaf9843352dce001b3157fbab8e88e9e60a48fd7912426ef7ee"
+  },
+  {
+   "base_blob_sha1": "a12aa9de2b811816f542d1713c890e6880e5f564",
+   "classification": "unchanged",
+   "path": "docs/evidence/01-khao-sat-application-train/figures/04-missing-per-row.png",
+   "sha256": "7f4bf67e3a08adc1fd385fbf878e3ac6163d4ac46acc178c1314ceab4b62bcc1"
+  },
+  {
+   "base_blob_sha1": "a3df01016eee9634d4f9446d94c705873e30a0bc",
+   "classification": "unchanged",
+   "path": "docs/evidence/01-khao-sat-application-train/figures/05-money-variables.png",
+   "sha256": "998dabe0a01c192aa9240b70e982ef92ba21921c8891202fcf550bae487cdc9c"
+  },
+  {
+   "base_blob_sha1": "eb2d73fe60ef2a9da893f071995ba0221305836a",
+   "classification": "unchanged",
+   "path": "docs/evidence/01-khao-sat-application-train/figures/06-days-variables.png",
+   "sha256": "dac7b1d54dc5776dfbc22079cf9d24e0f44dce5489629b76d1f809864690b3fb"
+  },
+  {
+   "base_blob_sha1": "73af25dc9bd3dbdef8dcc8d0a1287cdaea0d31eb",
+   "classification": "unchanged",
+   "path": "docs/evidence/01-khao-sat-application-train/figures/07-ext-source.png",
+   "sha256": "2dac388a49a2bb7217a278e7e2f088f70ebbafebea2d966589f0df91bfe5f95e"
+  },
+  {
+   "base_blob_sha1": "f5656968c1ece90e622e56b0a30ca4643c5d2c30",
+   "classification": "unchanged",
+   "path": "docs/evidence/01-khao-sat-application-train/figures/08-apartments-avg-mode-medi.png",
+   "sha256": "dd0e1cdd0340be0b63b9d177775dea46fbd87b7c1fe7635c874cd6a01d5f43b7"
+  },
+  {
+   "base_blob_sha1": "9314739e40911db649baaced4b16e8d64a605b9c",
+   "classification": "unchanged",
+   "path": "docs/evidence/01-khao-sat-application-train/figures/09-flag-document.png",
+   "sha256": "3de2c92e3ea10e175022d3a7faf09816c51fd4dd56705bc7f043b12b704286c2"
+  },
+  {
+   "base_blob_sha1": "a8a818f6c9100053be7e4066073fd2ef934c4aec",
+   "classification": "unchanged",
+   "path": "docs/evidence/01-khao-sat-application-train/figures/10-categorical-five.png",
+   "sha256": "ed3353b3c8cb456a8b758d61e678ca5fa9439338524c089f04ff2cfed38b8de1"
+  },
+  {
+   "base_blob_sha1": "f1c4d526074320d452e3828140ba845211085d2d",
+   "classification": "unchanged",
+   "path": "docs/evidence/01-khao-sat-application-train/figures/11-bad-rate-categorical.png",
+   "sha256": "8dc51df619065667b7b9277d95a01eb081ca00d29869772bc1f214e224290e30"
+  },
+  {
+   "base_blob_sha1": "3933b43951afa02084ff49136038c7c1255b54d3",
+   "classification": "unchanged",
+   "path": "docs/evidence/01-khao-sat-application-train/figures/12-bad-rate-numeric-bins.png",
+   "sha256": "e69208c241352e4c73d86672ad8d4546b09199ea183f869ea3ad8a23554606c2"
+  },
+  {
+   "base_blob_sha1": "3ff2b602206f730921505298a6d78712f14d6669",
+   "classification": "unchanged",
+   "path": "docs/evidence/02-khao-sat-bureau/evidence.json",
+   "sha256": "b8d8ecb17b44b364880c3270ec5297f65d47e0d72ebc0c2a9d70321e8dfa7db8"
+  },
+  {
+   "base_blob_sha1": "b0261d99c360aa19de4659aeb287f9f775a465c7",
+   "classification": "unchanged",
+   "path": "docs/evidence/02-khao-sat-bureau/figures/01-bureau-missingness.png",
+   "sha256": "b06d8921b7794ab79b0972effa583767baf14ee0262fc894b6457b1a4d7ea7ad"
+  },
+  {
+   "base_blob_sha1": "6376a779d6b844b0593f016ae403d1fb35b4b4d6",
+   "classification": "unchanged",
+   "path": "docs/evidence/02-khao-sat-bureau/figures/02-bureau-amt.png",
+   "sha256": "b4019c44d38c94a2537d08d995eeafe874408710cdec4d8004d3fe6344e57859"
+  },
+  {
+   "base_blob_sha1": "9f3c9310ca2263f4bc3cc344ab9b32cc5c51e7a3",
+   "classification": "unchanged",
+   "path": "docs/evidence/02-khao-sat-bureau/figures/03-bureau-days.png",
+   "sha256": "7105963bc64c1e8833c85abdcd5da5bacb8a2a91fb327288c5a2439566e1855f"
+  },
+  {
+   "base_blob_sha1": "eb00e8e8dad48be5d98ba071d92a7693662e2b38",
+   "classification": "unchanged",
+   "path": "docs/evidence/02-khao-sat-bureau/figures/04-bureau-credit-active.png",
+   "sha256": "a9a6bcca03754ac6288f96865236a6e98b38a3b2f6e8d9baa4ccddc392122ed1"
+  },
+  {
+   "base_blob_sha1": "34d948dbe00580a73697ddb6d645e037a0dfc3db",
+   "classification": "unchanged",
+   "path": "docs/evidence/02-khao-sat-bureau/figures/05-bureau-credit-type.png",
+   "sha256": "588683bd0dfbc4e8ead105f314d1819733db008832a8e35183a59ebddd7cd2c0"
+  },
+  {
+   "base_blob_sha1": "e9979b5b5c3346374c02453cb29a8683bd1a49ee",
+   "classification": "unchanged",
+   "path": "docs/evidence/02-khao-sat-bureau/figures/06-bureau-currency.png",
+   "sha256": "ba3a3c67d8d9d26128467a87cba29c705c31112374e1568d502ff315cf10658f"
+  },
+  {
+   "base_blob_sha1": "80f47982344d7a119a35f867c7f7192a34934ba9",
+   "classification": "unchanged",
+   "path": "docs/evidence/02-khao-sat-bureau/figures/07-balance-status.png",
+   "sha256": "4879bf8d57b5a82ef8064a5ac8966e2e74b1a4c624c6799a7021e3d747c24796"
+  },
+  {
+   "base_blob_sha1": "a6673e095386de795e493b44972425c051315256",
+   "classification": "unchanged",
+   "path": "docs/evidence/02-khao-sat-bureau/figures/08-balance-months.png",
+   "sha256": "02fc54bf42df52e6218a14acf11ca922dcdb7f5abe500e9d2a4255082ee74497"
+  },
+  {
+   "base_blob_sha1": "8b5a043aedfa72d3df41c7631ffc631bd522f6d1",
+   "classification": "unchanged",
+   "path": "docs/evidence/02-khao-sat-bureau/figures/09-months-per-loan.png",
+   "sha256": "7b9ba40f47213b4ea7b62431d840717a879f6680e27b295d8729e2dbb0d105e0"
+  },
+  {
+   "base_blob_sha1": "9af5357fec6544df1d29fe377e34c51b7cfb3ace",
+   "classification": "unchanged",
+   "path": "docs/evidence/02-khao-sat-bureau/figures/10-loans-per-customer.png",
+   "sha256": "bbb07453c95598f2e5561b6761fbaa6e1936fa401324b1b2986c1faaba9e9482"
+  },
+  {
+   "base_blob_sha1": "3f988f62ec7b4242f46b9f67345297761a1425bf",
+   "classification": "unchanged",
+   "path": "docs/evidence/02-khao-sat-bureau/figures/11-coverage.png",
+   "sha256": "e9e7f9a667d0ef3136d31ecd55c20f8e09d0b6fcf9cbbbe1a2eb3eb64642f4a4"
+  },
+  {
+   "base_blob_sha1": "caadce2f932ced3b950735158cb3accc60778bc8",
+   "classification": "unchanged",
+   "path": "docs/evidence/03-khao-sat-previous/evidence.json",
+   "sha256": "b9348465daa2b73761406681f5f09b80f8a7c6d147a65c13afcca6f0ef847cb2"
+  },
+  {
+   "base_blob_sha1": "cf06b6ebe659e2ab07ce8a69514f19531e48f46b",
+   "classification": "unchanged",
+   "path": "docs/evidence/03-khao-sat-previous/figures/01-prev-missingness.png",
+   "sha256": "d56595655d7d5c1f98693e102c6f86334b7d82616f748989d377d99944a398b3"
+  },
+  {
+   "base_blob_sha1": "2ad1804ecbef6fd722e2d503fd86c48fa0a5e532",
+   "classification": "unchanged",
+   "path": "docs/evidence/03-khao-sat-previous/figures/02-prev-amt.png",
+   "sha256": "4431a173844469ec2a2e144d2640f6673b82c70be16f8a3f132433934ed9e3c8"
+  },
+  {
+   "base_blob_sha1": "03cc3b8df6c8369c343448f6e206a940c634b64e",
+   "classification": "unchanged",
+   "path": "docs/evidence/03-khao-sat-previous/figures/03-prev-days.png",
+   "sha256": "b559740c411f77ce18942065d5ce9aaccf507506e260605f2964115bec910afd"
+  },
+  {
+   "base_blob_sha1": "cd8a81e6118711356c152766b416be94a3da084b",
+   "classification": "unchanged",
+   "path": "docs/evidence/03-khao-sat-previous/figures/04-prev-contract-status.png",
+   "sha256": "105a99a1728ece91030565db35f07968948963ca634403a2eb89515d6f061453"
+  },
+  {
+   "base_blob_sha1": "53b198bdfe1f5ac81c660071c2e22d74b4f80ad3",
+   "classification": "unchanged",
+   "path": "docs/evidence/03-khao-sat-previous/figures/05-prev-reject-reason.png",
+   "sha256": "c51b54b6555478a140ae8f729256ccd6108461dfb45590f93c28a8c26305a132"
+  },
+  {
+   "base_blob_sha1": "a29fee3566c99d6a4a8ea928d1a5d80d58c9b95d",
+   "classification": "unchanged",
+   "path": "docs/evidence/03-khao-sat-previous/figures/06-prev-categorical-four.png",
+   "sha256": "934d65b89c3c39a90e70982d9defeb93e950d721be1782ada61d1ee656456a53"
+  },
+  {
+   "base_blob_sha1": "c7a3d3a10289cd31163874a8e57aa22c796916c3",
+   "classification": "unchanged",
+   "path": "docs/evidence/03-khao-sat-previous/figures/07-inst-missingness.png",
+   "sha256": "e91d25670123a55f5ff9742aed42469d99623cfe7e840629cc4ab4005f372cc4"
+  },
+  {
+   "base_blob_sha1": "388d41e1bae3ec3820d8261d2ab545357480574f",
+   "classification": "unchanged",
+   "path": "docs/evidence/03-khao-sat-previous/figures/08-inst-amt.png",
+   "sha256": "2c8b7369d63f10903fd709ecd0acc1c8c55eae9369336de893968b78c8e3369d"
+  },
+  {
+   "base_blob_sha1": "6946c3068f87403f9a09a39550bf1e2099b7c419",
+   "classification": "unchanged",
+   "path": "docs/evidence/03-khao-sat-previous/figures/09-inst-days.png",
+   "sha256": "786c992691722daa25c2086c97d78090f57e444a4da562e47d163c622744fc42"
+  },
+  {
+   "base_blob_sha1": "de72b256671407f56873a53cfc5670e3ad0d17de",
+   "classification": "unchanged",
+   "path": "docs/evidence/03-khao-sat-previous/figures/10-inst-instalment-number.png",
+   "sha256": "2bf61885fe674ee76f77fc6918cf6833c02e9423d3c40613bbb0fe3099ed1dd2"
+  },
+  {
+   "base_blob_sha1": "7980171881650129af566a04f5a39e6dfe4d590a",
+   "classification": "unchanged",
+   "path": "docs/evidence/03-khao-sat-previous/figures/11-payments-per-prev.png",
+   "sha256": "0d3249731da713ca989ea088588cd1654a6f16b78d9af83be8d1d2765f616c19"
+  },
+  {
+   "base_blob_sha1": "e61ba0dc6f5302813635211d3aca0cbfa04f5c53",
+   "classification": "unchanged",
+   "path": "docs/evidence/03-khao-sat-previous/figures/12-coverage.png",
+   "sha256": "be386991ac9ed6641b80c1c0139ef0b1858e4f3c987d79f09a8d0491210c7629"
+  },
+  {
+   "base_blob_sha1": "90d3ec4583a75032e1fd0da6ea4aad3199dd5db7",
+   "classification": "unchanged",
+   "path": "docs/evidence/03-khao-sat-previous/figures/13-prev-per-customer.png",
+   "sha256": "0a7069a925b4f71e7f0ea11b14d3f007fd8a85e15aaa75c2fc74eeb26134940a"
+  },
+  {
+   "base_blob_sha1": "5fae5a4dafcefd072d9c4cc899b2518173a2b9ce",
+   "classification": "unchanged",
+   "path": "docs/evidence/04-khao-sat-pos-card/evidence.json",
+   "sha256": "1146b795792ca5f59ccd15dad12ca754332d78446703cb1f23d2f4e48a2576ce"
+  },
+  {
+   "base_blob_sha1": "093b85d422a319e8ed21fc29b422e331714eedfd",
+   "classification": "unchanged",
+   "path": "docs/evidence/04-khao-sat-pos-card/figures/01-pos-missingness.png",
+   "sha256": "192fe1efe67c3e5d32b65efd047f9254898666429ff3e7465c6c8ef5ab163916"
+  },
+  {
+   "base_blob_sha1": "ddc23f0ce36fe808a41df080092097698e1ccba2",
+   "classification": "unchanged",
+   "path": "docs/evidence/04-khao-sat-pos-card/figures/02-card-missingness.png",
+   "sha256": "2ba7ee631c068f13b1ed05bcd272abb3415ab1499980676c4930d6570c0d0909"
+  },
+  {
+   "base_blob_sha1": "7932a8eab0bf162b18c18b475b431a4dacb62719",
+   "classification": "unchanged",
+   "path": "docs/evidence/04-khao-sat-pos-card/figures/03-months-balance-both.png",
+   "sha256": "97f41578c5f99b43100b8d7e84fc199debc98f1d52e1de5ddda3ecd3cebeb195"
+  },
+  {
+   "base_blob_sha1": "aaac7004d9aa8c8655bf467102070850e510949d",
+   "classification": "unchanged",
+   "path": "docs/evidence/04-khao-sat-pos-card/figures/04-pos-instalment-counts.png",
+   "sha256": "661246aa34ff2bc7a8662db81f9e031a9b49080ba481377800c114f2de34445c"
+  },
+  {
+   "base_blob_sha1": "7d342a22e3a3041137ece6d392a265faf972ce68",
+   "classification": "unchanged",
+   "path": "docs/evidence/04-khao-sat-pos-card/figures/05-pos-dpd.png",
+   "sha256": "3b3bbeda780a423058650ff88f51ac951418916894e2ba5e2c19855ff786eeed"
+  },
+  {
+   "base_blob_sha1": "72a9971a736056ab397f3ad40a7e1412f1bc3935",
+   "classification": "unchanged",
+   "path": "docs/evidence/04-khao-sat-pos-card/figures/06-card-balance-limit.png",
+   "sha256": "bbb070bd3dc4e1c84cb2d46dac7358b1d944bf830d3c650b940a408a211bd467"
+  },
+  {
+   "base_blob_sha1": "981d50587911aea9b52c45967ed1ea78d5861309",
+   "classification": "unchanged",
+   "path": "docs/evidence/04-khao-sat-pos-card/figures/07-card-drawings-amt.png",
+   "sha256": "5aff018014896c2cf7039e5076922ea2d96830f895e556ca04d692bf23ef87ed"
+  },
+  {
+   "base_blob_sha1": "210b1a0ede02d85adefa2e860e5f185126b989c5",
+   "classification": "unchanged",
+   "path": "docs/evidence/04-khao-sat-pos-card/figures/08-card-drawings-cnt.png",
+   "sha256": "4997af3d1dc17410c8fe03258488268d1471ec7b7fd9ae9b2cb791bf07375e65"
+  },
+  {
+   "base_blob_sha1": "13820cdcf6089066151c805abbe0c66ed508ba08",
+   "classification": "unchanged",
+   "path": "docs/evidence/04-khao-sat-pos-card/figures/09-card-dpd.png",
+   "sha256": "08344e6422ad24c7fb6dff77bac240c6c3126eac604a1239f8b891808793daff"
+  },
+  {
+   "base_blob_sha1": "814a5b86f7ba4efb5c685e5d87c4198b7b386f17",
+   "classification": "unchanged",
+   "path": "docs/evidence/04-khao-sat-pos-card/figures/10-contract-status-both.png",
+   "sha256": "13c127868a901d0433e9cc68407edd699ff2f6944bdb78fe422f3cf768461bbb"
+  },
+  {
+   "base_blob_sha1": "7a14e15975334b110c00625fac37a173af71a6a1",
+   "classification": "unchanged",
+   "path": "docs/evidence/04-khao-sat-pos-card/figures/11-months-per-prev-both.png",
+   "sha256": "eb1536a5761ae51f4efcb6b30d521194985e6262b274d29e6776b8fc2ab78790"
+  },
+  {
+   "base_blob_sha1": "5f18cc392bfc8a407bf65718000a87f1d74ad17e",
+   "classification": "unchanged",
+   "path": "docs/evidence/04-khao-sat-pos-card/figures/12-coverage.png",
+   "sha256": "52df961916d659b4c58fcea102d6f8ae1352eb85f4fd382c9cda24ceba1e26bf"
+  },
+  {
+   "base_blob_sha1": "6c3b55d244b898791319973da0af73b6008b3288",
+   "classification": "unchanged",
+   "path": "docs/evidence/04-khao-sat-pos-card/figures/13-key-overlap.png",
+   "sha256": "eb7a9a4ba142259b72a3a5cdce2539d94e5aa71cecf06cc21bd7f7104f05ce38"
+  },
+  {
+   "base_blob_sha1": "4b913e2007e03089288aa076ecbd5683c0b1febf",
+   "classification": "unchanged",
+   "path": "docs/evidence/05-temporal-semantics/evidence.json",
+   "sha256": "6f5e4b271ef441ea3d1b6965fffcee1668bb8b2feca577757ed18d036f2d9983"
+  },
+  {
+   "base_blob_sha1": "6439a627f892cdda570eef168752a2201594166c",
+   "classification": "unchanged",
+   "path": "docs/evidence/05-temporal-semantics/figures/01-days-value-range.png",
+   "sha256": "21b5fa70e259df428f15355d88a0b5319bbc0667d7631a9202daf5a6e0cb1a15"
+  },
+  {
+   "base_blob_sha1": "df273bb68c7be546ebfeeb1253e083c6492ae33d",
+   "classification": "unchanged",
+   "path": "docs/evidence/06-leakage-evidence/evidence.json",
+   "sha256": "ecde38cc8b1578d894dc8b83a8c8e0e9fa5b2e9ba3ec50ca7ba58df18988be0d"
+  },
+  {
+   "base_blob_sha1": "077cfec4a2227ab7495216f85acc4f8650d2c13d",
+   "changed_in": [
+    "ca1a89f",
+    "4791de8",
+    "620a0e8"
+   ],
+   "classification": "changed_after_base",
+   "path": "docs/quyet-dinh-da-chot.md",
+   "sha256": "c452862d16077f8983fe791a22d3caedf89483273063d1755317b2ec2980e3b5"
+  },
+  {
+   "base_blob_sha1": "29045e38263d47860d508040b2c66c754f6db9e0",
+   "classification": "unchanged",
+   "path": "docs/tu-dien-du-lieu.md",
+   "sha256": "3b78e35f89c381180d48fcf02f157b1f9767f7aef229894c8f7250bbce3e03f8"
+  },
+  {
+   "base_blob_sha1": "a09442c95195c48b10ed9087d7cac03c0ee51e4f",
+   "classification": "unchanged",
+   "path": "plans/260925-roadmap-phase-0-10/execution-contract-step-1-6.md",
+   "sha256": "98d99290b76b12dfe4c4fb5ea8c6c8b4e642d86600ef9f4427fee0072fdd1e62"
+  },
+  {
+   "base_blob_sha1": "1fa4d5d49951afb095d3df52a3e2ad0eeeb59920",
+   "classification": "unchanged",
+   "path": "plans/260925-roadmap-phase-0-10/execution-contract-step-1-7.md",
+   "sha256": "ce061cf95147b5208dded62517f65e9dcb09b9cfd5bf2103c748a725d62cff5c"
+  },
+  {
+   "base_blob_sha1": "2ff4e4dc2f15d7e7b7708797d4959affc07a6786",
+   "classification": "unchanged",
+   "path": "plans/260925-roadmap-phase-0-10/execution-plan-step-1-6.md",
+   "sha256": "350142070bf9c1752d82d0f22cf0923f2528289c07d6fd1e3b1430ae06937527"
+  },
+  {
+   "base_blob_sha1": "324637a314bc70267392569cef802da290259ea6",
+   "classification": "unchanged",
+   "path": "plans/260925-roadmap-phase-0-10/execution-plan-step-1-7.md",
+   "sha256": "b1b97b7acaf9d9de3f198ef49eb796e485b5a5f39170253c14ad4322c41447e8"
+  },
+  {
+   "base_blob_sha1": "225cb3e39cfd54b5d09348bee131df4856fe07d0",
+   "classification": "unchanged",
+   "path": "plans/260925-roadmap-phase-0-10/hop-dong-chung-step-1-3-1-5.md",
+   "sha256": "6a7b949d0df6a338d4a3659e78842050b0c27faa78f0e51e17cf058af18024e2"
+  },
+  {
+   "base_blob_sha1": "bc8efaf976ca1309705eb07a10f9bf587a3b0ca5",
+   "classification": "unchanged",
+   "path": "plans/260925-roadmap-phase-0-10/hop-dong-thuc-thi-step-1-2.md",
+   "sha256": "33660b64cfd154134692c2001098c0a8572abe0291ed6f205775a98b6af93852"
+  },
+  {
+   "base_blob_sha1": "e354a3a9c996fd6523c935292a3fd27ee63a2534",
+   "classification": "unchanged",
+   "path": "plans/260925-roadmap-phase-0-10/ke-hoach-thuc-thi-step-1-3.md",
+   "sha256": "f4177646d33793a92005d98094db8995217624d9d260bc081c29fa71f860dd17"
+  },
+  {
+   "base_blob_sha1": "12320a5d865405749f550d6f613189fca35fb5f4",
+   "classification": "unchanged",
+   "path": "plans/260925-roadmap-phase-0-10/ke-hoach-thuc-thi-step-1-4.md",
+   "sha256": "c611a84633ecb836c40f5ae78db1f920c21be1753cd31505425cf5c453fb34f7"
+  },
+  {
+   "base_blob_sha1": "47b9ef132dec33ae357feb254b055b59ab2630ce",
+   "classification": "unchanged",
+   "path": "plans/260925-roadmap-phase-0-10/ke-hoach-thuc-thi-step-1-5.md",
+   "sha256": "0aa3c294e5b9e84dc41c43e7be5c7b7a4ea789f693c64c28d207d3953f34ddf3"
+  },
+  {
+   "base_blob_sha1": "ff063326b9eaa8fcb62cb3cbcba83584d3e39312",
+   "classification": "unchanged",
+   "path": "plans/260925-roadmap-phase-0-10/phu-luc-step-1-3-bureau.md",
+   "sha256": "28ac2225be3928ad3a427695c50cd3d7c8b925c23b1ce51277cd35683ed0dac4"
+  },
+  {
+   "base_blob_sha1": "6182d6e5e45a8c21055c8234fdc25ec88978c9d7",
+   "classification": "unchanged",
+   "path": "plans/260925-roadmap-phase-0-10/phu-luc-step-1-4-previous.md",
+   "sha256": "a9977ba458a00a22db53480f9f8aa202b0d32b147d01cb3c8bd36c5831f0cd84"
+  },
+  {
+   "base_blob_sha1": "3115a8a90996e2fcfa836b17c456d18883cca357",
+   "classification": "unchanged",
+   "path": "plans/260925-roadmap-phase-0-10/phu-luc-step-1-5-pos-card.md",
+   "sha256": "bdcd47b28fc1247a511e678987a113e642957e312c2037b8656044108ce6295d"
+  },
+  {
+   "base_blob_sha1": "a395b2191dc81fb9f09b9c9f95038953402ca8a6",
+   "changed_in": [
+    "b371ad9",
+    "620a0e8"
+   ],
+   "classification": "changed_after_base",
+   "path": "plans/260925-roadmap-phase-0-10/plan.md",
+   "sha256": "5af2e7716a959d67c8529be661b392279cb7a4295a5c5a1c958e69f395ae9421"
+  },
+  {
+   "base_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+   "classification": "unchanged",
+   "path": "scripts/.gitkeep",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "base_blob_sha1": "a3dc9aa0b9bfa265d53444b266730a4efdd67185",
+   "changed_in": [
+    "0a011b8"
+   ],
+   "classification": "changed_after_base",
+   "path": "scripts/khao_sat_application_train.py",
+   "sha256": "c9e424114e4eb45afcac4c32e7b7287cee6dbc0a7fd270d18ad943d0f2f2f9c6"
+  },
+  {
+   "base_blob_sha1": "adaaefffc9085a1bad828f004392fd6bb4c7ad5c",
+   "changed_in": [
+    "0a011b8"
+   ],
+   "classification": "changed_after_base",
+   "path": "scripts/khao_sat_bureau.py",
+   "sha256": "6be211071d385f02970e7621be8581aa4dbadaa7a7714a18300999aabbfce978"
+  },
+  {
+   "base_blob_sha1": "40ea00b86f31a8ba0a08423c8b28557de34bc937",
+   "changed_in": [
+    "0a011b8"
+   ],
+   "classification": "frozen",
+   "frozen_sha256": "a0d19bd42aa66c5cff16f89b2cc4de14e2875ff66d3ac0b9810d898fd513f4ff",
+   "path": "scripts/khao_sat_chung.py",
+   "sha256": "e9e240cf6026b7cc3d08c22fd83da1c493be6471756055b01b9c1235e36fe4a2"
+  },
+  {
+   "base_blob_sha1": "1eeb6aa618b59180b79bf9b3b1466c735ffe6f47",
+   "changed_in": [
+    "0a011b8"
+   ],
+   "classification": "changed_after_base",
+   "path": "scripts/khao_sat_pos_card.py",
+   "sha256": "2acfb37f3b788fc0c53f1887373c45d1dad0b562d73efe829a8e43f50dfeae63"
+  },
+  {
+   "base_blob_sha1": "b04e11be516e7b58768b2fd246b55ae5056f8c86",
+   "changed_in": [
+    "0a011b8"
+   ],
+   "classification": "changed_after_base",
+   "path": "scripts/khao_sat_previous.py",
+   "sha256": "ae078d5cd7e8b254d53943bfea6a235aeadc0163a8d0c75c9a7435ea4042736b"
+  },
+  {
+   "base_blob_sha1": "56861f3f4699ef3198d91fa40cfef8afc6859e1a",
+   "changed_in": [
+    "0a011b8"
+   ],
+   "classification": "changed_after_base",
+   "path": "scripts/leakage_evidence.py",
+   "sha256": "153c629e3c0c87f9196a1ee0ea899509c6dda8f6662673a1ef9e4b564a720a72"
+  },
+  {
+   "base_blob_sha1": "019f1a5f476ed819c3c3989ed2afd81e09aea98c",
+   "changed_in": [
+    "0a011b8"
+   ],
+   "classification": "changed_after_base",
+   "path": "scripts/temporal_semantics.py",
+   "sha256": "e049507b58387e46f5caec47f33cf9f90a988daea3cd9b2bf3dc4f85a04e256e"
+  },
+  {
+   "base_blob_sha1": "0774ee6a1382e62112287c32e5117bdf269e5b94",
+   "changed_in": [
+    "9205409"
+   ],
+   "classification": "changed_after_base",
+   "path": "scripts/verify_raw_data.py",
+   "sha256": "51580896bc15ccac1f2b9a59a89e9e3adf17eaef9a7dcdb0f9f9aa8b1eb7d640"
+  },
+  {
+   "base_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+   "classification": "unchanged",
+   "path": "src/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "base_blob_sha1": "eab0f3783406954066530f272d64ffc279ab1eb2",
+   "changed_in": [
+    "9205409"
+   ],
+   "classification": "changed_after_base",
+   "path": "src/config.py",
+   "sha256": "5f9af2ec19444726926abfb251d6a6546016d0a8e00417a2e930fa7674dc7a28"
+  },
+  {
+   "base_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+   "classification": "unchanged",
+   "path": "src/contracts/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "base_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+   "classification": "unchanged",
+   "path": "src/explain/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "base_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+   "classification": "unchanged",
+   "path": "src/features/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "base_blob_sha1": "45ae46ac3a5bba959c6cfc365adfac277cd68a78",
+   "changed_in": [
+    "9205409"
+   ],
+   "classification": "changed_after_base",
+   "path": "src/loading.py",
+   "sha256": "57b853711fb33605d0c3274347563d65d95c23e17f305d25718f1e63d1281c43"
+  },
+  {
+   "base_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+   "classification": "unchanged",
+   "path": "src/models/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "base_blob_sha1": "bea8a3ad9382ffeccc1db3007c0518a5322a624a",
+   "changed_in": [
+    "9205409"
+   ],
+   "classification": "changed_after_base",
+   "path": "src/paths.py",
+   "sha256": "446d8ff4486ca4fcef72f361ab6df6407c2e15972a45c13e81dae4f599afafad"
+  },
+  {
+   "base_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+   "classification": "unchanged",
+   "path": "src/pipeline/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "base_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+   "classification": "unchanged",
+   "path": "src/scoring/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "base_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+   "classification": "unchanged",
+   "path": "tests/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "base_blob_sha1": "ccb0b5525589a64bfcaf88669fe5fdac036ddba2",
+   "changed_in": [
+    "9205409"
+   ],
+   "classification": "changed_after_base",
+   "path": "tests/test_config.py",
+   "sha256": "4d7f75788d05f99e9791a58e3f85bbb74af9ea7ef735d05834822e83e875c411"
+  },
+  {
+   "base_blob_sha1": "f36f4a88c2aa045efefd7d222f799057bbddc1b4",
+   "changed_in": [
+    "9205409"
+   ],
+   "classification": "changed_after_base",
+   "path": "tests/test_loading.py",
+   "sha256": "bee83381dd005ad2ebd62f565d27491c838a2da47fae7228844c700a5d75be24"
+  }
+ ],
+ "handoff_provenance": [
+  {
+   "last_commit": "0a011b8",
+   "path": "scripts/phase1_handoff.py",
+   "sha256": "88238dae7f7ed074e1f10047a1d674c482d73857083d030b61b186de04326600"
+  },
+  {
+   "last_commit": "3c19fbe",
+   "path": "plans/260925-roadmap-phase-0-10/execution-contract-step-1-8.md",
+   "sha256": "c9386b71ee2ce5cca024cde947090dae0f64613b7bb86808aeaaaedc303f4380"
+  },
+  {
+   "last_commit": "3c19fbe",
+   "path": "plans/260925-roadmap-phase-0-10/execution-plan-step-1-8.md",
+   "sha256": "b0174a32b14fbe12add7e8f982f38b28f8a11faf6e8984ae1f9859614677545b"
+  }
+ ],
+ "roots": [
+  "data",
+  "docs",
+  "plans",
+  "scripts",
+  "src",
+  "tests"
+ ],
+ "rule": "Every file tracked at the base commit under the roots, except the append-only files, with the SHA-256 accepted for the current tree. An unchanged file must still match its base blob."
+}

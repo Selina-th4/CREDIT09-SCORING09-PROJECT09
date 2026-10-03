@@ -1,0 +1,4395 @@
+{
+ "access_scan": {
+  "allowed_literals": [
+   {
+    "file": "scripts/prepare_inputs.py",
+    "literal": "data/sealed"
+   },
+   {
+    "file": "scripts/prepare_inputs.py",
+    "literal": "data/sealed exists"
+   }
+  ],
+  "owners": [
+   "src/pipeline/splits.py",
+   "tests/test_holdout_seal.py"
+  ],
+  "scope": [
+   "src",
+   "scripts",
+   "tests"
+  ],
+  "violations": []
+ },
+ "blocks": {
+  "bureau": {
+   "checks": {
+    "canonical_equivalence": "PASS",
+    "conservation": "PASS",
+    "coverage": "PASS",
+    "disjointness": "PASS",
+    "membership_equal": "PASS",
+    "schema": "PASS",
+    "sealed_bytes_equal": "PASS"
+   },
+   "columns": [
+    "SK_ID_CURR",
+    "BUR_ROW_COUNT",
+    "BUR_PRESENT",
+    "BUR_CREDIT_ACTIVE_CLOSED_COUNT",
+    "BUR_CREDIT_ACTIVE_ACTIVE_COUNT",
+    "BUR_CREDIT_ACTIVE_SOLD_COUNT",
+    "BUR_CREDIT_ACTIVE_BAD_DEBT_COUNT",
+    "BUR_CREDIT_ACTIVE_UNLISTED_COUNT",
+    "BUR_CREDIT_CURRENCY_CURRENCY_1_COUNT",
+    "BUR_CREDIT_CURRENCY_CURRENCY_2_COUNT",
+    "BUR_CREDIT_CURRENCY_CURRENCY_3_COUNT",
+    "BUR_CREDIT_CURRENCY_CURRENCY_4_COUNT",
+    "BUR_CREDIT_CURRENCY_UNLISTED_COUNT",
+    "BUR_CREDIT_TYPE_CONSUMER_CREDIT_COUNT",
+    "BUR_CREDIT_TYPE_CREDIT_CARD_COUNT",
+    "BUR_CREDIT_TYPE_CAR_LOAN_COUNT",
+    "BUR_CREDIT_TYPE_MORTGAGE_COUNT",
+    "BUR_CREDIT_TYPE_MICROLOAN_COUNT",
+    "BUR_CREDIT_TYPE_LOAN_FOR_BUSINESS_DEVELOPMENT_COUNT",
+    "BUR_CREDIT_TYPE_ANOTHER_TYPE_OF_LOAN_COUNT",
+    "BUR_CREDIT_TYPE_UNKNOWN_TYPE_OF_LOAN_COUNT",
+    "BUR_CREDIT_TYPE_LOAN_FOR_WORKING_CAPITAL_REPLENISHMENT_COUNT",
+    "BUR_CREDIT_TYPE_CASH_LOAN_NON_EARMARKED_COUNT",
+    "BUR_CREDIT_TYPE_REAL_ESTATE_LOAN_COUNT",
+    "BUR_CREDIT_TYPE_LOAN_FOR_THE_PURCHASE_OF_EQUIPMENT_COUNT",
+    "BUR_CREDIT_TYPE_LOAN_FOR_PURCHASE_OF_SHARES_MARGIN_LENDING_COUNT",
+    "BUR_CREDIT_TYPE_INTERBANK_CREDIT_COUNT",
+    "BUR_CREDIT_TYPE_MOBILE_OPERATOR_LOAN_COUNT",
+    "BUR_CREDIT_TYPE_UNLISTED_COUNT",
+    "BUR_AMT_CREDIT_SUM_CUR1_SUM",
+    "BUR_AMT_CREDIT_SUM_CUR1_MEAN",
+    "BUR_AMT_CREDIT_SUM_CUR1_MIN",
+    "BUR_AMT_CREDIT_SUM_CUR1_MAX",
+    "BUR_AMT_CREDIT_SUM_DEBT_CUR1_SUM",
+    "BUR_AMT_CREDIT_SUM_DEBT_CUR1_MEAN",
+    "BUR_AMT_CREDIT_SUM_DEBT_CUR1_MIN",
+    "BUR_AMT_CREDIT_SUM_DEBT_CUR1_MAX",
+    "BUR_AMT_CREDIT_SUM_LIMIT_CUR1_SUM",
+    "BUR_AMT_CREDIT_SUM_LIMIT_CUR1_MEAN",
+    "BUR_AMT_CREDIT_SUM_LIMIT_CUR1_MIN",
+    "BUR_AMT_CREDIT_SUM_LIMIT_CUR1_MAX",
+    "BUR_AMT_CREDIT_SUM_OVERDUE_CUR1_SUM",
+    "BUR_AMT_CREDIT_SUM_OVERDUE_CUR1_MEAN",
+    "BUR_AMT_CREDIT_SUM_OVERDUE_CUR1_MIN",
+    "BUR_AMT_CREDIT_SUM_OVERDUE_CUR1_MAX",
+    "BUR_AMT_CREDIT_MAX_OVERDUE_CUR1_SUM",
+    "BUR_AMT_CREDIT_MAX_OVERDUE_CUR1_MEAN",
+    "BUR_AMT_CREDIT_MAX_OVERDUE_CUR1_MIN",
+    "BUR_AMT_CREDIT_MAX_OVERDUE_CUR1_MAX",
+    "BUR_AMT_ANNUITY_CUR1_SUM",
+    "BUR_AMT_ANNUITY_CUR1_MEAN",
+    "BUR_AMT_ANNUITY_CUR1_MIN",
+    "BUR_AMT_ANNUITY_CUR1_MAX",
+    "BUR_CREDIT_DAY_OVERDUE_SUM",
+    "BUR_CREDIT_DAY_OVERDUE_MEAN",
+    "BUR_CREDIT_DAY_OVERDUE_MIN",
+    "BUR_CREDIT_DAY_OVERDUE_MAX",
+    "BUR_CNT_CREDIT_PROLONG_SUM",
+    "BUR_CNT_CREDIT_PROLONG_MEAN",
+    "BUR_CNT_CREDIT_PROLONG_MIN",
+    "BUR_CNT_CREDIT_PROLONG_MAX",
+    "BUR_DAYS_CREDIT_MIN",
+    "BUR_DAYS_CREDIT_MAX",
+    "BUR_DAYS_CREDIT_MEAN",
+    "BUR_DAYS_CREDIT_ENDDATE_MIN",
+    "BUR_DAYS_CREDIT_ENDDATE_MAX",
+    "BUR_DAYS_CREDIT_ENDDATE_MEAN",
+    "BUR_DAYS_ENDDATE_FACT_MIN",
+    "BUR_DAYS_ENDDATE_FACT_MAX",
+    "BUR_DAYS_ENDDATE_FACT_MEAN",
+    "BUR_DAYS_CREDIT_UPDATE_MIN",
+    "BUR_DAYS_CREDIT_UPDATE_MAX",
+    "BUR_DAYS_CREDIT_UPDATE_MEAN"
+   ],
+   "coverage_reference": {
+    "provenance": "REUSED",
+    "record": "M-1",
+    "source": "docs/evidence/07-phase-1-handoff/evidence.json"
+   },
+   "development": {
+    "content_sha256": "4edc2d186f58f8c5c2b57bd335eb8fc018df8e03d5a87793889274d9eb8a8ecf",
+    "path": "data/processed/blocks/bureau.parquet",
+    "provenance": "NEW",
+    "rows": 246008,
+    "sha256": "90cc50b8379874dc44cf4c55fd41fff0cb12afe44c16b539ea918e9a54978fce"
+   },
+   "development_checks": {
+    "chunk_size_invariance": "PASS",
+    "reference_oracle": "PASS",
+    "row_order_invariance": "PASS"
+   },
+   "dtypes": {
+    "BUR_AMT_ANNUITY_CUR1_MAX": "double",
+    "BUR_AMT_ANNUITY_CUR1_MEAN": "double",
+    "BUR_AMT_ANNUITY_CUR1_MIN": "double",
+    "BUR_AMT_ANNUITY_CUR1_SUM": "double",
+    "BUR_AMT_CREDIT_MAX_OVERDUE_CUR1_MAX": "double",
+    "BUR_AMT_CREDIT_MAX_OVERDUE_CUR1_MEAN": "double",
+    "BUR_AMT_CREDIT_MAX_OVERDUE_CUR1_MIN": "double",
+    "BUR_AMT_CREDIT_MAX_OVERDUE_CUR1_SUM": "double",
+    "BUR_AMT_CREDIT_SUM_CUR1_MAX": "double",
+    "BUR_AMT_CREDIT_SUM_CUR1_MEAN": "double",
+    "BUR_AMT_CREDIT_SUM_CUR1_MIN": "double",
+    "BUR_AMT_CREDIT_SUM_CUR1_SUM": "double",
+    "BUR_AMT_CREDIT_SUM_DEBT_CUR1_MAX": "double",
+    "BUR_AMT_CREDIT_SUM_DEBT_CUR1_MEAN": "double",
+    "BUR_AMT_CREDIT_SUM_DEBT_CUR1_MIN": "double",
+    "BUR_AMT_CREDIT_SUM_DEBT_CUR1_SUM": "double",
+    "BUR_AMT_CREDIT_SUM_LIMIT_CUR1_MAX": "double",
+    "BUR_AMT_CREDIT_SUM_LIMIT_CUR1_MEAN": "double",
+    "BUR_AMT_CREDIT_SUM_LIMIT_CUR1_MIN": "double",
+    "BUR_AMT_CREDIT_SUM_LIMIT_CUR1_SUM": "double",
+    "BUR_AMT_CREDIT_SUM_OVERDUE_CUR1_MAX": "double",
+    "BUR_AMT_CREDIT_SUM_OVERDUE_CUR1_MEAN": "double",
+    "BUR_AMT_CREDIT_SUM_OVERDUE_CUR1_MIN": "double",
+    "BUR_AMT_CREDIT_SUM_OVERDUE_CUR1_SUM": "double",
+    "BUR_CNT_CREDIT_PROLONG_MAX": "double",
+    "BUR_CNT_CREDIT_PROLONG_MEAN": "double",
+    "BUR_CNT_CREDIT_PROLONG_MIN": "double",
+    "BUR_CNT_CREDIT_PROLONG_SUM": "double",
+    "BUR_CREDIT_ACTIVE_ACTIVE_COUNT": "int64",
+    "BUR_CREDIT_ACTIVE_BAD_DEBT_COUNT": "int64",
+    "BUR_CREDIT_ACTIVE_CLOSED_COUNT": "int64",
+    "BUR_CREDIT_ACTIVE_SOLD_COUNT": "int64",
+    "BUR_CREDIT_ACTIVE_UNLISTED_COUNT": "int64",
+    "BUR_CREDIT_CURRENCY_CURRENCY_1_COUNT": "int64",
+    "BUR_CREDIT_CURRENCY_CURRENCY_2_COUNT": "int64",
+    "BUR_CREDIT_CURRENCY_CURRENCY_3_COUNT": "int64",
+    "BUR_CREDIT_CURRENCY_CURRENCY_4_COUNT": "int64",
+    "BUR_CREDIT_CURRENCY_UNLISTED_COUNT": "int64",
+    "BUR_CREDIT_DAY_OVERDUE_MAX": "double",
+    "BUR_CREDIT_DAY_OVERDUE_MEAN": "double",
+    "BUR_CREDIT_DAY_OVERDUE_MIN": "double",
+    "BUR_CREDIT_DAY_OVERDUE_SUM": "double",
+    "BUR_CREDIT_TYPE_ANOTHER_TYPE_OF_LOAN_COUNT": "int64",
+    "BUR_CREDIT_TYPE_CAR_LOAN_COUNT": "int64",
+    "BUR_CREDIT_TYPE_CASH_LOAN_NON_EARMARKED_COUNT": "int64",
+    "BUR_CREDIT_TYPE_CONSUMER_CREDIT_COUNT": "int64",
+    "BUR_CREDIT_TYPE_CREDIT_CARD_COUNT": "int64",
+    "BUR_CREDIT_TYPE_INTERBANK_CREDIT_COUNT": "int64",
+    "BUR_CREDIT_TYPE_LOAN_FOR_BUSINESS_DEVELOPMENT_COUNT": "int64",
+    "BUR_CREDIT_TYPE_LOAN_FOR_PURCHASE_OF_SHARES_MARGIN_LENDING_COUNT": "int64",
+    "BUR_CREDIT_TYPE_LOAN_FOR_THE_PURCHASE_OF_EQUIPMENT_COUNT": "int64",
+    "BUR_CREDIT_TYPE_LOAN_FOR_WORKING_CAPITAL_REPLENISHMENT_COUNT": "int64",
+    "BUR_CREDIT_TYPE_MICROLOAN_COUNT": "int64",
+    "BUR_CREDIT_TYPE_MOBILE_OPERATOR_LOAN_COUNT": "int64",
+    "BUR_CREDIT_TYPE_MORTGAGE_COUNT": "int64",
+    "BUR_CREDIT_TYPE_REAL_ESTATE_LOAN_COUNT": "int64",
+    "BUR_CREDIT_TYPE_UNKNOWN_TYPE_OF_LOAN_COUNT": "int64",
+    "BUR_CREDIT_TYPE_UNLISTED_COUNT": "int64",
+    "BUR_DAYS_CREDIT_ENDDATE_MAX": "double",
+    "BUR_DAYS_CREDIT_ENDDATE_MEAN": "double",
+    "BUR_DAYS_CREDIT_ENDDATE_MIN": "double",
+    "BUR_DAYS_CREDIT_MAX": "double",
+    "BUR_DAYS_CREDIT_MEAN": "double",
+    "BUR_DAYS_CREDIT_MIN": "double",
+    "BUR_DAYS_CREDIT_UPDATE_MAX": "double",
+    "BUR_DAYS_CREDIT_UPDATE_MEAN": "double",
+    "BUR_DAYS_CREDIT_UPDATE_MIN": "double",
+    "BUR_DAYS_ENDDATE_FACT_MAX": "double",
+    "BUR_DAYS_ENDDATE_FACT_MEAN": "double",
+    "BUR_DAYS_ENDDATE_FACT_MIN": "double",
+    "BUR_PRESENT": "int64",
+    "BUR_ROW_COUNT": "int64",
+    "SK_ID_CURR": "int64"
+   },
+   "holdout": {
+    "columns": [
+     "SK_ID_CURR",
+     "BUR_ROW_COUNT",
+     "BUR_PRESENT",
+     "BUR_CREDIT_ACTIVE_CLOSED_COUNT",
+     "BUR_CREDIT_ACTIVE_ACTIVE_COUNT",
+     "BUR_CREDIT_ACTIVE_SOLD_COUNT",
+     "BUR_CREDIT_ACTIVE_BAD_DEBT_COUNT",
+     "BUR_CREDIT_ACTIVE_UNLISTED_COUNT",
+     "BUR_CREDIT_CURRENCY_CURRENCY_1_COUNT",
+     "BUR_CREDIT_CURRENCY_CURRENCY_2_COUNT",
+     "BUR_CREDIT_CURRENCY_CURRENCY_3_COUNT",
+     "BUR_CREDIT_CURRENCY_CURRENCY_4_COUNT",
+     "BUR_CREDIT_CURRENCY_UNLISTED_COUNT",
+     "BUR_CREDIT_TYPE_CONSUMER_CREDIT_COUNT",
+     "BUR_CREDIT_TYPE_CREDIT_CARD_COUNT",
+     "BUR_CREDIT_TYPE_CAR_LOAN_COUNT",
+     "BUR_CREDIT_TYPE_MORTGAGE_COUNT",
+     "BUR_CREDIT_TYPE_MICROLOAN_COUNT",
+     "BUR_CREDIT_TYPE_LOAN_FOR_BUSINESS_DEVELOPMENT_COUNT",
+     "BUR_CREDIT_TYPE_ANOTHER_TYPE_OF_LOAN_COUNT",
+     "BUR_CREDIT_TYPE_UNKNOWN_TYPE_OF_LOAN_COUNT",
+     "BUR_CREDIT_TYPE_LOAN_FOR_WORKING_CAPITAL_REPLENISHMENT_COUNT",
+     "BUR_CREDIT_TYPE_CASH_LOAN_NON_EARMARKED_COUNT",
+     "BUR_CREDIT_TYPE_REAL_ESTATE_LOAN_COUNT",
+     "BUR_CREDIT_TYPE_LOAN_FOR_THE_PURCHASE_OF_EQUIPMENT_COUNT",
+     "BUR_CREDIT_TYPE_LOAN_FOR_PURCHASE_OF_SHARES_MARGIN_LENDING_COUNT",
+     "BUR_CREDIT_TYPE_INTERBANK_CREDIT_COUNT",
+     "BUR_CREDIT_TYPE_MOBILE_OPERATOR_LOAN_COUNT",
+     "BUR_CREDIT_TYPE_UNLISTED_COUNT",
+     "BUR_AMT_CREDIT_SUM_CUR1_SUM",
+     "BUR_AMT_CREDIT_SUM_CUR1_MEAN",
+     "BUR_AMT_CREDIT_SUM_CUR1_MIN",
+     "BUR_AMT_CREDIT_SUM_CUR1_MAX",
+     "BUR_AMT_CREDIT_SUM_DEBT_CUR1_SUM",
+     "BUR_AMT_CREDIT_SUM_DEBT_CUR1_MEAN",
+     "BUR_AMT_CREDIT_SUM_DEBT_CUR1_MIN",
+     "BUR_AMT_CREDIT_SUM_DEBT_CUR1_MAX",
+     "BUR_AMT_CREDIT_SUM_LIMIT_CUR1_SUM",
+     "BUR_AMT_CREDIT_SUM_LIMIT_CUR1_MEAN",
+     "BUR_AMT_CREDIT_SUM_LIMIT_CUR1_MIN",
+     "BUR_AMT_CREDIT_SUM_LIMIT_CUR1_MAX",
+     "BUR_AMT_CREDIT_SUM_OVERDUE_CUR1_SUM",
+     "BUR_AMT_CREDIT_SUM_OVERDUE_CUR1_MEAN",
+     "BUR_AMT_CREDIT_SUM_OVERDUE_CUR1_MIN",
+     "BUR_AMT_CREDIT_SUM_OVERDUE_CUR1_MAX",
+     "BUR_AMT_CREDIT_MAX_OVERDUE_CUR1_SUM",
+     "BUR_AMT_CREDIT_MAX_OVERDUE_CUR1_MEAN",
+     "BUR_AMT_CREDIT_MAX_OVERDUE_CUR1_MIN",
+     "BUR_AMT_CREDIT_MAX_OVERDUE_CUR1_MAX",
+     "BUR_AMT_ANNUITY_CUR1_SUM",
+     "BUR_AMT_ANNUITY_CUR1_MEAN",
+     "BUR_AMT_ANNUITY_CUR1_MIN",
+     "BUR_AMT_ANNUITY_CUR1_MAX",
+     "BUR_CREDIT_DAY_OVERDUE_SUM",
+     "BUR_CREDIT_DAY_OVERDUE_MEAN",
+     "BUR_CREDIT_DAY_OVERDUE_MIN",
+     "BUR_CREDIT_DAY_OVERDUE_MAX",
+     "BUR_CNT_CREDIT_PROLONG_SUM",
+     "BUR_CNT_CREDIT_PROLONG_MEAN",
+     "BUR_CNT_CREDIT_PROLONG_MIN",
+     "BUR_CNT_CREDIT_PROLONG_MAX",
+     "BUR_DAYS_CREDIT_MIN",
+     "BUR_DAYS_CREDIT_MAX",
+     "BUR_DAYS_CREDIT_MEAN",
+     "BUR_DAYS_CREDIT_ENDDATE_MIN",
+     "BUR_DAYS_CREDIT_ENDDATE_MAX",
+     "BUR_DAYS_CREDIT_ENDDATE_MEAN",
+     "BUR_DAYS_ENDDATE_FACT_MIN",
+     "BUR_DAYS_ENDDATE_FACT_MAX",
+     "BUR_DAYS_ENDDATE_FACT_MEAN",
+     "BUR_DAYS_CREDIT_UPDATE_MIN",
+     "BUR_DAYS_CREDIT_UPDATE_MAX",
+     "BUR_DAYS_CREDIT_UPDATE_MEAN"
+    ],
+    "content_sha256": "5d5ab80377eabb2858b3372b24c4462fdbf3c60e7442aeec9cdeb7ad33fa3a04",
+    "file_sha256": "54f6dde9251c9010a0e42a605d13456ef1033391040d5f649e4b6d1832253279",
+    "path": "data/sealed/holdout_bureau.parquet"
+   },
+   "orphans": {
+    "keys_outside_membership": 42320,
+    "loans_null_key": 0,
+    "provenance": "NEW",
+    "rows_null_key": 0,
+    "rows_outside_membership": 251103
+   }
+  },
+  "bureau_balance": {
+   "checks": {
+    "canonical_equivalence": "PASS",
+    "conservation": "PASS",
+    "coverage": "PASS",
+    "disjointness": "PASS",
+    "membership_equal": "PASS",
+    "schema": "PASS",
+    "sealed_bytes_equal": "PASS"
+   },
+   "columns": [
+    "SK_ID_CURR",
+    "BB_ROW_COUNT",
+    "BB_PRESENT",
+    "BB_LOAN_COUNT",
+    "BB_LOAN_MONTH_COUNT_MIN",
+    "BB_LOAN_MONTH_COUNT_MAX",
+    "BB_LOAN_MONTH_COUNT_MEAN",
+    "BB_STATUS_C_COUNT",
+    "BB_STATUS_0_COUNT",
+    "BB_STATUS_X_COUNT",
+    "BB_STATUS_1_COUNT",
+    "BB_STATUS_5_COUNT",
+    "BB_STATUS_2_COUNT",
+    "BB_STATUS_3_COUNT",
+    "BB_STATUS_4_COUNT",
+    "BB_STATUS_UNLISTED_COUNT",
+    "BB_MONTHS_BALANCE_MIN",
+    "BB_MONTHS_BALANCE_MAX"
+   ],
+   "coverage_reference": {
+    "provenance": "REUSED",
+    "record": "M-2",
+    "source": "docs/evidence/07-phase-1-handoff/evidence.json"
+   },
+   "development": {
+    "content_sha256": "d32216dd1603d09a59529f659df1d223ab20babf18071a4b793c8a0945fbf255",
+    "path": "data/processed/blocks/bureau_balance.parquet",
+    "provenance": "NEW",
+    "rows": 246008,
+    "sha256": "a1aab7f5391678e18bb73ee76cd7129af7b4954ff2fdb33ae6012c00949a64c0"
+   },
+   "development_checks": {
+    "chunk_size_invariance": "PASS",
+    "reference_oracle": "PASS",
+    "row_order_invariance": "PASS"
+   },
+   "dtypes": {
+    "BB_LOAN_COUNT": "int64",
+    "BB_LOAN_MONTH_COUNT_MAX": "double",
+    "BB_LOAN_MONTH_COUNT_MEAN": "double",
+    "BB_LOAN_MONTH_COUNT_MIN": "double",
+    "BB_MONTHS_BALANCE_MAX": "double",
+    "BB_MONTHS_BALANCE_MIN": "double",
+    "BB_PRESENT": "int64",
+    "BB_ROW_COUNT": "int64",
+    "BB_STATUS_0_COUNT": "int64",
+    "BB_STATUS_1_COUNT": "int64",
+    "BB_STATUS_2_COUNT": "int64",
+    "BB_STATUS_3_COUNT": "int64",
+    "BB_STATUS_4_COUNT": "int64",
+    "BB_STATUS_5_COUNT": "int64",
+    "BB_STATUS_C_COUNT": "int64",
+    "BB_STATUS_UNLISTED_COUNT": "int64",
+    "BB_STATUS_X_COUNT": "int64",
+    "SK_ID_CURR": "int64"
+   },
+   "holdout": {
+    "columns": [
+     "SK_ID_CURR",
+     "BB_ROW_COUNT",
+     "BB_PRESENT",
+     "BB_LOAN_COUNT",
+     "BB_LOAN_MONTH_COUNT_MIN",
+     "BB_LOAN_MONTH_COUNT_MAX",
+     "BB_LOAN_MONTH_COUNT_MEAN",
+     "BB_STATUS_C_COUNT",
+     "BB_STATUS_0_COUNT",
+     "BB_STATUS_X_COUNT",
+     "BB_STATUS_1_COUNT",
+     "BB_STATUS_5_COUNT",
+     "BB_STATUS_2_COUNT",
+     "BB_STATUS_3_COUNT",
+     "BB_STATUS_4_COUNT",
+     "BB_STATUS_UNLISTED_COUNT",
+     "BB_MONTHS_BALANCE_MIN",
+     "BB_MONTHS_BALANCE_MAX"
+    ],
+    "content_sha256": "2ca794837837cfa3f78785a78ce6e9822f88518ce81cd75f6c310edb5a83510c",
+    "file_sha256": "d7f5fe7baf81ee7c288f503e608f191b98cc23e33ed24115f4e794a3e3f8a147",
+    "path": "data/sealed/holdout_bureau_balance.parquet"
+   },
+   "orphans": {
+    "keys_outside_membership": 42311,
+    "loans_null_key": 43041,
+    "provenance": "NEW",
+    "rows_null_key": 3120184,
+    "rows_outside_membership": 9478129
+   }
+  }
+ },
+ "contract": {
+  "derived_missing_semantics": [
+   "NO_SOURCE_ROWS"
+  ],
+  "derived_transforms": {
+   "aggregate.count": "NONE",
+   "aggregate.count_by_category": "NONE",
+   "aggregate.max": "NONE",
+   "aggregate.mean": "NONE",
+   "aggregate.min": "NONE",
+   "aggregate.presence": "NONE",
+   "aggregate.sum": "NONE",
+   "aggregate.two_stage": "NONE"
+  },
+  "entries": {
+   "bureau": [
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": true,
+     "kind": "key",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "SK_ID_CURR",
+     "order": 0,
+     "source_columns": [
+      "bureau.csv:SK_ID_CURR"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "identity"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv rows"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BUR_ROW_COUNT",
+     "order": 1,
+     "source_columns": [],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv rows"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BUR_PRESENT",
+     "order": 2,
+     "source_columns": [],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.presence"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CREDIT_ACTIVE"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-06.C5.OUTCOME",
+        "constituent_id": "CS-06.C5",
+        "dimension": "OUTCOME",
+        "status": "NOT_ASSESSABLE"
+       },
+       {
+        "assessment_id": "CS-06.C5.AVAILABILITY",
+        "constituent_id": "CS-06.C5",
+        "dimension": "AVAILABILITY",
+        "status": "NOT_ASSESSABLE"
+       }
+      ]
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BUR_CREDIT_ACTIVE_CLOSED_COUNT",
+     "order": 3,
+     "source_columns": [
+      "bureau.csv:CREDIT_ACTIVE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CREDIT_ACTIVE"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-06.C5.OUTCOME",
+        "constituent_id": "CS-06.C5",
+        "dimension": "OUTCOME",
+        "status": "NOT_ASSESSABLE"
+       },
+       {
+        "assessment_id": "CS-06.C5.AVAILABILITY",
+        "constituent_id": "CS-06.C5",
+        "dimension": "AVAILABILITY",
+        "status": "NOT_ASSESSABLE"
+       }
+      ]
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BUR_CREDIT_ACTIVE_ACTIVE_COUNT",
+     "order": 4,
+     "source_columns": [
+      "bureau.csv:CREDIT_ACTIVE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CREDIT_ACTIVE"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-06.C5.OUTCOME",
+        "constituent_id": "CS-06.C5",
+        "dimension": "OUTCOME",
+        "status": "NOT_ASSESSABLE"
+       },
+       {
+        "assessment_id": "CS-06.C5.AVAILABILITY",
+        "constituent_id": "CS-06.C5",
+        "dimension": "AVAILABILITY",
+        "status": "NOT_ASSESSABLE"
+       }
+      ]
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BUR_CREDIT_ACTIVE_SOLD_COUNT",
+     "order": 5,
+     "source_columns": [
+      "bureau.csv:CREDIT_ACTIVE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CREDIT_ACTIVE"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-06.C5.OUTCOME",
+        "constituent_id": "CS-06.C5",
+        "dimension": "OUTCOME",
+        "status": "NOT_ASSESSABLE"
+       },
+       {
+        "assessment_id": "CS-06.C5.AVAILABILITY",
+        "constituent_id": "CS-06.C5",
+        "dimension": "AVAILABILITY",
+        "status": "NOT_ASSESSABLE"
+       }
+      ]
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BUR_CREDIT_ACTIVE_BAD_DEBT_COUNT",
+     "order": 6,
+     "source_columns": [
+      "bureau.csv:CREDIT_ACTIVE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CREDIT_ACTIVE"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-06.C5.OUTCOME",
+        "constituent_id": "CS-06.C5",
+        "dimension": "OUTCOME",
+        "status": "NOT_ASSESSABLE"
+       },
+       {
+        "assessment_id": "CS-06.C5.AVAILABILITY",
+        "constituent_id": "CS-06.C5",
+        "dimension": "AVAILABILITY",
+        "status": "NOT_ASSESSABLE"
+       }
+      ]
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BUR_CREDIT_ACTIVE_UNLISTED_COUNT",
+     "order": 7,
+     "source_columns": [
+      "bureau.csv:CREDIT_ACTIVE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BUR_CREDIT_CURRENCY_CURRENCY_1_COUNT",
+     "order": 8,
+     "source_columns": [
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BUR_CREDIT_CURRENCY_CURRENCY_2_COUNT",
+     "order": 9,
+     "source_columns": [
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BUR_CREDIT_CURRENCY_CURRENCY_3_COUNT",
+     "order": 10,
+     "source_columns": [
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BUR_CREDIT_CURRENCY_CURRENCY_4_COUNT",
+     "order": 11,
+     "source_columns": [
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BUR_CREDIT_CURRENCY_UNLISTED_COUNT",
+     "order": 12,
+     "source_columns": [
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BUR_CREDIT_TYPE_CONSUMER_CREDIT_COUNT",
+     "order": 13,
+     "source_columns": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BUR_CREDIT_TYPE_CREDIT_CARD_COUNT",
+     "order": 14,
+     "source_columns": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BUR_CREDIT_TYPE_CAR_LOAN_COUNT",
+     "order": 15,
+     "source_columns": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BUR_CREDIT_TYPE_MORTGAGE_COUNT",
+     "order": 16,
+     "source_columns": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BUR_CREDIT_TYPE_MICROLOAN_COUNT",
+     "order": 17,
+     "source_columns": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BUR_CREDIT_TYPE_LOAN_FOR_BUSINESS_DEVELOPMENT_COUNT",
+     "order": 18,
+     "source_columns": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BUR_CREDIT_TYPE_ANOTHER_TYPE_OF_LOAN_COUNT",
+     "order": 19,
+     "source_columns": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BUR_CREDIT_TYPE_UNKNOWN_TYPE_OF_LOAN_COUNT",
+     "order": 20,
+     "source_columns": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BUR_CREDIT_TYPE_LOAN_FOR_WORKING_CAPITAL_REPLENISHMENT_COUNT",
+     "order": 21,
+     "source_columns": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BUR_CREDIT_TYPE_CASH_LOAN_NON_EARMARKED_COUNT",
+     "order": 22,
+     "source_columns": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BUR_CREDIT_TYPE_REAL_ESTATE_LOAN_COUNT",
+     "order": 23,
+     "source_columns": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BUR_CREDIT_TYPE_LOAN_FOR_THE_PURCHASE_OF_EQUIPMENT_COUNT",
+     "order": 24,
+     "source_columns": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BUR_CREDIT_TYPE_LOAN_FOR_PURCHASE_OF_SHARES_MARGIN_LENDING_COUNT",
+     "order": 25,
+     "source_columns": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BUR_CREDIT_TYPE_INTERBANK_CREDIT_COUNT",
+     "order": 26,
+     "source_columns": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BUR_CREDIT_TYPE_MOBILE_OPERATOR_LOAN_COUNT",
+     "order": 27,
+     "source_columns": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BUR_CREDIT_TYPE_UNLISTED_COUNT",
+     "order": 28,
+     "source_columns": [
+      "bureau.csv:CREDIT_TYPE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:AMT_CREDIT_SUM",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-06.C1.OUTCOME",
+        "constituent_id": "CS-06.C1",
+        "dimension": "OUTCOME",
+        "status": "NOT_ASSESSABLE"
+       },
+       {
+        "assessment_id": "CS-06.C1.AVAILABILITY",
+        "constituent_id": "CS-06.C1",
+        "dimension": "AVAILABILITY",
+        "status": "NOT_ASSESSABLE"
+       }
+      ]
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_AMT_CREDIT_SUM_CUR1_SUM",
+     "order": 29,
+     "source_columns": [
+      "bureau.csv:AMT_CREDIT_SUM",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.sum"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:AMT_CREDIT_SUM",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-06.C1.OUTCOME",
+        "constituent_id": "CS-06.C1",
+        "dimension": "OUTCOME",
+        "status": "NOT_ASSESSABLE"
+       },
+       {
+        "assessment_id": "CS-06.C1.AVAILABILITY",
+        "constituent_id": "CS-06.C1",
+        "dimension": "AVAILABILITY",
+        "status": "NOT_ASSESSABLE"
+       }
+      ]
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_AMT_CREDIT_SUM_CUR1_MEAN",
+     "order": 30,
+     "source_columns": [
+      "bureau.csv:AMT_CREDIT_SUM",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.mean"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:AMT_CREDIT_SUM",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-06.C1.OUTCOME",
+        "constituent_id": "CS-06.C1",
+        "dimension": "OUTCOME",
+        "status": "NOT_ASSESSABLE"
+       },
+       {
+        "assessment_id": "CS-06.C1.AVAILABILITY",
+        "constituent_id": "CS-06.C1",
+        "dimension": "AVAILABILITY",
+        "status": "NOT_ASSESSABLE"
+       }
+      ]
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_AMT_CREDIT_SUM_CUR1_MIN",
+     "order": 31,
+     "source_columns": [
+      "bureau.csv:AMT_CREDIT_SUM",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.min"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:AMT_CREDIT_SUM",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-06.C1.OUTCOME",
+        "constituent_id": "CS-06.C1",
+        "dimension": "OUTCOME",
+        "status": "NOT_ASSESSABLE"
+       },
+       {
+        "assessment_id": "CS-06.C1.AVAILABILITY",
+        "constituent_id": "CS-06.C1",
+        "dimension": "AVAILABILITY",
+        "status": "NOT_ASSESSABLE"
+       }
+      ]
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_AMT_CREDIT_SUM_CUR1_MAX",
+     "order": 32,
+     "source_columns": [
+      "bureau.csv:AMT_CREDIT_SUM",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.max"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:AMT_CREDIT_SUM_DEBT",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-06.C2.OUTCOME",
+        "constituent_id": "CS-06.C2",
+        "dimension": "OUTCOME",
+        "status": "NOT_ASSESSABLE"
+       },
+       {
+        "assessment_id": "CS-06.C2.AVAILABILITY",
+        "constituent_id": "CS-06.C2",
+        "dimension": "AVAILABILITY",
+        "status": "NOT_ASSESSABLE"
+       }
+      ]
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_AMT_CREDIT_SUM_DEBT_CUR1_SUM",
+     "order": 33,
+     "source_columns": [
+      "bureau.csv:AMT_CREDIT_SUM_DEBT",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.sum"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:AMT_CREDIT_SUM_DEBT",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-06.C2.OUTCOME",
+        "constituent_id": "CS-06.C2",
+        "dimension": "OUTCOME",
+        "status": "NOT_ASSESSABLE"
+       },
+       {
+        "assessment_id": "CS-06.C2.AVAILABILITY",
+        "constituent_id": "CS-06.C2",
+        "dimension": "AVAILABILITY",
+        "status": "NOT_ASSESSABLE"
+       }
+      ]
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_AMT_CREDIT_SUM_DEBT_CUR1_MEAN",
+     "order": 34,
+     "source_columns": [
+      "bureau.csv:AMT_CREDIT_SUM_DEBT",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.mean"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:AMT_CREDIT_SUM_DEBT",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-06.C2.OUTCOME",
+        "constituent_id": "CS-06.C2",
+        "dimension": "OUTCOME",
+        "status": "NOT_ASSESSABLE"
+       },
+       {
+        "assessment_id": "CS-06.C2.AVAILABILITY",
+        "constituent_id": "CS-06.C2",
+        "dimension": "AVAILABILITY",
+        "status": "NOT_ASSESSABLE"
+       }
+      ]
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_AMT_CREDIT_SUM_DEBT_CUR1_MIN",
+     "order": 35,
+     "source_columns": [
+      "bureau.csv:AMT_CREDIT_SUM_DEBT",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.min"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:AMT_CREDIT_SUM_DEBT",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-06.C2.OUTCOME",
+        "constituent_id": "CS-06.C2",
+        "dimension": "OUTCOME",
+        "status": "NOT_ASSESSABLE"
+       },
+       {
+        "assessment_id": "CS-06.C2.AVAILABILITY",
+        "constituent_id": "CS-06.C2",
+        "dimension": "AVAILABILITY",
+        "status": "NOT_ASSESSABLE"
+       }
+      ]
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_AMT_CREDIT_SUM_DEBT_CUR1_MAX",
+     "order": 36,
+     "source_columns": [
+      "bureau.csv:AMT_CREDIT_SUM_DEBT",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.max"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:AMT_CREDIT_SUM_LIMIT",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-06.C3.OUTCOME",
+        "constituent_id": "CS-06.C3",
+        "dimension": "OUTCOME",
+        "status": "NOT_ASSESSABLE"
+       },
+       {
+        "assessment_id": "CS-06.C3.AVAILABILITY",
+        "constituent_id": "CS-06.C3",
+        "dimension": "AVAILABILITY",
+        "status": "NOT_ASSESSABLE"
+       }
+      ]
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_AMT_CREDIT_SUM_LIMIT_CUR1_SUM",
+     "order": 37,
+     "source_columns": [
+      "bureau.csv:AMT_CREDIT_SUM_LIMIT",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.sum"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:AMT_CREDIT_SUM_LIMIT",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-06.C3.OUTCOME",
+        "constituent_id": "CS-06.C3",
+        "dimension": "OUTCOME",
+        "status": "NOT_ASSESSABLE"
+       },
+       {
+        "assessment_id": "CS-06.C3.AVAILABILITY",
+        "constituent_id": "CS-06.C3",
+        "dimension": "AVAILABILITY",
+        "status": "NOT_ASSESSABLE"
+       }
+      ]
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_AMT_CREDIT_SUM_LIMIT_CUR1_MEAN",
+     "order": 38,
+     "source_columns": [
+      "bureau.csv:AMT_CREDIT_SUM_LIMIT",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.mean"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:AMT_CREDIT_SUM_LIMIT",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-06.C3.OUTCOME",
+        "constituent_id": "CS-06.C3",
+        "dimension": "OUTCOME",
+        "status": "NOT_ASSESSABLE"
+       },
+       {
+        "assessment_id": "CS-06.C3.AVAILABILITY",
+        "constituent_id": "CS-06.C3",
+        "dimension": "AVAILABILITY",
+        "status": "NOT_ASSESSABLE"
+       }
+      ]
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_AMT_CREDIT_SUM_LIMIT_CUR1_MIN",
+     "order": 39,
+     "source_columns": [
+      "bureau.csv:AMT_CREDIT_SUM_LIMIT",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.min"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:AMT_CREDIT_SUM_LIMIT",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-06.C3.OUTCOME",
+        "constituent_id": "CS-06.C3",
+        "dimension": "OUTCOME",
+        "status": "NOT_ASSESSABLE"
+       },
+       {
+        "assessment_id": "CS-06.C3.AVAILABILITY",
+        "constituent_id": "CS-06.C3",
+        "dimension": "AVAILABILITY",
+        "status": "NOT_ASSESSABLE"
+       }
+      ]
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_AMT_CREDIT_SUM_LIMIT_CUR1_MAX",
+     "order": 40,
+     "source_columns": [
+      "bureau.csv:AMT_CREDIT_SUM_LIMIT",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.max"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:AMT_CREDIT_SUM_OVERDUE",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-06.C4.OUTCOME",
+        "constituent_id": "CS-06.C4",
+        "dimension": "OUTCOME",
+        "status": "SIGNAL_NOT_EXCLUDED"
+       },
+       {
+        "assessment_id": "CS-06.C4.AVAILABILITY",
+        "constituent_id": "CS-06.C4",
+        "dimension": "AVAILABILITY",
+        "status": "NOT_ASSESSABLE"
+       }
+      ]
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_AMT_CREDIT_SUM_OVERDUE_CUR1_SUM",
+     "order": 41,
+     "source_columns": [
+      "bureau.csv:AMT_CREDIT_SUM_OVERDUE",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.sum"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:AMT_CREDIT_SUM_OVERDUE",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-06.C4.OUTCOME",
+        "constituent_id": "CS-06.C4",
+        "dimension": "OUTCOME",
+        "status": "SIGNAL_NOT_EXCLUDED"
+       },
+       {
+        "assessment_id": "CS-06.C4.AVAILABILITY",
+        "constituent_id": "CS-06.C4",
+        "dimension": "AVAILABILITY",
+        "status": "NOT_ASSESSABLE"
+       }
+      ]
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_AMT_CREDIT_SUM_OVERDUE_CUR1_MEAN",
+     "order": 42,
+     "source_columns": [
+      "bureau.csv:AMT_CREDIT_SUM_OVERDUE",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.mean"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:AMT_CREDIT_SUM_OVERDUE",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-06.C4.OUTCOME",
+        "constituent_id": "CS-06.C4",
+        "dimension": "OUTCOME",
+        "status": "SIGNAL_NOT_EXCLUDED"
+       },
+       {
+        "assessment_id": "CS-06.C4.AVAILABILITY",
+        "constituent_id": "CS-06.C4",
+        "dimension": "AVAILABILITY",
+        "status": "NOT_ASSESSABLE"
+       }
+      ]
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_AMT_CREDIT_SUM_OVERDUE_CUR1_MIN",
+     "order": 43,
+     "source_columns": [
+      "bureau.csv:AMT_CREDIT_SUM_OVERDUE",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.min"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:AMT_CREDIT_SUM_OVERDUE",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-06.C4.OUTCOME",
+        "constituent_id": "CS-06.C4",
+        "dimension": "OUTCOME",
+        "status": "SIGNAL_NOT_EXCLUDED"
+       },
+       {
+        "assessment_id": "CS-06.C4.AVAILABILITY",
+        "constituent_id": "CS-06.C4",
+        "dimension": "AVAILABILITY",
+        "status": "NOT_ASSESSABLE"
+       }
+      ]
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_AMT_CREDIT_SUM_OVERDUE_CUR1_MAX",
+     "order": 44,
+     "source_columns": [
+      "bureau.csv:AMT_CREDIT_SUM_OVERDUE",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.max"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:AMT_CREDIT_MAX_OVERDUE",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_AMT_CREDIT_MAX_OVERDUE_CUR1_SUM",
+     "order": 45,
+     "source_columns": [
+      "bureau.csv:AMT_CREDIT_MAX_OVERDUE",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.sum"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:AMT_CREDIT_MAX_OVERDUE",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_AMT_CREDIT_MAX_OVERDUE_CUR1_MEAN",
+     "order": 46,
+     "source_columns": [
+      "bureau.csv:AMT_CREDIT_MAX_OVERDUE",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.mean"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:AMT_CREDIT_MAX_OVERDUE",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_AMT_CREDIT_MAX_OVERDUE_CUR1_MIN",
+     "order": 47,
+     "source_columns": [
+      "bureau.csv:AMT_CREDIT_MAX_OVERDUE",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.min"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:AMT_CREDIT_MAX_OVERDUE",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_AMT_CREDIT_MAX_OVERDUE_CUR1_MAX",
+     "order": 48,
+     "source_columns": [
+      "bureau.csv:AMT_CREDIT_MAX_OVERDUE",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.max"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:AMT_ANNUITY",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_AMT_ANNUITY_CUR1_SUM",
+     "order": 49,
+     "source_columns": [
+      "bureau.csv:AMT_ANNUITY",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.sum"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:AMT_ANNUITY",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_AMT_ANNUITY_CUR1_MEAN",
+     "order": 50,
+     "source_columns": [
+      "bureau.csv:AMT_ANNUITY",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.mean"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:AMT_ANNUITY",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_AMT_ANNUITY_CUR1_MIN",
+     "order": 51,
+     "source_columns": [
+      "bureau.csv:AMT_ANNUITY",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.min"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:AMT_ANNUITY",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_AMT_ANNUITY_CUR1_MAX",
+     "order": 52,
+     "source_columns": [
+      "bureau.csv:AMT_ANNUITY",
+      "bureau.csv:CREDIT_CURRENCY"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.max"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CREDIT_DAY_OVERDUE"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_CREDIT_DAY_OVERDUE_SUM",
+     "order": 53,
+     "source_columns": [
+      "bureau.csv:CREDIT_DAY_OVERDUE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.sum"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CREDIT_DAY_OVERDUE"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_CREDIT_DAY_OVERDUE_MEAN",
+     "order": 54,
+     "source_columns": [
+      "bureau.csv:CREDIT_DAY_OVERDUE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.mean"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CREDIT_DAY_OVERDUE"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_CREDIT_DAY_OVERDUE_MIN",
+     "order": 55,
+     "source_columns": [
+      "bureau.csv:CREDIT_DAY_OVERDUE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.min"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CREDIT_DAY_OVERDUE"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_CREDIT_DAY_OVERDUE_MAX",
+     "order": 56,
+     "source_columns": [
+      "bureau.csv:CREDIT_DAY_OVERDUE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.max"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CNT_CREDIT_PROLONG"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_CNT_CREDIT_PROLONG_SUM",
+     "order": 57,
+     "source_columns": [
+      "bureau.csv:CNT_CREDIT_PROLONG"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.sum"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CNT_CREDIT_PROLONG"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_CNT_CREDIT_PROLONG_MEAN",
+     "order": 58,
+     "source_columns": [
+      "bureau.csv:CNT_CREDIT_PROLONG"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.mean"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CNT_CREDIT_PROLONG"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_CNT_CREDIT_PROLONG_MIN",
+     "order": 59,
+     "source_columns": [
+      "bureau.csv:CNT_CREDIT_PROLONG"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.min"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:CNT_CREDIT_PROLONG"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_CNT_CREDIT_PROLONG_MAX",
+     "order": 60,
+     "source_columns": [
+      "bureau.csv:CNT_CREDIT_PROLONG"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.max"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:DAYS_CREDIT"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-08.C1.OUTCOME",
+        "constituent_id": "CS-08.C1",
+        "dimension": "OUTCOME",
+        "status": "NOT_ASSESSABLE"
+       },
+       {
+        "assessment_id": "CS-08.C1.AVAILABILITY",
+        "constituent_id": "CS-08.C1",
+        "dimension": "AVAILABILITY",
+        "status": "NOT_ASSESSABLE"
+       }
+      ]
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_DAYS_CREDIT_MIN",
+     "order": 61,
+     "source_columns": [
+      "bureau.csv:DAYS_CREDIT"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.min"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:DAYS_CREDIT"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-08.C1.OUTCOME",
+        "constituent_id": "CS-08.C1",
+        "dimension": "OUTCOME",
+        "status": "NOT_ASSESSABLE"
+       },
+       {
+        "assessment_id": "CS-08.C1.AVAILABILITY",
+        "constituent_id": "CS-08.C1",
+        "dimension": "AVAILABILITY",
+        "status": "NOT_ASSESSABLE"
+       }
+      ]
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_DAYS_CREDIT_MAX",
+     "order": 62,
+     "source_columns": [
+      "bureau.csv:DAYS_CREDIT"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.max"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:DAYS_CREDIT"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-08.C1.OUTCOME",
+        "constituent_id": "CS-08.C1",
+        "dimension": "OUTCOME",
+        "status": "NOT_ASSESSABLE"
+       },
+       {
+        "assessment_id": "CS-08.C1.AVAILABILITY",
+        "constituent_id": "CS-08.C1",
+        "dimension": "AVAILABILITY",
+        "status": "NOT_ASSESSABLE"
+       }
+      ]
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_DAYS_CREDIT_MEAN",
+     "order": 63,
+     "source_columns": [
+      "bureau.csv:DAYS_CREDIT"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.mean"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:DAYS_CREDIT_ENDDATE"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-05.C1.OUTCOME",
+        "constituent_id": "CS-05.C1",
+        "dimension": "OUTCOME",
+        "status": "NOT_ASSESSABLE"
+       },
+       {
+        "assessment_id": "CS-05.C1.AVAILABILITY",
+        "constituent_id": "CS-05.C1",
+        "dimension": "AVAILABILITY",
+        "status": "SIGNAL_NOT_EXCLUDED"
+       }
+      ]
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_DAYS_CREDIT_ENDDATE_MIN",
+     "order": 64,
+     "source_columns": [
+      "bureau.csv:DAYS_CREDIT_ENDDATE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.min"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:DAYS_CREDIT_ENDDATE"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-05.C1.OUTCOME",
+        "constituent_id": "CS-05.C1",
+        "dimension": "OUTCOME",
+        "status": "NOT_ASSESSABLE"
+       },
+       {
+        "assessment_id": "CS-05.C1.AVAILABILITY",
+        "constituent_id": "CS-05.C1",
+        "dimension": "AVAILABILITY",
+        "status": "SIGNAL_NOT_EXCLUDED"
+       }
+      ]
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_DAYS_CREDIT_ENDDATE_MAX",
+     "order": 65,
+     "source_columns": [
+      "bureau.csv:DAYS_CREDIT_ENDDATE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.max"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:DAYS_CREDIT_ENDDATE"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-05.C1.OUTCOME",
+        "constituent_id": "CS-05.C1",
+        "dimension": "OUTCOME",
+        "status": "NOT_ASSESSABLE"
+       },
+       {
+        "assessment_id": "CS-05.C1.AVAILABILITY",
+        "constituent_id": "CS-05.C1",
+        "dimension": "AVAILABILITY",
+        "status": "SIGNAL_NOT_EXCLUDED"
+       }
+      ]
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_DAYS_CREDIT_ENDDATE_MEAN",
+     "order": 66,
+     "source_columns": [
+      "bureau.csv:DAYS_CREDIT_ENDDATE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.mean"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:DAYS_ENDDATE_FACT"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_DAYS_ENDDATE_FACT_MIN",
+     "order": 67,
+     "source_columns": [
+      "bureau.csv:DAYS_ENDDATE_FACT"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.min"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:DAYS_ENDDATE_FACT"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_DAYS_ENDDATE_FACT_MAX",
+     "order": 68,
+     "source_columns": [
+      "bureau.csv:DAYS_ENDDATE_FACT"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.max"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:DAYS_ENDDATE_FACT"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_DAYS_ENDDATE_FACT_MEAN",
+     "order": 69,
+     "source_columns": [
+      "bureau.csv:DAYS_ENDDATE_FACT"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.mean"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:DAYS_CREDIT_UPDATE"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-04.C1.OUTCOME",
+        "constituent_id": "CS-04.C1",
+        "dimension": "OUTCOME",
+        "status": "NOT_ASSESSABLE"
+       },
+       {
+        "assessment_id": "CS-04.C1.AVAILABILITY",
+        "constituent_id": "CS-04.C1",
+        "dimension": "AVAILABILITY",
+        "status": "SIGNAL_NOT_EXCLUDED"
+       }
+      ]
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_DAYS_CREDIT_UPDATE_MIN",
+     "order": 70,
+     "source_columns": [
+      "bureau.csv:DAYS_CREDIT_UPDATE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.min"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:DAYS_CREDIT_UPDATE"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-04.C1.OUTCOME",
+        "constituent_id": "CS-04.C1",
+        "dimension": "OUTCOME",
+        "status": "NOT_ASSESSABLE"
+       },
+       {
+        "assessment_id": "CS-04.C1.AVAILABILITY",
+        "constituent_id": "CS-04.C1",
+        "dimension": "AVAILABILITY",
+        "status": "SIGNAL_NOT_EXCLUDED"
+       }
+      ]
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_DAYS_CREDIT_UPDATE_MAX",
+     "order": 71,
+     "source_columns": [
+      "bureau.csv:DAYS_CREDIT_UPDATE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.max"
+    },
+    {
+     "ablation_groups": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau.csv:DAYS_CREDIT_UPDATE"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-04.C1.OUTCOME",
+        "constituent_id": "CS-04.C1",
+        "dimension": "OUTCOME",
+        "status": "NOT_ASSESSABLE"
+       },
+       {
+        "assessment_id": "CS-04.C1.AVAILABILITY",
+        "constituent_id": "CS-04.C1",
+        "dimension": "AVAILABILITY",
+        "status": "SIGNAL_NOT_EXCLUDED"
+       }
+      ]
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BUR_DAYS_CREDIT_UPDATE_MEAN",
+     "order": 72,
+     "source_columns": [
+      "bureau.csv:DAYS_CREDIT_UPDATE"
+     ],
+     "source_tables": [
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.mean"
+    }
+   ],
+   "bureau_balance": [
+    {
+     "ablation_groups": [
+      "B",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": true,
+     "kind": "key",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "SK_ID_CURR",
+     "order": 0,
+     "source_columns": [
+      "bureau.csv:SK_ID_CURR"
+     ],
+     "source_tables": [
+      "bureau_balance.csv",
+      "bureau.csv"
+     ],
+     "transform_ref": "identity"
+    },
+    {
+     "ablation_groups": [
+      "B",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau_balance.csv rows"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BB_ROW_COUNT",
+     "order": 1,
+     "source_columns": [],
+     "source_tables": [
+      "bureau_balance.csv",
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count"
+    },
+    {
+     "ablation_groups": [
+      "B",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau_balance.csv rows"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BB_PRESENT",
+     "order": 2,
+     "source_columns": [],
+     "source_tables": [
+      "bureau_balance.csv",
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.presence"
+    },
+    {
+     "ablation_groups": [
+      "B",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau_balance.csv:month_count_per_SK_ID_BUREAU"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BB_LOAN_COUNT",
+     "order": 3,
+     "source_columns": [],
+     "source_tables": [
+      "bureau_balance.csv",
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "B",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau_balance.csv:month_count_per_SK_ID_BUREAU"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BB_LOAN_MONTH_COUNT_MIN",
+     "order": 4,
+     "source_columns": [],
+     "source_tables": [
+      "bureau_balance.csv",
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "B",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau_balance.csv:month_count_per_SK_ID_BUREAU"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BB_LOAN_MONTH_COUNT_MAX",
+     "order": 5,
+     "source_columns": [],
+     "source_tables": [
+      "bureau_balance.csv",
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "B",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau_balance.csv:month_count_per_SK_ID_BUREAU"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BB_LOAN_MONTH_COUNT_MEAN",
+     "order": 6,
+     "source_columns": [],
+     "source_tables": [
+      "bureau_balance.csv",
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "B",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau_balance.csv:STATUS"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BB_STATUS_C_COUNT",
+     "order": 7,
+     "source_columns": [
+      "bureau_balance.csv:STATUS"
+     ],
+     "source_tables": [
+      "bureau_balance.csv",
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "B",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau_balance.csv:STATUS"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BB_STATUS_0_COUNT",
+     "order": 8,
+     "source_columns": [
+      "bureau_balance.csv:STATUS"
+     ],
+     "source_tables": [
+      "bureau_balance.csv",
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "B",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau_balance.csv:STATUS"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BB_STATUS_X_COUNT",
+     "order": 9,
+     "source_columns": [
+      "bureau_balance.csv:STATUS"
+     ],
+     "source_tables": [
+      "bureau_balance.csv",
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "B",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau_balance.csv:STATUS"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BB_STATUS_1_COUNT",
+     "order": 10,
+     "source_columns": [
+      "bureau_balance.csv:STATUS"
+     ],
+     "source_tables": [
+      "bureau_balance.csv",
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "B",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau_balance.csv:STATUS"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BB_STATUS_5_COUNT",
+     "order": 11,
+     "source_columns": [
+      "bureau_balance.csv:STATUS"
+     ],
+     "source_tables": [
+      "bureau_balance.csv",
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "B",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau_balance.csv:STATUS"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BB_STATUS_2_COUNT",
+     "order": 12,
+     "source_columns": [
+      "bureau_balance.csv:STATUS"
+     ],
+     "source_tables": [
+      "bureau_balance.csv",
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "B",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau_balance.csv:STATUS"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BB_STATUS_3_COUNT",
+     "order": 13,
+     "source_columns": [
+      "bureau_balance.csv:STATUS"
+     ],
+     "source_tables": [
+      "bureau_balance.csv",
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "B",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau_balance.csv:STATUS"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BB_STATUS_4_COUNT",
+     "order": 14,
+     "source_columns": [
+      "bureau_balance.csv:STATUS"
+     ],
+     "source_tables": [
+      "bureau_balance.csv",
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "B",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau_balance.csv:STATUS"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "BB_STATUS_UNLISTED_COUNT",
+     "order": 15,
+     "source_columns": [
+      "bureau_balance.csv:STATUS"
+     ],
+     "source_tables": [
+      "bureau_balance.csv",
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "B",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau_balance.csv:MONTHS_BALANCE"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-07.C1.OUTCOME",
+        "constituent_id": "CS-07.C1",
+        "dimension": "OUTCOME",
+        "status": "NOT_ASSESSABLE"
+       },
+       {
+        "assessment_id": "CS-07.C1.AVAILABILITY",
+        "constituent_id": "CS-07.C1",
+        "dimension": "AVAILABILITY",
+        "status": "SIGNAL_NOT_EXCLUDED"
+       }
+      ]
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BB_MONTHS_BALANCE_MIN",
+     "order": 16,
+     "source_columns": [
+      "bureau_balance.csv:MONTHS_BALANCE"
+     ],
+     "source_tables": [
+      "bureau_balance.csv",
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.min"
+    },
+    {
+     "ablation_groups": [
+      "B",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "bureau_balance.csv:MONTHS_BALANCE"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_BUREAU",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": [
+       {
+        "assessment_id": "CS-07.C1.OUTCOME",
+        "constituent_id": "CS-07.C1",
+        "dimension": "OUTCOME",
+        "status": "NOT_ASSESSABLE"
+       },
+       {
+        "assessment_id": "CS-07.C1.AVAILABILITY",
+        "constituent_id": "CS-07.C1",
+        "dimension": "AVAILABILITY",
+        "status": "SIGNAL_NOT_EXCLUDED"
+       }
+      ]
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "BB_MONTHS_BALANCE_MAX",
+     "order": 17,
+     "source_columns": [
+      "bureau_balance.csv:MONTHS_BALANCE"
+     ],
+     "source_tables": [
+      "bureau_balance.csv",
+      "bureau.csv"
+     ],
+     "transform_ref": "aggregate.max"
+    }
+   ]
+  },
+  "problems": {
+   "bureau": [],
+   "bureau_balance": []
+  }
+ },
+ "governance": {
+  "chua_chot": 8,
+  "dec": 59,
+  "dec_049_plus": 11,
+  "provenance": "NEW"
+ },
+ "label_independence": "PASS",
+ "leakage_audit": {
+  "problems": [],
+  "records": [
+   {
+    "feature": "BUR_AMT_CREDIT_SUM_OVERDUE_CUR1_SUM",
+    "finding": "STEP 1.7 statuses carried verbatim; no PHASE 2 verdict. Eligibility is decided at STEP 2.8 (DEC-054).",
+    "owner_decision_ref": "DEC-058",
+    "phase2_evidence": "docs/evidence/11-bureau-aggregation/evidence.json",
+    "source_columns": [
+     "bureau.csv:AMT_CREDIT_SUM_OVERDUE",
+     "bureau.csv:CREDIT_CURRENCY"
+    ],
+    "status_source": "STEP 1.7",
+    "step17_assessments": [
+     {
+      "assessment_id": "CS-06.C4.OUTCOME",
+      "dimension": "OUTCOME",
+      "status": "SIGNAL_NOT_EXCLUDED"
+     },
+     {
+      "assessment_id": "CS-06.C4.AVAILABILITY",
+      "dimension": "AVAILABILITY",
+      "status": "NOT_ASSESSABLE"
+     }
+    ]
+   },
+   {
+    "feature": "BUR_AMT_CREDIT_SUM_OVERDUE_CUR1_MEAN",
+    "finding": "STEP 1.7 statuses carried verbatim; no PHASE 2 verdict. Eligibility is decided at STEP 2.8 (DEC-054).",
+    "owner_decision_ref": "DEC-058",
+    "phase2_evidence": "docs/evidence/11-bureau-aggregation/evidence.json",
+    "source_columns": [
+     "bureau.csv:AMT_CREDIT_SUM_OVERDUE",
+     "bureau.csv:CREDIT_CURRENCY"
+    ],
+    "status_source": "STEP 1.7",
+    "step17_assessments": [
+     {
+      "assessment_id": "CS-06.C4.OUTCOME",
+      "dimension": "OUTCOME",
+      "status": "SIGNAL_NOT_EXCLUDED"
+     },
+     {
+      "assessment_id": "CS-06.C4.AVAILABILITY",
+      "dimension": "AVAILABILITY",
+      "status": "NOT_ASSESSABLE"
+     }
+    ]
+   },
+   {
+    "feature": "BUR_AMT_CREDIT_SUM_OVERDUE_CUR1_MIN",
+    "finding": "STEP 1.7 statuses carried verbatim; no PHASE 2 verdict. Eligibility is decided at STEP 2.8 (DEC-054).",
+    "owner_decision_ref": "DEC-058",
+    "phase2_evidence": "docs/evidence/11-bureau-aggregation/evidence.json",
+    "source_columns": [
+     "bureau.csv:AMT_CREDIT_SUM_OVERDUE",
+     "bureau.csv:CREDIT_CURRENCY"
+    ],
+    "status_source": "STEP 1.7",
+    "step17_assessments": [
+     {
+      "assessment_id": "CS-06.C4.OUTCOME",
+      "dimension": "OUTCOME",
+      "status": "SIGNAL_NOT_EXCLUDED"
+     },
+     {
+      "assessment_id": "CS-06.C4.AVAILABILITY",
+      "dimension": "AVAILABILITY",
+      "status": "NOT_ASSESSABLE"
+     }
+    ]
+   },
+   {
+    "feature": "BUR_AMT_CREDIT_SUM_OVERDUE_CUR1_MAX",
+    "finding": "STEP 1.7 statuses carried verbatim; no PHASE 2 verdict. Eligibility is decided at STEP 2.8 (DEC-054).",
+    "owner_decision_ref": "DEC-058",
+    "phase2_evidence": "docs/evidence/11-bureau-aggregation/evidence.json",
+    "source_columns": [
+     "bureau.csv:AMT_CREDIT_SUM_OVERDUE",
+     "bureau.csv:CREDIT_CURRENCY"
+    ],
+    "status_source": "STEP 1.7",
+    "step17_assessments": [
+     {
+      "assessment_id": "CS-06.C4.OUTCOME",
+      "dimension": "OUTCOME",
+      "status": "SIGNAL_NOT_EXCLUDED"
+     },
+     {
+      "assessment_id": "CS-06.C4.AVAILABILITY",
+      "dimension": "AVAILABILITY",
+      "status": "NOT_ASSESSABLE"
+     }
+    ]
+   },
+   {
+    "feature": "BUR_DAYS_CREDIT_ENDDATE_MIN",
+    "finding": "STEP 1.7 statuses carried verbatim; no PHASE 2 verdict. Eligibility is decided at STEP 2.8 (DEC-054).",
+    "owner_decision_ref": "DEC-058",
+    "phase2_evidence": "docs/evidence/11-bureau-aggregation/evidence.json",
+    "source_columns": [
+     "bureau.csv:DAYS_CREDIT_ENDDATE"
+    ],
+    "status_source": "STEP 1.7",
+    "step17_assessments": [
+     {
+      "assessment_id": "CS-05.C1.OUTCOME",
+      "dimension": "OUTCOME",
+      "status": "NOT_ASSESSABLE"
+     },
+     {
+      "assessment_id": "CS-05.C1.AVAILABILITY",
+      "dimension": "AVAILABILITY",
+      "status": "SIGNAL_NOT_EXCLUDED"
+     }
+    ]
+   },
+   {
+    "feature": "BUR_DAYS_CREDIT_ENDDATE_MAX",
+    "finding": "STEP 1.7 statuses carried verbatim; no PHASE 2 verdict. Eligibility is decided at STEP 2.8 (DEC-054).",
+    "owner_decision_ref": "DEC-058",
+    "phase2_evidence": "docs/evidence/11-bureau-aggregation/evidence.json",
+    "source_columns": [
+     "bureau.csv:DAYS_CREDIT_ENDDATE"
+    ],
+    "status_source": "STEP 1.7",
+    "step17_assessments": [
+     {
+      "assessment_id": "CS-05.C1.OUTCOME",
+      "dimension": "OUTCOME",
+      "status": "NOT_ASSESSABLE"
+     },
+     {
+      "assessment_id": "CS-05.C1.AVAILABILITY",
+      "dimension": "AVAILABILITY",
+      "status": "SIGNAL_NOT_EXCLUDED"
+     }
+    ]
+   },
+   {
+    "feature": "BUR_DAYS_CREDIT_ENDDATE_MEAN",
+    "finding": "STEP 1.7 statuses carried verbatim; no PHASE 2 verdict. Eligibility is decided at STEP 2.8 (DEC-054).",
+    "owner_decision_ref": "DEC-058",
+    "phase2_evidence": "docs/evidence/11-bureau-aggregation/evidence.json",
+    "source_columns": [
+     "bureau.csv:DAYS_CREDIT_ENDDATE"
+    ],
+    "status_source": "STEP 1.7",
+    "step17_assessments": [
+     {
+      "assessment_id": "CS-05.C1.OUTCOME",
+      "dimension": "OUTCOME",
+      "status": "NOT_ASSESSABLE"
+     },
+     {
+      "assessment_id": "CS-05.C1.AVAILABILITY",
+      "dimension": "AVAILABILITY",
+      "status": "SIGNAL_NOT_EXCLUDED"
+     }
+    ]
+   },
+   {
+    "feature": "BUR_DAYS_CREDIT_UPDATE_MIN",
+    "finding": "STEP 1.7 statuses carried verbatim; no PHASE 2 verdict. Eligibility is decided at STEP 2.8 (DEC-054).",
+    "owner_decision_ref": "DEC-058",
+    "phase2_evidence": "docs/evidence/11-bureau-aggregation/evidence.json",
+    "source_columns": [
+     "bureau.csv:DAYS_CREDIT_UPDATE"
+    ],
+    "status_source": "STEP 1.7",
+    "step17_assessments": [
+     {
+      "assessment_id": "CS-04.C1.OUTCOME",
+      "dimension": "OUTCOME",
+      "status": "NOT_ASSESSABLE"
+     },
+     {
+      "assessment_id": "CS-04.C1.AVAILABILITY",
+      "dimension": "AVAILABILITY",
+      "status": "SIGNAL_NOT_EXCLUDED"
+     }
+    ]
+   },
+   {
+    "feature": "BUR_DAYS_CREDIT_UPDATE_MAX",
+    "finding": "STEP 1.7 statuses carried verbatim; no PHASE 2 verdict. Eligibility is decided at STEP 2.8 (DEC-054).",
+    "owner_decision_ref": "DEC-058",
+    "phase2_evidence": "docs/evidence/11-bureau-aggregation/evidence.json",
+    "source_columns": [
+     "bureau.csv:DAYS_CREDIT_UPDATE"
+    ],
+    "status_source": "STEP 1.7",
+    "step17_assessments": [
+     {
+      "assessment_id": "CS-04.C1.OUTCOME",
+      "dimension": "OUTCOME",
+      "status": "NOT_ASSESSABLE"
+     },
+     {
+      "assessment_id": "CS-04.C1.AVAILABILITY",
+      "dimension": "AVAILABILITY",
+      "status": "SIGNAL_NOT_EXCLUDED"
+     }
+    ]
+   },
+   {
+    "feature": "BUR_DAYS_CREDIT_UPDATE_MEAN",
+    "finding": "STEP 1.7 statuses carried verbatim; no PHASE 2 verdict. Eligibility is decided at STEP 2.8 (DEC-054).",
+    "owner_decision_ref": "DEC-058",
+    "phase2_evidence": "docs/evidence/11-bureau-aggregation/evidence.json",
+    "source_columns": [
+     "bureau.csv:DAYS_CREDIT_UPDATE"
+    ],
+    "status_source": "STEP 1.7",
+    "step17_assessments": [
+     {
+      "assessment_id": "CS-04.C1.OUTCOME",
+      "dimension": "OUTCOME",
+      "status": "NOT_ASSESSABLE"
+     },
+     {
+      "assessment_id": "CS-04.C1.AVAILABILITY",
+      "dimension": "AVAILABILITY",
+      "status": "SIGNAL_NOT_EXCLUDED"
+     }
+    ]
+   },
+   {
+    "feature": "BB_MONTHS_BALANCE_MIN",
+    "finding": "STEP 1.7 statuses carried verbatim; no PHASE 2 verdict. Eligibility is decided at STEP 2.8 (DEC-054).",
+    "owner_decision_ref": "DEC-058",
+    "phase2_evidence": "docs/evidence/11-bureau-aggregation/evidence.json",
+    "source_columns": [
+     "bureau_balance.csv:MONTHS_BALANCE"
+    ],
+    "status_source": "STEP 1.7",
+    "step17_assessments": [
+     {
+      "assessment_id": "CS-07.C1.OUTCOME",
+      "dimension": "OUTCOME",
+      "status": "NOT_ASSESSABLE"
+     },
+     {
+      "assessment_id": "CS-07.C1.AVAILABILITY",
+      "dimension": "AVAILABILITY",
+      "status": "SIGNAL_NOT_EXCLUDED"
+     }
+    ]
+   },
+   {
+    "feature": "BB_MONTHS_BALANCE_MAX",
+    "finding": "STEP 1.7 statuses carried verbatim; no PHASE 2 verdict. Eligibility is decided at STEP 2.8 (DEC-054).",
+    "owner_decision_ref": "DEC-058",
+    "phase2_evidence": "docs/evidence/11-bureau-aggregation/evidence.json",
+    "source_columns": [
+     "bureau_balance.csv:MONTHS_BALANCE"
+    ],
+    "status_source": "STEP 1.7",
+    "step17_assessments": [
+     {
+      "assessment_id": "CS-07.C1.OUTCOME",
+      "dimension": "OUTCOME",
+      "status": "NOT_ASSESSABLE"
+     },
+     {
+      "assessment_id": "CS-07.C1.AVAILABILITY",
+      "dimension": "AVAILABILITY",
+      "status": "SIGNAL_NOT_EXCLUDED"
+     }
+    ]
+   }
+  ]
+ },
+ "leakage_provenance": {
+  "coverage": {
+   "altered": [],
+   "block_level": 4,
+   "expected": 20,
+   "feature_level": 18,
+   "missing": [],
+   "provenance": "DERIVED"
+  },
+  "structural": {
+   "bureau": [
+    {
+     "assessments": [
+      {
+       "assessment_id": "CS-16.C2.OUTCOME",
+       "constituent_id": "CS-16.C2",
+       "dimension": "OUTCOME",
+       "status": "NOT_ASSESSABLE"
+      },
+      {
+       "assessment_id": "CS-16.C2.AVAILABILITY",
+       "constituent_id": "CS-16.C2",
+       "dimension": "AVAILABILITY",
+       "status": "NOT_ASSESSABLE"
+      }
+     ],
+     "key": "bureau.csv:SK_ID_BUREAU",
+     "role": "entity identification"
+    }
+   ],
+   "bureau_balance": [
+    {
+     "assessments": [
+      {
+       "assessment_id": "CS-16.C2.OUTCOME",
+       "constituent_id": "CS-16.C2",
+       "dimension": "OUTCOME",
+       "status": "NOT_ASSESSABLE"
+      },
+      {
+       "assessment_id": "CS-16.C2.AVAILABILITY",
+       "constituent_id": "CS-16.C2",
+       "dimension": "AVAILABILITY",
+       "status": "NOT_ASSESSABLE"
+      }
+     ],
+     "key": "bureau.csv:SK_ID_BUREAU",
+     "role": "join into bureau"
+    },
+    {
+     "assessments": [],
+     "key": "bureau_balance.csv:SK_ID_BUREAU",
+     "role": "grouping"
+    },
+    {
+     "assessments": [
+      {
+       "assessment_id": "CS-07.C1.OUTCOME",
+       "constituent_id": "CS-07.C1",
+       "dimension": "OUTCOME",
+       "status": "NOT_ASSESSABLE"
+      },
+      {
+       "assessment_id": "CS-07.C1.AVAILABILITY",
+       "constituent_id": "CS-07.C1",
+       "dimension": "AVAILABILITY",
+       "status": "SIGNAL_NOT_EXCLUDED"
+      }
+     ],
+     "key": "bureau_balance.csv:MONTHS_BALANCE",
+     "role": "month row identification"
+    }
+   ]
+  }
+ },
+ "membership": {
+  "hashes": {
+   "provenance": "REUSED",
+   "source": "docs/evidence/09-holdout-seal/evidence.json",
+   "value": {
+    "development_ids": "fb728b110eed2e031af6efb04337343d326b91b6d841fbb1b646b9a406869266",
+    "fold_assignment": "398609295b9fda58fc24f480f0020afc87262685dc8f1e04018ec710ddfca239",
+    "holdout_ids": "4203a275c90edd44bc1581fe1caa883270c0cfbf453a349f804a15e3131a0c3e"
+   }
+  },
+  "verified": "PASS",
+  "verified_provenance": "NEW"
+ },
+ "notes": {
+  "aggregation": "Every feature is computed per customer from that customer's rows only: counts, presence flags, counts per recorded category code, and sum, mean, min and max of recorded values. No parameter is learned from data and no value is reinterpreted.",
+  "currency": "Monetary aggregates use rows recorded in currency 1 only; no conversion is applied. Rows in other currencies are counted in the currency counts.",
+  "holdout_boundary": "Holdout rows are routed and aggregated inside the access-controlled routing function; only PASS or FAIL results leave it. No count that could reveal a Holdout figure is recorded.",
+  "no_source_rows": "A customer without source rows at the aggregation grain has counts and presence flags 0 and numeric aggregates missing. A 0 counts observed rows; it carries no business meaning.",
+  "provenance": "Feature-level provenance lists the STEP 1.7 assessments of the substantive source columns. Assessments on keys used only to group, join or identify rows are kept at block level as structural provenance and are not a feature-level verdict. Eligibility is decided later.",
+  "same_person": "Different `SK_ID_CURR` values cannot be assumed to represent different real-world persons beyond what the available dataset evidence can establish; same-person leakage across `SK_ID_CURR` is not claimed to be solved.",
+  "scan_limit": "The no-fit and access scans are defense in depth: they detect named calls, imports and literals, not behaviour built at runtime by other means.",
+  "seal_order": "Each block is first routed compare-only. The Development reference oracle, chunk-size and row-order invariance, the partition checks, the feature contract, the leakage provenance and audit records, the scans and the governance counts are checked on these candidates. Only when all pass is a Holdout block written, or an existing sealed block confirmed byte for byte and never replaced; the Development files, the evidence and this report follow.",
+  "unresolved": "Month 0 rows are kept. DAYS values keep their recorded sign. STATUS codes are counted as recorded, with no order. D1, D2, D3, D5, U4, AS_OF_UNANCHORED, CONTRADICTED_DAYS, CONTRADICTED_MONTHS, CS-08 and CF-365243 stay unresolved."
+ },
+ "provenance": {
+  "chunk_sizes": [
+   50000,
+   7777
+  ],
+  "numpy": "2.5.3",
+  "pandas": "2.2.3",
+  "parquet_writer_options": {
+   "compression": "zstd",
+   "compression_level": 3,
+   "engine": "pyarrow",
+   "index": false,
+   "row_group_size": 1000000,
+   "version": "2.6"
+  },
+  "pins": [
+   {
+    "file": "docs/evidence/02-khao-sat-bureau/evidence.json",
+    "sha256": "b8d8ecb17b44b364880c3270ec5297f65d47e0d72ebc0c2a9d70321e8dfa7db8"
+   },
+   {
+    "file": "docs/evidence/05-temporal-semantics/evidence.json",
+    "sha256": "6f5e4b271ef441ea3d1b6965fffcee1668bb8b2feca577757ed18d036f2d9983"
+   },
+   {
+    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+    "sha256": "ecde38cc8b1578d894dc8b83a8c8e0e9fa5b2e9ba3ec50ca7ba58df18988be0d"
+   },
+   {
+    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+    "sha256": "bbf9a42cea7e13d2f3cf396135d8bc25bd4d51e5bcfbb060ec525a4a49da2b76"
+   },
+   {
+    "file": "docs/evidence/08-input-staging/evidence.json",
+    "sha256": "d8ce45e401931142080d2cbdfc9eb1e816a2ebce5e946c1a2a96a9fdf8d8668a"
+   },
+   {
+    "file": "docs/evidence/09-holdout-seal/evidence.json",
+    "sha256": "a08e2708d85a6d4fd1f81d7ab402eb8ee647c6eefa49441f1f79acd4d3973508"
+   },
+   {
+    "file": "docs/evidence/10-application-block/evidence.json",
+    "sha256": "fc949385e0d41797e7c7b8c7a8888cdbde3a1b305f005d5185d63e9232be2b83"
+   }
+  ],
+  "pyarrow": "25.0.1",
+  "python": "3.12.4",
+  "raw_files": [
+   {
+    "file": "data/raw/HomeCredit_columns_description.csv",
+    "sha256": "eef7665398228a80f7367c9258220c5fbe1038f3f54094244f354d54e2d4fb03"
+   },
+   {
+    "file": "data/raw/POS_CASH_balance.csv",
+    "sha256": "0e13bc573ffa8fc29b3f00d975e557143193a405d675b0e4694b06fbdffcb0cd"
+   },
+   {
+    "file": "data/raw/application_train.csv",
+    "sha256": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f"
+   },
+   {
+    "file": "data/raw/bureau.csv",
+    "sha256": "9d799143423f280720cf51c1bfbbab2a0422da8ff2763335bb30bf43155494f7"
+   },
+   {
+    "file": "data/raw/bureau_balance.csv",
+    "sha256": "33e09f06174c26f0be6b8b7398886c69e7bf0abbb29b4122f7841ffe545729a9"
+   },
+   {
+    "file": "data/raw/credit_card_balance.csv",
+    "sha256": "a9cdc48900d55131c90f3128b991859aeb94ca1326fb5f4d1624b9fd03782247"
+   },
+   {
+    "file": "data/raw/installments_payments.csv",
+    "sha256": "428c2e2496e4d6d697ee8270e98497e5213c41be16d882eed1bc95b133726797"
+   },
+   {
+    "file": "data/raw/previous_application.csv",
+    "sha256": "5046cd657ee04df2eaa6dc8308ae86be6b3b1763674a3f63574886a2f2896505"
+   }
+  ]
+ },
+ "raw_integrity": {
+  "after": [],
+  "before": [],
+  "sha256_unchanged": true
+ },
+ "scope_scan": [],
+ "sources": {
+  "bureau": {
+   "path": "data/interim/bureau.parquet",
+   "rows": {
+    "provenance": "REUSED",
+    "source": "docs/evidence/08-input-staging/evidence.json · tables.bureau.csv",
+    "value": 1716428
+   },
+   "sha256": "8b2f1f7ad5f9880110b77ad99faed8a5d140d1d1f765664514c2a5ed7cc75937"
+  },
+  "bureau_balance": {
+   "path": "data/interim/bureau_balance.parquet",
+   "rows": {
+    "provenance": "REUSED",
+    "source": "docs/evidence/08-input-staging/evidence.json · tables.bureau_balance.csv",
+    "value": 27299925
+   },
+   "sha256": "ac476f814147f43c5eafea4b80e6e00aef22ea3cedc89947ff0c13d90aa0b228"
+  }
+ },
+ "step": "STEP 2.4",
+ "title": "Bureau and bureau_balance aggregation",
+ "verdict": "PASS",
+ "vocabularies": {
+  "provenance": "REUSED",
+  "source": "docs/evidence/02-khao-sat-bureau/evidence.json",
+  "value": {
+   "CREDIT_ACTIVE": [
+    "Closed",
+    "Active",
+    "Sold",
+    "Bad debt"
+   ],
+   "CREDIT_CURRENCY": [
+    "currency 1",
+    "currency 2",
+    "currency 3",
+    "currency 4"
+   ],
+   "CREDIT_TYPE": [
+    "Consumer credit",
+    "Credit card",
+    "Car loan",
+    "Mortgage",
+    "Microloan",
+    "Loan for business development",
+    "Another type of loan",
+    "Unknown type of loan",
+    "Loan for working capital replenishment",
+    "Cash loan (non-earmarked)",
+    "Real estate loan",
+    "Loan for the purchase of equipment",
+    "Loan for purchase of shares (margin lending)",
+    "Interbank credit",
+    "Mobile operator loan"
+   ],
+   "STATUS": [
+    "C",
+    "0",
+    "X",
+    "1",
+    "5",
+    "2",
+    "3",
+    "4"
+   ]
+  }
+ }
+}

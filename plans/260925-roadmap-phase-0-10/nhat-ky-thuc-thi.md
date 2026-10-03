@@ -1108,3 +1108,129 @@ Two modules were created:
 
 The Development and sealed Parquet files are not committed; their SHA-256 values are in the evidence. The
 Holdout has not been unlocked. STEP 2.4 has not started.
+
+### 2026-10-02 — STEP 2.4 planning and Owner decisions
+
+The Owner approved B1–B12 and DEC-058 (derived-feature leakage provenance inherits from the substantive
+constituent source columns; keys used only for grouping or joining go to `grain_path`, with their
+assessments kept as block-level structural provenance). Governance counts moved from 57 · 9 · 8 to
+58 · 10 · 8. The revised plan added O-2 (historical-validator failures are classified as implementation
+regression, governance baseline drift or later-STEP scope baseline, contract §R) and O-5 (substantive
+`source_columns` versus `grain_path`). Cook was authorized with a STOP rule for any reviewer finding of
+Critical, High or Medium severity.
+
+### STEP 2.4 — COMPLETE (pending Owner review)
+
+**Scope.** Staged `bureau` and `bureau_balance` → two per-customer blocks keyed by `SK_ID_CURR`:
+BUR (key + 72 predictors, ablation A–D) and BB (key + 17 predictors, ablation B/D). `bureau_balance`
+reaches `SK_ID_CURR` only through `bureau` on `SK_ID_BUREAU`. Features are counts, presence flags, counts per
+recorded category code (null codes are missing, other codes outside the STEP 1.3 vocabulary are UNLISTED),
+and sum, mean, min and max of recorded values; monetary aggregates use currency 1 rows only. Nothing is
+learned from data. Rows are routed by `route_rows`; the Holdout blocks go straight to `data/sealed/`.
+
+**Run history.**
+
+1. First build STOP (a spec tag read as a category cast by the no-fit scan; the protected-file snapshot
+   included this step's own sealed blocks). Both fixed; the PASS rebuild confirmed the sealed files
+   byte for byte and left their mtime unchanged.
+2. **Independent review #1:** two High, two Medium and several Low findings.
+   - **H1:** the regression runner counted a crashed validator as clean.
+   - **H2:** historical failures were classified by gate ID only.
+   - **M1:** the determinism-drift check used one build, no seed pair and could pass vacuously.
+   - **M2:** the Holdout was sealed before the Development checks ran.
+
+   **Fixes (Owner-approved):**
+   - validator runs count as executed only with a clean stderr, one well-formed summary, gate lines that
+     add up to it and a matching exit status; anything else is an execution failure;
+   - every historical failure is classified by its printed cause, with a reason code and an explanation;
+   - determinism drift requires the historical determinism gate to fail on the evidence and report only,
+     two seed builds (`PYTHONHASHSEED` 0 and 1) identical to each other, artifacts byte-identical, content
+     hashes present and equal, evidence equal without governance and verdict, report lines differing only
+     there, and a verdict traced to the counts;
+   - every block is routed compare-only first; the oracle, invariance, contract, provenance, scans and
+     governance checks run on the candidates, and only then is a Holdout block written or an existing seal
+     confirmed byte for byte;
+   - Low fixes: null codes are not UNLISTED; `SK_ID_BUREAU` must be a unique, non-null key; currency 1 must
+     be in the recorded vocabulary; audit records for unknown features fail; null-key rows are counted with
+     their distinct loan keys; provenance tests moved to `test_leakage_audit.py`.
+
+   The independent oracle's NUL sentinel was turned into an empty string by pandas, so it never compared
+   UNLISTED counts. It now uses a non-NUL label and a synthetic test proves a wrong UNLISTED count is caught.
+   The real data has no unlisted code, so no output changed.
+3. **Independent review #2:** no regression; one Medium. The STEP 1.8 accepted failures were matched on
+   truncated or empty printed details, so later edits to hidden immutable files would have been accepted.
+   One Low: the Development file was checked only after the Holdout write.
+
+   **Fixes (Owner-approved):**
+   - `docs/evidence/11-bureau-aggregation/phase1-baseline-manifest.json` pins every file of the STEP 1.8
+     immutable set (105 files at `6682940`, minus the append-only journal) with its base blob, accepted
+     SHA-256 and classification (90 unchanged, 14 changed after base, 1 frozen), plus the handoff script,
+     contract and plan. The 15 changed files come from the source-cleanup commits, the roadmap
+     reconciliation and the decision registry. The regression mode checks the whole manifest and its own
+     pinned SHA-256;
+   - Development file conflicts are checked with the candidates, before any Holdout write.
+4. **Independent review #3:** no implementation regression, no High or Medium. Four optional Low points
+   are recorded as known limits: the regression mode does not recheck the handoff `build_date` (validate
+   G3 pins that evidence); `classify` needs the manifest baseline passed in for STEP 1.8; candidate and
+   written Holdout bytes are compared by content; the manifest's `changed_in` for the decision registry
+   omits `ca1a89f`.
+
+**Final results.** Report `docs/11-bureau-aggregation.md`, evidence
+`docs/evidence/11-bureau-aggregation/evidence.json`.
+
+| Item | Result |
+|---|---|
+| Blocks | BUR 73 columns, BB 18 columns; Development 246,008 rows each; Development SHA-256 `90cc50b8…`, `a1aab7f5…` |
+| Holdout | sealed `54f6dde9…`, `d7f5fe7b…`; no Holdout statistic recorded |
+| Partition invariance | conservation, disjointness and membership, canonical value equivalence: PASS for both blocks |
+| Oracle and invariance | independent oracle, chunk-size and row-order invariance on Development rows: PASS |
+| Orphans | bureau 251,103 rows (42,320 keys) outside the membership; bureau_balance 3,120,184 rows without a customer key (43,041 loan keys) and 9,478,129 rows (42,311 keys) outside the membership |
+| Leakage provenance | 20 of 20 assessments (18 feature-level, 4 block-level), 12 audit records, structural provenance for the grain and join keys |
+| Gates | G1–G19, G21, G23 PASS; G20 determinism (M, A, E) PASS; G22 `pytest` 251/251 |
+| Historical validators | implementation regression 0; governance baseline drift 6; later-STEP scope baseline 3; previously accepted 5 |
+| Raw data and seal | 8/8, SHA-256 unchanged; seal SHA-256 and mtime unchanged; `unlock_count` 0 |
+| Governance | DEC 58 · DEC-049+ 10 · `[CHƯA CHỐT]` 8 |
+
+The Development and sealed Parquet files are not committed; their SHA-256 values are in the evidence. The
+Holdout has not been unlocked. STEP 2.5 has not started.
+
+### 2026-10-03 — STEP 2.4 — reconciliation after DEC-059
+
+The Owner approved DEC-059 (system output language and the source of business labels) on 2026-10-03, which moved
+the governance counts to DEC 59 · DEC-049+ 11 · `[CHƯA CHỐT]` 8. DEC-059 and its one-line change in `plan.md` were
+committed on their own in `620a0e8` (parent `ea8a46f`; 2 paths, 29 insertions, 1 deletion, no DEC-058). The
+registry hunk was staged with `git apply --cached` from a reviewed patch. This entry supersedes the governance count
+and the test count in the "Final results" table of the STEP 2.4 entry above; that entry is kept as written.
+
+**Reconciliation, STEP 2.4 files only.**
+
+- The expected governance counts are 59 · 11 · 8, and the G23 title is rendered from them.
+- The baseline manifest keeps base commit `6682940`, its 105 paths, base blobs and classification (90 unchanged,
+  14 changed after base, 1 frozen) and the handoff provenance. Only the pins of the decision registry and `plan.md`
+  and the `changed_in` lists changed. `changed_in` lists every commit that changed the file after the base commit,
+  oldest first, among the commits that existed when the manifest was written; the commit that adds the manifest is
+  therefore not listed. The decision registry lists `ca1a89f`, `4791de8` and `620a0e8`.
+- A classification of the handoff validator made without the manifest baseline now ends as `CAUSE_NOT_PROVEN`.
+- The provenance-gate cause (L4.19) also needs the handoff evidence to match its pinned SHA-256.
+- The contract and the plan record the reconciliation; no earlier wording was removed.
+
+**Final results.**
+
+| Item | Result |
+|---|---|
+| Tests | `pytest` 254/254, hygiene 21/21 |
+| Build and gates | build PASS; G1–G19, G21, G23 PASS (22/22); G23 DEC 59 · DEC-049+ 11 · `[CHƯA CHỐT]` 8 |
+| Evidence 11 | only `governance.dec` and `governance.dec_049_plus` changed; report 11 only in its governance line |
+| Determinism | G20 PASS: content hashes, sealed bytes, both Development files, evidence and report agree across `PYTHONHASHSEED` 0 and 1 and the canonical outputs |
+| Historical validators | implementation regression 0; governance baseline drift 6; later-STEP scope baseline 3; previously accepted 5 |
+| Seal and raw | sealed files and membership: SHA-256, mtime and inode unchanged; `unlock_count` 0; raw 8/8 unchanged |
+| Provenance | 20 of 20 assessments (18 feature-level, 4 block-level), 12 audit records |
+| Independent review #4 | no Critical, High or Medium finding |
+
+**Note for PHASE 3, not a decision.** Whole-table and orphan counts are public (`bureau` 1,716,428 rows and
+251,103 outside the membership; `bureau_balance` 27,299,925 rows, 3,120,184 without a customer key and 9,478,129
+outside the membership). A Development row count of either table, if ever published, would let a reader derive the
+Holdout count by subtraction. The §I rule of the STEP 2.4 contract covers STEPs 2.4–2.7 only.
+
+Commit B (the remaining STEP 2.4 files, including DEC-058) waits for the Owner's final review. STEP 2.5 has not
+started.

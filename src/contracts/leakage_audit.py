@@ -125,3 +125,96 @@ def validate(records: list, assessments: dict) -> list:
         if any(a["status"] == "SIGNAL_NOT_EXCLUDED" for a in items) and column not in recorded:
             problems.append(f"{column}: SIGNAL_NOT_EXCLUDED without an audit record")
     return problems
+
+
+DERIVED_DECISION_REF = "DEC-058"
+
+
+def table_assessments(evidence06: dict, tables: tuple) -> dict:
+    constituents = {c["constituent_id"]: c for c in evidence06["constituents"]
+                    if c["table"] in tables and not c["column_set"]}
+    found = {}
+    for a in evidence06["assessments"]:
+        c = constituents.get(a["constituent_id"])
+        if c is not None:
+            found.setdefault(f"{c['table']}:{c['column']}", []).append({
+                "assessment_id": a["assessment_id"], "constituent_id": a["constituent_id"],
+                "dimension": a["dimension"], "status": a["leakage_assessment_status"]})
+    return found
+
+
+def inherited_leakage(by_column: dict, source_columns: list) -> dict:
+    direct = [dict(a) for column in source_columns for a in by_column.get(column, [])]
+    return {"direct": direct or NO_STATUS, "block_references": []}
+
+
+def structural_provenance(by_column: dict, grain_keys: list) -> list:
+    return [{"key": key, "role": role, "assessments": [dict(a) for a in by_column.get(key, [])]}
+            for key, role in grain_keys]
+
+
+def inheritance_coverage(by_column: dict, entries: list, structural: list) -> dict:
+    expected = sorted(a["assessment_id"] for items in by_column.values() for a in items)
+    feature_level = {a["assessment_id"] for e in entries if isinstance(e["leakage"], dict)
+                     and isinstance(e["leakage"]["direct"], list) for a in e["leakage"]["direct"]}
+    block_level = {a["assessment_id"] for s in structural for a in s["assessments"]}
+    verbatim = {a["assessment_id"]: a for items in by_column.values() for a in items}
+    recorded = [a for e in entries if isinstance(e["leakage"], dict) and isinstance(e["leakage"]["direct"], list)
+                for a in e["leakage"]["direct"]] + [a for s in structural for a in s["assessments"]]
+    return {
+        "expected": len(expected),
+        "feature_level": len(feature_level),
+        "block_level": len(block_level),
+        "missing": sorted(set(expected) - feature_level - block_level),
+        "altered": sorted({a["assessment_id"] for a in recorded if verbatim.get(a["assessment_id"]) != a}),
+    }
+
+
+def derived_records(entries: list, phase2_evidence: str) -> list:
+    records = []
+    for e in entries:
+        direct = e["leakage"]["direct"] if isinstance(e["leakage"], dict) else []
+        if isinstance(direct, list) and any(a["status"] == "SIGNAL_NOT_EXCLUDED" for a in direct):
+            records.append({
+                "feature": e["name"],
+                "source_columns": list(e["source_columns"]),
+                "step17_assessments": [{k: a[k] for k in ("assessment_id", "dimension", "status")} for a in direct],
+                "phase2_evidence": phase2_evidence,
+                "finding": FINDING,
+                "status_source": STATUS_SOURCE,
+                "owner_decision_ref": DERIVED_DECISION_REF,
+            })
+    return records
+
+
+def validate_derived(records: list, entries: list) -> list:
+    problems = []
+    by_name = {e["name"]: e for e in entries}
+    required = {r["feature"] for r in derived_records(entries, "")}
+    names = [r.get("feature") for r in records]
+    recorded = set(names)
+    for name in sorted(required - recorded):
+        problems.append(f"{name}: SIGNAL_NOT_EXCLUDED input without an audit record")
+    for name in sorted(recorded - required, key=str):
+        known = "not a contract feature" if name not in by_name else "has no SIGNAL_NOT_EXCLUDED input"
+        problems.append(f"{name}: audit record for a feature that {known}")
+    for name in sorted({n for n in names if names.count(n) > 1}, key=str):
+        problems.append(f"{name}: more than one audit record")
+    for r in records:
+        name = r.get("feature")
+        if name not in by_name:
+            continue
+        if tuple(r) != RECORD_FIELDS:
+            problems.append(f"{name}: fields are not the audit fields in order")
+            continue
+        if r["finding"] != FINDING or r["status_source"] != STATUS_SOURCE or not r["owner_decision_ref"]:
+            problems.append(f"{name}: fixed wording, status source or decision reference differs")
+        if any(FORBIDDEN_WORDS.search(s) for s in _strings(r)):
+            problems.append(f"{name}: a verdict word appears in the record")
+        entry = by_name.get(name)
+        direct = entry["leakage"]["direct"] if entry and isinstance(entry["leakage"], dict) else []
+        expected = [{k: a[k] for k in ("assessment_id", "dimension", "status")} for a in direct] \
+            if isinstance(direct, list) else []
+        if r["step17_assessments"] != expected:
+            problems.append(f"{name}: assessments differ from the inherited provenance")
+    return problems

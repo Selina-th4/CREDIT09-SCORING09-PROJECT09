@@ -27,6 +27,8 @@ SEAL_EVIDENCE_REL = Path("docs/evidence/09-holdout-seal/evidence.json")
 SEALED_BLOCKS = {
     "application": Path("data/sealed/holdout_application.parquet"),
     "fairness_code_gender": Path("data/sealed/holdout_fairness_code_gender.parquet"),
+    "bureau": Path("data/sealed/holdout_bureau.parquet"),
+    "bureau_balance": Path("data/sealed/holdout_bureau_balance.parquet"),
 }
 # Values whose per-column counts must survive routing unchanged.
 WATCHED_VALUES = (365243,)
@@ -45,7 +47,7 @@ SCAN_OWNERS = ("src/pipeline/splits.py", "tests/test_holdout_seal.py")
 SCAN_ALLOWED_LITERALS = (("scripts/prepare_inputs.py", "data/sealed"),
                          ("scripts/prepare_inputs.py", "data/sealed exists"))
 SEALED_MARKERS = ("data/sealed", "holdout_ids", "holdout_feature_table", "unlock_log", "holdout_application",
-                  "holdout_fairness")
+                  "holdout_fairness", "holdout_bureau")
 GATED_NAMES = ("open_holdout_ids", "record_unlock", "HOLDOUT_IDS_REL", "UNLOCK_LOG_REL", "_holdout_ids_from_file",
                "SEALED_BLOCKS", "_verified_membership")
 
@@ -455,6 +457,10 @@ class ArtifactMismatch(RuntimeError):
     pass
 
 
+def parquet_sha256(table: pa.Table) -> str:
+    return ev.sha256_bytes(_parquet_bytes(table))
+
+
 def settle_parquet(path: Path, table: pa.Table, expected_sha: str | None = None) -> str:
     data = _parquet_bytes(table)
     sha = ev.sha256_bytes(data)
@@ -551,6 +557,77 @@ def route_block(membership_root: Path, out_root: Path, source: pa.Table, build, 
             raise HoldoutAccessError(f"sealed {block} block on disk differs from the rebuild")
     else:
         _place(path, lambda target: target.write_bytes(data), sha)
+    checks["sealed_bytes_equal"] = True
+    return development, record
+
+
+def _settle_sealed(path: Path, block: str, data: bytes, recorded_sha: str | None) -> None:
+    sha = ev.sha256_bytes(data)
+    if recorded_sha is not None and recorded_sha != sha:
+        raise HoldoutAccessError(f"rebuilt {block} block differs from the recorded seal")
+    if path.exists():
+        if ev.sha256_bytes(path.read_bytes()) != sha:
+            raise HoldoutAccessError(f"sealed {block} block on disk differs from the rebuild")
+    else:
+        _place(path, lambda target: target.write_bytes(data), sha)
+
+
+def route_rows(membership_root: Path, out_root: Path, source: pa.Table, key: str, build, block: str,
+               expected_columns: list, expected_covered: int | None = None, recorded: dict | None = None,
+               compare_only: bool = False) -> tuple:
+    # Routing only: the caller's build turns a partition's rows into one row per customer id.
+    rel = SEALED_BLOCKS[block]
+    dev_ids, hold_ids = _verified_membership(membership_root)
+    member_ids = np.sort(np.concatenate([dev_ids, hold_ids]))
+    keys = source.column(key)
+    in_dev = pc.is_in(keys, value_set=pa.array(dev_ids))
+    in_hold = pc.is_in(keys, value_set=pa.array(hold_ids))
+    outside = pc.invert(pc.or_(in_dev, in_hold))
+    null_key = pc.is_null(keys)
+    n_dev, n_hold = int(pc.sum(in_dev).as_py() or 0), int(pc.sum(in_hold).as_py() or 0)
+    n_outside = int(pc.sum(outside).as_py() or 0)
+    outside_keys = pc.filter(keys, pc.and_(outside, pc.invert(null_key)))
+
+    development = build(source.filter(in_dev), dev_ids)
+    holdout = build(source.filter(in_hold), hold_ids)
+    built = build(source.filter(pc.or_(in_dev, in_hold)), member_ids)
+    union = pa.concat_tables([development, holdout])
+    covered = np.unique(pc.filter(keys, pc.or_(in_dev, in_hold)).to_numpy()).size
+    checks = {
+        "conservation": (n_dev + n_hold + n_outside == source.num_rows and development.num_rows == len(dev_ids)
+                         and holdout.num_rows == len(hold_ids)),
+        "disjointness": (np.intersect1d(dev_ids, hold_ids).size == 0
+                         and not pc.any(pc.and_(in_dev, in_hold)).as_py()),
+        "membership_equal": (np.array_equal(np.sort(development.column(ID).to_numpy()), np.sort(dev_ids))
+                             and np.array_equal(np.sort(holdout.column(ID).to_numpy()), np.sort(hold_ids))
+                             and np.array_equal(np.sort(union.column(ID).to_numpy()), member_ids)),
+        "canonical_equivalence": not canonical_problems(built, union),
+        "schema": (development.column_names == list(expected_columns) == holdout.column_names
+                   and [f.type for f in development.schema] == [f.type for f in holdout.schema]),
+    }
+    if expected_covered is not None:
+        checks["coverage"] = covered == expected_covered
+    orphans = {
+        "rows_null_key": int(pc.sum(null_key).as_py() or 0),
+        "rows_outside_membership": n_outside - int(pc.sum(null_key).as_py() or 0),
+        "keys_outside_membership": int(np.unique(outside_keys.to_numpy()).size),
+    }
+    data = _parquet_bytes(holdout)
+    sha = ev.sha256_bytes(data)
+    record = {"block": block, "path": rel.as_posix(), "file_sha256": sha, "content_sha256": canonical_sha256(holdout),
+              "columns": holdout.column_names, "checks": checks, "orphans": orphans}
+    path = out_root / rel
+    recorded_sha = recorded["file_sha256"] if recorded else None
+    if compare_only:
+        on_disk = ev.sha256_bytes(path.read_bytes()) if path.exists() else None
+        checks["sealed_bytes_equal"] = on_disk == sha and recorded_sha in (None, sha)
+        # An existing sealed file is never replaced; a candidate may only confirm it.
+        checks["sealed_conflict_free"] = on_disk in (None, sha) and recorded_sha in (None, sha)
+        return development, record
+    failed = [k for k, ok in checks.items() if not ok]
+    if failed:
+        raise HoldoutAccessError("routing checks failed: " + ", ".join(failed))
+    _settle_sealed(path, block, data, recorded_sha)
     checks["sealed_bytes_equal"] = True
     return development, record
 

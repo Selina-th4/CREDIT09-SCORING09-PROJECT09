@@ -21,6 +21,23 @@ ASSESSMENT_KEYS = ("assessment_id", "constituent_id", "dimension", "status")
 CONSTITUENT_ID = re.compile(r"^CS-\d{2}\.C\d+$")
 EXCLUDED_SOURCE_COLUMNS = {c: "fairness audit only; never a predictor" for c in config.FAIRNESS_ONLY_COLUMNS}
 
+# Derived-feature transform name -> source of its parameters.
+DERIVED_TRANSFORMS = {
+    "aggregate.count": "NONE",
+    "aggregate.presence": "NONE",
+    "aggregate.sum": "NONE",
+    "aggregate.mean": "NONE",
+    "aggregate.min": "NONE",
+    "aggregate.max": "NONE",
+    "aggregate.count_by_category": "NONE",
+    "aggregate.two_stage": "NONE",
+}
+NO_SOURCE_ROWS = "NO_SOURCE_ROWS"
+DERIVED_MISSING_SEMANTICS = (NO_SOURCE_ROWS,)
+# Counts and flags are never missing; two-stage features hold both kinds.
+COUNT_TRANSFORMS = ("aggregate.count", "aggregate.presence", "aggregate.count_by_category")
+ROW_COUNT_TRANSFORMS = ("aggregate.count", "aggregate.presence", "aggregate.two_stage")
+
 
 def _leakage_problems(name: str, kind: str, leakage) -> list:
     if kind == "label":
@@ -46,6 +63,18 @@ def _leakage_problems(name: str, kind: str, leakage) -> list:
     return problems
 
 
+def _expected_missing(e: dict) -> tuple:
+    if e["kind"] in ("key", "label"):
+        return (NOT_APPLICABLE,)
+    if e["transform_ref"] == "identity":
+        return ("UNRESOLVED",)
+    if e["transform_ref"] in COUNT_TRANSFORMS:
+        return (NOT_APPLICABLE,)
+    if e["transform_ref"] == "aggregate.two_stage":
+        return (NOT_APPLICABLE, NO_SOURCE_ROWS)
+    return (NO_SOURCE_ROWS,)
+
+
 def validate(entries: list) -> list:
     problems = []
     names = [e.get("name") for e in entries]
@@ -54,8 +83,8 @@ def validate(entries: list) -> list:
     if [e.get("order") for e in entries] != list(range(len(entries))):
         problems.append("order is not contiguous from 0")
     kinds = [e.get("kind") for e in entries]
-    if kinds.count("key") != 1 or kinds.count("label") != 1:
-        problems.append("a block needs exactly one key and one label")
+    if kinds.count("key") != 1 or kinds.count("label") > 1:
+        problems.append("a block needs exactly one key and at most one label")
     for e in entries:
         name = e.get("name")
         if tuple(e) != FIELDS:
@@ -69,23 +98,25 @@ def validate(entries: list) -> list:
             problems.append(f"{name}: categories must be null")
         if e["kind"] not in KINDS:
             problems.append(f"{name}: kind {e['kind']!r}")
-        if not e["source_tables"] or not e["source_columns"]:
-            problems.append(f"{name}: source tables and columns required")
-        if e["transform_ref"] not in TRANSFORMS:
+        if e["transform_ref"] not in {**TRANSFORMS, **DERIVED_TRANSFORMS}:
             problems.append(f"{name}: transform {e['transform_ref']!r}")
+            continue
+        if not e["source_tables"]:
+            problems.append(f"{name}: source tables required")
+        if not e["source_columns"] and e["transform_ref"] not in ROW_COUNT_TRANSFORMS:
+            problems.append(f"{name}: source columns required")
         if not e["grain_path"]:
             problems.append(f"{name}: grain path required")
         if not e["ablation_groups"] or not set(e["ablation_groups"]) <= set(ABLATION_GROUPS):
             problems.append(f"{name}: ablation groups {e['ablation_groups']}")
-        expected_missing = "UNRESOLVED" if e["kind"] == "predictor" else NOT_APPLICABLE
-        if e["missing_semantics"] != expected_missing:
+        if e["missing_semantics"] not in _expected_missing(e):
             problems.append(f"{name}: missing semantics {e['missing_semantics']!r}")
         if e["is_raw_input"] is True:
-            if e["derived_from"] != [] or e["transform_ref"] != "identity":
-                problems.append(f"{name}: a raw input needs the identity transform and no derivation")
+            if e["derived_from"] != [] or e["transform_ref"] != "identity" or not e["source_columns"]:
+                problems.append(f"{name}: a raw input needs the identity transform, a source column and no derivation")
         elif e["is_raw_input"] is False:
-            if not e["derived_from"]:
-                problems.append(f"{name}: a derived feature needs derived_from")
+            if not e["derived_from"] or e["transform_ref"] not in DERIVED_TRANSFORMS:
+                problems.append(f"{name}: a derived feature needs derived_from and a derived transform")
         else:
             problems.append(f"{name}: is_raw_input must be a boolean")
         problems += _leakage_problems(name, e["kind"], e["leakage"])

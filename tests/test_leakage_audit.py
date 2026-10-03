@@ -4,7 +4,7 @@ import pytest
 
 from src.contracts import feature_contract as fc
 from src.contracts import leakage_audit as la
-from src.features import application
+from src.features import application, bureau
 from src.paths import PROJECT_ROOT
 from src.pipeline import evidence as ev
 
@@ -130,3 +130,86 @@ def test_real_step17_evidence_is_fully_reflected():
     statuses = {x["status"] for x in a["feature"]["AMT_REQ_CREDIT_BUREAU_YEAR"]}
     assert statuses == {"NOT_ASSESSABLE", "NO_SIGNAL_OBSERVED"}
     assert len(a["block"][0]["columns"]) == 120
+
+
+E06 = PROJECT_ROOT / "docs/evidence/06-leakage-evidence/evidence.json"
+E02 = PROJECT_ROOT / "docs/evidence/02-khao-sat-bureau/evidence.json"
+
+
+def _real():
+    vocab = bureau.vocabularies(ev.read_json(E02))
+    by_column = la.table_assessments(ev.read_json(E06), (bureau.BUREAU, bureau.BALANCE))
+    return vocab, by_column
+
+
+def test_real_contract_entries_validate_with_expected_shape():
+    vocab, by_column = _real()
+    bur = bureau.contract_entries("bureau", vocab, by_column)
+    bb = bureau.contract_entries("bureau_balance", vocab, by_column)
+    assert len(bur) == 73 and len(bb) == 18
+    assert fc.validate(bur) == [] and fc.validate(bb) == []
+    by = {e["name"]: e for e in bur + bb}
+    assert by["BUR_ROW_COUNT"]["source_columns"] == [] and by["BUR_ROW_COUNT"]["missing_semantics"] == "NOT_APPLICABLE"
+    assert by["BUR_DAYS_CREDIT_MEAN"]["missing_semantics"] == "NO_SOURCE_ROWS"
+    assert "bureau.csv:CREDIT_CURRENCY" in by["BUR_AMT_CREDIT_SUM_CUR1_SUM"]["source_columns"]
+    assert by["BB_STATUS_C_COUNT"]["grain_path"] == ["SK_ID_BUREAU", "MONTHS_BALANCE", "SK_ID_CURR"]
+    assert by["BB_STATUS_C_COUNT"]["ablation_groups"] == ["B", "D"]
+
+
+def test_inheritance_follows_substantive_columns_only():
+    vocab, by_column = _real()
+    by = {e["name"]: e for e in bureau.contract_entries("bureau", vocab, by_column)
+          + bureau.contract_entries("bureau_balance", vocab, by_column)}
+    assert by["BB_STATUS_C_COUNT"]["leakage"]["direct"] == fc.NO_STATUS
+    assert by["BB_ROW_COUNT"]["leakage"]["direct"] == fc.NO_STATUS
+    months = [a["constituent_id"] for a in by["BB_MONTHS_BALANCE_MIN"]["leakage"]["direct"]]
+    assert months == ["CS-07.C1", "CS-07.C1"]
+    money = {a["constituent_id"] for a in by["BUR_AMT_CREDIT_SUM_OVERDUE_CUR1_MAX"]["leakage"]["direct"]}
+    assert money == {"CS-06.C4"}
+    statuses = [a["status"] for a in by["BUR_DAYS_CREDIT_UPDATE_MIN"]["leakage"]["direct"]]
+    assert statuses == ["NOT_ASSESSABLE", "SIGNAL_NOT_EXCLUDED"]
+    assert all("CS-16" not in a["constituent_id"] for e in by.values() if isinstance(e["leakage"]["direct"], list)
+               for a in e["leakage"]["direct"])
+
+
+def test_structural_provenance_coverage_and_audit_records():
+    vocab, by_column = _real()
+    entries = bureau.contract_entries("bureau", vocab, by_column) + bureau.contract_entries("bureau_balance", vocab,
+                                                                                             by_column)
+    structural = (la.structural_provenance(by_column, bureau.STRUCTURAL_KEYS["bureau"])
+                  + la.structural_provenance(by_column, bureau.STRUCTURAL_KEYS["bureau_balance"]))
+    cov = la.inheritance_coverage(by_column, entries, structural)
+    assert cov["expected"] == 20 and cov["missing"] == [] and cov["altered"] == []
+    keys = {s["key"]: [a["constituent_id"] for a in s["assessments"]] for s in structural}
+    assert keys["bureau.csv:SK_ID_BUREAU"] == ["CS-16.C2", "CS-16.C2"]
+    assert keys["bureau_balance.csv:MONTHS_BALANCE"] == ["CS-07.C1", "CS-07.C1"]
+    records = la.derived_records(entries, "evidence.json")
+    assert len(records) == 12 and la.validate_derived(records, entries) == []
+    assert all(r["owner_decision_ref"] == "DEC-058" for r in records)
+    assert la.validate_derived(records[1:], entries)
+    without_days = [dict(e, leakage={"direct": fc.NO_STATUS, "block_references": []})
+                    if e["name"].startswith("BUR_DAYS_CREDIT_") and "UPDATE" not in e["name"]
+                    and "ENDDATE" not in e["name"] else e for e in entries]
+    assert la.inheritance_coverage(by_column, without_days, structural)["missing"] == ["CS-08.C1.AVAILABILITY",
+                                                                                       "CS-08.C1.OUTCOME"]
+
+
+def test_coverage_detects_an_assessment_missing_from_both_levels():
+    vocab, by_column = _real()
+    entries = bureau.contract_entries("bureau", vocab, by_column)
+    cov = la.inheritance_coverage(by_column, entries, [])
+    assert "CS-16.C2.OUTCOME" in cov["missing"] and "CS-07.C1.OUTCOME" in cov["missing"]
+
+
+@pytest.mark.parametrize("change", ["unknown", "not_required", "duplicate"])
+def test_derived_audit_rejects_records_outside_the_contract(change):
+    vocab, by_column = _real()
+    entries = bureau.contract_entries("bureau", vocab, by_column)
+    records = la.derived_records(entries, "evidence.json")
+    if change == "unknown":
+        records.append(dict(records[0], feature="BUR_NOT_A_FEATURE"))
+    elif change == "not_required":
+        records.append(dict(records[0], feature="BUR_ROW_COUNT"))
+    else:
+        records.append(dict(records[0]))
+    assert la.validate_derived(records, entries)

@@ -1098,6 +1098,34 @@ trong hợp đồng và plan thực thi của từng STEP.
 
 ---
 
+## DEC-058 — Kế thừa provenance leakage cho feature phái sinh
+
+- **Ngày:** 2026-10-02
+- **Trạng thái:** [OWNER-CHỐT]
+- **PHASE/STEP liên quan:** PHASE 2 / STEP 2.4–2.8; PHASE 3
+- **Bối cảnh:** Hợp đồng feature của STEP 2.3 định nghĩa provenance leakage cho cột thô: trường `direct`
+  chứa các assessment STEP 1.7 đặt trực tiếp lên cột. Feature phái sinh (tổng hợp từ STEP 2.4 trở đi) không
+  có assessment trực tiếp nào, nên cần một quy tắc để không làm mất status STEP 1.7 của các cột nguồn.
+- **Quyết định:** Feature phái sinh kế thừa toàn bộ các assessment leakage STEP 1.x áp dụng được của các cột
+  nguồn thô cấu thành có nội dung (substantive constituent raw source columns) — các cột mà giá trị của
+  chúng tham gia trực tiếp vào phép tính feature. Khoá chỉ dùng để route, nhóm, join hoặc định danh thực thể
+  thuộc `grain_path`; assessment trên các khoá đó được ghi nguyên văn ở provenance cấu trúc mức khối, không
+  bị bỏ. Giữ nguyên định danh assessment, chiều đánh giá, status và lineage cột nguồn.
+  Không tạo một kết luận tổng hợp kiểu an toàn/không an toàn. Nếu một cột cấu thành có SIGNAL_NOT_EXCLUDED,
+  feature phái sinh phải giữ provenance tương ứng (và có bản ghi audit theo mẫu đã duyệt). Quyết định
+  eligibility cuối cùng vẫn thuộc STEP 2.8 (DEC-054). Biểu diễn bằng hợp đồng 14 trường hiện có, không thêm
+  trường mới nếu không cần thiết.
+- **Các phương án đã cân nhắc:** kế thừa nguyên văn trong 14 trường hiện có; thêm một trường riêng. Owner
+  chọn kế thừa trong 14 trường.
+- **Lý do chọn:** Giữ dấu vết rò rỉ xuyên suốt chuỗi dẫn xuất mà không đưa ra phán quyết sớm.
+- **Ảnh hưởng tới project:** Áp dụng cho mọi khối feature phái sinh của STEP 2.4–2.7 và cho quyết định
+  eligibility ở STEP 2.8.
+- **Artifact:** `plans/260925-roadmap-phase-0-10/execution-contract-step-2-4.md`
+- **Nguồn phê chuẩn:** Owner Decisions STEP 2.4 brainstorm, B3 (2026-10-02)
+- **Các phase bị ảnh hưởng:** 2, 3
+
+---
+
 ## DEC-059 — Ngôn ngữ đầu ra của hệ thống và nguồn nhãn nghiệp vụ
 
 - **Ngày:** 2026-10-03
