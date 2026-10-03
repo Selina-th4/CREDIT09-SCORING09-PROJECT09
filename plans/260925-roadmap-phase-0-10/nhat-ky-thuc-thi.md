@@ -1234,3 +1234,50 @@ Holdout count by subtraction. The §I rule of the STEP 2.4 contract covers STEPs
 
 Commit B (the remaining STEP 2.4 files, including DEC-058) waits for the Owner's final review. STEP 2.5 has not
 started.
+
+### STEP 2.4 — CLOSED (Owner-approved 2026-10-03)
+
+**Checkpoints.** STEP 2.4 is recorded in two commits on `main`, not pushed:
+
+| Commit | Content |
+|---|---|
+| `620a0e89e2dc8966622e9063c3600f6ced3215de` | DEC-059 and its one-line change in `plan.md`; parent `ea8a46f`; 2 paths, 29 insertions, 1 deletion; no DEC-058 |
+| `3336aa1aa49b12917ded8dcd579d47e696c705fa` | the STEP 2.4 code, tests, evidence, report, manifest, contract, plan and journal, and the DEC-058 block of the decision registry; parent `620a0e8`; 16 paths, 8,714 insertions, 13 deletions; no DEC-059 |
+
+**Verification after `3336aa1`.**
+
+| Item | Result |
+|---|---|
+| Tests | `pytest` 254/254, hygiene 21/21 |
+| Gates | G1–G19, G21, G23 PASS (22/22); G23 DEC 59 · DEC-049+ 11 · `[CHƯA CHỐT]` 8 |
+| Determinism | G20 PASS on `3336aa1`: content hashes, sealed bytes, both Development files, evidence and report agree across `PYTHONHASHSEED` 0 and 1 and the canonical outputs; the builds ran in a temporary directory and the repository was unchanged |
+| Historical validators | implementation regression 0; governance baseline drift 6; later-STEP scope baseline 3; previously accepted 5 |
+| Holdout | sealed files and membership: SHA-256, mtime and inode unchanged; `unlock_count` 0, no unlock event |
+| Raw data | 8/8, SHA-256 unchanged |
+| Provenance | 20 of 20 assessments (18 feature-level, 4 block-level), 12 audit records |
+| Baseline manifest | SHA-256 `f07884b3…` equals its pin |
+| Evidence 11 | verdict PASS; governance 59 · 11 · 8 |
+
+**Finding counts after the commit.** The later-STEP scope explanations of STEP 2.3 G19 and STEP 2.2 G20 now report
+3 and 4 printed findings instead of 5. Before `3336aa1` the uncommitted STEP 2.4 files appeared in those gates as
+"unexpected change" lines; once committed they no longer do. Every remaining finding is still an output of a later
+step, and every classification is unchanged. This is not a regression.
+
+**Outside the scope.** `docs/khao-sat-chi-so-credit-scoring.md`, `docs/tieu-chi-danh-gia-du-an.md` and the review
+reports `plans/reports/code-review-261002-2236-step-2-4-review-2-report.md` and
+`plans/reports/code-review-261003-1546-step-2-4-review-3-report.md` stay untracked and untouched. The five Low
+points of independent review #4 stay as written, by Owner decision. The contract and plan keep the status
+`[IMPLEMENTED]`.
+
+**Handoff for STEP 2.5–2.7 (informational only).** This handoff does not authorize any later STEP. Each later STEP
+needs its own brainstorm, Owner review, plan, Owner approval and cook.
+
+- STEP 2.5 and 2.6 may reuse `route_rows`, the derived-feature vocabulary and DEC-058 (contract §S).
+- 365243 in `previous_application` is still open for STEP 2.5.
+- The Holdout statistics boundary (contract §I) applies to STEP 2.4–2.7; the PHASE 3 note in the previous entry
+  stands.
+- STEP 2.4 is now a closed step. A later regression run should add its validator with the closure snapshot
+  59 · 11 · 8: its write-scope gate G21 will fail for files of later steps, and its governance gate G23 will fail
+  once a later DEC changes the counts.
+
+STEP 2.5 has not started.
