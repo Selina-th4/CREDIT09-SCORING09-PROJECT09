@@ -24,12 +24,13 @@ VERDICT_STOP = "STOP"
 
 # Governance-count gate of each validator, the counts it was written for, and the evidence recording them.
 GOVERNANCE_GATES = {
+    "STEP 2.4": ("G23", (59, 11, 8), Path("docs/evidence/11-bureau-aggregation/evidence.json")),
     "STEP 2.3": ("G21", (57, 9, 8), APPLICATION_EVIDENCE_REL),
     "STEP 2.2": ("G22", (57, 9, 8), splits.SEAL_EVIDENCE_REL),
     "STEP 2.1": ("G18", (54, 6, 8), None),
     "STEP 1.8": ("L3.21", (48, 0, 8), None),
 }
-SCOPE_GATES = {"STEP 2.3": "G19", "STEP 2.2": "G20", "STEP 2.1": "G15"}
+SCOPE_GATES = {"STEP 2.4": "G21", "STEP 2.3": "G19", "STEP 2.2": "G20", "STEP 2.1": "G15"}
 # The sealed folder is matched through the seal registry, never by file names.
 SEALED_DIR = splits.artifact_paths()[1].parent.as_posix()
 SEALED_LISTING_LATER = {"STEP 2.2"}

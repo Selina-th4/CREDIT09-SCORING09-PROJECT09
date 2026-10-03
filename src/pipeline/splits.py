@@ -29,6 +29,7 @@ SEALED_BLOCKS = {
     "fairness_code_gender": Path("data/sealed/holdout_fairness_code_gender.parquet"),
     "bureau": Path("data/sealed/holdout_bureau.parquet"),
     "bureau_balance": Path("data/sealed/holdout_bureau_balance.parquet"),
+    "previous": Path("data/sealed/holdout_previous.parquet"),
 }
 # Values whose per-column counts must survive routing unchanged.
 WATCHED_VALUES = (365243,)
@@ -47,7 +48,7 @@ SCAN_OWNERS = ("src/pipeline/splits.py", "tests/test_holdout_seal.py")
 SCAN_ALLOWED_LITERALS = (("scripts/prepare_inputs.py", "data/sealed"),
                          ("scripts/prepare_inputs.py", "data/sealed exists"))
 SEALED_MARKERS = ("data/sealed", "holdout_ids", "holdout_feature_table", "unlock_log", "holdout_application",
-                  "holdout_fairness", "holdout_bureau")
+                  "holdout_fairness", "holdout_bureau", "holdout_previous")
 GATED_NAMES = ("open_holdout_ids", "record_unlock", "HOLDOUT_IDS_REL", "UNLOCK_LOG_REL", "_holdout_ids_from_file",
                "SEALED_BLOCKS", "_verified_membership")
 
