@@ -1,6 +1,5 @@
 import argparse
 import ast
-import hashlib
 import os
 import platform
 import re
@@ -24,7 +23,10 @@ from src.features import bureau  # noqa: E402
 from src.loading import RAW_FILE_SPECS, sha256_of, verify_raw_data  # noqa: E402
 from src.paths import DATA_RAW, PROJECT_ROOT  # noqa: E402
 from src.pipeline import evidence as ev  # noqa: E402
+from src.pipeline import regression as rg  # noqa: E402
 from src.pipeline import splits  # noqa: E402
+from src.pipeline.regression import (  # noqa: E402
+    APPLICATION_EVIDENCE_REL, HANDOFF_EVIDENCE_REL, VERDICT_PASS, VERDICT_STOP, governance_counts)
 from src.pipeline.staging import PARQUET_OPTIONS  # noqa: E402
 
 STEP = "STEP 2.4"
@@ -33,9 +35,7 @@ SOURCES = {"bureau": Path("data/interim/bureau.parquet"), "bureau_balance": Path
 STAGED = {"bureau": "bureau.csv", "bureau_balance": "bureau_balance.csv"}
 VOCABULARY_EVIDENCE_REL = Path("docs/evidence/02-khao-sat-bureau/evidence.json")
 LEAKAGE_EVIDENCE_REL = Path("docs/evidence/06-leakage-evidence/evidence.json")
-HANDOFF_EVIDENCE_REL = Path("docs/evidence/07-phase-1-handoff/evidence.json")
 STAGING_EVIDENCE_REL = Path("docs/evidence/08-input-staging/evidence.json")
-APPLICATION_EVIDENCE_REL = Path("docs/evidence/10-application-block/evidence.json")
 REPORT_REL = Path("docs/11-bureau-aggregation.md")
 EVIDENCE_REL = Path("docs/evidence/11-bureau-aggregation/evidence.json")
 DEV_RELS = {"bureau": Path("data/processed/blocks/bureau.parquet"),
@@ -48,15 +48,13 @@ PINS = {
     "docs/evidence/05-temporal-semantics/evidence.json":
         "6f5e4b271ef441ea3d1b6965fffcee1668bb8b2feca577757ed18d036f2d9983",
     LEAKAGE_EVIDENCE_REL.as_posix(): "ecde38cc8b1578d894dc8b83a8c8e0e9fa5b2e9ba3ec50ca7ba58df18988be0d",
-    HANDOFF_EVIDENCE_REL.as_posix(): "bbf9a42cea7e13d2f3cf396135d8bc25bd4d51e5bcfbb060ec525a4a49da2b76",
+    HANDOFF_EVIDENCE_REL.as_posix(): rg.HANDOFF_EVIDENCE_SHA256,
     STAGING_EVIDENCE_REL.as_posix(): "d8ce45e401931142080d2cbdfc9eb1e816a2ebce5e946c1a2a96a9fdf8d8668a",
     splits.SEAL_EVIDENCE_REL.as_posix(): "a08e2708d85a6d4fd1f81d7ab402eb8ee647c6eefa49441f1f79acd4d3973508",
     APPLICATION_EVIDENCE_REL.as_posix(): "fc949385e0d41797e7c7b8c7a8888cdbde3a1b305f005d5185d63e9232be2b83",
 }
 EXPECTED_GOVERNANCE = (59, 11, 8)
 EXPECTED_AUDIT_RECORDS = 12
-VERDICT_PASS = "PASS"
-VERDICT_STOP = "STOP"
 
 NOTES = {
     "same_person": ("Different `SK_ID_CURR` values cannot be assumed to represent different real-world persons "
@@ -90,6 +88,8 @@ NO_FIT_CALLS = {"fit", "fit_transform", "transform", "fillna", "interpolate", "r
                 "std", "get_dummies"}
 AGGREGATION_CALLS = {"groupby", "group_by", "agg", "aggregate", "pivot", "pivot_table", "crosstab"}
 ROUTING_FUNCTIONS = ("route_rows", "_settle_sealed")
+# Feature code that the no-fit scan and the label-independence check read.
+FEATURE_SOURCES = ("src/features/bureau.py", "src/features/aggregation.py")
 ROUTING_CALLEES = ("_verified_membership", "canonical_problems", "canonical_sha256", "_parquet_bytes", "_place",
                    "_settle_sealed")
 
@@ -268,8 +268,8 @@ def development_checks(block: str, rows: pa.Table, dev_block: pa.Table, vocab: d
 
 
 def label_independent() -> bool:
-    source = (PROJECT_ROOT / "src/features/bureau.py").read_text(encoding="utf-8")
-    return "TARGET" not in source and "TARGET_COLUMN" not in source
+    sources = [(PROJECT_ROOT / rel).read_text(encoding="utf-8") for rel in FEATURE_SOURCES]
+    return all("TARGET" not in source and "TARGET_COLUMN" not in source for source in sources)
 
 
 def no_fit_problems(rel: str, source: str, functions=None) -> list:
@@ -307,20 +307,11 @@ def routing_coverage_problems(source: str) -> list:
 
 
 def scope_scan() -> list:
-    rel = "src/features/bureau.py"
-    problems = no_fit_problems(rel, (PROJECT_ROOT / rel).read_text(encoding="utf-8"))
+    problems = [p for rel in FEATURE_SOURCES for p in no_fit_problems(rel, (PROJECT_ROOT / rel).read_text(
+        encoding="utf-8"))]
     rel = "src/pipeline/splits.py"
     source = (PROJECT_ROOT / rel).read_text(encoding="utf-8")
     return problems + no_fit_problems(rel, source, ROUTING_FUNCTIONS) + routing_coverage_problems(source)
-
-
-def governance_counts() -> tuple:
-    dec = (PROJECT_ROOT / "docs/quyet-dinh-da-chot.md").read_text(encoding="utf-8")
-    heads = [int(h) for h in re.findall(r"^## DEC-(\d{3}) ", dec, re.M)]
-    scope = (PROJECT_ROOT / "docs/00-pham-vi-du-an.md").read_text(encoding="utf-8")
-    section = scope.split("## 13. ", 1)[1].split("\n## ", 1)[0]
-    open_items = sum(1 for line in section.split("\n") if re.match(r"^\| \d+ \|", line))
-    return len(heads), sum(1 for h in heads if h >= 49), open_items
 
 
 def provenance_block() -> dict:
@@ -844,405 +835,26 @@ def determinism() -> int:
     return 0 if ok else 1
 
 
-HISTORICAL = {
-    "STEP 2.3": "scripts/clean_application.py",
-    "STEP 2.2": "scripts/split_holdout.py",
-    "STEP 2.1": "scripts/prepare_inputs.py",
-    "STEP 1.8": "scripts/phase1_handoff.py",
-}
-# Governance-count gate of each validator, the counts it was written for, and the evidence recording them.
-GOVERNANCE_GATES = {
-    "STEP 2.3": ("G21", (57, 9, 8), APPLICATION_EVIDENCE_REL),
-    "STEP 2.2": ("G22", (57, 9, 8), splits.SEAL_EVIDENCE_REL),
-    "STEP 2.1": ("G18", (54, 6, 8), None),
-    "STEP 1.8": ("L3.21", (48, 0, 8), None),
-}
-SCOPE_GATES = {"STEP 2.3": "G19", "STEP 2.2": "G20", "STEP 2.1": "G15"}
-# Folder listings each scope gate prints once the outputs of every later step exist.
-LATER_LISTINGS = {
-    "STEP 2.3": {"data/processed": ["blocks/application.parquet", "blocks/bureau.parquet",
-                                    "blocks/bureau_balance.parquet", "fairness_code_gender.parquet"]},
-    "STEP 2.2": {"data/processed": ["blocks", "fairness_code_gender.parquet"]},
-    "STEP 2.1": {"data/processed": ["blocks", "fairness_code_gender.parquet"], "artifacts": ["splits.json"]},
-}
-# The sealed folder is matched through the seal registry, never by file names.
-SEALED_DIR = splits.artifact_paths()[1].parent.as_posix()
-SEALED_LISTING_LATER = {"STEP 2.2"}
-SEALED_DIR_LATER = {"STEP 2.1"}
-# Handoff-validator failures with a known cause and their printed detail; L1.4 is derived from the manifest.
-PREVIOUSLY_ACCEPTED = {"STEP 1.8": {
-    "L1.3": "['plans/260925-roadmap-phase-0-10/plan.md', 'docs/quyet-dinh-da-chot.md']",
-    "L1.4": None,
-    "L1.5": None,
-    "L3.20": "stored=READY WITH CARRY-FORWARD recomputed=BLOCKED",
-    "L4.19": None,
-}}
-# Pinned manifest of the handoff immutability rule: every base-commit file with its accepted SHA-256.
-MANIFEST_REL = Path("docs/evidence/11-bureau-aggregation/phase1-baseline-manifest.json")
-MANIFEST_SHA256 = "f07884b314d80cdc2c4b367072e372931f25f75cfa6367a7c8eb3046ae72e29f"
-FROZEN_MODULE = "scripts/khao_sat_chung.py"
-HANDOFF_FILES = {"script": "scripts/phase1_handoff.py",
-                 "contract": "plans/260925-roadmap-phase-0-10/execution-contract-step-1-8.md",
-                 "plan": "plans/260925-roadmap-phase-0-10/execution-plan-step-1-8.md"}
-# The handoff validator prints only this many paths of its immutability findings.
-PRINTED_PATHS = 10
-DRIFT_STEPS = {
-    "STEP 2.2": ("G19", splits.SEAL_EVIDENCE_REL, Path("docs/09-holdout-seal.md"), splits.artifact_paths()),
-    "STEP 2.3": ("G18", APPLICATION_EVIDENCE_REL, Path("docs/10-application-block.md"),
-                 (Path("data/processed/blocks/application.parquet"),
-                  Path("data/processed/fairness_code_gender.parquet"))),
-}
-CLASSES = ("implementation regression", "governance baseline drift", "later-STEP scope baseline",
-           "previously accepted baseline")
-# Reason code of each classified failure; the explanation beside it states the evidence used.
-REASONS = {"execution": "EXECUTION_FAILURE", "unproven": "CAUSE_NOT_PROVEN", "unknown": "NO_ACCEPTED_CAUSE",
-           "mismatch": "DETERMINISM_MISMATCH", "governance": "GOVERNANCE_SNAPSHOT", "scope": "LATER_STEP_OUTPUTS",
-           "accepted": "KNOWN_CAUSE_UNCHANGED", "rendering": "GOVERNANCE_RENDERING_ONLY"}
-
-GATE_LINE = re.compile(r"^  (PASS|FAIL|NOT_APPLICABLE) +(\S+) (.*?)(?:   \[(.*)\])?$")
-SUMMARY_LINE = re.compile(r"^PASS (\d+) · FAIL (\d+)(?: · NOT_APPLICABLE (\d+))? \((.*)\)$")
-EXECUTIONS = re.compile(r"^(\d+) gate executions; (\d+) gates defined$")
-GOVERNANCE_TITLE = re.compile(r"governance counts (?:DEC (\d+) · DEC-049\+ (\d+) · \[CHƯA CHỐT\] (\d+)|"
-                              r"(\d+) / (\d+) / (\d+))$")
-DETERMINISM_LINE = re.compile(r"^  (PASS|FAIL)  ([MAE]) (.+)$")
-DETERMINISM_SUMMARY = re.compile(r"^(G\d+) (PASS|FAIL) — ")
-CONTENT_HASH = re.compile(r'"content_sha256": "([0-9a-f]{64})"')
-GOVERNANCE_KEYS = ("dec", "dec_049_plus", "chua_chot")
-CHANGE_PREFIX = "unexpected change: "
-
-
-def _literal(text):
-    try:
-        return ast.literal_eval(text) if text else None
-    except (ValueError, SyntaxError):
-        return None
-
-
-def _execution_problems(stdout: str, stderr: str) -> list:
-    problems = ["stderr is not empty"] if stderr.strip() else []
-    if "Traceback (most recent call last)" in stdout:
-        problems.append("stdout holds a traceback")
-    return problems
-
-
-def validator_run(returncode: int, stdout: str, stderr: str) -> tuple:
-    # Executed means: a clean stderr, one well-formed summary as the last line, gate lines that add up to it and
-    # an exit status that matches its FAIL count. Anything else is an execution failure, never a gate result.
-    problems = _execution_problems(stdout, stderr)
-    lines = stdout.rstrip("\n").split("\n")
-    gates = [m.groups() for m in map(GATE_LINE.match, lines) if m]
-    summary = SUMMARY_LINE.match(lines[-1])
-    if summary is None or sum(1 for line in lines if line.startswith("PASS ")) != 1:
-        return gates, problems + ["summary line missing, repeated or malformed"]
-    stated = tuple(int(summary[i] or 0) for i in (1, 2, 3))
-    seen = tuple(sum(1 for g in gates if g[0] == s) for s in ("PASS", "FAIL", "NOT_APPLICABLE"))
-    if seen != stated:
-        problems.append(f"gate lines {seen} differ from the summary {stated}")
-    executions = EXECUTIONS.match(summary[4])
-    if executions and not int(executions[1]) == int(executions[2]) == len(gates):
-        problems.append("gate executions differ from the gates printed")
-    if returncode != (1 if stated[1] else 0):
-        problems.append(f"exit status {returncode} does not match FAIL {stated[1]}")
-    return gates, problems
-
-
-def governance_cause(step: str, title: str, detail, current: tuple, recorded) -> list:
-    _, snapshot, _ = GOVERNANCE_GATES[step]
-    m = GOVERNANCE_TITLE.search(title)
-    stated = tuple(int(x) for x in m.groups() if x is not None) if m else None
-    value = _literal(detail)
-    if isinstance(value, dict):
-        value = tuple(value[k] for k in GOVERNANCE_KEYS) if tuple(value) == GOVERNANCE_KEYS else None
-    problems = []
-    if stated != snapshot:
-        problems.append(f"the gate states {stated}, not the snapshot {snapshot}")
-    if not value == tuple(current) == EXPECTED_GOVERNANCE:
-        problems.append(f"detail {detail} is not the current count {EXPECTED_GOVERNANCE}")
-    if recorded is not None and tuple(recorded) != snapshot:
-        problems.append(f"the step's evidence records {tuple(recorded)}, not {snapshot}")
-    return problems
-
-
-def scope_cause(step: str, detail, allowed_changes, own_scope_problems: list, sealed_files: int) -> list:
-    # The printed findings may be truncated, so this step's full write-scope check must also be clean.
-    items = _literal(detail)
-    if not isinstance(items, list) or not items:
-        return ["detail is not a list of findings"]
-    problems = [f"write scope of this step: {p}" for p in own_scope_problems]
-    for item in items:
-        if not isinstance(item, str):
-            problems.append(f"unrecognised finding {item!r}")
-        elif item.startswith(CHANGE_PREFIX):
-            path = item[len(CHANGE_PREFIX) + 3:]
-            if path not in allowed_changes:
-                problems.append(f"{path} is not a change of this step")
-        elif item == f"{SEALED_DIR} exists" and step in SEALED_DIR_LATER:
-            continue
-        elif " holds [" in item:
-            folder, listing = item.split(" holds ", 1)
-            names = _literal(listing)
-            if folder == SEALED_DIR and step in SEALED_LISTING_LATER:
-                later = isinstance(names, list) and len(set(names)) == len(names) == sealed_files
-            else:
-                later = names == LATER_LISTINGS.get(step, {}).get(folder)
-            if not later:
-                problems.append(f"{folder} holds files beyond the outputs of later steps")
-        else:
-            problems.append(f"unrecognised finding {item!r}")
-    return problems
-
-
-def finding(item: str, reason: str, explanation: str) -> dict:
-    return {"item": item, "reason": REASONS[reason], "explanation": explanation}
-
-
-def blob_sha1(data: bytes) -> str:
-    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
-
-
-def base_listing(manifest: dict) -> dict:
-    out = subprocess.run(["git", "ls-tree", "-r", manifest["base_commit"], "--", *manifest["roots"]],
-                         cwd=PROJECT_ROOT, capture_output=True, text=True, check=True).stdout
-    listing = {}
-    for line in out.splitlines():
-        meta, path = line.split("\t", 1)
-        _, kind, sha = meta.split()
-        if kind == "blob" and path not in manifest["append_only"]:
-            listing[path] = sha
-    return listing
-
-
-def read_project_file(rel: str):
-    path = PROJECT_ROOT / rel
-    return path.read_bytes() if path.is_file() else None
-
-
-def manifest_problems(manifest: dict, listing: dict, read) -> list:
-    # Every base-commit file is checked, none is skipped or truncated: omitted, missing and changed files all count.
-    files = {f["path"]: f for f in manifest["files"]}
-    problems = [f"{p}: tracked at the base commit but absent from the manifest" for p in listing if p not in files]
-    problems += [f"{p}: in the manifest but not tracked at the base commit" for p in files if p not in listing]
-    for path, f in files.items():
-        if path in listing and f["base_blob_sha1"] != listing[path]:
-            problems.append(f"{path}: manifest base blob differs from the base commit")
-        data = read(path)
-        if data is None:
-            problems.append(f"{path}: missing")
-            continue
-        if hashlib.sha256(data).hexdigest() != f["sha256"]:
-            problems.append(f"{path}: SHA-256 differs from the pinned value")
-        if (f["classification"] == "unchanged") != (blob_sha1(data) == f["base_blob_sha1"]):
-            problems.append(f"{path}: classification {f['classification']} does not match the base blob")
-    if [p for p, f in files.items() if f["classification"] == "frozen"] != [FROZEN_MODULE]:
-        problems.append(f"frozen module entry for {FROZEN_MODULE} missing or not unique")
-    for f in manifest["handoff_provenance"]:
-        data = read(f["path"])
-        if data is None or hashlib.sha256(data).hexdigest() != f["sha256"]:
-            problems.append(f"{f['path']}: differs from the pinned handoff provenance")
-    return problems
-
-
-def handoff_cause(manifest: dict, handoff_evidence: dict) -> list:
-    # The provenance gate may fail only because the script hash recorded at the handoff predates a later change.
-    pins = {f["path"]: f["sha256"] for f in manifest["handoff_provenance"]}
-    p = handoff_evidence.get("provenance", {})
-    problems = [f"recorded {role} hash differs from the pinned file" for role in ("contract", "plan")
-                if p.get(role, {}).get("sha256") != pins.get(HANDOFF_FILES[role])]
-    if p.get("base_commit") != manifest["base_commit"]:
-        problems.append("recorded base commit differs from the manifest")
-    if p.get("script", {}).get("sha256") == pins.get(HANDOFF_FILES["script"]):
-        problems.append("recorded script hash equals the current script; the failure has another cause")
-    return problems
-
-
-def earlier_baseline(manifest: dict, listing: dict, read, handoff_evidence: dict, manifest_sha: str,
-                     handoff_sha: str) -> dict:
-    # Expected printed detail and outstanding cause problems of each accepted handoff-validator failure.
-    problems = [] if manifest_sha == MANIFEST_SHA256 else ["manifest differs from its pinned SHA-256"]
-    problems += manifest_problems(manifest, listing, read)
-    files = {f["path"]: f for f in manifest["files"]}
-    differing = [p for p in listing if files.get(p, {}).get("classification") != "unchanged"]
-    frozen = files.get(FROZEN_MODULE, {})
-    out = {}
-    for code, detail in PREVIOUSLY_ACCEPTED["STEP 1.8"].items():
-        own = []
-        if code == "L1.4":
-            detail = str(differing[:PRINTED_PATHS])
-        elif code == "L1.5" and frozen.get("sha256") == frozen.get("frozen_sha256"):
-            own.append("frozen module matches its handoff pin; the failure has another cause")
-        elif code == "L4.19":
-            own = handoff_cause(manifest, handoff_evidence)
-            if handoff_sha != PINS[HANDOFF_EVIDENCE_REL.as_posix()]:
-                own.append("handoff evidence differs from its pinned SHA-256")
-        out[code] = (detail, problems + own)
-    return out
-
-
-def classify(step: str, gates: list, current: tuple, recorded, allowed_changes, own_scope_problems: list,
-             sealed_files: int, earlier: dict | None = None) -> dict:
-    out = {k: [] for k in CLASSES}
-    if earlier is None:
-        # Without the evidence that proves their cause, accepted failures are never accepted.
-        earlier = {code: (detail, ["earlier baseline not supplied"])
-                   for code, detail in PREVIOUSLY_ACCEPTED.get(step, {}).items()}
-    for status, code, title, detail in gates:
-        if status != "FAIL":
-            continue
-        item = f"{step} {code}"
-        if code == GOVERNANCE_GATES[step][0]:
-            problems = governance_cause(step, title, detail, current, recorded)
-            found = (CLASSES[1], finding(item, "governance", (
-                f"gate written for {GOVERNANCE_GATES[step][1]}; printed detail and registry {tuple(current)}; "
-                f"step evidence {'records ' + str(tuple(recorded)) if recorded else 'holds no counts'}")))
-        elif code == SCOPE_GATES.get(step):
-            problems = scope_cause(step, detail, allowed_changes, own_scope_problems, sealed_files)
-            found = (CLASSES[2], finding(item, "scope", (
-                f"{len(_literal(detail) or [])} printed findings, each an output or change of a later step; "
-                "the full write-scope check of this step is clean")))
-        elif code in earlier:
-            expected, problems = earlier[code]
-            problems = problems + ([] if detail == expected else [f"detail changed: {detail}"])
-            found = (CLASSES[3], finding(item, "accepted", (
-                "printed detail as expected; every manifest file and the handoff provenance match their pins")))
-        else:
-            out[CLASSES[0]].append(finding(item, "unknown", f"{title}; detail {detail}"))
-            continue
-        if problems:
-            out[CLASSES[0]].append(finding(item, "unproven", "; ".join(problems)))
-        else:
-            out[found[0]].append(found[1])
-    return out
-
-
-def determinism_run(returncode: int, stdout: str, stderr: str, gate: str) -> tuple:
-    problems = _execution_problems(stdout, stderr)
-    lines = stdout.rstrip("\n").split("\n")
-    checks = [m.groups() for m in map(DETERMINISM_LINE.match, lines) if m]
-    verdicts = re.findall(r"^verdict: (\S+)$", stdout, re.M)
-    summary = DETERMINISM_SUMMARY.match(lines[-1])
-    if summary is None or summary[1] != gate:
-        return checks, verdicts, problems + ["summary line missing or malformed"]
-    if returncode != (1 if summary[2] == "FAIL" else 0):
-        problems.append(f"exit status {returncode} does not match {summary[2]}")
-    if summary[2] == "PASS" and any(c[0] == "FAIL" for c in checks):
-        problems.append("a failed layer under a passing summary")
-    if len(verdicts) != 2:
-        problems.append(f"{len(verdicts)} of 2 builds reported a verdict")
-    return checks, verdicts, problems
-
-
-def _without(e: dict) -> dict:
-    return {k: v for k, v in e.items() if k not in ("governance", "verdict")}
-
-
-def _counts(e: dict) -> tuple:
-    return tuple(e.get("governance", {}).get(k) for k in GOVERNANCE_KEYS)
-
-
-def _report_drift_only(old: str, new: str) -> bool:
-    a, b = old.splitlines(), new.splitlines()
-    changed = [(x, y) for x, y in zip(a, b) if x != y]
-    return (len(a) == len(b) and bool(changed)
-            and all(("Verdict:" in x and "Verdict:" in y) or ("Governance counts" in x and "Governance counts" in y)
-                    for x, y in changed))
-
-
-def drift_problems(step: str, checks: list, verdicts: list, canonical: dict, builds: list, canonical_report: str,
-                   reports: list, artifacts_equal: bool, current: tuple) -> list:
-    # Determinism drift needs all of: a failing gate whose only failed layer is the evidence and report, two seed
-    # builds identical to each other, artifacts and content hashes equal to the canonical ones, evidence equal
-    # without governance and verdict, report lines differing only there, and a verdict traced to the counts.
-    gate, evidence_rel, report_rel, _ = DRIFT_STEPS[step]
-    snapshot = GOVERNANCE_GATES[step][1]
-    problems = []
-    failed = {(layer, name) for status, layer, name in checks if status == "FAIL"}
-    if failed != {("E", evidence_rel.as_posix()), ("E", report_rel.as_posix())}:
-        problems.append(f"{gate} failed layers {sorted(failed)}, not only the evidence and report")
-    if verdicts != [VERDICT_STOP, VERDICT_STOP]:
-        problems.append(f"historical builds reported {verdicts}")
-    if len(builds) != 2 or ev.canonical_json(builds[0]) != ev.canonical_json(builds[1]) or reports[0] != reports[1]:
-        problems.append("the PYTHONHASHSEED 0 and 1 builds differ")
-    if not artifacts_equal:
-        problems.append("rebuilt artifacts differ from the canonical bytes")
-    hashes = CONTENT_HASH.findall(ev.canonical_json(canonical))
-    if not hashes or any(CONTENT_HASH.findall(ev.canonical_json(b)) != hashes for b in builds):
-        problems.append("content hashes missing or different")
-    if any(_without(b) != _without(canonical) for b in builds):
-        problems.append("evidence differs outside governance and verdict")
-    if not all(_report_drift_only(canonical_report, r) for r in reports):
-        problems.append("report differs outside the verdict and governance lines")
-    if canonical.get("verdict") != VERDICT_PASS or _counts(canonical) != snapshot:
-        problems.append("canonical evidence is not a PASS at the snapshot counts")
-    if (tuple(current) != EXPECTED_GOVERNANCE or tuple(current) == snapshot
-            or any(b.get("verdict") != VERDICT_STOP or _counts(b) != tuple(current) for b in builds)):
-        problems.append("the verdict change does not trace to the governance counts")
-    return problems
-
-
-def _run(args: list, seed: str | None = None) -> subprocess.CompletedProcess:
-    env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
-    if seed is not None:
-        env["PYTHONHASHSEED"] = seed
-    return subprocess.run([sys.executable, *args], cwd=PROJECT_ROOT, env=env, capture_output=True, text=True,
-                          check=False)
-
-
-def drift_check(step: str, tmp: Path, current: tuple) -> list:
-    gate, evidence_rel, report_rel, artifacts = DRIFT_STEPS[step]
-    script = str(PROJECT_ROOT / HISTORICAL[step])
-    done = _run([script, "determinism"])
-    checks, verdicts, problems = determinism_run(done.returncode, done.stdout, done.stderr, gate)
-    roots = [tmp / f"{step.replace(' ', '_')}-{seed}" for seed in ("0", "1")]
-    for seed, root in zip(("0", "1"), roots):
-        built = _run([script, "build", "--out-root", str(root)], seed)
-        stopped = built.returncode == 2 and built.stdout.strip().endswith(f"verdict: {VERDICT_STOP}")
-        problems += [f"seed {seed} build: {p}" for p in _execution_problems(built.stdout, built.stderr)]
-        if not stopped or not (root / evidence_rel).exists() or not (root / report_rel).exists():
-            return problems + [f"seed {seed} build did not finish with a recorded STOP verdict"]
-    artifacts_equal = all((r / rel).exists() and ev.same_bytes(r / rel, PROJECT_ROOT / rel)
-                          for r in roots for rel in artifacts)
-    builds = [ev.read_json(r / evidence_rel) for r in roots]
-    reports = [(r / report_rel).read_text(encoding="utf-8") for r in roots]
-    return problems + drift_problems(step, checks, verdicts, ev.read_json(PROJECT_ROOT / evidence_rel), builds,
-                                     (PROJECT_ROOT / report_rel).read_text(encoding="utf-8"), reports,
-                                     artifacts_equal, current)
+# The historical validators this step reruns, and the listings their write-scope gates print once later
+# outputs exist.
+BASELINE = rg.Baseline(
+    expected=EXPECTED_GOVERNANCE,
+    validators={"STEP 2.3": "scripts/clean_application.py", "STEP 2.2": "scripts/split_holdout.py",
+                "STEP 2.1": "scripts/prepare_inputs.py", "STEP 1.8": "scripts/phase1_handoff.py"},
+    drift_steps=("STEP 2.2", "STEP 2.3"),
+    later_listings={
+        "STEP 2.3": {"data/processed": ["blocks/application.parquet", "blocks/bureau.parquet",
+                                        "blocks/bureau_balance.parquet", "fairness_code_gender.parquet"]},
+        "STEP 2.2": {"data/processed": ["blocks", "fairness_code_gender.parquet"]},
+        "STEP 2.1": {"data/processed": ["blocks", "fairness_code_gender.parquet"], "artifacts": ["splits.json"]},
+    },
+    allowed_changes=ALLOWED_STATUS,
+    write_scope=write_scope_problems,
+)
 
 
 def regression() -> int:
-    tables = {k: [] for k in CLASSES}
-    current = governance_counts()
-    own_scope = write_scope_problems()
-    sealed_files = sum(1 for v in splits.sealed_file_stats(PROJECT_ROOT).values() if v is not None)
-    manifest = ev.read_json(PROJECT_ROOT / MANIFEST_REL)
-    handoff = ev.read_json(PROJECT_ROOT / HANDOFF_EVIDENCE_REL)
-    earlier = earlier_baseline(manifest, base_listing(manifest), read_project_file, handoff,
-                               sha256_of(PROJECT_ROOT / MANIFEST_REL), sha256_of(PROJECT_ROOT / HANDOFF_EVIDENCE_REL))
-    for step, script in HISTORICAL.items():
-        done = _run([str(PROJECT_ROOT / script), "validate"])
-        gates, problems = validator_run(done.returncode, done.stdout, done.stderr)
-        if problems:
-            tables[CLASSES[0]].append(finding(f"{step} validator", "execution", "; ".join(problems)))
-            continue
-        evidence_rel = GOVERNANCE_GATES[step][2]
-        recorded = _counts(ev.read_json(PROJECT_ROOT / evidence_rel)) if evidence_rel else None
-        for label, items in classify(step, gates, current, recorded, ALLOWED_STATUS, own_scope, sealed_files,
-                                      earlier if step == "STEP 1.8" else None).items():
-            tables[label] += items
-    with tempfile.TemporaryDirectory() as tmp:
-        for step, (gate, *_) in DRIFT_STEPS.items():
-            problems = drift_check(step, Path(tmp), current)
-            item = f"{step} {gate} determinism"
-            if problems:
-                tables[CLASSES[0]].append(finding(item, "mismatch", "; ".join(problems)))
-            else:
-                tables[CLASSES[1]].append(finding(item, "rendering", (
-                    "seed 0 and 1 builds identical; artifacts byte-identical; content hashes equal; evidence equal "
-                    "without governance and verdict; report differs only in the verdict and governance lines")))
-    for title, items in tables.items():
-        print(f"\n{title}: {len(items)}")
-        for f in items:
-            print(f"  {f['item']}  [{f['reason']}]  {f['explanation']}")
-    return 1 if tables[CLASSES[0]] else 0
+    return rg.run(BASELINE)
 
 
 def main() -> int:

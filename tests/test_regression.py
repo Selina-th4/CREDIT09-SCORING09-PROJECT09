@@ -7,6 +7,7 @@ import pytest
 from src import config
 from src.paths import PROJECT_ROOT
 from src.pipeline import evidence as ev
+from src.pipeline import regression as RG
 from src.pipeline import splits
 from tests.test_bureau import _build, _expected, _membership, _synthetic_bureau
 
@@ -39,7 +40,7 @@ GATES = (("PASS", "G1", "raw integrity", None), ("FAIL", "G21", GOVERNANCE_TITLE
 
 
 def test_a_valid_gate_failure_is_an_executed_run():
-    gates, problems = AB.validator_run(1, _output(*GATES), "")
+    gates, problems = RG.validator_run(1, _output(*GATES), "")
     assert problems == []
     assert gates[1] == ("FAIL", "G21", GOVERNANCE_TITLE, "(59, 11, 8)")
 
@@ -47,9 +48,9 @@ def test_a_valid_gate_failure_is_an_executed_run():
 def test_handoff_summary_with_not_applicable_and_executions():
     out = ("  PASS           L1.1 first\n  NOT_APPLICABLE L2.1 second\n\n"
            "PASS 1 · FAIL 0 · NOT_APPLICABLE 1 (2 gate executions; 2 gates defined)\n")
-    assert AB.validator_run(0, out, "")[1] == []
+    assert RG.validator_run(0, out, "")[1] == []
     wrong = out.replace("2 gate executions", "3 gate executions")
-    assert AB.validator_run(0, wrong, "")[1]
+    assert RG.validator_run(0, wrong, "")[1]
 
 
 @pytest.mark.parametrize("case", ["crash", "missing_summary", "malformed_summary", "repeated_summary", "stderr_only",
@@ -74,11 +75,11 @@ def test_execution_failures_are_never_gate_results(case):
         code = 2
     else:
         out = "Traceback (most recent call last):\n" + out
-    assert AB.validator_run(code, out, err)[1]
+    assert RG.validator_run(code, out, err)[1]
 
 
 def _classify(gates, step="STEP 2.3", recorded=(57, 9, 8), own_scope=(), current=CURRENT):
-    return AB.classify(step, list(gates), current, recorded, AB.ALLOWED_STATUS, list(own_scope), 7)
+    return RG.classify(AB.BASELINE, step, list(gates), current, recorded, AB.ALLOWED_STATUS, list(own_scope), 7)
 
 
 def _only(result, label):
@@ -144,7 +145,7 @@ def test_scope_gate_with_an_unexpected_file_is_a_regression(gate, own_scope):
 
 
 def test_sealed_folder_is_matched_through_the_registry_count():
-    folder = AB.SEALED_DIR
+    folder = RG.SEALED_DIR
     names = [f"f{i}" for i in range(7)]
     ok = ("FAIL", "G20", SCOPE_TITLE, repr([f"{folder} holds {names}"]))
     assert _only(_classify([ok], step="STEP 2.2"), "later-STEP scope baseline")
@@ -157,10 +158,10 @@ def test_sealed_folder_is_matched_through_the_registry_count():
 
 def test_unknown_gates_and_changed_accepted_details_are_regressions():
     assert _only(_classify([("FAIL", "G5", "sealed membership verified", None)]), "implementation regression")
-    accepted = AB.PREVIOUSLY_ACCEPTED["STEP 1.8"]
+    accepted = RG.PREVIOUSLY_ACCEPTED["STEP 1.8"]
     supplied = {code: (detail, []) for code, detail in accepted.items()}
     gate = ("FAIL", "L3.20", "readiness verdict recomputed", accepted["L3.20"])
-    same = AB.classify("STEP 1.8", [gate], CURRENT, None, AB.ALLOWED_STATUS, [], 7, supplied)
+    same = RG.classify(AB.BASELINE, "STEP 1.8", [gate], CURRENT, None, AB.ALLOWED_STATUS, [], 7, supplied)
     assert _only(same, "previously accepted baseline") == ["STEP 1.8 L3.20"]
     changed = _classify([("FAIL", "L1.3", "pins", "['src/features/bureau.py']")], step="STEP 1.8", recorded=None)
     assert _only(changed, "implementation regression")
@@ -191,7 +192,7 @@ def _drift(**change):
             "canonical_report": CANONICAL_REPORT, "reports": [_rebuilt_report(), _rebuilt_report()],
             "artifacts_equal": True, "current": CURRENT}
     args.update(change)
-    return AB.drift_problems("STEP 2.3", **args)
+    return RG.drift_problems(AB.BASELINE, "STEP 2.3", **args)
 
 
 def test_true_determinism_drift_has_no_problem():
@@ -254,7 +255,7 @@ DETERMINISM_OUT = ("verdict: STOP\nverdict: STOP\n" + "".join(f"  {s:<6}{layer} 
     (1, DETERMINISM_OUT.replace("G18 FAIL", "G19 FAIL"), "", False),
 ])
 def test_historical_determinism_run_is_parsed_strictly(code, out, err, ok):
-    checks, verdicts, problems = AB.determinism_run(code, out, err, "G18")
+    checks, verdicts, problems = RG.determinism_run(code, out, err, "G18")
     assert (problems == []) is ok
     if ok:
         assert checks == CHECKS and verdicts == ["STOP", "STOP"]
@@ -357,43 +358,43 @@ def _sha256(data):
 def _manifest_case():
     # Sixteen base files differ from the base commit, more than the ten the handoff validator prints.
     base = {f"src/m{i:02d}.py": f"base {i}".encode() for i in range(20)}
-    base[AB.FROZEN_MODULE] = b"frozen base"
-    listing = {p: AB.blob_sha1(base[p]) for p in sorted(base)}
+    base[RG.FROZEN_MODULE] = b"frozen base"
+    listing = {p: RG.blob_sha1(base[p]) for p in sorted(base)}
     current = dict(base)
-    for p in [f"src/m{i:02d}.py" for i in range(15)] + [AB.FROZEN_MODULE]:
+    for p in [f"src/m{i:02d}.py" for i in range(15)] + [RG.FROZEN_MODULE]:
         current[p] = base[p] + b" cleaned"
-    handoff = {path: role.encode() for role, path in AB.HANDOFF_FILES.items()}
+    handoff = {path: role.encode() for role, path in RG.HANDOFF_FILES.items()}
     current.update(handoff)
     files = []
     for p in listing:
         entry = {"path": p, "base_blob_sha1": listing[p], "sha256": _sha256(current[p]),
-                 "classification": "frozen" if p == AB.FROZEN_MODULE
+                 "classification": "frozen" if p == RG.FROZEN_MODULE
                  else "unchanged" if current[p] == base[p] else "changed_after_base"}
-        if p == AB.FROZEN_MODULE:
+        if p == RG.FROZEN_MODULE:
             entry["frozen_sha256"] = _sha256(base[p])
         files.append(entry)
     manifest = {"base_commit": "b" * 40, "roots": ["scripts", "src"], "append_only": [], "files": files,
                 "handoff_provenance": [{"path": p, "sha256": _sha256(d)} for p, d in handoff.items()]}
     evidence = {"provenance": {"base_commit": "b" * 40, "script": {"sha256": "0" * 64},
-                               "contract": {"sha256": _sha256(handoff[AB.HANDOFF_FILES["contract"]])},
-                               "plan": {"sha256": _sha256(handoff[AB.HANDOFF_FILES["plan"]])}}}
+                               "contract": {"sha256": _sha256(handoff[RG.HANDOFF_FILES["contract"]])},
+                               "plan": {"sha256": _sha256(handoff[RG.HANDOFF_FILES["plan"]])}}}
     differing = [p for p in listing if current[p] != base[p]]
     return manifest, listing, current, evidence, differing
 
 
 def _baseline(manifest, listing, current, evidence, manifest_sha=None, handoff_sha=None):
-    return AB.earlier_baseline(manifest, listing, current.get, evidence, manifest_sha or AB.MANIFEST_SHA256,
+    return RG.earlier_baseline(manifest, listing, current.get, evidence, manifest_sha or RG.MANIFEST_SHA256,
                                handoff_sha or AB.PINS[AB.HANDOFF_EVIDENCE_REL.as_posix()])
 
 
 def test_complete_manifest_is_a_clean_baseline():
     manifest, listing, current, evidence, differing = _manifest_case()
-    assert len(differing) == 16 and AB.manifest_problems(manifest, listing, current.get) == []
+    assert len(differing) == 16 and RG.manifest_problems(manifest, listing, current.get) == []
     earlier = _baseline(manifest, listing, current, evidence)
     assert all(problems == [] for _, problems in earlier.values())
     assert earlier["L1.4"][0] == str(differing[:10])
     gate = ("FAIL", "L1.4", "immutable paths byte-identical to the base commit", str(differing[:10]))
-    result = AB.classify("STEP 1.8", [gate], CURRENT, None, AB.ALLOWED_STATUS, [], 7, earlier)
+    result = RG.classify(AB.BASELINE, "STEP 1.8", [gate], CURRENT, None, AB.ALLOWED_STATUS, [], 7, earlier)
     assert _only(result, "previously accepted baseline") == ["STEP 1.8 L1.4"]
 
 
@@ -409,18 +410,18 @@ def test_any_manifest_mismatch_is_an_implementation_regression(change):
     elif change == "unchanged_file":
         current["src/m19.py"] += b" edited"
     elif change == "frozen_sha":
-        current[AB.FROZEN_MODULE] += b" edited"
+        current[RG.FROZEN_MODULE] += b" edited"
     elif change == "frozen_missing":
-        del current[AB.FROZEN_MODULE]
+        del current[RG.FROZEN_MODULE]
     elif change == "omitted_from_manifest":
         manifest["files"] = [f for f in manifest["files"] if f["path"] != differing[12]]
     elif change == "handoff_script":
-        current[AB.HANDOFF_FILES["script"]] += b" edited"
+        current[RG.HANDOFF_FILES["script"]] += b" edited"
     else:
         manifest_sha = "f" * 64
     earlier = _baseline(manifest, listing, current, evidence, manifest_sha)
     gates = [("FAIL", code, "accepted handoff failure", detail) for code, (detail, _) in earlier.items()]
-    result = AB.classify("STEP 1.8", gates, CURRENT, None, AB.ALLOWED_STATUS, [], 7, earlier)
+    result = RG.classify(AB.BASELINE, "STEP 1.8", gates, CURRENT, None, AB.ALLOWED_STATUS, [], 7, earlier)
     assert len(_only(result, "implementation regression")) == 5
     assert all(f["reason"] == "CAUSE_NOT_PROVEN" for f in result["implementation regression"])
 
@@ -430,7 +431,7 @@ def test_provenance_gate_needs_the_script_hash_as_its_only_cause(change):
     manifest, listing, current, evidence, _ = _manifest_case()
     p = evidence["provenance"]
     if change == "script_unchanged":
-        p["script"]["sha256"] = _sha256(current[AB.HANDOFF_FILES["script"]])
+        p["script"]["sha256"] = _sha256(current[RG.HANDOFF_FILES["script"]])
     elif change == "contract":
         p["contract"]["sha256"] = "0" * 64
     else:
@@ -444,7 +445,7 @@ def test_provenance_gate_needs_the_pinned_handoff_evidence(handoff_sha, accepted
     manifest, listing, current, evidence, _ = _manifest_case()
     earlier = _baseline(manifest, listing, current, evidence, handoff_sha=handoff_sha)
     gate = ("FAIL", "L4.19", "artifact provenance", None)
-    result = AB.classify("STEP 1.8", [gate], CURRENT, None, AB.ALLOWED_STATUS, [], 7, earlier)
+    result = RG.classify(AB.BASELINE, "STEP 1.8", [gate], CURRENT, None, AB.ALLOWED_STATUS, [], 7, earlier)
     if accepted:
         assert _only(result, "previously accepted baseline") == ["STEP 1.8 L4.19"]
         assert result["previously accepted baseline"][0]["reason"] == "KNOWN_CAUSE_UNCHANGED"
@@ -456,8 +457,8 @@ def test_provenance_gate_needs_the_pinned_handoff_evidence(handoff_sha, accepted
 
 def test_missing_earlier_baseline_is_never_an_accepted_failure():
     gates = [("FAIL", code, "accepted handoff failure", detail)
-             for code, detail in AB.PREVIOUSLY_ACCEPTED["STEP 1.8"].items()]
-    result = AB.classify("STEP 1.8", gates, CURRENT, None, AB.ALLOWED_STATUS, [], 7)
+             for code, detail in RG.PREVIOUSLY_ACCEPTED["STEP 1.8"].items()]
+    result = RG.classify(AB.BASELINE, "STEP 1.8", gates, CURRENT, None, AB.ALLOWED_STATUS, [], 7)
     assert len(_only(result, "implementation regression")) == 5
     assert all(f["reason"] == "CAUSE_NOT_PROVEN" and "not supplied" in f["explanation"]
                for f in result["implementation regression"])
@@ -465,24 +466,24 @@ def test_missing_earlier_baseline_is_never_an_accepted_failure():
 
 def test_frozen_module_back_at_its_handoff_pin_is_not_the_accepted_cause():
     manifest, listing, current, evidence, _ = _manifest_case()
-    frozen = next(f for f in manifest["files"] if f["path"] == AB.FROZEN_MODULE)
+    frozen = next(f for f in manifest["files"] if f["path"] == RG.FROZEN_MODULE)
     frozen["frozen_sha256"] = frozen["sha256"]
     assert _baseline(manifest, listing, current, evidence)["L1.5"][1]
 
 
 def test_real_manifest_covers_the_full_immutable_set():
-    manifest = ev.read_json(PROJECT_ROOT / AB.MANIFEST_REL)
-    assert _sha256((PROJECT_ROOT / AB.MANIFEST_REL).read_bytes()) == AB.MANIFEST_SHA256
+    manifest = ev.read_json(PROJECT_ROOT / RG.MANIFEST_REL)
+    assert _sha256((PROJECT_ROOT / RG.MANIFEST_REL).read_bytes()) == RG.MANIFEST_SHA256
     files = {f["path"]: f for f in manifest["files"]}
     for path in ("src/config.py", "src/loading.py", "src/paths.py", "tests/test_config.py", "tests/test_loading.py"):
         assert files[path]["classification"] == "changed_after_base"
-    assert files[AB.FROZEN_MODULE]["classification"] == "frozen"
-    assert {f["path"] for f in manifest["handoff_provenance"]} == set(AB.HANDOFF_FILES.values())
-    listing = AB.base_listing(manifest)
+    assert files[RG.FROZEN_MODULE]["classification"] == "frozen"
+    assert {f["path"] for f in manifest["handoff_provenance"]} == set(RG.HANDOFF_FILES.values())
+    listing = RG.base_listing(manifest)
     assert set(listing) == set(files) and len(files) == 105
-    assert AB.manifest_problems(manifest, listing, AB.read_project_file) == []
+    assert RG.manifest_problems(manifest, listing, RG.read_project_file) == []
     handoff = PROJECT_ROOT / AB.HANDOFF_EVIDENCE_REL
-    earlier = AB.earlier_baseline(manifest, listing, AB.read_project_file, ev.read_json(handoff), AB.MANIFEST_SHA256,
+    earlier = RG.earlier_baseline(manifest, listing, RG.read_project_file, ev.read_json(handoff), RG.MANIFEST_SHA256,
                                   _sha256(handoff.read_bytes()))
     assert all(problems == [] for _, problems in earlier.values())
     differing = [p for p in listing if files[p]["classification"] != "unchanged"]

@@ -10,6 +10,7 @@ import pyarrow.compute as pc
 from src import config
 from src.contracts import feature_contract as fc
 from src.contracts import leakage_audit as la
+from src.features import aggregation
 
 ID = config.ID_COLUMN
 LOAN = "SK_ID_BUREAU"
@@ -114,31 +115,6 @@ def attach_customer(balance: pa.Table, bureau_keys: pa.Table) -> pa.Table:
     return balance.append_column(ID, pc.take(bureau_keys.column(ID), position))
 
 
-def _chunks(ids: np.ndarray, size: int):
-    if len(ids) == 0:
-        yield ids
-    for start in range(0, len(ids), size):
-        yield ids[start:start + size]
-
-
-def _slice(frame: pd.DataFrame, chunk: np.ndarray) -> pd.DataFrame:
-    keys = frame[ID].to_numpy()
-    if len(chunk) == 0:
-        return frame.iloc[0:0]
-    lo, hi = np.searchsorted(keys, chunk[0], "left"), np.searchsorted(keys, chunk[-1], "right")
-    return frame.iloc[lo:hi]
-
-
-def _summary(grouped, agg: str, index: pd.Index) -> pd.Series:
-    # A group without a non-missing value gives NaN, including for sum.
-    series = grouped.sum(min_count=1) if agg == "sum" else getattr(grouped, agg)()
-    return series.reindex(index).astype(np.float64)
-
-
-def _counts(mask: pd.Series, keys: pd.Series, index: pd.Index) -> pd.Series:
-    return mask.groupby(keys, sort=True).sum().reindex(index, fill_value=0).astype(np.int64)
-
-
 def _chunk_frame(sub: pd.DataFrame, chunk: np.ndarray, specs: list, vocab: dict) -> pd.DataFrame:
     index = pd.Index(chunk, name=ID)
     rows = sub.groupby(ID, sort=True).size().reindex(index, fill_value=0).astype(np.int64)
@@ -151,20 +127,19 @@ def _chunk_frame(sub: pd.DataFrame, chunk: np.ndarray, specs: list, vocab: dict)
             out[spec["name"]] = (rows > 0).astype(np.int64)
         elif how[0] == "code_count":
             col, value = how[1], how[2]
-            # A missing code is neither a recorded category nor UNLISTED.
-            mask = sub[col] == value if value is not None else sub[col].notna() & ~sub[col].isin(vocab[col])
-            out[spec["name"]] = _counts(mask, sub[ID], index)
+            mask = aggregation.code_mask(sub[col], value, vocab[col])
+            out[spec["name"]] = aggregation.row_counts(mask, sub[ID], index)
         elif how[0] == "value":
             col, agg, monetary = how[1], how[2], how[3]
             part = sub[sub["CREDIT_CURRENCY"] == MONETARY_CURRENCY] if monetary else sub
-            out[spec["name"]] = _summary(part.groupby(ID, sort=True)[col], agg, index)
+            out[spec["name"]] = aggregation.summary(part.groupby(ID, sort=True)[col], agg, index)
         else:
             per_loan = sub.groupby([ID, LOAN], sort=True).size()
             by_customer = per_loan.groupby(level=0, sort=True)
             if how[0] == "loans":
                 out[spec["name"]] = by_customer.size().reindex(index, fill_value=0).astype(np.int64)
             else:
-                out[spec["name"]] = _summary(by_customer, how[1], index)
+                out[spec["name"]] = aggregation.summary(by_customer, how[1], index)
     return pd.DataFrame(out, index=index).reset_index()
 
 
@@ -174,7 +149,8 @@ def _build(rows: pa.Table, ids, block: str, vocab: dict, chunk_size: int, column
     # A fixed row order inside each customer keeps floating-point sums independent of the input order.
     frame = frame.sort_values(order, kind="mergesort").reset_index(drop=True)
     ids = np.sort(np.asarray(ids, dtype=np.int64))
-    parts = [_chunk_frame(_slice(frame, chunk), chunk, specs, vocab) for chunk in _chunks(ids, chunk_size)]
+    parts = [_chunk_frame(aggregation.customer_slice(frame, chunk), chunk, specs, vocab)
+             for chunk in aggregation.chunks(ids, chunk_size)]
     table = pa.Table.from_pandas(pd.concat(parts, ignore_index=True), preserve_index=False)
     return table.replace_schema_metadata(None)
 
