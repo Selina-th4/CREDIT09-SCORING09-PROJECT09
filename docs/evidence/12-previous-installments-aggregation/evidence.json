@@ -1,0 +1,26 @@
+{
+ "blocks": [
+  {
+   "block": "previous",
+   "path": "docs/evidence/12-previous-installments-aggregation/previous/evidence.json",
+   "sha256": "156c4ec32650f6b833990587cd20a4866c47ce9932f472c38dbe45a0db1e8061",
+   "verdict": "PASS"
+  },
+  {
+   "block": "installments",
+   "path": "docs/evidence/12-previous-installments-aggregation/installments/evidence.json",
+   "sha256": "a98da3d4a33a51d27744ce2ceb82d825dbd220104c9eec917f2e72e0a6a700e4",
+   "verdict": "PASS"
+  }
+ ],
+ "provenance_coverage": {
+  "expected": 24,
+  "installments": 4,
+  "previous": 20,
+  "previous_missing": 0,
+  "provenance": "DERIVED"
+ },
+ "step": "STEP 2.5",
+ "title": "previous_application and installments_payments aggregation",
+ "verdict": "PASS"
+}

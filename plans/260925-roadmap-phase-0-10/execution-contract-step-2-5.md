@@ -1,6 +1,6 @@
 # STEP 2.5 Execution Contract — `previous_application` and `installments_payments` aggregation
 
-**Status:** `[APPROVED — PHA A COOK AUTHORIZED 2026-10-03; PHA A AWAITING OWNER REVIEW; PHA B NOT STARTED]`. The revision records the Owner decisions taken after the second brainstorm (cited as R1–R4 and OD-n below) and the Owner's final review of the open points (cited as FR-1 to FR-10).
+**Status:** `[APPROVED — PHA A COMMITTED c82ccf4; PHA B COMPLETED AND COMMITTED AFTER OWNER REVIEW 2026-10-04; PHA C NOT STARTED]`. The revision records the Owner decisions taken after the second brainstorm (cited as R1–R4 and OD-n below), the Owner's final review of the open points (cited as FR-1 to FR-10), the Owner's installments review (cited as IR-1 to IR-12) and the Owner's decisions on the Pha B brainstorm (cited as ODR-B1 to ODR-B5).
 **Execution plan:** [`execution-plan-step-2-5.md`](execution-plan-step-2-5.md)
 **PHASE plan:** [`execution-plan-phase-2.md`](execution-plan-phase-2.md)
 **Baseline:** `HEAD = origin/main = 0832caf` (STEP 2.4 closure) · tag `phase1-closed` → `5ef25a0`
@@ -14,7 +14,7 @@ DEC-055, DEC-056, DEC-057, DEC-058
 | Item | Value |
 |---|---|
 | Language | English — project convention from STEP 1.6 onward |
-| Source of the rules | Owner review of the STEP 2.5 brainstorm, 2026-10-03: decisions M1–M12 (cited as M-n); Owner approval of this contract with conditions, 2026-10-03 (cited as AC). The STEP 2.4 contract (closed in `0832caf`) is reused where this contract says so |
+| Source of the rules | Owner review of the STEP 2.5 brainstorm, 2026-10-03: decisions M1–M12 (cited as M-n); Owner approval of this contract with conditions, 2026-10-03 (cited as AC); Owner installments review, 2026-10-04 (cited as IR-n); Owner decisions on the Pha B open points, 2026-10-04 (cited as ODR-Bn). The STEP 2.4 contract (closed in `0832caf`) is reused where this contract says so |
 | Decisions created | None. No DEC is planned; governance stays DEC 59 · DEC-049+ 11 · `[CHƯA CHỐT]` 8 |
 | Labels | `[OWNER-DECIDED M-n]` · `[DELEGATED M10]` (choice left to the implementer by the Owner) · `[PROPOSED]` (a candidate, not approved) · `[OWNER DECISION REQUIRED]` (needs the Owner before cook) · `[OBSERVED]` (PHASE 1 evidence) |
 
@@ -50,7 +50,7 @@ eligibility and the leakage threshold (STEP 2.8, DEC-054); any model step; READM
 | Item | `previous_application` | `installments_payments` |
 |---|---|---|
 | Staged input | `data/interim/previous_application.parquet`, 1,670,214 rows × 37 | `data/interim/installments_payments.parquet`, 13,605,401 rows × 8 |
-| Grain | ENTITY: one row per `SK_ID_PREV` (unique) | EVENT / TRANSACTION-RECORD: unique only on all 8 columns; triple (`SK_ID_PREV`, `NUM_INSTALMENT_VERSION`, `NUM_INSTALMENT_NUMBER`) repeats 1,294,388 times, meaning `[CHƯA XÁC ĐỊNH]` |
+| Grain | ENTITY: one row per `SK_ID_PREV` (unique) | EVENT / TRANSACTION-RECORD: unique only on all 8 columns; triple (`SK_ID_PREV`, `NUM_INSTALMENT_VERSION`, `NUM_INSTALMENT_NUMBER`) not unique: 1,294,388 rows lie in repeated triples; 653,483 are beyond the first occurrence (ODR-B4); meaning `[CHƯA XÁC ĐỊNH]` |
 | Customer key | own `SK_ID_CURR`, no null | own `SK_ID_CURR`, no null |
 | Link between tables | — | `SK_ID_PREV` N:1; K6a 38,847 installment `SK_ID_PREV` absent from `previous_application`; K7a 711,309 previous `SK_ID_PREV` without records; K9: 0 mismatching `SK_ID_CURR` on 958,905 matched pairs |
 | Keys outside `application_train` | 47,800 distinct `SK_ID_CURR` | 47,944 distinct `SK_ID_CURR` |
@@ -162,15 +162,18 @@ number of candidates or the memory use becomes a risk, the cook stops and report
 
 | Column | Evidence `[OBSERVED]` | Candidate | Build status |
 |---|---|---|---|
-| (rows) | — | `rows`, `presence` | CANDIDATE — built |
-| `SK_ID_PREV` | grain key | two_stage: distinct loans per customer; rows per loan → customer min/max/mean | CANDIDATE — built |
-| `AMT_INSTALMENT` | 290 zeros | two_stage: loan-level mean/min/max over the kept records → customer-level mean/min/max across loans | CANDIDATE — built. **Sum NOT BUILT** (R3, FR-6) |
-| `AMT_PAYMENT` | 2,905 null; 1,440 zeros | two_stage: loan-level mean/min/max over the kept records → customer-level mean/min/max across loans | CANDIDATE — built. **Sum NOT BUILT** (R3, FR-6) |
-| `DAYS_INSTALMENT` | all negative; CS-12.C1 | two_stage: loan-level min/max/mean → customer-level min/max/mean across loans, raw sign | CANDIDATE — built; no temporal interpretation |
-| `DAYS_ENTRY_PAYMENT` | 2,905 null; reaches −4,921 (D4); CS-12.C2 | two_stage: loan-level min/max/mean → customer-level min/max/mean across loans, raw sign | CANDIDATE — built; D4 unresolved; no temporal interpretation |
-| `NUM_INSTALMENT_NUMBER` | ordinal; 1 in 7.4 % (G1 candidate) | two_stage **MAX only**: loan-level max → customer-level max across loans; a candidate structural/sequence aggregate | CANDIDATE — built (FR-3). No sum, mean, min, ratio or bucket |
-| `NUM_INSTALMENT_VERSION` | ordinal; 0 = credit card per its description | two_stage **MAX only**: loan-level max → customer-level max across loans; a candidate structural/sequence aggregate | CANDIDATE — built (FR-3). No sum, mean, min, ratio or bucket |
+| (rows) | — | `INST_ROW_COUNT`, `INST_PRESENT` | CANDIDATE — built |
+| `SK_ID_PREV` | grain key | `INST_LOAN_COUNT`: distinct `SK_ID_PREV` per customer. `INST_LOAN_ROW_COUNT_MIN`, `_MAX`, `_MEAN`: the **source-row count per loan** (repeated-triple rows kept, IR-2), then min, max and mean across the customer's loans. Not a count of payments, transactions, instalments or successful payments | CANDIDATE — built (ODR-B3) |
+| `AMT_INSTALMENT` | 290 zeros | two_stage: loan-level mean/min/max over the kept records → customer-level mean/min/max across loans: `INST_AMT_INSTALMENT_LOAN_MEAN_MEAN`, `_LOAN_MIN_MIN`, `_LOAN_MAX_MAX` | CANDIDATE — built. **Sum NOT BUILT** (R3, FR-6, IR-4) |
+| `AMT_PAYMENT` | 2,905 null; 1,440 zeros; 78 loans without a recorded value (ODR-B1) | two_stage: loan-level mean/min/max over the kept records → customer-level mean/min/max across loans: `INST_AMT_PAYMENT_LOAN_MEAN_MEAN`, `_LOAN_MIN_MIN`, `_LOAN_MAX_MAX` | CANDIDATE — built. **Sum NOT BUILT** (R3, FR-6, IR-4) |
+| `DAYS_INSTALMENT` | all negative; CS-12.C1 | two_stage: loan-level mean/min/max → customer-level mean/min/max across loans, raw sign: `INST_DAYS_INSTALMENT_LOAN_MEAN_MEAN`, `_LOAN_MIN_MIN`, `_LOAN_MAX_MAX` | CANDIDATE — built; no temporal interpretation (IR-11) |
+| `DAYS_ENTRY_PAYMENT` | 2,905 null (the same rows as `AMT_PAYMENT`); reaches −4,921 (D4); CS-12.C2 | two_stage: loan-level mean/min/max → customer-level mean/min/max across loans, raw sign: `INST_DAYS_ENTRY_PAYMENT_LOAN_MEAN_MEAN`, `_LOAN_MIN_MIN`, `_LOAN_MAX_MAX` | CANDIDATE — built; D4 unresolved; no temporal interpretation (IR-11) |
+| `NUM_INSTALMENT_NUMBER` | ordinal; int64; 1 to 277 | two_stage **MAX only**: loan-level max → customer-level max across loans: `INST_NUM_INSTALMENT_NUMBER_LOAN_MAX_MAX`; a candidate structural/sequence aggregate | CANDIDATE — built (FR-3, IR-7). No sum, mean, min, ratio or bucket |
+| `NUM_INSTALMENT_VERSION` | ordinal; stored as double; 0 = credit card per its description | two_stage **MAX only**: loan-level max → customer-level max across loans: `INST_NUM_INSTALMENT_VERSION_LOAN_MAX_MAX`; a candidate structural/sequence aggregate | CANDIDATE — built (FR-3, IR-8). No sum, mean, min, ratio or bucket |
 | `SK_ID_CURR` | routing key | — | — |
+
+**Pha B matrix (ODR-B3, 2026-10-04):** 20 CANDIDATE features and the key, 21 columns. No categorical column of
+`installments_payments` is built; `WEEKDAY_APPR_PROCESS_START` stays NOT BUILT (FR-1).
 
 **Never in STEP 2.5:**
 
@@ -202,15 +205,24 @@ number of candidates or the memory use becomes a risk, the cook stops and report
    DAYS_ENTRY_PAYMENT, AMT_INSTALMENT, AMT_PAYMENT]` with a stable sort. The full-row order makes the floating-point
    results independent of input order even with repeated triples.
 4. Aggregate in two stages (FR-8): transaction records → one statistic per `SK_ID_PREV` (loan) → the same
-   statistic across the customer's loans. No candidate is computed directly at customer level (OD-9). Only the
-   statistics of §E are built.
+   statistic across the customer's loans. No two-stage candidate is computed directly at customer level (OD-9,
+   IR-3); only `INST_ROW_COUNT` and `INST_PRESENT` count rows per customer directly. Only the statistics of §E are
+   built.
    - **Mean (FR-4):** the mean of each loan's records, then the mean of those loan-level means for the customer;
      every loan weighs the same. A record-weighted customer mean is not used.
    - **Min and max (FR-5):** the loan-level min or max, then the min or max across the customer's loans.
    - **`NUM_INSTALMENT_NUMBER`, `NUM_INSTALMENT_VERSION` (FR-3):** the loan-level max, then the max across loans.
-5. Chunk by customer ID. Every loan lies in one customer (M8), so chunks never split a loan.
+   - **Loan row counts (ODR-B3):** the source-row count of each loan, then the min, max and mean across loans.
+5. **Two-stage correctness invariant (IR-3, Owner 2026-10-04).** Every two-stage INST aggregate goes transaction →
+   loan-level intermediate aggregate → customer-level aggregate; no two-stage feature is aggregated directly from
+   transactions to the customer, even where the result would coincide (min and max). Correctness rests on the M8
+   invariant (each `SK_ID_PREV` maps to exactly one `SK_ID_CURR`) and on the requirement that no partition or chunk
+   boundary changes a loan-level aggregate. Chunking by customer ID is an implementation choice, not the correctness
+   guarantee; the partition, chunk-size and row-order gates check the requirement.
 6. Keep records with null `AMT_PAYMENT` and `DAYS_ENTRY_PAYMENT` in row counts. They do not contribute to value
-   statistics. Rows are not deduplicated (M4).
+   statistics. Rows are not deduplicated (M4, IR-2). A loan with no non-missing value for a column has a missing
+   loan-level aggregate for that column, and that loan does not contribute to the customer-level aggregate (ODR-B1,
+   §H).
 7. **Required wording in the evidence and report (OD-8, FR-3, FR-4).** The `AMT_INSTALMENT` and `AMT_PAYMENT` statistics:
    - are computed on the transaction records as kept;
    - repeated triples are not deduplicated, and their meaning is unresolved;
@@ -220,6 +232,10 @@ number of candidates or the memory use becomes a risk, the cook stops and report
    - `NUM_INSTALMENT_NUMBER` and `NUM_INSTALMENT_VERSION` maxima are described as **candidate structural/sequence
      aggregates**. The maximum instalment number is not called the number of instalments contracted or paid, and
      the version is not called a number of loan revisions or given any other business meaning.
+   - `INST_LOAN_ROW_COUNT_*` are described as the **source-row count per loan**; they are not called a number of
+     payments, transactions, instalments or successful payments (ODR-B3).
+   - The repeated triples are described as "1,294,388 rows lie in repeated triples; 653,483 are beyond the first
+     occurrence" (ODR-B4).
 
 ## H. Missing and no-source semantics (M9) `[OWNER-DECIDED]`
 
@@ -229,6 +245,12 @@ number of candidates or the memory use becomes a risk, the cook stops and report
   at the aggregation grain**: no rows at all, or rows whose values are all missing. Its `missing_semantics` is
   `NO_SOURCE_ROWS`, with this definition.
 - A sum uses `min_count = 1`.
+- **Two-stage aggregates (ODR-B1, 2026-10-04).** The rule applies at each grain. A loan without a non-missing value
+  for a column has a missing loan-level aggregate; that loan does not contribute to the customer-level aggregate,
+  and a missing loan never makes the customer value missing on its own. The customer value is missing only when no
+  loan-level non-missing value remains. Example: loans A → missing, B → 100, C → 200 give a customer mean of loan
+  means of 150. This applies to `AMT_PAYMENT`, `DAYS_ENTRY_PAYMENT` and every numeric two-stage aggregate. The
+  category stays `NO_SOURCE_ROWS`.
 - No new missing-semantics value is added.
 - Owner confirmation, 2026-10-03: M9 stands and is not reopened; `feature_contract.py` is not changed. The evidence
   and the report describe the two situations in words: no source rows, and source rows whose values to aggregate
@@ -247,6 +269,9 @@ number of candidates or the memory use becomes a risk, the cook stops and report
 | `ablation_groups` | `["A","B","C","D"]` (DEC-027: both tables are in configuration A) | same |
 | `is_raw_input` / `derived_from` | `false` / source columns or row descriptor | same |
 
+- INST `derived_from` names the loan-level intermediate, for example `installments_payments.csv:AMT_INSTALMENT mean
+  per SK_ID_PREV`. `missing_semantics`: `NOT_APPLICABLE` for `INST_ROW_COUNT`, `INST_PRESENT` and `INST_LOAN_COUNT`;
+  `NO_SOURCE_ROWS` for every other INST feature, including the loan row-count min, max and mean (§H).
 - `feature_contract.py` is not modified. A candidate that needs a new transform is not proposed (P4).
 - `kind = predictor` is the role of a column in the block schema of the 14-field contract, which has no other
   value for a feature. It does not mean that the feature is a final predictor: every STEP 2.5 feature is a
@@ -300,14 +325,14 @@ provenance), Pha B for INST (`I_K8`, M8, the INST share). The 24/24 coverage spa
 | G5 | membership, seal hashes, unlock log verified; `unlock_count` 0 |
 | G6 | schema equals the independently built column lists |
 | G7 | partition invariance: conservation, disjointness and membership, canonical value equivalence |
-| G8 | independent pandas reference oracle on Development rows |
+| G8 | independent pandas reference oracle on Development rows. INST: the oracle builds its own loan-level intermediate, and also checks that each min of loan minima equals the transaction minimum, each max of loan maxima equals the transaction maximum, and each mean of loan means lies within the range of its loan means (ODR-B5) |
 | G9 | coverage against `P_K8`, `I_K8` (PASS/FAIL only) |
 | G10 | `SK_ID_PREV` unique in PREV; M8 invariant in INST |
 | G11 | no-source rule (H) |
 | G12 | chunk-size and row-order invariance |
 | G13 | label independence |
 | G14 | routing exposes only Development data and allowed metadata; compare-only wrote nothing |
-| G15 | feature contract valid; earlier contracts (STEP 2.3, 2.4) still valid |
+| G15 | feature contract valid; earlier contracts (STEP 2.3, 2.4, and in Pha B the PREV block) still valid |
 | G16 | leakage provenance: inheritance, structural and excluded-column provenance, coverage 24/24, audit records = 0 |
 | G17 | no-fit scan, including the shared aggregation module |
 | G18 | access scan clean |
@@ -316,8 +341,13 @@ provenance), Pha B for INST (`I_K8`, M8, the INST share). The 24/24 coverage spa
 | G21 | report equals the rendering of the evidence |
 | G22 | `pytest`, hygiene included |
 | G23 | writes only in the allowed paths |
-| G24 | excluded columns (M1, M2) not read by the builds; 365243 and −1 untouched |
+| G24 | excluded columns (M1, M2) not read by the builds; 365243 and −1 untouched. INST has no excluded column: all 8 staged columns are read and none is reinterpreted |
 | G25 | governance counts DEC 59 · DEC-049+ 11 · `[CHƯA CHỐT]` 8 |
+
+**Not a gate (ODR-B5, 2026-10-04).** A real-data comparison of the two-stage mean with a record-weighted mean is
+not a gate and is not part of G8. It may run as a descriptive check; it blocks neither the build nor the closure
+and changes no contract semantics. Two-stage correctness is shown by the independent oracle, a synthetic
+discriminating test, and the min-of-min, max-of-max and mean-of-means range invariants.
 
 ## M. Regression baseline
 
@@ -342,7 +372,16 @@ provenance), Pha B for INST (`I_K8`, M8, the INST share). The 24/24 coverage spa
 - **Pha B baseline.** When Pha B runs, the committed PREV validator from Pha A is added to the historical
   validators. Its write-scope gate failing only on INST files is later-STEP scope; any other PREV failure is an
   implementation regression.
-- **Expected tallies:**
+  - Its rows in `src/pipeline/regression.py` (ODR-B2, 2026-10-04), in the existing structure:
+    `"STEP 2.5 PREV": ("G25", (59, 11, 8), docs/evidence/12-previous-installments-aggregation/previous/evidence.json)`
+    in `GOVERNANCE_GATES` and `"STEP 2.5 PREV": "G23"` in `SCOPE_GATES`. No refactor, no change to the
+    classification logic, the tally semantics or the baseline of another step.
+  - The PREV determinism G20 must PASS, as the STEP 2.4 one does.
+  - After Pha B: the PREV regression still runs; PREV G23 is classified later-STEP scope once the INST outputs
+    exist; the historical STEP 2.4, 2.3, 2.2 and 2.1 behaviour is shown unchanged.
+  - Expected Pha B tallies: implementation regression 0; governance drift 6; later-STEP scope 5 (PREV G23 added);
+    previously accepted 5; STEP 2.4 and PREV determinism PASS; exit 0, empty stderr.
+- **Expected tallies (Pha A):**
   - implementation regression 0;
   - governance drift 6;
   - later-STEP scope 4 (2.4 G21 added);
@@ -376,7 +415,7 @@ Any of the following stops the build or the cook:
 | Done in Pha 1 (`e3e6b08`) | `src/features/aggregation.py`, `src/pipeline/regression.py`; `src/features/bureau.py`, `scripts/aggregate_bureau.py`, `tests/test_regression.py` |
 | New, Pha A (PREV) | `src/features/previous.py`, `scripts/aggregate_previous.py`, `tests/test_previous.py`, PREV evidence and report (naming below) |
 | New, Pha B (INST) | `src/features/installments.py`, `scripts/aggregate_installments.py`, `tests/test_installments.py`, INST evidence and report (naming below) |
-| Modified | `src/pipeline/splits.py` (one registry entry and marker per block), `src/pipeline/regression.py` (Pha A, Owner-approved 2026-10-03: only the STEP 2.4 rows of `GOVERNANCE_GATES` and `SCOPE_GATES`, so that the PREV regression can rerun the STEP 2.4 validator; no other change), `plans/260925-roadmap-phase-0-10/nhat-ky-thuc-thi.md` (append only), this contract and the plan |
+| Modified | `src/pipeline/splits.py` (one registry entry and marker per block), `src/pipeline/regression.py` (Pha A, Owner-approved 2026-10-03: only the STEP 2.4 rows of `GOVERNANCE_GATES` and `SCOPE_GATES`, so that the PREV regression can rerun the STEP 2.4 validator; and Pha B, ODR-B2 2026-10-04: only the `STEP 2.5 PREV` rows of the same two tables; no other change), `plans/260925-roadmap-phase-0-10/nhat-ky-thuc-thi.md` (append only), this contract and the plan |
 | Evidence package (FR-2) | One package, evidence 12: `docs/evidence/12-previous-installments-aggregation/`, with `previous/evidence.json` (Pha A), `installments/evidence.json` (Pha B) and a package `evidence.json` that lists both block evidences with their paths, SHA-256 and verdicts (written in Pha B). Reports: `docs/12-previous-aggregation.md` (Pha A) and `docs/12-installments-aggregation.md` (Pha B). No second number 12 and no new numbering; STEP 2.6 continues the existing numbering |
 | Data (gitignored) | `data/processed/blocks/previous.parquet`, `data/processed/blocks/installments.parquet`, `data/sealed/holdout_previous.parquet`, `data/sealed/holdout_installments.parquet` |
 | Forbidden | `data/raw/`, existing `data/sealed/` files, `holdout_ids`, `splits.json`, `unlock_log`, evidence and reports 01–11, the PHASE 1 baseline manifest, `docs/quyet-dinh-da-chot.md`, `docs/00-pham-vi-du-an.md`, `plan.md`, `execution-plan-phase-2.md`, README, contracts and plans of STEP 2.1–2.4, `src/contracts/feature_contract.py`, `src/contracts/leakage_audit.py` (unless the Owner approves a change), the two PHASE 4 documents, the two review reports, tag `phase1-closed` |
@@ -437,7 +476,7 @@ Any of the following stops the build or the cook:
 | P. Shared modules | `[OWNER-DECIDED AC]` 2026-10-03, with the historical-compatibility hard gate below |
 | Pha 1 result | `[OWNER-DECIDED]` 2026-10-03: historical compatibility PASS; STEP 2.4 validate 21/22 with G21 `LATER_STEP_SCOPE`; no validator or evidence change; no DEC |
 | M9 wording | `[OWNER-DECIDED]` 2026-10-03: one category `NO_SOURCE_ROWS` for both situations; described in words in the evidence and report (§H) |
-| Authorization to cook | Granted 2026-10-03 (AC); paused for the review of this revision; **Pha A (PREV) only** authorized 2026-10-03. Pha B waits for a separate Owner approval |
+| Authorization to cook | Granted 2026-10-03 (AC); paused for the review of this revision; **Pha A (PREV) only** authorized 2026-10-03 and committed in `c82ccf4`. Pha B: decisions recorded 2026-10-04 (IR, ODR-B); cook authorized by the Owner 2026-10-04; cooked, reviewed, review findings decided (Pha B review findings below), committed after Owner approval; not pushed. Pha C waits for a separate Owner approval |
 | R1 INST routing | `[OWNER-DECIDED]` 2026-10-03: M3 confirmed; route on the table's own `SK_ID_CURR`, never through `previous_application`; M8 invariant, STOP on violation, no row dropped. No DEC (it applies M3) |
 | R2 Candidate build | `[OWNER-DECIDED]` 2026-10-03: build the candidates of §E; every feature is a CANDIDATE, never a final predictor, selected feature or final model feature; no final count; no model selection |
 | OD-3 PREV families | `[OWNER-DECIDED]` 2026-10-03: count, presence, code counts for the Owner-approved categorical candidate columns according to the reviewed matrix (§E), monetary sum/mean/min/max on raw values, `CNT_PAYMENT`, `RATE_DOWN_PAYMENT`, `DAYS_DECISION` min/max/mean (raw sign) |
@@ -459,4 +498,23 @@ Any of the following stops the build or the cook:
 | FR-8 Two-stage | `[OWNER-DECIDED]` 2026-10-03: transaction → loan → customer is the INST aggregation architecture; no statistic outside the matrix |
 | FR-9 Candidate governance | `[OWNER-DECIDED]` 2026-10-03: CANDIDATE ≠ FINAL PREDICTOR; no feature count lock, no model or feature selection; no candidate called an approved predictor |
 | FR-10 Current action | Contract and plan only; then, by the Owner's Pha A approval of 2026-10-03, the cook of Pha A alone; no commit, no push, no Pha B |
+| IR-1 Route | `[OWNER-DECIDED]` 2026-10-04: INST routes on its own `SK_ID_CURR` to the Development/Holdout membership, never through `previous_application`; an M8 violation stops the work and is reported; no data is changed to resolve it |
+| IR-2 Source rows | `[OWNER-DECIDED]` 2026-10-04: no deduplication of any kind, no representative row; every source row is kept; the repeated triples stay an unresolved semantic issue |
+| IR-3 Architecture | `[OWNER-DECIDED]` 2026-10-04: transaction → loan (`SK_ID_PREV`) → customer (`SK_ID_CURR`); two-stage features pass through a real loan-level intermediate; no direct transaction → customer shortcut (§G.5) |
+| IR-4 Sums | `[OWNER-DECIDED]` 2026-10-04: `AMT_INSTALMENT_SUM` and `AMT_PAYMENT_SUM` NOT BUILT; not computed and dropped, not registered, not exported |
+| IR-5 Mean | `[OWNER-DECIDED]` 2026-10-04: for `AMT_INSTALMENT`, `AMT_PAYMENT`, `DAYS_INSTALMENT`, `DAYS_ENTRY_PAYMENT`, the customer-level mean of loan-level means; each loan weighs the same; no transaction-weighted mean |
+| IR-6 Min/max | `[OWNER-DECIDED]` 2026-10-04: loan-level min/max, then customer-level min/max |
+| IR-7 `NUM_INSTALMENT_NUMBER` | `[OWNER-DECIDED]` 2026-10-04: MAX only, loan → customer; a candidate structural/sequence aggregate, not a number of instalments contracted, paid or remaining |
+| IR-8 `NUM_INSTALMENT_VERSION` | `[OWNER-DECIDED]` 2026-10-04: MAX only, loan → customer; not a number of loan revisions |
+| IR-9 Missing | `[OWNER-DECIDED]` 2026-10-04: M9 unchanged; no new semantic category |
+| IR-10 Orphans | `[OWNER-DECIDED]` 2026-10-04: rows whose `SK_ID_CURR` is outside the membership are excluded from the aggregates, counted and recorded in the evidence; never discarded silently and never routed through `previous_application` |
+| IR-11 Temporal | `[OWNER-DECIDED]` 2026-10-04: `DAYS_INSTALMENT` and `DAYS_ENTRY_PAYMENT` are aggregated as observed only; no overdue days, payment delay, recency, as-of timing, early/late payment or scheduled/realised difference; the PHASE 1 temporal items stay unresolved |
+| IR-12 Candidates | `[OWNER-DECIDED]` 2026-10-04: every Pha B feature is a CANDIDATE; no feature or model selection, AUC, IV/WOE, SHAP or final-predictor approval |
+| ODR-B1 All-missing loan | `[OWNER-DECIDED]` 2026-10-04: option (a); a loan without a non-missing value has a missing loan-level aggregate and does not contribute at customer level; the customer is missing only when no loan-level value remains (§H) |
+| ODR-B2 Regression rows | `[OWNER-DECIDED]` 2026-10-04: add only the `STEP 2.5 PREV` rows to `GOVERNANCE_GATES` and `SCOPE_GATES` in `regression.py`; `regression.py` enters the Pha B write scope for that change only (§M, §O) |
+| ODR-B3 Loan counts | `[OWNER-DECIDED]` 2026-10-04: build `INST_LOAN_COUNT` and `INST_LOAN_ROW_COUNT_MIN`, `_MAX`, `_MEAN`; source-row count per loan, repeated-triple rows kept; not called a count of payments or transactions (§E, §G) |
+| ODR-B4 Triple wording | `[OWNER-DECIDED]` 2026-10-04: documentation correction only: "1,294,388 rows lie in repeated triples; 653,483 are beyond the first occurrence" (§B, §G); raw data, dedup policy, semantics and source rows unchanged |
+| ODR-B5 Real-data discrimination | `[OWNER-DECIDED]` 2026-10-04: **not a gate** and not part of G8; at most a descriptive check that blocks nothing; correctness rests on the oracle, the synthetic test and the min/max/mean-range invariants (§L) |
+| Current action (Pha B) | 2026-10-04: the contract and plan; then the cook of Pha B (Owner approval of 2026-10-04); then the review findings below; then the Pha B commit after every gate passed; no push, no Pha C |
+| Pha B review findings | `[OWNER-DECIDED]` 2026-10-04. **L1 FIXED:** the INST build rejects a missing `SK_ID_PREV` before the loan-ownership check, because §C requires the build to assert M8 on the rows it receives and §G/IR-2/IR-3 put every row in a loan; G10, the aggregation and the outputs are unchanged. **L2 ACCEPTED:** the min-of-min, max-of-max and mean-range invariants check mathematical properties only; the independent oracle and the synthetic test (loans [0] and [4, 4, 4]: two-stage 2, record-weighted 3) separate the two-stage build from a shortcut; no change. **L3 DEFERRED:** `feature_contract.py` accepts both `NOT_APPLICABLE` and `NO_SOURCE_ROWS` for `aggregate.two_stage`; not changed in STEP 2.5. **L4 DEFERRED:** one clause of the INST G24 (column names equal the requested list) is always true; not changed in STEP 2.5. None blocks STEP 2.5 |
 | Open | None |
