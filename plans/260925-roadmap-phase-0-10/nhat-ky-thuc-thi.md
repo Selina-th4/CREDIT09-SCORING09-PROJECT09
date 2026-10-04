@@ -1281,3 +1281,116 @@ needs its own brainstorm, Owner review, plan, Owner approval and cook.
   once a later DEC changes the counts.
 
 STEP 2.5 has not started.
+
+### 2026-10-04 — STEP 2.5 — Pha C review complete (closure pending Owner approval)
+
+**Scope.** STEP 2.5 aggregates `previous_application` (PREV) and `installments_payments` (INST) into two
+per-customer blocks keyed by `SK_ID_CURR`, recorded in evidence package 12. It runs in four Pha:
+
+- Pha 1 moved the shared aggregation and regression helpers into `src/features/aggregation.py` and
+  `src/pipeline/regression.py`, with STEP 2.4 behaviour unchanged.
+- Pha A built PREV: the key and 182 CANDIDATE features, one row per `SK_ID_PREV` grouped by `SK_ID_CURR`.
+- Pha B built INST: the key and 20 CANDIDATE features, routed on the table's own `SK_ID_CURR` and aggregated in two
+  stages, transaction → loan (`SK_ID_PREV`) → customer.
+- Pha C covers the review and closure governance.
+
+Every feature is a CANDIDATE, not a final predictor.
+
+**Checkpoints.** Three commits on `main`, not pushed:
+
+| Commit | Content |
+|---|---|
+| `e3e6b08` | Pha 1: shared modules; 5 paths, 552 insertions, 483 deletions |
+| `c82ccf4` | Pha A: PREV module, script, tests, `previous/evidence.json`, `docs/12-previous-aggregation.md`, seal-registry entry, STEP 2.4 rows in `regression.py`, STEP 2.5 contract and plan; 9 paths, 9,637 insertions, 2 deletions |
+| `df5867b` | Pha B: INST module, script, tests, `installments/evidence.json`, package `evidence.json`, `docs/12-installments-aggregation.md`, seal-registry entry, `STEP 2.5 PREV` rows in `regression.py`, contract and plan; 10 paths, 2,969 insertions, 36 deletions |
+
+**Run history.** In Pha B, a repeated line in the INST report was fixed and the outputs rebuilt; the review finding L1
+(a missing `SK_ID_PREV` must stop the INST build) was fixed with byte-identical outputs; two verification runs were
+interrupted by system sleep and rerun in full. The first C0 attempt stopped before any check ran, because of a shell
+quoting error, and was rerun in full.
+
+**C0 — clean-HEAD verification on `df5867b`.** Run on 2026-10-04 on AC power, in sequence, with only the four Owner
+files untracked. The raw logs are kept outside the repository and are not copied here.
+
+| Item | Result |
+|---|---|
+| Tests | `pytest` 296/296 |
+| INST build | PASS; peak memory footprint 6.73 GB (resident 7.16 GB) |
+| INST validate | 24/24 PASS |
+| PREV validate | 23/24; G23 fails only because `data/processed` holds `blocks/installments.parquet`, a later-STEP output (contract §M) |
+| Determinism | G20 PASS for INST (6 layers), PREV (5 layers) and STEP 2.4 (6 layers) |
+| Historical validators | implementation regression 0; governance baseline drift 6; later-STEP scope baseline 5; previously accepted 5; exit 0, empty stderr |
+| Artifacts | 12 of 12 SHA-256 unchanged: INST Development block, INST evidence, package evidence, INST report, PREV evidence, PREV report, PREV Development block, evidence 11, report 11, both bureau Development blocks, PHASE 1 baseline manifest |
+| Raw data, seals, Development | raw 8/8, 7 sealed files, 3 split artifacts and 6 Development files: size, mtime, inode and SHA-256 unchanged |
+| Holdout | `unlock_count` 0, no unlock event |
+| Governance | DEC 59 · DEC-049+ 11 · `[CHƯA CHỐT]` 8 |
+| Hygiene | `tests/test_code_hygiene.py` 21/21; `git diff --check` clean |
+
+**C1 — AI independent-context review.** A reviewer in a fresh context received only the HEAD, the source-of-truth
+paths, the checklist R01–R20, the classification rules and the raw C0 logs, and no earlier conclusion. R01–R20: PASS.
+Findings: A 0, B 0, C 3 (A = Critical/High, B = Medium, C = Low). This is an AI independent-context review, not an
+independent human review: the reviewer belongs to the same model family as the implementer, was started by the
+implementation side and ran on the same machine. Report:
+`plans/reports/code-review-261004-2124-step-2-5-independent-review-report.md`.
+
+**C2 — Owner spot-check.** C2-A PASS: `test_two_stage_mean_weighs_every_loan_the_same` (loans `[0]` and
+`[4, 4, 4]` give 2.0, the record-weighted mean 3.0) and `test_the_oracle_catches_a_record_weighted_shortcut`. C2-B
+PASS: PREV provenance comprises 20 assessments: 8 feature-level assessments and 12 block-level assessments; INST
+provenance comprises 4 feature-level assessments; 24/24 assessments in total; audit records 0. C2-C PASS:
+`unlock_count` 0, no event.
+
+**C3.** The review report above was created; it stays untracked until the closure commit, with which it is
+committed (Owner decision ODC-C2).
+
+**Findings carried forward.** All three are Low (class C); there is no class A or B finding; no implementation is
+changed for them.
+
+- C-01: the subjects of `c82ccf4` and `df5867b` carry phase labels, contrary to the commit-message rule. Those
+  commits are not rewritten. The intended subject of the closure commit is "docs: record step 2.5 closure".
+- C-02: the INST G24 clause on repeated triples recomputes the source counts only; row preservation is shown by G7
+  `row_conservation`, a dedicated test, the two-stage oracle and its invariants. G24 is not changed.
+- C-03: the PREV no-fit list does not name `drop_duplicates`; PREV performs no deduplication and `SK_ID_PREV` is
+  unique (G10). The Pha A implementation is not changed.
+
+Earlier decisions stay as recorded in the contract §R: L2 accepted; L3 carried forward to STEP 2.7 and L4 to
+STEP 2.9, both Owner-deferred and not decided.
+
+**Current status.** C0 PASS · C1 PASS · C2 PASS · C3 complete · C4 journal recorded. The final pre-commit check (C5),
+the Owner approval (C6), the closure commit (C7) and the push by the Owner (C8) have not taken place. STEP 2.5 is not
+closed.
+
+**Outside the scope.** `docs/khao-sat-chi-so-credit-scoring.md`, `docs/tieu-chi-danh-gia-du-an.md` and the two STEP 2.4
+review reports stay untracked and untouched.
+
+STEP 2.6 has not started.
+
+### 2026-10-04 — STEP 2.5 — CLOSED (Owner-approved 2026-10-04)
+
+**Approval.** The Owner approved the closure of STEP 2.5 on 2026-10-04, after C0 (clean-HEAD verification on
+`df5867b`), C1 (AI independent-context review), C2 (Owner spot-check), C3 (review report), C4 (journal entry above)
+and C5 (final verification before closure) were all complete. The previous entry records their results.
+
+**Findings.** Class A 0 and class B 0. The three Low (class C) findings C-01, C-02 and C-03 are accepted and carried
+forward; no implementation, test or data is changed for them. The commits `c82ccf4` and `df5867b` are not rewritten.
+L3 is carried forward to STEP 2.7 and L4 to STEP 2.9. No DEC is created; governance stays DEC 59 · DEC-049+ 11 ·
+`[CHƯA CHỐT]` 8.
+
+**Holdout and evidence.** `unlock_count` 0, no unlock event. Evidence package 12, the PREV and INST reports, the raw
+data, the Development blocks and the sealed files are unchanged by the closure.
+
+**Closure artifacts.** The closure commit, with the subject "docs: record step 2.5 closure", records four paths:
+this journal, the review report `plans/reports/code-review-261004-2124-step-2-5-independent-review-report.md`, the
+STEP 2.5 contract (status line and the §O entry for the review report) and the STEP 2.5 execution plan (status
+line and the Pha C row). After the commit, the INST validator is rerun to confirm that its write-scope gate passes.
+The Owner pushes `e3e6b08`, `c82ccf4`, `df5867b` and the closure commit.
+
+**Clarification of the previous entry.** Clarification: one interrupted run occurred after a session restart of
+undetermined cause and was rerun in full; a later interruption was caused by Clamshell Sleep, after which only
+determinism and regression were rerun because pytest, build, and validation had already completed.
+
+**Handoff for STEP 2.6 (informational only).** This handoff does not authorize STEP 2.6, which needs its own
+brainstorm, Owner review, plan, Owner approval and cook, after the Owner has pushed the STEP 2.5 commits. A later
+regression run adds the PREV and INST validators at the closure snapshot 59 · 11 · 8; `src/pipeline/regression.py`
+will then need rows for the INST validator.
+
+STEP 2.6 has not started.

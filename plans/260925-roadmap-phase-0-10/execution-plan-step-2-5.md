@@ -1,6 +1,6 @@
 # STEP 2.5 Execution Plan — `previous_application` and `installments_payments` aggregation
 
-**Status:** `[APPROVED — PHA A COMMITTED c82ccf4; PHA B COMPLETED AND COMMITTED AFTER OWNER REVIEW 2026-10-04; PHA C NOT STARTED]`.
+**Status:** `[CLOSED — Owner-approved 2026-10-04; Pha A c82ccf4, Pha B df5867b; closure recorded in the journal]`.
 **Contract:** [`execution-contract-step-2-5.md`](execution-contract-step-2-5.md). This plan implements the
 contract and adds no rule of its own. Section letters refer to the contract.
 
@@ -134,5 +134,5 @@ As in contract §N. In addition:
 | ODR-B5 | Owner-decided 2026-10-04: real-data discrimination is not a gate |
 | Cook of Pha A | Authorized 2026-10-03; committed in `c82ccf4` after Owner review; not pushed |
 | Cook of Pha B | Decisions recorded 2026-10-04; cook authorized 2026-10-04; review findings L1 FIXED, L2 ACCEPTED, L3 DEFERRED, L4 DEFERRED (contract §R); committed after every gate passed; not pushed |
-| Pha C | Not started; waits for a separate Owner approval |
+| Pha C | Closed 2026-10-04 after Owner approval; review report and journal entry recorded (contract §O, journal) |
 | Open | None |
