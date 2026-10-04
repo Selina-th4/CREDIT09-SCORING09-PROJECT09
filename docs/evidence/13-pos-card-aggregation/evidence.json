@@ -1,0 +1,3887 @@
+{
+ "access_scan": {
+  "allowed_literals": [
+   {
+    "file": "scripts/prepare_inputs.py",
+    "literal": "data/sealed"
+   },
+   {
+    "file": "scripts/prepare_inputs.py",
+    "literal": "data/sealed exists"
+   }
+  ],
+  "owners": [
+   "src/pipeline/splits.py",
+   "tests/test_holdout_seal.py"
+  ],
+  "scope": [
+   "src",
+   "scripts",
+   "tests"
+  ],
+  "violations": []
+ },
+ "blocks": {
+  "card": {
+   "checks": {
+    "canonical_equivalence": "PASS",
+    "conservation": "PASS",
+    "coverage": "PASS",
+    "disjointness": "PASS",
+    "membership_equal": "PASS",
+    "schema": "PASS",
+    "sealed_bytes_equal": "PASS"
+   },
+   "columns": [
+    "SK_ID_CURR",
+    "CC_ROW_COUNT",
+    "CC_PRESENT",
+    "CC_ACCOUNT_COUNT",
+    "CC_ACCOUNT_ROW_COUNT_MIN",
+    "CC_ACCOUNT_ROW_COUNT_MAX",
+    "CC_ACCOUNT_ROW_COUNT_MEAN",
+    "CC_NAME_CONTRACT_STATUS_ACTIVE_COUNT",
+    "CC_NAME_CONTRACT_STATUS_COMPLETED_COUNT",
+    "CC_NAME_CONTRACT_STATUS_SIGNED_COUNT",
+    "CC_NAME_CONTRACT_STATUS_DEMAND_COUNT",
+    "CC_NAME_CONTRACT_STATUS_SENT_PROPOSAL_COUNT",
+    "CC_NAME_CONTRACT_STATUS_REFUSED_COUNT",
+    "CC_NAME_CONTRACT_STATUS_APPROVED_COUNT",
+    "CC_NAME_CONTRACT_STATUS_UNLISTED_COUNT",
+    "CC_AMT_BALANCE_ACCOUNT_MEAN_MEAN",
+    "CC_AMT_BALANCE_ACCOUNT_MIN_MIN",
+    "CC_AMT_BALANCE_ACCOUNT_MAX_MAX",
+    "CC_AMT_CREDIT_LIMIT_ACTUAL_ACCOUNT_MEAN_MEAN",
+    "CC_AMT_CREDIT_LIMIT_ACTUAL_ACCOUNT_MIN_MIN",
+    "CC_AMT_CREDIT_LIMIT_ACTUAL_ACCOUNT_MAX_MAX",
+    "CC_AMT_DRAWINGS_ATM_CURRENT_ACCOUNT_MEAN_MEAN",
+    "CC_AMT_DRAWINGS_ATM_CURRENT_ACCOUNT_MIN_MIN",
+    "CC_AMT_DRAWINGS_ATM_CURRENT_ACCOUNT_MAX_MAX",
+    "CC_AMT_DRAWINGS_CURRENT_ACCOUNT_MEAN_MEAN",
+    "CC_AMT_DRAWINGS_CURRENT_ACCOUNT_MIN_MIN",
+    "CC_AMT_DRAWINGS_CURRENT_ACCOUNT_MAX_MAX",
+    "CC_AMT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MEAN_MEAN",
+    "CC_AMT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MIN_MIN",
+    "CC_AMT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MAX_MAX",
+    "CC_AMT_DRAWINGS_POS_CURRENT_ACCOUNT_MEAN_MEAN",
+    "CC_AMT_DRAWINGS_POS_CURRENT_ACCOUNT_MIN_MIN",
+    "CC_AMT_DRAWINGS_POS_CURRENT_ACCOUNT_MAX_MAX",
+    "CC_AMT_INST_MIN_REGULARITY_ACCOUNT_MEAN_MEAN",
+    "CC_AMT_INST_MIN_REGULARITY_ACCOUNT_MIN_MIN",
+    "CC_AMT_INST_MIN_REGULARITY_ACCOUNT_MAX_MAX",
+    "CC_AMT_PAYMENT_CURRENT_ACCOUNT_MEAN_MEAN",
+    "CC_AMT_PAYMENT_CURRENT_ACCOUNT_MIN_MIN",
+    "CC_AMT_PAYMENT_CURRENT_ACCOUNT_MAX_MAX",
+    "CC_AMT_PAYMENT_TOTAL_CURRENT_ACCOUNT_MEAN_MEAN",
+    "CC_AMT_PAYMENT_TOTAL_CURRENT_ACCOUNT_MIN_MIN",
+    "CC_AMT_PAYMENT_TOTAL_CURRENT_ACCOUNT_MAX_MAX",
+    "CC_AMT_RECEIVABLE_PRINCIPAL_ACCOUNT_MEAN_MEAN",
+    "CC_AMT_RECEIVABLE_PRINCIPAL_ACCOUNT_MIN_MIN",
+    "CC_AMT_RECEIVABLE_PRINCIPAL_ACCOUNT_MAX_MAX",
+    "CC_AMT_RECIVABLE_ACCOUNT_MEAN_MEAN",
+    "CC_AMT_RECIVABLE_ACCOUNT_MIN_MIN",
+    "CC_AMT_RECIVABLE_ACCOUNT_MAX_MAX",
+    "CC_AMT_TOTAL_RECEIVABLE_ACCOUNT_MEAN_MEAN",
+    "CC_AMT_TOTAL_RECEIVABLE_ACCOUNT_MIN_MIN",
+    "CC_AMT_TOTAL_RECEIVABLE_ACCOUNT_MAX_MAX",
+    "CC_CNT_DRAWINGS_ATM_CURRENT_ACCOUNT_MEAN_MEAN",
+    "CC_CNT_DRAWINGS_ATM_CURRENT_ACCOUNT_MIN_MIN",
+    "CC_CNT_DRAWINGS_ATM_CURRENT_ACCOUNT_MAX_MAX",
+    "CC_CNT_DRAWINGS_CURRENT_ACCOUNT_MEAN_MEAN",
+    "CC_CNT_DRAWINGS_CURRENT_ACCOUNT_MIN_MIN",
+    "CC_CNT_DRAWINGS_CURRENT_ACCOUNT_MAX_MAX",
+    "CC_CNT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MEAN_MEAN",
+    "CC_CNT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MIN_MIN",
+    "CC_CNT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MAX_MAX",
+    "CC_CNT_DRAWINGS_POS_CURRENT_ACCOUNT_MEAN_MEAN",
+    "CC_CNT_DRAWINGS_POS_CURRENT_ACCOUNT_MIN_MIN",
+    "CC_CNT_DRAWINGS_POS_CURRENT_ACCOUNT_MAX_MAX",
+    "CC_CNT_INSTALMENT_MATURE_CUM_ACCOUNT_MEAN_MEAN",
+    "CC_CNT_INSTALMENT_MATURE_CUM_ACCOUNT_MIN_MIN",
+    "CC_CNT_INSTALMENT_MATURE_CUM_ACCOUNT_MAX_MAX",
+    "CC_SK_DPD_ACCOUNT_MEAN_MEAN",
+    "CC_SK_DPD_ACCOUNT_MIN_MIN",
+    "CC_SK_DPD_ACCOUNT_MAX_MAX",
+    "CC_SK_DPD_DEF_ACCOUNT_MEAN_MEAN",
+    "CC_SK_DPD_DEF_ACCOUNT_MIN_MIN",
+    "CC_SK_DPD_DEF_ACCOUNT_MAX_MAX"
+   ],
+   "coverage_reference": {
+    "provenance": "REUSED",
+    "record": "CC_K8",
+    "source": "docs/evidence/07-phase-1-handoff/evidence.json"
+   },
+   "development": {
+    "content_sha256": "fb3d38a69158befdae802af0eafdbc817bbb888dd8acb73400dd8d8655de317b",
+    "path": "data/processed/blocks/card.parquet",
+    "provenance": "NEW",
+    "rows": 246008,
+    "sha256": "e82ea41733b8521905f1f11f35a267d3b4f6d996f16a3120e76a8854689a2f95"
+   },
+   "development_checks": {
+    "chunk_size_invariance": "PASS",
+    "loan_conservation": "PASS",
+    "max_of_max": "PASS",
+    "mean_of_means_range": "PASS",
+    "min_of_min": "PASS",
+    "reference_oracle": "PASS",
+    "row_conservation": "PASS",
+    "row_order_invariance": "PASS"
+   },
+   "dtypes": {
+    "CC_ACCOUNT_COUNT": "int64",
+    "CC_ACCOUNT_ROW_COUNT_MAX": "double",
+    "CC_ACCOUNT_ROW_COUNT_MEAN": "double",
+    "CC_ACCOUNT_ROW_COUNT_MIN": "double",
+    "CC_AMT_BALANCE_ACCOUNT_MAX_MAX": "double",
+    "CC_AMT_BALANCE_ACCOUNT_MEAN_MEAN": "double",
+    "CC_AMT_BALANCE_ACCOUNT_MIN_MIN": "double",
+    "CC_AMT_CREDIT_LIMIT_ACTUAL_ACCOUNT_MAX_MAX": "double",
+    "CC_AMT_CREDIT_LIMIT_ACTUAL_ACCOUNT_MEAN_MEAN": "double",
+    "CC_AMT_CREDIT_LIMIT_ACTUAL_ACCOUNT_MIN_MIN": "double",
+    "CC_AMT_DRAWINGS_ATM_CURRENT_ACCOUNT_MAX_MAX": "double",
+    "CC_AMT_DRAWINGS_ATM_CURRENT_ACCOUNT_MEAN_MEAN": "double",
+    "CC_AMT_DRAWINGS_ATM_CURRENT_ACCOUNT_MIN_MIN": "double",
+    "CC_AMT_DRAWINGS_CURRENT_ACCOUNT_MAX_MAX": "double",
+    "CC_AMT_DRAWINGS_CURRENT_ACCOUNT_MEAN_MEAN": "double",
+    "CC_AMT_DRAWINGS_CURRENT_ACCOUNT_MIN_MIN": "double",
+    "CC_AMT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MAX_MAX": "double",
+    "CC_AMT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MEAN_MEAN": "double",
+    "CC_AMT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MIN_MIN": "double",
+    "CC_AMT_DRAWINGS_POS_CURRENT_ACCOUNT_MAX_MAX": "double",
+    "CC_AMT_DRAWINGS_POS_CURRENT_ACCOUNT_MEAN_MEAN": "double",
+    "CC_AMT_DRAWINGS_POS_CURRENT_ACCOUNT_MIN_MIN": "double",
+    "CC_AMT_INST_MIN_REGULARITY_ACCOUNT_MAX_MAX": "double",
+    "CC_AMT_INST_MIN_REGULARITY_ACCOUNT_MEAN_MEAN": "double",
+    "CC_AMT_INST_MIN_REGULARITY_ACCOUNT_MIN_MIN": "double",
+    "CC_AMT_PAYMENT_CURRENT_ACCOUNT_MAX_MAX": "double",
+    "CC_AMT_PAYMENT_CURRENT_ACCOUNT_MEAN_MEAN": "double",
+    "CC_AMT_PAYMENT_CURRENT_ACCOUNT_MIN_MIN": "double",
+    "CC_AMT_PAYMENT_TOTAL_CURRENT_ACCOUNT_MAX_MAX": "double",
+    "CC_AMT_PAYMENT_TOTAL_CURRENT_ACCOUNT_MEAN_MEAN": "double",
+    "CC_AMT_PAYMENT_TOTAL_CURRENT_ACCOUNT_MIN_MIN": "double",
+    "CC_AMT_RECEIVABLE_PRINCIPAL_ACCOUNT_MAX_MAX": "double",
+    "CC_AMT_RECEIVABLE_PRINCIPAL_ACCOUNT_MEAN_MEAN": "double",
+    "CC_AMT_RECEIVABLE_PRINCIPAL_ACCOUNT_MIN_MIN": "double",
+    "CC_AMT_RECIVABLE_ACCOUNT_MAX_MAX": "double",
+    "CC_AMT_RECIVABLE_ACCOUNT_MEAN_MEAN": "double",
+    "CC_AMT_RECIVABLE_ACCOUNT_MIN_MIN": "double",
+    "CC_AMT_TOTAL_RECEIVABLE_ACCOUNT_MAX_MAX": "double",
+    "CC_AMT_TOTAL_RECEIVABLE_ACCOUNT_MEAN_MEAN": "double",
+    "CC_AMT_TOTAL_RECEIVABLE_ACCOUNT_MIN_MIN": "double",
+    "CC_CNT_DRAWINGS_ATM_CURRENT_ACCOUNT_MAX_MAX": "double",
+    "CC_CNT_DRAWINGS_ATM_CURRENT_ACCOUNT_MEAN_MEAN": "double",
+    "CC_CNT_DRAWINGS_ATM_CURRENT_ACCOUNT_MIN_MIN": "double",
+    "CC_CNT_DRAWINGS_CURRENT_ACCOUNT_MAX_MAX": "double",
+    "CC_CNT_DRAWINGS_CURRENT_ACCOUNT_MEAN_MEAN": "double",
+    "CC_CNT_DRAWINGS_CURRENT_ACCOUNT_MIN_MIN": "double",
+    "CC_CNT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MAX_MAX": "double",
+    "CC_CNT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MEAN_MEAN": "double",
+    "CC_CNT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MIN_MIN": "double",
+    "CC_CNT_DRAWINGS_POS_CURRENT_ACCOUNT_MAX_MAX": "double",
+    "CC_CNT_DRAWINGS_POS_CURRENT_ACCOUNT_MEAN_MEAN": "double",
+    "CC_CNT_DRAWINGS_POS_CURRENT_ACCOUNT_MIN_MIN": "double",
+    "CC_CNT_INSTALMENT_MATURE_CUM_ACCOUNT_MAX_MAX": "double",
+    "CC_CNT_INSTALMENT_MATURE_CUM_ACCOUNT_MEAN_MEAN": "double",
+    "CC_CNT_INSTALMENT_MATURE_CUM_ACCOUNT_MIN_MIN": "double",
+    "CC_NAME_CONTRACT_STATUS_ACTIVE_COUNT": "int64",
+    "CC_NAME_CONTRACT_STATUS_APPROVED_COUNT": "int64",
+    "CC_NAME_CONTRACT_STATUS_COMPLETED_COUNT": "int64",
+    "CC_NAME_CONTRACT_STATUS_DEMAND_COUNT": "int64",
+    "CC_NAME_CONTRACT_STATUS_REFUSED_COUNT": "int64",
+    "CC_NAME_CONTRACT_STATUS_SENT_PROPOSAL_COUNT": "int64",
+    "CC_NAME_CONTRACT_STATUS_SIGNED_COUNT": "int64",
+    "CC_NAME_CONTRACT_STATUS_UNLISTED_COUNT": "int64",
+    "CC_PRESENT": "int64",
+    "CC_ROW_COUNT": "int64",
+    "CC_SK_DPD_ACCOUNT_MAX_MAX": "double",
+    "CC_SK_DPD_ACCOUNT_MEAN_MEAN": "double",
+    "CC_SK_DPD_ACCOUNT_MIN_MIN": "double",
+    "CC_SK_DPD_DEF_ACCOUNT_MAX_MAX": "double",
+    "CC_SK_DPD_DEF_ACCOUNT_MEAN_MEAN": "double",
+    "CC_SK_DPD_DEF_ACCOUNT_MIN_MIN": "double",
+    "SK_ID_CURR": "int64"
+   },
+   "holdout": {
+    "columns": [
+     "SK_ID_CURR",
+     "CC_ROW_COUNT",
+     "CC_PRESENT",
+     "CC_ACCOUNT_COUNT",
+     "CC_ACCOUNT_ROW_COUNT_MIN",
+     "CC_ACCOUNT_ROW_COUNT_MAX",
+     "CC_ACCOUNT_ROW_COUNT_MEAN",
+     "CC_NAME_CONTRACT_STATUS_ACTIVE_COUNT",
+     "CC_NAME_CONTRACT_STATUS_COMPLETED_COUNT",
+     "CC_NAME_CONTRACT_STATUS_SIGNED_COUNT",
+     "CC_NAME_CONTRACT_STATUS_DEMAND_COUNT",
+     "CC_NAME_CONTRACT_STATUS_SENT_PROPOSAL_COUNT",
+     "CC_NAME_CONTRACT_STATUS_REFUSED_COUNT",
+     "CC_NAME_CONTRACT_STATUS_APPROVED_COUNT",
+     "CC_NAME_CONTRACT_STATUS_UNLISTED_COUNT",
+     "CC_AMT_BALANCE_ACCOUNT_MEAN_MEAN",
+     "CC_AMT_BALANCE_ACCOUNT_MIN_MIN",
+     "CC_AMT_BALANCE_ACCOUNT_MAX_MAX",
+     "CC_AMT_CREDIT_LIMIT_ACTUAL_ACCOUNT_MEAN_MEAN",
+     "CC_AMT_CREDIT_LIMIT_ACTUAL_ACCOUNT_MIN_MIN",
+     "CC_AMT_CREDIT_LIMIT_ACTUAL_ACCOUNT_MAX_MAX",
+     "CC_AMT_DRAWINGS_ATM_CURRENT_ACCOUNT_MEAN_MEAN",
+     "CC_AMT_DRAWINGS_ATM_CURRENT_ACCOUNT_MIN_MIN",
+     "CC_AMT_DRAWINGS_ATM_CURRENT_ACCOUNT_MAX_MAX",
+     "CC_AMT_DRAWINGS_CURRENT_ACCOUNT_MEAN_MEAN",
+     "CC_AMT_DRAWINGS_CURRENT_ACCOUNT_MIN_MIN",
+     "CC_AMT_DRAWINGS_CURRENT_ACCOUNT_MAX_MAX",
+     "CC_AMT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MEAN_MEAN",
+     "CC_AMT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MIN_MIN",
+     "CC_AMT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MAX_MAX",
+     "CC_AMT_DRAWINGS_POS_CURRENT_ACCOUNT_MEAN_MEAN",
+     "CC_AMT_DRAWINGS_POS_CURRENT_ACCOUNT_MIN_MIN",
+     "CC_AMT_DRAWINGS_POS_CURRENT_ACCOUNT_MAX_MAX",
+     "CC_AMT_INST_MIN_REGULARITY_ACCOUNT_MEAN_MEAN",
+     "CC_AMT_INST_MIN_REGULARITY_ACCOUNT_MIN_MIN",
+     "CC_AMT_INST_MIN_REGULARITY_ACCOUNT_MAX_MAX",
+     "CC_AMT_PAYMENT_CURRENT_ACCOUNT_MEAN_MEAN",
+     "CC_AMT_PAYMENT_CURRENT_ACCOUNT_MIN_MIN",
+     "CC_AMT_PAYMENT_CURRENT_ACCOUNT_MAX_MAX",
+     "CC_AMT_PAYMENT_TOTAL_CURRENT_ACCOUNT_MEAN_MEAN",
+     "CC_AMT_PAYMENT_TOTAL_CURRENT_ACCOUNT_MIN_MIN",
+     "CC_AMT_PAYMENT_TOTAL_CURRENT_ACCOUNT_MAX_MAX",
+     "CC_AMT_RECEIVABLE_PRINCIPAL_ACCOUNT_MEAN_MEAN",
+     "CC_AMT_RECEIVABLE_PRINCIPAL_ACCOUNT_MIN_MIN",
+     "CC_AMT_RECEIVABLE_PRINCIPAL_ACCOUNT_MAX_MAX",
+     "CC_AMT_RECIVABLE_ACCOUNT_MEAN_MEAN",
+     "CC_AMT_RECIVABLE_ACCOUNT_MIN_MIN",
+     "CC_AMT_RECIVABLE_ACCOUNT_MAX_MAX",
+     "CC_AMT_TOTAL_RECEIVABLE_ACCOUNT_MEAN_MEAN",
+     "CC_AMT_TOTAL_RECEIVABLE_ACCOUNT_MIN_MIN",
+     "CC_AMT_TOTAL_RECEIVABLE_ACCOUNT_MAX_MAX",
+     "CC_CNT_DRAWINGS_ATM_CURRENT_ACCOUNT_MEAN_MEAN",
+     "CC_CNT_DRAWINGS_ATM_CURRENT_ACCOUNT_MIN_MIN",
+     "CC_CNT_DRAWINGS_ATM_CURRENT_ACCOUNT_MAX_MAX",
+     "CC_CNT_DRAWINGS_CURRENT_ACCOUNT_MEAN_MEAN",
+     "CC_CNT_DRAWINGS_CURRENT_ACCOUNT_MIN_MIN",
+     "CC_CNT_DRAWINGS_CURRENT_ACCOUNT_MAX_MAX",
+     "CC_CNT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MEAN_MEAN",
+     "CC_CNT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MIN_MIN",
+     "CC_CNT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MAX_MAX",
+     "CC_CNT_DRAWINGS_POS_CURRENT_ACCOUNT_MEAN_MEAN",
+     "CC_CNT_DRAWINGS_POS_CURRENT_ACCOUNT_MIN_MIN",
+     "CC_CNT_DRAWINGS_POS_CURRENT_ACCOUNT_MAX_MAX",
+     "CC_CNT_INSTALMENT_MATURE_CUM_ACCOUNT_MEAN_MEAN",
+     "CC_CNT_INSTALMENT_MATURE_CUM_ACCOUNT_MIN_MIN",
+     "CC_CNT_INSTALMENT_MATURE_CUM_ACCOUNT_MAX_MAX",
+     "CC_SK_DPD_ACCOUNT_MEAN_MEAN",
+     "CC_SK_DPD_ACCOUNT_MIN_MIN",
+     "CC_SK_DPD_ACCOUNT_MAX_MAX",
+     "CC_SK_DPD_DEF_ACCOUNT_MEAN_MEAN",
+     "CC_SK_DPD_DEF_ACCOUNT_MIN_MIN",
+     "CC_SK_DPD_DEF_ACCOUNT_MAX_MAX"
+    ],
+    "content_sha256": "87ed48f3ee5b5de5f02ab8e7c012f8bbd243efe5ca5160cee0493e2605523116",
+    "file_sha256": "252bbba0d27fddae790d137cca73cc674bef849efa026e705dde32dbb5ed9c62",
+    "path": "data/sealed/holdout_card.parquet"
+   },
+   "key_checks": {
+    "loan_customer_unique": "PASS",
+    "previous_link_consistent": "PASS",
+    "row_key_unique": "PASS"
+   },
+   "orphans": {
+    "keys_outside_membership": 16653,
+    "provenance": "NEW",
+    "rows_null_key": 0,
+    "rows_outside_membership": 612347
+   }
+  },
+  "pos": {
+   "checks": {
+    "canonical_equivalence": "PASS",
+    "conservation": "PASS",
+    "coverage": "PASS",
+    "disjointness": "PASS",
+    "membership_equal": "PASS",
+    "schema": "PASS",
+    "sealed_bytes_equal": "PASS"
+   },
+   "columns": [
+    "SK_ID_CURR",
+    "POS_ROW_COUNT",
+    "POS_PRESENT",
+    "POS_LOAN_COUNT",
+    "POS_LOAN_ROW_COUNT_MIN",
+    "POS_LOAN_ROW_COUNT_MAX",
+    "POS_LOAN_ROW_COUNT_MEAN",
+    "POS_NAME_CONTRACT_STATUS_ACTIVE_COUNT",
+    "POS_NAME_CONTRACT_STATUS_COMPLETED_COUNT",
+    "POS_NAME_CONTRACT_STATUS_SIGNED_COUNT",
+    "POS_NAME_CONTRACT_STATUS_DEMAND_COUNT",
+    "POS_NAME_CONTRACT_STATUS_RETURNED_TO_THE_STORE_COUNT",
+    "POS_NAME_CONTRACT_STATUS_APPROVED_COUNT",
+    "POS_NAME_CONTRACT_STATUS_AMORTIZED_DEBT_COUNT",
+    "POS_NAME_CONTRACT_STATUS_CANCELED_COUNT",
+    "POS_NAME_CONTRACT_STATUS_XNA_COUNT",
+    "POS_NAME_CONTRACT_STATUS_UNLISTED_COUNT",
+    "POS_CNT_INSTALMENT_LOAN_MEAN_MEAN",
+    "POS_CNT_INSTALMENT_LOAN_MIN_MIN",
+    "POS_CNT_INSTALMENT_LOAN_MAX_MAX",
+    "POS_SK_DPD_LOAN_MEAN_MEAN",
+    "POS_SK_DPD_LOAN_MIN_MIN",
+    "POS_SK_DPD_LOAN_MAX_MAX",
+    "POS_SK_DPD_DEF_LOAN_MEAN_MEAN",
+    "POS_SK_DPD_DEF_LOAN_MIN_MIN",
+    "POS_SK_DPD_DEF_LOAN_MAX_MAX"
+   ],
+   "coverage_reference": {
+    "provenance": "REUSED",
+    "record": "PC_K8",
+    "source": "docs/evidence/07-phase-1-handoff/evidence.json"
+   },
+   "development": {
+    "content_sha256": "1cbbab16beb87c231900151bf246a2e72ec668e55108baee1aa718b5c3064043",
+    "path": "data/processed/blocks/pos.parquet",
+    "provenance": "NEW",
+    "rows": 246008,
+    "sha256": "e231fe93b1170aaa09fa81a888a70864e965ad5e769954ca1cf59a3e9e9b3acf"
+   },
+   "development_checks": {
+    "chunk_size_invariance": "PASS",
+    "loan_conservation": "PASS",
+    "max_of_max": "PASS",
+    "mean_of_means_range": "PASS",
+    "min_of_min": "PASS",
+    "reference_oracle": "PASS",
+    "row_conservation": "PASS",
+    "row_order_invariance": "PASS"
+   },
+   "dtypes": {
+    "POS_CNT_INSTALMENT_LOAN_MAX_MAX": "double",
+    "POS_CNT_INSTALMENT_LOAN_MEAN_MEAN": "double",
+    "POS_CNT_INSTALMENT_LOAN_MIN_MIN": "double",
+    "POS_LOAN_COUNT": "int64",
+    "POS_LOAN_ROW_COUNT_MAX": "double",
+    "POS_LOAN_ROW_COUNT_MEAN": "double",
+    "POS_LOAN_ROW_COUNT_MIN": "double",
+    "POS_NAME_CONTRACT_STATUS_ACTIVE_COUNT": "int64",
+    "POS_NAME_CONTRACT_STATUS_AMORTIZED_DEBT_COUNT": "int64",
+    "POS_NAME_CONTRACT_STATUS_APPROVED_COUNT": "int64",
+    "POS_NAME_CONTRACT_STATUS_CANCELED_COUNT": "int64",
+    "POS_NAME_CONTRACT_STATUS_COMPLETED_COUNT": "int64",
+    "POS_NAME_CONTRACT_STATUS_DEMAND_COUNT": "int64",
+    "POS_NAME_CONTRACT_STATUS_RETURNED_TO_THE_STORE_COUNT": "int64",
+    "POS_NAME_CONTRACT_STATUS_SIGNED_COUNT": "int64",
+    "POS_NAME_CONTRACT_STATUS_UNLISTED_COUNT": "int64",
+    "POS_NAME_CONTRACT_STATUS_XNA_COUNT": "int64",
+    "POS_PRESENT": "int64",
+    "POS_ROW_COUNT": "int64",
+    "POS_SK_DPD_DEF_LOAN_MAX_MAX": "double",
+    "POS_SK_DPD_DEF_LOAN_MEAN_MEAN": "double",
+    "POS_SK_DPD_DEF_LOAN_MIN_MIN": "double",
+    "POS_SK_DPD_LOAN_MAX_MAX": "double",
+    "POS_SK_DPD_LOAN_MEAN_MEAN": "double",
+    "POS_SK_DPD_LOAN_MIN_MIN": "double",
+    "SK_ID_CURR": "int64"
+   },
+   "holdout": {
+    "columns": [
+     "SK_ID_CURR",
+     "POS_ROW_COUNT",
+     "POS_PRESENT",
+     "POS_LOAN_COUNT",
+     "POS_LOAN_ROW_COUNT_MIN",
+     "POS_LOAN_ROW_COUNT_MAX",
+     "POS_LOAN_ROW_COUNT_MEAN",
+     "POS_NAME_CONTRACT_STATUS_ACTIVE_COUNT",
+     "POS_NAME_CONTRACT_STATUS_COMPLETED_COUNT",
+     "POS_NAME_CONTRACT_STATUS_SIGNED_COUNT",
+     "POS_NAME_CONTRACT_STATUS_DEMAND_COUNT",
+     "POS_NAME_CONTRACT_STATUS_RETURNED_TO_THE_STORE_COUNT",
+     "POS_NAME_CONTRACT_STATUS_APPROVED_COUNT",
+     "POS_NAME_CONTRACT_STATUS_AMORTIZED_DEBT_COUNT",
+     "POS_NAME_CONTRACT_STATUS_CANCELED_COUNT",
+     "POS_NAME_CONTRACT_STATUS_XNA_COUNT",
+     "POS_NAME_CONTRACT_STATUS_UNLISTED_COUNT",
+     "POS_CNT_INSTALMENT_LOAN_MEAN_MEAN",
+     "POS_CNT_INSTALMENT_LOAN_MIN_MIN",
+     "POS_CNT_INSTALMENT_LOAN_MAX_MAX",
+     "POS_SK_DPD_LOAN_MEAN_MEAN",
+     "POS_SK_DPD_LOAN_MIN_MIN",
+     "POS_SK_DPD_LOAN_MAX_MAX",
+     "POS_SK_DPD_DEF_LOAN_MEAN_MEAN",
+     "POS_SK_DPD_DEF_LOAN_MIN_MIN",
+     "POS_SK_DPD_DEF_LOAN_MAX_MAX"
+    ],
+    "content_sha256": "1512d8aa8f4132a3386599427a66e39611cbae28450b7de70a1c551572b7e89c",
+    "file_sha256": "5e12389448c4d95b401de5ea18475a3e2ad40e2f1af7f3bdc54e16827bcaab6d",
+    "path": "data/sealed/holdout_pos.parquet"
+   },
+   "key_checks": {
+    "loan_customer_unique": "PASS",
+    "previous_link_consistent": "PASS",
+    "row_key_unique": "PASS"
+   },
+   "orphans": {
+    "keys_outside_membership": 47808,
+    "provenance": "NEW",
+    "rows_null_key": 0,
+    "rows_outside_membership": 1457983
+   }
+  }
+ },
+ "columns_read": {
+  "card": {
+   "not_read": [],
+   "read": [
+    "SK_ID_CURR",
+    "SK_ID_PREV",
+    "MONTHS_BALANCE",
+    "NAME_CONTRACT_STATUS",
+    "AMT_BALANCE",
+    "AMT_CREDIT_LIMIT_ACTUAL",
+    "AMT_DRAWINGS_ATM_CURRENT",
+    "AMT_DRAWINGS_CURRENT",
+    "AMT_DRAWINGS_OTHER_CURRENT",
+    "AMT_DRAWINGS_POS_CURRENT",
+    "AMT_INST_MIN_REGULARITY",
+    "AMT_PAYMENT_CURRENT",
+    "AMT_PAYMENT_TOTAL_CURRENT",
+    "AMT_RECEIVABLE_PRINCIPAL",
+    "AMT_RECIVABLE",
+    "AMT_TOTAL_RECEIVABLE",
+    "CNT_DRAWINGS_ATM_CURRENT",
+    "CNT_DRAWINGS_CURRENT",
+    "CNT_DRAWINGS_OTHER_CURRENT",
+    "CNT_DRAWINGS_POS_CURRENT",
+    "CNT_INSTALMENT_MATURE_CUM",
+    "SK_DPD",
+    "SK_DPD_DEF"
+   ]
+  },
+  "pos": {
+   "not_read": [
+    "CNT_INSTALMENT_FUTURE"
+   ],
+   "read": [
+    "SK_ID_CURR",
+    "SK_ID_PREV",
+    "MONTHS_BALANCE",
+    "NAME_CONTRACT_STATUS",
+    "CNT_INSTALMENT",
+    "SK_DPD",
+    "SK_DPD_DEF"
+   ]
+  },
+  "verified": "PASS"
+ },
+ "contract": {
+  "derived_missing_semantics": [
+   "NO_SOURCE_ROWS"
+  ],
+  "derived_transforms": {
+   "aggregate.count": "NONE",
+   "aggregate.count_by_category": "NONE",
+   "aggregate.max": "NONE",
+   "aggregate.mean": "NONE",
+   "aggregate.min": "NONE",
+   "aggregate.presence": "NONE",
+   "aggregate.sum": "NONE",
+   "aggregate.two_stage": "NONE"
+  },
+  "entries": {
+   "card": [
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": true,
+     "kind": "key",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "SK_ID_CURR",
+     "order": 0,
+     "source_columns": [
+      "credit_card_balance.csv:SK_ID_CURR"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "identity"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv rows"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "CC_ROW_COUNT",
+     "order": 1,
+     "source_columns": [],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.count"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv rows"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "CC_PRESENT",
+     "order": 2,
+     "source_columns": [],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.presence"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:row_count_per_SK_ID_PREV"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "CC_ACCOUNT_COUNT",
+     "order": 3,
+     "source_columns": [],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:row_count_per_SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_ACCOUNT_ROW_COUNT_MIN",
+     "order": 4,
+     "source_columns": [],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:row_count_per_SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_ACCOUNT_ROW_COUNT_MAX",
+     "order": 5,
+     "source_columns": [],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:row_count_per_SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_ACCOUNT_ROW_COUNT_MEAN",
+     "order": 6,
+     "source_columns": [],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "CC_NAME_CONTRACT_STATUS_ACTIVE_COUNT",
+     "order": 7,
+     "source_columns": [
+      "credit_card_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "CC_NAME_CONTRACT_STATUS_COMPLETED_COUNT",
+     "order": 8,
+     "source_columns": [
+      "credit_card_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "CC_NAME_CONTRACT_STATUS_SIGNED_COUNT",
+     "order": 9,
+     "source_columns": [
+      "credit_card_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "CC_NAME_CONTRACT_STATUS_DEMAND_COUNT",
+     "order": 10,
+     "source_columns": [
+      "credit_card_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "CC_NAME_CONTRACT_STATUS_SENT_PROPOSAL_COUNT",
+     "order": 11,
+     "source_columns": [
+      "credit_card_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "CC_NAME_CONTRACT_STATUS_REFUSED_COUNT",
+     "order": 12,
+     "source_columns": [
+      "credit_card_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "CC_NAME_CONTRACT_STATUS_APPROVED_COUNT",
+     "order": 13,
+     "source_columns": [
+      "credit_card_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "CC_NAME_CONTRACT_STATUS_UNLISTED_COUNT",
+     "order": 14,
+     "source_columns": [
+      "credit_card_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_BALANCE mean per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_BALANCE_ACCOUNT_MEAN_MEAN",
+     "order": 15,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_BALANCE"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_BALANCE min per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_BALANCE_ACCOUNT_MIN_MIN",
+     "order": 16,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_BALANCE"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_BALANCE max per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_BALANCE_ACCOUNT_MAX_MAX",
+     "order": 17,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_BALANCE"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_CREDIT_LIMIT_ACTUAL mean per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_CREDIT_LIMIT_ACTUAL_ACCOUNT_MEAN_MEAN",
+     "order": 18,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_CREDIT_LIMIT_ACTUAL"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_CREDIT_LIMIT_ACTUAL min per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_CREDIT_LIMIT_ACTUAL_ACCOUNT_MIN_MIN",
+     "order": 19,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_CREDIT_LIMIT_ACTUAL"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_CREDIT_LIMIT_ACTUAL max per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_CREDIT_LIMIT_ACTUAL_ACCOUNT_MAX_MAX",
+     "order": 20,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_CREDIT_LIMIT_ACTUAL"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_DRAWINGS_ATM_CURRENT mean per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_DRAWINGS_ATM_CURRENT_ACCOUNT_MEAN_MEAN",
+     "order": 21,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_DRAWINGS_ATM_CURRENT"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_DRAWINGS_ATM_CURRENT min per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_DRAWINGS_ATM_CURRENT_ACCOUNT_MIN_MIN",
+     "order": 22,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_DRAWINGS_ATM_CURRENT"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_DRAWINGS_ATM_CURRENT max per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_DRAWINGS_ATM_CURRENT_ACCOUNT_MAX_MAX",
+     "order": 23,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_DRAWINGS_ATM_CURRENT"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_DRAWINGS_CURRENT mean per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_DRAWINGS_CURRENT_ACCOUNT_MEAN_MEAN",
+     "order": 24,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_DRAWINGS_CURRENT"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_DRAWINGS_CURRENT min per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_DRAWINGS_CURRENT_ACCOUNT_MIN_MIN",
+     "order": 25,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_DRAWINGS_CURRENT"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_DRAWINGS_CURRENT max per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_DRAWINGS_CURRENT_ACCOUNT_MAX_MAX",
+     "order": 26,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_DRAWINGS_CURRENT"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_DRAWINGS_OTHER_CURRENT mean per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MEAN_MEAN",
+     "order": 27,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_DRAWINGS_OTHER_CURRENT"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_DRAWINGS_OTHER_CURRENT min per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MIN_MIN",
+     "order": 28,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_DRAWINGS_OTHER_CURRENT"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_DRAWINGS_OTHER_CURRENT max per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MAX_MAX",
+     "order": 29,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_DRAWINGS_OTHER_CURRENT"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_DRAWINGS_POS_CURRENT mean per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_DRAWINGS_POS_CURRENT_ACCOUNT_MEAN_MEAN",
+     "order": 30,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_DRAWINGS_POS_CURRENT"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_DRAWINGS_POS_CURRENT min per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_DRAWINGS_POS_CURRENT_ACCOUNT_MIN_MIN",
+     "order": 31,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_DRAWINGS_POS_CURRENT"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_DRAWINGS_POS_CURRENT max per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_DRAWINGS_POS_CURRENT_ACCOUNT_MAX_MAX",
+     "order": 32,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_DRAWINGS_POS_CURRENT"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_INST_MIN_REGULARITY mean per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_INST_MIN_REGULARITY_ACCOUNT_MEAN_MEAN",
+     "order": 33,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_INST_MIN_REGULARITY"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_INST_MIN_REGULARITY min per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_INST_MIN_REGULARITY_ACCOUNT_MIN_MIN",
+     "order": 34,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_INST_MIN_REGULARITY"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_INST_MIN_REGULARITY max per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_INST_MIN_REGULARITY_ACCOUNT_MAX_MAX",
+     "order": 35,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_INST_MIN_REGULARITY"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_PAYMENT_CURRENT mean per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_PAYMENT_CURRENT_ACCOUNT_MEAN_MEAN",
+     "order": 36,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_PAYMENT_CURRENT"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_PAYMENT_CURRENT min per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_PAYMENT_CURRENT_ACCOUNT_MIN_MIN",
+     "order": 37,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_PAYMENT_CURRENT"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_PAYMENT_CURRENT max per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_PAYMENT_CURRENT_ACCOUNT_MAX_MAX",
+     "order": 38,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_PAYMENT_CURRENT"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_PAYMENT_TOTAL_CURRENT mean per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_PAYMENT_TOTAL_CURRENT_ACCOUNT_MEAN_MEAN",
+     "order": 39,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_PAYMENT_TOTAL_CURRENT"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_PAYMENT_TOTAL_CURRENT min per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_PAYMENT_TOTAL_CURRENT_ACCOUNT_MIN_MIN",
+     "order": 40,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_PAYMENT_TOTAL_CURRENT"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_PAYMENT_TOTAL_CURRENT max per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_PAYMENT_TOTAL_CURRENT_ACCOUNT_MAX_MAX",
+     "order": 41,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_PAYMENT_TOTAL_CURRENT"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_RECEIVABLE_PRINCIPAL mean per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_RECEIVABLE_PRINCIPAL_ACCOUNT_MEAN_MEAN",
+     "order": 42,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_RECEIVABLE_PRINCIPAL"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_RECEIVABLE_PRINCIPAL min per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_RECEIVABLE_PRINCIPAL_ACCOUNT_MIN_MIN",
+     "order": 43,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_RECEIVABLE_PRINCIPAL"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_RECEIVABLE_PRINCIPAL max per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_RECEIVABLE_PRINCIPAL_ACCOUNT_MAX_MAX",
+     "order": 44,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_RECEIVABLE_PRINCIPAL"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_RECIVABLE mean per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_RECIVABLE_ACCOUNT_MEAN_MEAN",
+     "order": 45,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_RECIVABLE"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_RECIVABLE min per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_RECIVABLE_ACCOUNT_MIN_MIN",
+     "order": 46,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_RECIVABLE"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_RECIVABLE max per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_RECIVABLE_ACCOUNT_MAX_MAX",
+     "order": 47,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_RECIVABLE"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_TOTAL_RECEIVABLE mean per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_TOTAL_RECEIVABLE_ACCOUNT_MEAN_MEAN",
+     "order": 48,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_TOTAL_RECEIVABLE"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_TOTAL_RECEIVABLE min per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_TOTAL_RECEIVABLE_ACCOUNT_MIN_MIN",
+     "order": 49,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_TOTAL_RECEIVABLE"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:AMT_TOTAL_RECEIVABLE max per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_AMT_TOTAL_RECEIVABLE_ACCOUNT_MAX_MAX",
+     "order": 50,
+     "source_columns": [
+      "credit_card_balance.csv:AMT_TOTAL_RECEIVABLE"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:CNT_DRAWINGS_ATM_CURRENT mean per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_CNT_DRAWINGS_ATM_CURRENT_ACCOUNT_MEAN_MEAN",
+     "order": 51,
+     "source_columns": [
+      "credit_card_balance.csv:CNT_DRAWINGS_ATM_CURRENT"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:CNT_DRAWINGS_ATM_CURRENT min per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_CNT_DRAWINGS_ATM_CURRENT_ACCOUNT_MIN_MIN",
+     "order": 52,
+     "source_columns": [
+      "credit_card_balance.csv:CNT_DRAWINGS_ATM_CURRENT"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:CNT_DRAWINGS_ATM_CURRENT max per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_CNT_DRAWINGS_ATM_CURRENT_ACCOUNT_MAX_MAX",
+     "order": 53,
+     "source_columns": [
+      "credit_card_balance.csv:CNT_DRAWINGS_ATM_CURRENT"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:CNT_DRAWINGS_CURRENT mean per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_CNT_DRAWINGS_CURRENT_ACCOUNT_MEAN_MEAN",
+     "order": 54,
+     "source_columns": [
+      "credit_card_balance.csv:CNT_DRAWINGS_CURRENT"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:CNT_DRAWINGS_CURRENT min per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_CNT_DRAWINGS_CURRENT_ACCOUNT_MIN_MIN",
+     "order": 55,
+     "source_columns": [
+      "credit_card_balance.csv:CNT_DRAWINGS_CURRENT"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:CNT_DRAWINGS_CURRENT max per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_CNT_DRAWINGS_CURRENT_ACCOUNT_MAX_MAX",
+     "order": 56,
+     "source_columns": [
+      "credit_card_balance.csv:CNT_DRAWINGS_CURRENT"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:CNT_DRAWINGS_OTHER_CURRENT mean per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_CNT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MEAN_MEAN",
+     "order": 57,
+     "source_columns": [
+      "credit_card_balance.csv:CNT_DRAWINGS_OTHER_CURRENT"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:CNT_DRAWINGS_OTHER_CURRENT min per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_CNT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MIN_MIN",
+     "order": 58,
+     "source_columns": [
+      "credit_card_balance.csv:CNT_DRAWINGS_OTHER_CURRENT"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:CNT_DRAWINGS_OTHER_CURRENT max per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_CNT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MAX_MAX",
+     "order": 59,
+     "source_columns": [
+      "credit_card_balance.csv:CNT_DRAWINGS_OTHER_CURRENT"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:CNT_DRAWINGS_POS_CURRENT mean per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_CNT_DRAWINGS_POS_CURRENT_ACCOUNT_MEAN_MEAN",
+     "order": 60,
+     "source_columns": [
+      "credit_card_balance.csv:CNT_DRAWINGS_POS_CURRENT"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:CNT_DRAWINGS_POS_CURRENT min per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_CNT_DRAWINGS_POS_CURRENT_ACCOUNT_MIN_MIN",
+     "order": 61,
+     "source_columns": [
+      "credit_card_balance.csv:CNT_DRAWINGS_POS_CURRENT"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:CNT_DRAWINGS_POS_CURRENT max per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_CNT_DRAWINGS_POS_CURRENT_ACCOUNT_MAX_MAX",
+     "order": 62,
+     "source_columns": [
+      "credit_card_balance.csv:CNT_DRAWINGS_POS_CURRENT"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:CNT_INSTALMENT_MATURE_CUM mean per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_CNT_INSTALMENT_MATURE_CUM_ACCOUNT_MEAN_MEAN",
+     "order": 63,
+     "source_columns": [
+      "credit_card_balance.csv:CNT_INSTALMENT_MATURE_CUM"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:CNT_INSTALMENT_MATURE_CUM min per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_CNT_INSTALMENT_MATURE_CUM_ACCOUNT_MIN_MIN",
+     "order": 64,
+     "source_columns": [
+      "credit_card_balance.csv:CNT_INSTALMENT_MATURE_CUM"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:CNT_INSTALMENT_MATURE_CUM max per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_CNT_INSTALMENT_MATURE_CUM_ACCOUNT_MAX_MAX",
+     "order": 65,
+     "source_columns": [
+      "credit_card_balance.csv:CNT_INSTALMENT_MATURE_CUM"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:SK_DPD mean per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_SK_DPD_ACCOUNT_MEAN_MEAN",
+     "order": 66,
+     "source_columns": [
+      "credit_card_balance.csv:SK_DPD"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:SK_DPD min per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_SK_DPD_ACCOUNT_MIN_MIN",
+     "order": 67,
+     "source_columns": [
+      "credit_card_balance.csv:SK_DPD"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:SK_DPD max per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_SK_DPD_ACCOUNT_MAX_MAX",
+     "order": 68,
+     "source_columns": [
+      "credit_card_balance.csv:SK_DPD"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:SK_DPD_DEF mean per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_SK_DPD_DEF_ACCOUNT_MEAN_MEAN",
+     "order": 69,
+     "source_columns": [
+      "credit_card_balance.csv:SK_DPD_DEF"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:SK_DPD_DEF min per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_SK_DPD_DEF_ACCOUNT_MIN_MIN",
+     "order": 70,
+     "source_columns": [
+      "credit_card_balance.csv:SK_DPD_DEF"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "credit_card_balance.csv:SK_DPD_DEF max per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "CC_SK_DPD_DEF_ACCOUNT_MAX_MAX",
+     "order": 71,
+     "source_columns": [
+      "credit_card_balance.csv:SK_DPD_DEF"
+     ],
+     "source_tables": [
+      "credit_card_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    }
+   ],
+   "pos": [
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": true,
+     "kind": "key",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "SK_ID_CURR",
+     "order": 0,
+     "source_columns": [
+      "POS_CASH_balance.csv:SK_ID_CURR"
+     ],
+     "source_tables": [
+      "POS_CASH_balance.csv"
+     ],
+     "transform_ref": "identity"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "POS_CASH_balance.csv rows"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "POS_ROW_COUNT",
+     "order": 1,
+     "source_columns": [],
+     "source_tables": [
+      "POS_CASH_balance.csv"
+     ],
+     "transform_ref": "aggregate.count"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "POS_CASH_balance.csv rows"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "POS_PRESENT",
+     "order": 2,
+     "source_columns": [],
+     "source_tables": [
+      "POS_CASH_balance.csv"
+     ],
+     "transform_ref": "aggregate.presence"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "POS_CASH_balance.csv:row_count_per_SK_ID_PREV"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "POS_LOAN_COUNT",
+     "order": 3,
+     "source_columns": [],
+     "source_tables": [
+      "POS_CASH_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "POS_CASH_balance.csv:row_count_per_SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "POS_LOAN_ROW_COUNT_MIN",
+     "order": 4,
+     "source_columns": [],
+     "source_tables": [
+      "POS_CASH_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "POS_CASH_balance.csv:row_count_per_SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "POS_LOAN_ROW_COUNT_MAX",
+     "order": 5,
+     "source_columns": [],
+     "source_tables": [
+      "POS_CASH_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "POS_CASH_balance.csv:row_count_per_SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "POS_LOAN_ROW_COUNT_MEAN",
+     "order": 6,
+     "source_columns": [],
+     "source_tables": [
+      "POS_CASH_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "POS_CASH_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "POS_NAME_CONTRACT_STATUS_ACTIVE_COUNT",
+     "order": 7,
+     "source_columns": [
+      "POS_CASH_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "source_tables": [
+      "POS_CASH_balance.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "POS_CASH_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "POS_NAME_CONTRACT_STATUS_COMPLETED_COUNT",
+     "order": 8,
+     "source_columns": [
+      "POS_CASH_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "source_tables": [
+      "POS_CASH_balance.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "POS_CASH_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "POS_NAME_CONTRACT_STATUS_SIGNED_COUNT",
+     "order": 9,
+     "source_columns": [
+      "POS_CASH_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "source_tables": [
+      "POS_CASH_balance.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "POS_CASH_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "POS_NAME_CONTRACT_STATUS_DEMAND_COUNT",
+     "order": 10,
+     "source_columns": [
+      "POS_CASH_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "source_tables": [
+      "POS_CASH_balance.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "POS_CASH_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "POS_NAME_CONTRACT_STATUS_RETURNED_TO_THE_STORE_COUNT",
+     "order": 11,
+     "source_columns": [
+      "POS_CASH_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "source_tables": [
+      "POS_CASH_balance.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "POS_CASH_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "POS_NAME_CONTRACT_STATUS_APPROVED_COUNT",
+     "order": 12,
+     "source_columns": [
+      "POS_CASH_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "source_tables": [
+      "POS_CASH_balance.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "POS_CASH_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "POS_NAME_CONTRACT_STATUS_AMORTIZED_DEBT_COUNT",
+     "order": 13,
+     "source_columns": [
+      "POS_CASH_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "source_tables": [
+      "POS_CASH_balance.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "POS_CASH_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "POS_NAME_CONTRACT_STATUS_CANCELED_COUNT",
+     "order": 14,
+     "source_columns": [
+      "POS_CASH_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "source_tables": [
+      "POS_CASH_balance.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "POS_CASH_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "POS_NAME_CONTRACT_STATUS_XNA_COUNT",
+     "order": 15,
+     "source_columns": [
+      "POS_CASH_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "source_tables": [
+      "POS_CASH_balance.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "POS_CASH_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "dtype": "int64",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NOT_APPLICABLE",
+     "name": "POS_NAME_CONTRACT_STATUS_UNLISTED_COUNT",
+     "order": 16,
+     "source_columns": [
+      "POS_CASH_balance.csv:NAME_CONTRACT_STATUS"
+     ],
+     "source_tables": [
+      "POS_CASH_balance.csv"
+     ],
+     "transform_ref": "aggregate.count_by_category"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "POS_CASH_balance.csv:CNT_INSTALMENT mean per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "POS_CNT_INSTALMENT_LOAN_MEAN_MEAN",
+     "order": 17,
+     "source_columns": [
+      "POS_CASH_balance.csv:CNT_INSTALMENT"
+     ],
+     "source_tables": [
+      "POS_CASH_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "POS_CASH_balance.csv:CNT_INSTALMENT min per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "POS_CNT_INSTALMENT_LOAN_MIN_MIN",
+     "order": 18,
+     "source_columns": [
+      "POS_CASH_balance.csv:CNT_INSTALMENT"
+     ],
+     "source_tables": [
+      "POS_CASH_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "POS_CASH_balance.csv:CNT_INSTALMENT max per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "POS_CNT_INSTALMENT_LOAN_MAX_MAX",
+     "order": 19,
+     "source_columns": [
+      "POS_CASH_balance.csv:CNT_INSTALMENT"
+     ],
+     "source_tables": [
+      "POS_CASH_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "POS_CASH_balance.csv:SK_DPD mean per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "POS_SK_DPD_LOAN_MEAN_MEAN",
+     "order": 20,
+     "source_columns": [
+      "POS_CASH_balance.csv:SK_DPD"
+     ],
+     "source_tables": [
+      "POS_CASH_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "POS_CASH_balance.csv:SK_DPD min per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "POS_SK_DPD_LOAN_MIN_MIN",
+     "order": 21,
+     "source_columns": [
+      "POS_CASH_balance.csv:SK_DPD"
+     ],
+     "source_tables": [
+      "POS_CASH_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "POS_CASH_balance.csv:SK_DPD max per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "POS_SK_DPD_LOAN_MAX_MAX",
+     "order": 22,
+     "source_columns": [
+      "POS_CASH_balance.csv:SK_DPD"
+     ],
+     "source_tables": [
+      "POS_CASH_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "POS_CASH_balance.csv:SK_DPD_DEF mean per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "POS_SK_DPD_DEF_LOAN_MEAN_MEAN",
+     "order": 23,
+     "source_columns": [
+      "POS_CASH_balance.csv:SK_DPD_DEF"
+     ],
+     "source_tables": [
+      "POS_CASH_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "POS_CASH_balance.csv:SK_DPD_DEF min per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "POS_SK_DPD_DEF_LOAN_MIN_MIN",
+     "order": 24,
+     "source_columns": [
+      "POS_CASH_balance.csv:SK_DPD_DEF"
+     ],
+     "source_tables": [
+      "POS_CASH_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    },
+    {
+     "ablation_groups": [
+      "C",
+      "D"
+     ],
+     "categories": null,
+     "derived_from": [
+      "POS_CASH_balance.csv:SK_DPD_DEF max per SK_ID_PREV"
+     ],
+     "dtype": "double",
+     "grain_path": [
+      "SK_ID_PREV",
+      "MONTHS_BALANCE",
+      "SK_ID_CURR"
+     ],
+     "is_raw_input": false,
+     "kind": "predictor",
+     "leakage": {
+      "block_references": [],
+      "direct": "NO LEAKAGE STATUS FROM STEP 1.7"
+     },
+     "missing_semantics": "NO_SOURCE_ROWS",
+     "name": "POS_SK_DPD_DEF_LOAN_MAX_MAX",
+     "order": 25,
+     "source_columns": [
+      "POS_CASH_balance.csv:SK_DPD_DEF"
+     ],
+     "source_tables": [
+      "POS_CASH_balance.csv"
+     ],
+     "transform_ref": "aggregate.two_stage"
+    }
+   ]
+  },
+  "problems": {
+   "card": [],
+   "pos": []
+  }
+ },
+ "governance": {
+  "chua_chot": 8,
+  "dec": 59,
+  "dec_049_plus": 11,
+  "provenance": "NEW"
+ },
+ "label_independence": "PASS",
+ "leakage_audit": {
+  "problems": [],
+  "records": []
+ },
+ "leakage_provenance": {
+  "coverage": {
+   "card": {
+    "altered": [],
+    "block_level": 2,
+    "expected": 2,
+    "feature_level": 0,
+    "missing": [],
+    "provenance": "DERIVED"
+   },
+   "pos": {
+    "altered": [],
+    "block_level": 2,
+    "expected": 2,
+    "feature_level": 0,
+    "missing": [],
+    "provenance": "DERIVED"
+   }
+  },
+  "structural": {
+   "card": [
+    {
+     "assessments": [],
+     "key": "credit_card_balance.csv:SK_ID_PREV",
+     "role": "grouping"
+    },
+    {
+     "assessments": [
+      {
+       "assessment_id": "CS-13.C2.OUTCOME",
+       "constituent_id": "CS-13.C2",
+       "dimension": "OUTCOME",
+       "status": "NOT_ASSESSABLE"
+      },
+      {
+       "assessment_id": "CS-13.C2.AVAILABILITY",
+       "constituent_id": "CS-13.C2",
+       "dimension": "AVAILABILITY",
+       "status": "NOT_ASSESSABLE"
+      }
+     ],
+     "key": "credit_card_balance.csv:MONTHS_BALANCE",
+     "role": "month row identification"
+    }
+   ],
+   "pos": [
+    {
+     "assessments": [],
+     "key": "POS_CASH_balance.csv:SK_ID_PREV",
+     "role": "grouping"
+    },
+    {
+     "assessments": [
+      {
+       "assessment_id": "CS-13.C1.OUTCOME",
+       "constituent_id": "CS-13.C1",
+       "dimension": "OUTCOME",
+       "status": "NOT_ASSESSABLE"
+      },
+      {
+       "assessment_id": "CS-13.C1.AVAILABILITY",
+       "constituent_id": "CS-13.C1",
+       "dimension": "AVAILABILITY",
+       "status": "NO_SIGNAL_OBSERVED"
+      }
+     ],
+     "key": "POS_CASH_balance.csv:MONTHS_BALANCE",
+     "role": "month row identification"
+    }
+   ]
+  },
+  "structural_problems": {
+   "card": [],
+   "pos": []
+  }
+ },
+ "membership": {
+  "hashes": {
+   "provenance": "REUSED",
+   "source": "docs/evidence/09-holdout-seal/evidence.json",
+   "value": {
+    "development_ids": "fb728b110eed2e031af6efb04337343d326b91b6d841fbb1b646b9a406869266",
+    "fold_assignment": "398609295b9fda58fc24f480f0020afc87262685dc8f1e04018ec710ddfca239",
+    "holdout_ids": "4203a275c90edd44bc1581fe1caa883270c0cfbf453a349f804a15e3131a0c3e"
+   }
+  },
+  "verified": "PASS",
+  "verified_provenance": "NEW"
+ },
+ "notes": {
+  "aggregation": "Each row of both tables is one monthly observation of one `SK_ID_PREV` (a POS loan or a card account). Every feature is computed per customer from that customer's rows only. The row count, the presence flag and the status counts count rows per customer directly. Every other feature is two-stage: the monthly observations of each loan or account are first reduced to one statistic, and only these statistics are then reduced per customer. No parameter is learned from data and no value is reinterpreted or replaced.",
+  "candidate": "Every feature of both blocks is a CANDIDATE, built for later evaluation only. It is not a final predictor, a selected feature or a model feature, and no final feature count is fixed. The value `predictor` in the `kind` field is the column's role in the 14-field block schema, which has no other value for a feature; it does not make the feature a final predictor.",
+  "dpd": "The `SK_DPD` and `SK_DPD_DEF` features are observed SK_DPD aggregates (observed SK_DPD_DEF aggregates): the mean, minimum and maximum of the recorded values. They are not a risk score, a delinquency score or a credit-risk score.",
+  "holdout_boundary": "Holdout rows are routed and aggregated inside the access-controlled routing function; only PASS or FAIL results leave it. No count that could reveal a Holdout figure is recorded: the whole-table and outside-membership row counts are public, so no Development row or loan count of a source table is recorded.",
+  "no_source_rows": "Row counts, loan or account counts, status counts and the presence flag are 0 for a customer without source rows; they are never missing. A two-stage statistic is missing exactly when no non-missing value remains at its grain. A loan or account without a recorded value in a column has a missing statistic for that column and does not contribute to the customer level; the customer value is missing only when none of its loans or accounts has a value. Rows with missing values still count in the row counts. All these cases carry the one missing-semantics category `NO_SOURCE_ROWS`, and no count of any of them is recorded.",
+  "provenance": "Feature-level provenance lists, verbatim, the STEP 1.7 assessments of each feature's substantive source column; no substantive column of either table has one, so every feature carries the no-status marker. `SK_ID_PREV`, used only to group rows, and `MONTHS_BALANCE`, used only to identify a monthly row, are kept at block level as structural provenance; the STEP 1.7 assessments of `MONTHS_BALANCE` are recorded there. Eligibility is decided later.",
+  "routing": "Rows are routed on each table's own `SK_ID_CURR`, never through `previous_application`. Every `SK_ID_PREV` belongs to exactly one `SK_ID_CURR` and `(SK_ID_PREV, MONTHS_BALANCE)` is unique, checked on each whole table before routing and again inside the build. Loans and accounts absent from `previous_application` (M-3, M-4) stay in their blocks; their numbers are reused by reference only.",
+  "rows": "`_LOAN_COUNT` and `_ACCOUNT_COUNT` count the distinct `SK_ID_PREV` of a customer. The `_ROW_COUNT_MIN`, `_MAX` and `_MEAN` features reduce the number of monthly observations per loan or account; months missing inside a sequence are not counted, so this number may differ from the month span.",
+  "same_person": "Different `SK_ID_CURR` values cannot be assumed to represent different real-world persons beyond what the available dataset evidence can establish; same-person leakage across `SK_ID_CURR` is not claimed to be solved.",
+  "scan_limit": "The no-fit and access scans are defense in depth: they detect named calls, imports and literals, not behaviour built at runtime by other means.",
+  "seal_order": "Each block is first routed compare-only. The Development reference oracle and invariants, chunk-size and row-order invariance, the partition checks, the feature contract, the leakage provenance and audit records, the scans and the governance counts are checked on these candidates. Only when all pass is a Holdout block written, or an existing sealed block confirmed byte for byte and never replaced; the Development files, the evidence and this report follow.",
+  "status": "The `NAME_CONTRACT_STATUS` features are a monthly-observation count by status: the number of a customer's monthly rows recorded with each code of the STEP 1.4 vocabulary, plus a count of recorded codes outside it (`UNLISTED`). A missing code is counted nowhere. They are not a number of loans or accounts in a status, and the codes carry no order or severity.",
+  "temporal": "`MONTHS_BALANCE` identifies the month of an observation within the row key and is never aggregated: no current state, calendar date, recency, latest value, window or trend is built or inferred. `CNT_INSTALMENT_FUTURE` is not read. U1, the as-of reference, CF-H-11.PER_TABLE_NO_POINT and the cause of month gaps (CF-H-4.r5) stay unresolved.",
+  "two_stage": "Each `_MEAN_MEAN` feature is the customer-level mean of loan-level (account-level) means: every loan or account weighs the same, whatever its number of monthly observations. `_MIN_MIN` and `_MAX_MAX` are the minimum of loan-level minima and the maximum of loan-level maxima.",
+  "two_stage_checks": "Two-stage correctness is checked by an independent oracle that builds its own loan-level table, and by three invariants on Development rows: the minimum of loan minima equals the row minimum, the maximum of loan maxima equals the row maximum, and each mean of loan means lies within the range of its loan means. No real-data comparison of the two-stage mean with a row-weighted mean is a gate, and none is recorded.",
+  "values": "Money and count columns are aggregated as recorded. Negative money values of the card table are kept, with no meaning assigned; nothing is clipped, replaced or dropped."
+ },
+ "provenance": {
+  "chunk_sizes": [
+   50000,
+   7777
+  ],
+  "numpy": "2.5.3",
+  "pandas": "2.2.3",
+  "parquet_writer_options": {
+   "compression": "zstd",
+   "compression_level": 3,
+   "engine": "pyarrow",
+   "index": false,
+   "row_group_size": 1000000,
+   "version": "2.6"
+  },
+  "pins": [
+   {
+    "file": "docs/evidence/02-khao-sat-bureau/evidence.json",
+    "sha256": "b8d8ecb17b44b364880c3270ec5297f65d47e0d72ebc0c2a9d70321e8dfa7db8"
+   },
+   {
+    "file": "docs/evidence/03-khao-sat-previous/evidence.json",
+    "sha256": "b9348465daa2b73761406681f5f09b80f8a7c6d147a65c13afcca6f0ef847cb2"
+   },
+   {
+    "file": "docs/evidence/04-khao-sat-pos-card/evidence.json",
+    "sha256": "1146b795792ca5f59ccd15dad12ca754332d78446703cb1f23d2f4e48a2576ce"
+   },
+   {
+    "file": "docs/evidence/05-temporal-semantics/evidence.json",
+    "sha256": "6f5e4b271ef441ea3d1b6965fffcee1668bb8b2feca577757ed18d036f2d9983"
+   },
+   {
+    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+    "sha256": "ecde38cc8b1578d894dc8b83a8c8e0e9fa5b2e9ba3ec50ca7ba58df18988be0d"
+   },
+   {
+    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+    "sha256": "bbf9a42cea7e13d2f3cf396135d8bc25bd4d51e5bcfbb060ec525a4a49da2b76"
+   },
+   {
+    "file": "docs/evidence/08-input-staging/evidence.json",
+    "sha256": "d8ce45e401931142080d2cbdfc9eb1e816a2ebce5e946c1a2a96a9fdf8d8668a"
+   },
+   {
+    "file": "docs/evidence/09-holdout-seal/evidence.json",
+    "sha256": "a08e2708d85a6d4fd1f81d7ab402eb8ee647c6eefa49441f1f79acd4d3973508"
+   },
+   {
+    "file": "docs/evidence/10-application-block/evidence.json",
+    "sha256": "fc949385e0d41797e7c7b8c7a8888cdbde3a1b305f005d5185d63e9232be2b83"
+   },
+   {
+    "file": "docs/evidence/11-bureau-aggregation/evidence.json",
+    "sha256": "c4b62e2cee4a0bce398a075dfb32f04ff083db877d1350f8f0b6cfcab2888bdb"
+   },
+   {
+    "file": "docs/evidence/11-bureau-aggregation/phase1-baseline-manifest.json",
+    "sha256": "f07884b314d80cdc2c4b367072e372931f25f75cfa6367a7c8eb3046ae72e29f"
+   },
+   {
+    "file": "docs/evidence/12-previous-installments-aggregation/previous/evidence.json",
+    "sha256": "156c4ec32650f6b833990587cd20a4866c47ce9932f472c38dbe45a0db1e8061"
+   },
+   {
+    "file": "docs/evidence/12-previous-installments-aggregation/installments/evidence.json",
+    "sha256": "a98da3d4a33a51d27744ce2ceb82d825dbd220104c9eec917f2e72e0a6a700e4"
+   },
+   {
+    "file": "docs/evidence/12-previous-installments-aggregation/evidence.json",
+    "sha256": "627d7200dd9a29f8830cbe1d112fd317649c1f16593354c9d82e6b73a9d75cc9"
+   }
+  ],
+  "pyarrow": "25.0.1",
+  "python": "3.12.4",
+  "raw_files": [
+   {
+    "file": "data/raw/HomeCredit_columns_description.csv",
+    "sha256": "eef7665398228a80f7367c9258220c5fbe1038f3f54094244f354d54e2d4fb03"
+   },
+   {
+    "file": "data/raw/POS_CASH_balance.csv",
+    "sha256": "0e13bc573ffa8fc29b3f00d975e557143193a405d675b0e4694b06fbdffcb0cd"
+   },
+   {
+    "file": "data/raw/application_train.csv",
+    "sha256": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f"
+   },
+   {
+    "file": "data/raw/bureau.csv",
+    "sha256": "9d799143423f280720cf51c1bfbbab2a0422da8ff2763335bb30bf43155494f7"
+   },
+   {
+    "file": "data/raw/bureau_balance.csv",
+    "sha256": "33e09f06174c26f0be6b8b7398886c69e7bf0abbb29b4122f7841ffe545729a9"
+   },
+   {
+    "file": "data/raw/credit_card_balance.csv",
+    "sha256": "a9cdc48900d55131c90f3128b991859aeb94ca1326fb5f4d1624b9fd03782247"
+   },
+   {
+    "file": "data/raw/installments_payments.csv",
+    "sha256": "428c2e2496e4d6d697ee8270e98497e5213c41be16d882eed1bc95b133726797"
+   },
+   {
+    "file": "data/raw/previous_application.csv",
+    "sha256": "5046cd657ee04df2eaa6dc8308ae86be6b3b1763674a3f63574886a2f2896505"
+   }
+  ]
+ },
+ "raw_integrity": {
+  "after": [],
+  "before": [],
+  "sha256_unchanged": true
+ },
+ "scope_scan": [],
+ "sources": {
+  "card": {
+   "path": "data/interim/credit_card_balance.parquet",
+   "rows": {
+    "provenance": "REUSED",
+    "source": "docs/evidence/08-input-staging/evidence.json · tables.credit_card_balance.csv",
+    "value": 3840312
+   },
+   "sha256": "c2206a77617bfcdcdfea2be8a833baa9e9b3d7487eea4d68d1d342477db28dee"
+  },
+  "pos": {
+   "path": "data/interim/POS_CASH_balance.parquet",
+   "rows": {
+    "provenance": "REUSED",
+    "source": "docs/evidence/08-input-staging/evidence.json · tables.POS_CASH_balance.csv",
+    "value": 10001358
+   },
+   "sha256": "49c763d42226f93a45818b291c9734705478df32bb8e35b37af1de9fd96fd557"
+  }
+ },
+ "step": "STEP 2.6",
+ "title": "POS_CASH_balance and credit_card_balance aggregation",
+ "verdict": "PASS",
+ "vocabularies": {
+  "provenance": "REUSED",
+  "source": "docs/evidence/04-khao-sat-pos-card/evidence.json",
+  "value": {
+   "card": [
+    "Active",
+    "Completed",
+    "Signed",
+    "Demand",
+    "Sent proposal",
+    "Refused",
+    "Approved"
+   ],
+   "pos": [
+    "Active",
+    "Completed",
+    "Signed",
+    "Demand",
+    "Returned to the store",
+    "Approved",
+    "Amortized debt",
+    "Canceled",
+    "XNA"
+   ]
+  }
+ }
+}
