@@ -1394,3 +1394,63 @@ regression run adds the PREV and INST validators at the closure snapshot 59 · 1
 will then need rows for the INST validator.
 
 STEP 2.6 has not started.
+
+### 2026-10-04 — STEP 2.6 — CLOSED (Owner-approved 2026-10-04)
+
+**Scope.** STEP 2.6 aggregates `POS_CASH_balance` (POS) and `credit_card_balance` (CARD) into two per-customer blocks
+keyed by `SK_ID_CURR`, recorded in evidence 13 and report 13. Each block is routed on its own table's `SK_ID_CURR` and
+aggregated in two stages, monthly row → loan or account (`SK_ID_PREV`) → customer. POS has the key and 25 CANDIDATE
+features, CARD the key and 71, 96 candidates in total. Every feature is a CANDIDATE, not a final predictor.
+`MONTHS_BALANCE` is a grain key only and `CNT_INSTALMENT_FUTURE` is not read.
+
+**Approval.** The Owner recorded OD26-01 to OD26-14 (Pha 0) and approved the plan and the cook on 2026-10-04, before
+Pha 1 started. That approval is in the project conversation history and is recorded here at closure (review finding
+F-03); no earlier status line is rewritten. The Owner approved Pha 2, the Pha 3 spot-check, the code commit and this
+closure on 2026-10-04.
+
+**Run history.** Before the build, the full-row sort required by contract §F replaced a sort on the three key columns
+only; the row order is the same because `(SK_ID_PREV, MONTHS_BALANCE)` is unique. The build, the validation and the first
+determinism build ran on battery power; AC power was confirmed during the second determinism build and used for
+every later run. All heavy runs were sequential under
+`caffeinate -ims`. No run was interrupted. The raw logs are kept outside the repository and are not copied here.
+
+**Pha 2 — verification.**
+
+| Item | Result |
+|---|---|
+| Tests | `pytest` 328/328; `tests/test_pos_card.py` 32/32 |
+| Build | PASS, exit 0, 159 s, peak resident 7.98 GB; POS 246,008 × 26, CARD 246,008 × 72 |
+| Validate | 24/24 PASS (G1–G25 apart from G20 and G22) |
+| Determinism | G20 PASS: M, A and E for POS and CARD, `PYTHONHASHSEED` 0 and 1 |
+| Historical validators | implementation regression 0; governance baseline drift 6; later-STEP scope baseline 6; previously accepted 5; historical determinism PASS for STEP 2.5 INST, STEP 2.5 PREV and STEP 2.4; exit 0, empty stderr |
+| Snapshot | raw 8/8, 3 split artifacts, 7 earlier sealed files and 6 earlier Development files unchanged; 30 earlier evidence files and reports with unchanged SHA-256; new only: the two Development blocks, the two sealed blocks, evidence 13 and report 13 |
+| Holdout | `unlock_count` 0, no unlock event; the two sealed blocks were written once, after every compare-only check passed |
+| Provenance | POS 2/2 and CARD 2/2 at block level, 4/4 in total; `MONTHS_BALANCE` as "month row identification" with CS-13.C1 and CS-13.C2; audit records 0 |
+| Governance | DEC 59 · DEC-049+ 11 · `[CHƯA CHỐT]` 8 |
+| Hygiene | `git diff --check` clean; Cf/Cc 0; write scope clean |
+
+**Pha 3 — AI independent-context review.** A reviewer in a fresh context checked R01–R42 and the Owner's points on
+the Holdout seal, the sort and the long line. Verdict: PASS WITH LOW FINDINGS, Critical 0, High 0, Medium 0, Low 3
+(class A 0, B 0, C 3). This is an AI independent-context review, not an independent human review. Report:
+`plans/reports/code-review-261004-2330-step-2-6-independent-review-report.md`. The Owner spot-check passed.
+
+**Findings.**
+
+- F-01, Low, DEFERRED: the whole-table M8 check `loan_customer_unique` does not reject a loan whose rows include a
+  missing `SK_ID_CURR`. No effect on the data (`rows_null_key` 0 in both blocks). Not fixed in STEP 2.6; INST, POS,
+  CARD and the shared validator are unchanged. It is left for a separate, Owner-approved clean-up.
+- F-02, Low, RESOLVED: the recorded full-suite log predated the last code edit. Before the code commit the full suite
+  was re-run on the final code: 328 passed, exit 0. The log is kept outside the repository; contract §N has no path
+  for it.
+- F-03, Low, RECORDED AT CLOSURE: the cook approval was not in any repository artifact before closure; it is
+  recorded above and in the contract and plan.
+
+**Commits.** Code commit `302bbc975ac9032e74da20ee5d44a85c2da8a17c`, "feat: aggregate pos and card balances", parent
+`bb2a3bd`: 9 paths, 6,288 insertions, 2 deletions. The closure commit, with the subject "docs: record step 2.6
+closure", records four paths: this journal, the review report, and the STEP 2.6 contract and plan (status lines,
+contract §O, plan §11). Neither commit is pushed; the Owner pushes both.
+
+**Outside the scope.** `docs/khao-sat-chi-so-credit-scoring.md`, `docs/tieu-chi-danh-gia-du-an.md` and the two STEP 2.4
+review reports stay untracked and untouched. No DEC is created.
+
+STEP 2.7 has not started.

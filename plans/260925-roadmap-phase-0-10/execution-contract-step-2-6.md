@@ -1,6 +1,6 @@
 # STEP 2.6 Execution Contract — `POS_CASH_balance` and `credit_card_balance` aggregation
 
-**Status:** `[PLANNED — OWNER DECISIONS OD26-01 TO OD26-14 RECORDED 2026-10-04; AWAITING OWNER APPROVAL BEFORE COOK]`
+**Status:** `[CLOSED — Owner-approved 2026-10-04; code commit 302bbc9; closure recorded in the journal]`
 **Execution plan:** [`execution-plan-step-2-6.md`](execution-plan-step-2-6.md)
 **PHASE plan:** [`execution-plan-phase-2.md`](execution-plan-phase-2.md) §STEP 2.6
 **Baseline:** `HEAD = origin/main = bb2a3bd` (STEP 2.5 closure) · tag `phase1-closed` → `5ef25a0`
@@ -255,5 +255,6 @@ No real-data comparison of two-stage and row-weighted means is a gate (STEP 2.5 
 | OD26-12 Regression rows | `[OWNER-DECIDED]` 2026-10-04: the two `STEP 2.5 INST` rows only (§L) |
 | OD26-13 Evidence | `[OWNER-DECIDED]` 2026-10-04: evidence 13 single file and report 13 |
 | OD26-14 Ablation | `[OWNER-CONFIRMED]` 2026-10-04: `["C","D"]` (DEC-027) |
-| Authorization to cook | Waits for the Owner's approval of this contract and plan |
+| Authorization to cook | Owner-approved 2026-10-04, before Pha 1 started; recorded at closure (review finding F-03) |
+| Review findings | AI independent-context review: PASS WITH LOW FINDINGS. F-01 DEFERRED to a separate clean-up; F-02 RESOLVED before the code commit; F-03 RECORDED AT CLOSURE (`plans/reports/code-review-261004-2330-step-2-6-independent-review-report.md`) |
 | Open | None |

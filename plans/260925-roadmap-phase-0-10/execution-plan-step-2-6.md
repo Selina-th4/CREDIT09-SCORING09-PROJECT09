@@ -1,6 +1,6 @@
 # STEP 2.6 Execution Plan — `POS_CASH_balance` and `credit_card_balance` aggregation
 
-**Status:** `[PLANNED — AWAITING OWNER APPROVAL BEFORE COOK]`.
+**Status:** `[CLOSED — Owner-approved 2026-10-04; code commit 302bbc9; closure recorded in the journal]`.
 **Contract:** [`execution-contract-step-2-6.md`](execution-contract-step-2-6.md). This plan implements the contract and
 adds no rule of its own. Section letters refer to the contract.
 
@@ -133,5 +133,11 @@ sealed-file rule never replaces a seal.
 | Point | Status |
 |---|---|
 | OD26-01 to OD26-14 | Owner-decided 2026-10-04 (contract §O) |
-| Cook | Waits for the Owner's approval of this plan |
+| Pha 0 | Complete 2026-10-04: Owner decisions OD26-01 to OD26-14 |
+| Cook | Owner-approved 2026-10-04, before Pha 1 started; recorded at closure (review finding F-03) |
+| Pha 1 | Complete 2026-10-04 |
+| Pha 2 | Complete 2026-10-04: every gate of contract §K PASS; regression 0 · 6 · 6 · 5 |
+| Pha 3 | Complete 2026-10-04: AI independent-context review PASS WITH LOW FINDINGS (A 0, B 0, C 3); Owner spot-check PASS; F-01 DEFERRED, F-02 RESOLVED, F-03 RECORDED AT CLOSURE |
+| Code commit | `302bbc975ac9032e74da20ee5d44a85c2da8a17c` "feat: aggregate pos and card balances", after Owner approval; not pushed |
+| Pha 4 | Closure 2026-10-04 after Owner approval: review report, journal entry, contract and plan status; STEP 2.6 CLOSED |
 | Open | None |
