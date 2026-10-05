@@ -1,0 +1,35 @@
+{
+ "draft_contract": {
+  "path": "artifacts/feature_contract.json",
+  "provenance": "REUSED",
+  "sha256": "7e323c5fe4a662b10032462ec59a3b3e1da6a82b4e1dc9d1047d3e237f5fe5be",
+  "source": "docs/evidence/14-feature-assembly/evidence.json"
+ },
+ "frozen_contract": {
+  "created": false,
+  "path": "docs/evidence/15-quality-leakage-audit/feature_contract.json"
+ },
+ "governance": {
+  "chua_chot": 8,
+  "dec": 59,
+  "dec_049_plus": 11,
+  "provenance": "NEW"
+ },
+ "parts": [
+  {
+   "eligibility": "RECORDED",
+   "part": "quality-leakage",
+   "path": "docs/evidence/15-quality-leakage-audit/quality-leakage/evidence.json",
+   "sha256": "fb38542a1fd2ce2a13985e06a016424d10d1a9a6db441fdf42fc212d3836d082",
+   "verdict": "PASS"
+  }
+ ],
+ "pending": [
+  "threshold",
+  "feature_contract"
+ ],
+ "state": "PARTIAL",
+ "step": "STEP 2.8",
+ "title": "data quality, leakage audit, leakage threshold and frozen contract",
+ "verdict": "PASS"
+}

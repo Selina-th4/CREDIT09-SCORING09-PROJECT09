@@ -1572,3 +1572,86 @@ LIMITATION (DEC-050); CF-DCL-2 DEFERRED. L4 stays with STEP 2.9; F-01 of STEP 2.
 review reports stay untracked and untouched. No DEC is created.
 
 STEP 2.8 has not started.
+
+### 2026-10-05 — STEP 2.8 — Pha A, CP2 decisions and CP2 rerun (commit 1 pending Owner approval)
+
+**Scope.** Pha A of STEP 2.8: data quality on the Development feature table, the leakage audit against the STEP 1.7
+taxonomy, carry-forward status, the eligibility group register, the regression-framework update (OD28-08 pattern and
+the STEP 2.7 rows) and the evidence package 15 in state PARTIAL. No baseline, no AUC or OOF, no threshold, no frozen
+contract, no Holdout access. Pha B has not started.
+
+**Approvals.** CP1 was approved with conditions on 2026-10-05 (contract §S). The Owner then ordered the cook of Pha A
+only. After the Pha A report the Owner approved CP2 on 2026-10-05 and authorized only the CP2 rerun and its
+verification up to the pre-commit review of commit 1. The CP2 decisions are recorded in contract §S; no DEC is
+created for them.
+
+**Pha A run.**
+
+| Check | Result |
+|---|---|
+| Tests | 412 passed (352 earlier, 60 new) |
+| Build | verdict PASS; 13.9 s, peak 4.15 GB |
+| Validate | G1–G16 PASS (17 lines, 0 FAIL) |
+| Determinism | G17 PASS |
+| Regression | G19 PASS; tally 0 · 6 · 8 · 5, equal to the baseline; historical determinism PASS for STEP 2.7 (A15.1), 2.6, 2.5 INST, 2.5 PREV, 2.4; 1,846 s, peak 10.68 GB, no swap |
+
+**Pha A findings.**
+
+- The report round-trip test caught a rendering-order defect in the P6 observations before the main build; fixed by
+  sorting, and the main build ran on the fixed code.
+- G1 checks the membership through the split artifact and the unlock log against the seal evidence instead of
+  `seal_record`, which opens the Holdout identifier file (contract P8, §G).
+- Plan §6 wording differed from the implementation on the regex (`A15`) and on ratios in observations; corrected
+  after CP2 (C1, C2).
+- The CP2 decision sheet first stated the proposed tally as 478 · 25 · 3; the correct figures were 472 · 31 · 3
+  before the R04 split. The error was corrected before the Owner decided.
+
+**CP2 decisions** (contract §S, reference `CP2-2026-10-05/<group>`).
+
+- ELIGIBLE_WITH_AUDIT: E01, E02, E03, E04, E06, E07, R04a. INELIGIBLE: E05. ELIGIBLE: E08, R01, R02, R03, R04b,
+  R05–R10. No OWNER_DEFERRED. Predictors: 460 · 43 · 3 = 506.
+- R04 is split into R04a (12 overdue and prolongation aggregates) and R04b (30 others).
+- S1–S3, C1–C6 and the CF-THRESHOLD traceability entry as recorded in contract §S.
+
+**CP2 rerun.**
+
+| Check | Result |
+|---|---|
+| Tests | 414 passed (2 new: the R04 split and the materialized decisions) |
+| Build | verdict PASS; 13.5 s, peak 4.12 GB |
+| Validate | G1–G16 PASS; G12 tally ELIGIBLE 460 · ELIGIBLE_WITH_AUDIT 43 · INELIGIBLE 3 · OWNER_DEFERRED 0 |
+| Determinism | G17 PASS; 28.1 s |
+| Regression | G19 PASS; tally 0 · 6 · 8 · 5, classification identical to the Pha A run; historical determinism PASS ×5; 1,832 s, peak 10.63 GB, no swap |
+| Evidence 15 | package `c469058447afa069cc42275010be8eafb08d8849f46a95fb911deaf12e519137` (PARTIAL, eligibility RECORDED); part `8d1ec4a934942a36cd4e4252368607fad62610c4ef67ec5b8f49ce843dd96da5`; report `b2a71b43fe4c2cc1eea212adcb776966e8f3174e3088005324147463dff200d4` |
+| Snapshot | raw, evidence and reports 01–14, `artifacts/`, `data/processed`, `data/interim` and the metadata of the ten sealed files unchanged since the start of Pha A; new only: evidence 15 and report 15 |
+| Holdout | not read; `unlock_count` 0, no event; access scan 0 violations |
+| Governance | DEC 59 · DEC-049+ 11 · `[CHƯA CHỐT]` 8 |
+
+**Before commit 1** (Owner decisions on the pre-commit review, 2026-10-05). The journal goes into commit 1; the
+contract and plan status lines read `CP2 APPROVED 2026-10-05 — PHA A VERIFIED; PHA B WAITING FOR CP3`, which does not
+authorize Pha B. Evidence 15 now records the lineage of R04a and R04b as a refinement of R04 at CP2-2026-10-05, and
+the audit basis of every group: E07 has no direct STEP 1.7 assessment or audit record and rests only on the structural
+provenance CS-07.C1.AVAILABILITY SIGNAL_NOT_EXCLUDED; R04a has no direct STEP 1.7 assessment or audit record. Neither
+is read as directly assessed or safe. Eligibility unchanged at 460 · 43 · 3.
+
+| Check on the final code | Result |
+|---|---|
+| Tests | 416 passed (2 new: lineage and audit basis) |
+| Build, validate | verdict PASS; G1–G16 PASS; G12 tally 460 · 43 · 3 · 0 |
+| Determinism | G17 PASS |
+| Regression | G19 PASS; tally 0 · 6 · 8 · 5, classification identical; historical determinism PASS ×5; 1,847 s, peak 10.69 GB, no swap; code hashes unchanged during the run |
+| Evidence 15 | package `3141808f3514cd80131026ec72f670fb7dd3a4dbcf8736b4ef67052578b43154` (PARTIAL); part `fb38542a1fd2ce2a13985e06a016424d10d1a9a6db441fdf42fc212d3836d082`; report `40ae19c283cfd517ff6756c5e1d2e7755dc2af7ddc87240b32ec417e0eba8352` |
+| Holdout | not read; `unlock_count` 0; snapshot unchanged since the start of Pha A apart from evidence 15 and report 15 |
+
+**Open for Pha B.** B4 (CP3); threshold rule and value (CP4); threshold DEC (CP5); the frozen contract. Under CP2 S2,
+the frozen contract must carry the provenance of every ELIGIBLE_WITH_AUDIT group: E07 has no audit record and rests on
+the structural provenance of `MONTHS_BALANCE` (CS-07.C1); R04a has no STEP 1.7 assessment. The contract revision for
+Pha B also analyses the effect of the governance commit on the PHASE 1 manifest pin of `docs/quyet-dinh-da-chot.md`.
+
+**Carry-forward.** CF-NA, CF-SNE and CF-QUESTIONS recorded as context of the CP2 decisions; CF-H-11.OUTCOME_TIMING,
+CF-H-11.OUTCOME_EVENTS, CF-H-11.NO_TIMING, CF-H-11.KEY_ROLE, CF-H-10.U1, CF-H-10.U2 and CF-H-10.U9 stay UNRESOLVED;
+CS-09 stays NOT_ASSESSABLE with its Development observation; CF-THRESHOLD OPEN until CP4/CP5. The 24 constant columns
+and the 3 identical-column groups are carried to PHASE 3 (C5). Evidence 06 and 07 are unchanged.
+
+**Outside the scope.** `docs/khao-sat-chi-so-credit-scoring.md`, `docs/tieu-chi-danh-gia-du-an.md` and the two STEP 2.4
+review reports stay untracked and untouched. Nothing is committed or pushed; commit 1 waits for the Owner.

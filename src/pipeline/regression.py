@@ -24,6 +24,7 @@ VERDICT_STOP = "STOP"
 
 # Governance-count gate of each validator, the counts it was written for, and the evidence recording them.
 GOVERNANCE_GATES = {
+    "STEP 2.7": ("A15.4", (59, 11, 8), Path("docs/evidence/14-feature-assembly/evidence.json")),
     "STEP 2.6": ("G25", (59, 11, 8), Path("docs/evidence/13-pos-card-aggregation/evidence.json")),
     "STEP 2.5 INST": ("G25", (59, 11, 8),
                       Path("docs/evidence/12-previous-installments-aggregation/installments/evidence.json")),
@@ -35,8 +36,12 @@ GOVERNANCE_GATES = {
     "STEP 2.1": ("G18", (54, 6, 8), None),
     "STEP 1.8": ("L3.21", (48, 0, 8), None),
 }
-SCOPE_GATES = {"STEP 2.6": "G23", "STEP 2.5 INST": "G23", "STEP 2.5 PREV": "G23", "STEP 2.4": "G21",
-               "STEP 2.3": "G19", "STEP 2.2": "G20", "STEP 2.1": "G15"}
+SCOPE_GATES = {"STEP 2.7": "A15.3", "STEP 2.6": "G23", "STEP 2.5 INST": "G23", "STEP 2.5 PREV": "G23",
+               "STEP 2.4": "G21", "STEP 2.3": "G19", "STEP 2.2": "G20", "STEP 2.1": "G15"}
+# Precondition gates that also check the registry counts, besides the governance gate.
+PRECONDITION_GATES = {"STEP 2.7": "A0"}
+# Titles under which a historical build stops when the registry counts differ from those it was written for.
+GOVERNANCE_STOP_TITLES = ("checks before the Holdout write", "preconditions")
 # The sealed folder is matched through the seal registry, never by file names.
 SEALED_DIR = splits.artifact_paths()[1].parent.as_posix()
 SEALED_LISTING_LATER = {"STEP 2.2"}
@@ -81,7 +86,7 @@ EXECUTIONS = re.compile(r"^(\d+) gate executions; (\d+) gates defined$")
 GOVERNANCE_TITLE = re.compile(r"governance counts (?:DEC (\d+) · DEC-049\+ (\d+) · \[CHƯA CHỐT\] (\d+)|"
                               r"(\d+) / (\d+) / (\d+))$")
 DETERMINISM_LINE = re.compile(r"^  (PASS|FAIL)  ([MAE]) (.+)$")
-DETERMINISM_SUMMARY = re.compile(r"^(G\d+) (PASS|FAIL) — ")
+DETERMINISM_SUMMARY = re.compile(r"^(G\d+|A\d+(?:\.\d+)?) (PASS|FAIL) — ")
 CONTENT_HASH = re.compile(r'"content_sha256": "([0-9a-f]{64})"')
 GOVERNANCE_KEYS = ("dec", "dec_049_plus", "chua_chot")
 CHANGE_PREFIX = "unexpected change: "
@@ -312,6 +317,11 @@ def classify(baseline: Baseline, step: str, gates: list, current: tuple, recorde
             found = (CLASSES[2], finding(item, "scope", (
                 f"{len(_literal(detail) or [])} printed findings, each an output or change of a later step; "
                 "the full write-scope check of this step is clean")))
+        elif code == PRECONDITION_GATES.get(step):
+            problems = precondition_cause(step, detail, current)
+            found = (CLASSES[1], finding(item, "governance", (
+                f"precondition failed only on the registry counts {tuple(current)}; written for "
+                f"{GOVERNANCE_GATES[step][1]}")))
         elif code in earlier:
             expected, problems = earlier[code]
             problems = problems + ([] if detail == expected else [f"detail changed: {detail}"])
@@ -325,6 +335,32 @@ def classify(baseline: Baseline, step: str, gates: list, current: tuple, recorde
         else:
             out[found[0]].append(found[1])
     return out
+
+
+def _governance_message(current: tuple) -> str:
+    return f"governance counts {tuple(current)}"
+
+
+def precondition_cause(step: str, detail, current: tuple) -> list:
+    # Accepted only when the counts are the only failed precondition and differ from those the step was written for.
+    if tuple(current) == GOVERNANCE_GATES[step][1]:
+        return [f"the counts {tuple(current)} equal the snapshot of the step"]
+    if detail != str([_governance_message(current)]):
+        return [f"detail {detail} is not only the governance counts {tuple(current)}"]
+    return []
+
+
+def governance_only_stop(step: str, returncode: int, stderr: str, current: tuple) -> bool:
+    """Whether a historical determinism run failed only because the registry counts moved on.
+
+    Governance changes are not retroactively applied to historical determinism results. Each historical STEP
+    retains its last valid determinism checkpoint under the governance snapshot in force at that checkpoint. A
+    run qualifies only when both of its builds stopped with exactly the governance message of the step's own
+    script and nothing else; every other failure stays an implementation regression.
+    """
+    if returncode == 0 or tuple(current) == GOVERNANCE_GATES[step][1]:
+        return False
+    return any(stderr == f"STOP - {title}:\n  {_governance_message(current)}\n" * 2 for title in GOVERNANCE_STOP_TITLES)
 
 
 def determinism_run(returncode: int, stdout: str, stderr: str, gate: str) -> tuple:
