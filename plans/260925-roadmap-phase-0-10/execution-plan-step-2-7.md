@@ -1,6 +1,6 @@
 # STEP 2.7 Execution Plan — feature-table assembly and final feature contract
 
-**Status:** `[APPROVED WITH CONDITIONS 2026-10-05 — AWAITING THE OWNER'S AUTHORIZATION TO COOK]`.
+**Status:** `[CLOSED — Owner-approved 2026-10-05; code commit 80a5719; closure recorded in the journal]`.
 **Contract:** [`execution-contract-step-2-7.md`](execution-contract-step-2-7.md). This plan implements the contract and
 adds no rule of its own. Section letters refer to the contract.
 
@@ -140,5 +140,10 @@ sealed-file rule never replaces a seal.
 |---|---|
 | Owner decisions | Recorded 2026-10-05 (contract §Q) |
 | Plan approval | Owner-approved with conditions 2026-10-05 (contract §Q) |
-| Cook | Waits for the Owner's explicit authorization |
+| Cook | Owner-authorized 2026-10-05 (contract §Q) |
+| Pha 1 | Complete 2026-10-05: five code and test files; 351 tests passed |
+| Pha 2 | Complete 2026-10-05 under Owner-approved execution conditions (contract §Q): A15.2 stopped validation once and was fixed at its root with Owner approval; every gate of contract §K PASS; regression 0 · 6 · 7 · 5 |
+| Pha 3 | Complete 2026-10-05: AI independent-context review PASS WITH LOW FINDINGS (BLOCKER 0, HIGH 0, MEDIUM 0, LOW 4, OBSERVATION 4); report reconstructed after the original was lost in a machine restart |
+| Code commit | `80a57190081420dca6258208037ddc79fb5a84d6` "feat: assemble feature table and contract", after the pre-commit recheck (352 tests passed) and Owner approval; not pushed |
+| Pha 4 | Closure 2026-10-05 after Owner approval: review report, journal entry, contract and plan status; STEP 2.7 CLOSED |
 | Open | None |

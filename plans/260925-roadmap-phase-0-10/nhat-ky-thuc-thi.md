@@ -1495,3 +1495,80 @@ by governance.
 review on 2026-10-05. They are recorded in full in the STEP 2.7 execution contract when it is written.
 
 STEP 2.7: brainstorm and Owner review complete; the plan has not started.
+
+### 2026-10-05 — STEP 2.7 — CLOSED (Owner-approved 2026-10-05)
+
+**Scope.** STEP 2.7 assembles the seven verified Development blocks into `data/processed/feature_table.parquet`
+(246,008 rows × 508 columns: `SK_ID_CURR`, `TARGET` and 506 candidate predictors), seals the Holdout table through an
+access-controlled function, and writes the final feature contract `artifacts/feature_contract.json` (draft until the
+STEP 2.8 freeze), evidence 14 and report 14. No feature value changes and no feature is added; every predictor is a
+CANDIDATE, not an eligible feature or a model predictor.
+
+**Approvals.** The Owner approved the contract and plan on 2026-10-05 with conditions, authorized the cook of Pha 1
+and, after reviewing Pha 1, Pha 2. These authorizations were given in the project conversation and are recorded here
+and in the contract and plan at closure (review finding F-03).
+
+**Run history.**
+
+- Pha 1 wrote the five code and test files; 351 tests passed. A development-only smoke check found three faults in
+  the new code before any output was written (a mistyped evidence 13 pin, a false positive of the no-fit scan on a
+  string join, and the oracle's peak memory of 13 GB); they were fixed and the peak fell to 6.9 GB.
+- Pha 2 ran on battery power by an explicit Owner decision, instead of the AC power required by plan §1 (review
+  observation F-05), with the lid open under `caffeinate -ims`; the battery went from 89 % to 64 %.
+- The first validation stopped on A15.2: the report renderer listed the policies in insertion order, while the
+  stored evidence is canonical JSON with sorted keys, so two policy lines moved after a round trip. Under the Owner's
+  approval after this hard stop, the renderer now sorts the policies and a regression test proves that a JSON round
+  trip leaves the report unchanged; the test failed on the old code and passes on the new one. The report was
+  re-rendered from the unchanged evidence; the Development table, the sealed table, the contract and evidence 14 kept
+  their bytes, and nothing was rebuilt, resealed or unlocked (review findings F-01, F-02).
+- The machine restarted after the Pha 3 review; the working files of the session, including the original review
+  report, were lost. The repository and its outputs were unaffected. The review report is reconstructed from the
+  preserved review record and says so.
+
+**Pha 2 — verification.**
+
+| Item | Result |
+|---|---|
+| Build | PASS, exit 0, 44 s, peak resident 10.1 GB; Development 246,008 × 508; Holdout boundary checks 7/7 PASS |
+| Validate | after the A15.2 fix: A0–A14 and A15.2–A15.4 PASS (20 of 20 lines); A15.5 `pytest` 352 passed |
+| Determinism | A15.1 PASS: M, A and E for both tables, the contract, evidence and report; 88 s, peak 10.7 GB |
+| Historical validators | A15.6: implementation regression 0; governance baseline drift 6; later-STEP scope baseline 7; previously accepted 5; historical determinism PASS for STEP 2.6, 2.5 INST, 2.5 PREV and 2.4; exit 0, empty stderr; 1,778 s, peak 8.4 GB |
+| Snapshot | raw 8/8, earlier sealed files, `holdout_ids`, `splits.json`, `unlock_log`, evidence and reports 01–13, the Development blocks and the fairness file unchanged; new only: the two feature tables, the contract file, evidence 14 and report 14 |
+| Holdout | the sealed table was written once, at the first build, and never rewritten; `unlock_count` 0, no unlock event; no Holdout identifier, value, label or statistic recorded |
+| Contract | 508 entries; provenance 80/80; 19 audit records; ablation A 393, B 410, C 489, D 506 |
+| Governance | DEC 59 · DEC-049+ 11 · `[CHƯA CHỐT]` 8 |
+
+**Pha 3 — AI independent-context review.** A reviewer in a fresh, read-only context covered contract §A–§Q, with the
+Holdout boundary as a separate item. Verdict: PASS WITH LOW FINDINGS — BLOCKER 0, HIGH 0, MEDIUM 0, LOW 4,
+OBSERVATION 4; no stop condition of contract §N. This is an AI independent-context review, not an independent human
+review. Report: `plans/reports/code-review-261005-0930-step-2-7-independent-review-report.md` (reconstructed).
+
+**Findings.**
+
+- F-01, F-02, F-03 (LOW, governance and history): accepted; this entry records the cook authorization, the Pha 2
+  execution conditions and the Owner-approved A15.2 fix. No commit is rewritten.
+- F-04 (LOW, documentation): the wording of the `categories` policy and the CF-SAME-PERSON destination text; DEFERRED
+  to the STEP 2.8 contract freeze. The contract and evidence 14 are not changed in STEP 2.7.
+- F-05 to F-08 (observations): battery power instead of AC; peak memory about 10 GB against the plan's estimate;
+  inherited boundary design (the boundary trusts its caller's assembly function and recorded hashes, and only review
+  keeps other modules from calling it); untested boundary cases. None blocks the commit.
+- Deferred technical finding A15.1: the determinism gate code does not match the `G\d+` pattern of the regression
+  framework; accepted by the Owner, no change.
+
+**Pre-commit recheck.** On the final code: `pytest` 352 passed; working tree equal to the write scope; artifact hashes
+unchanged; `unlock_count` 0; no stray process.
+
+**Commits.** Code commit `80a57190081420dca6258208037ddc79fb5a84d6`, "feat: assemble feature table and contract",
+parent `597f7e2`: 10 paths, 22,520 insertions, 2 deletions. No implementation file changed after it. The closure
+commit, with the subject "docs: record step 2.7 closure", records four paths: this journal, the reconstructed review
+report, and the STEP 2.7 contract and plan (status lines, contract §Q, plan §12). Neither commit is pushed; the Owner
+pushes both.
+
+**Carry-forward.** Unchanged: CF-M-3 and CF-M-4 HANDLING RESOLVED + SEMANTIC CAUSE UNRESOLVED; CF-365243 DEFERRED TO
+PHASE 3 + SEMANTIC NOT ASSERTED; CF-THRESHOLD VALUE DEFERRED TO STEP 2.8; CF-N2 RESOLVED; CF-SAME-PERSON ACCEPTED
+LIMITATION (DEC-050); CF-DCL-2 DEFERRED. L4 stays with STEP 2.9; F-01 of STEP 2.6 stays deferred.
+
+**Outside the scope.** `docs/khao-sat-chi-so-credit-scoring.md`, `docs/tieu-chi-danh-gia-du-an.md` and the two STEP 2.4
+review reports stay untracked and untouched. No DEC is created.
+
+STEP 2.8 has not started.

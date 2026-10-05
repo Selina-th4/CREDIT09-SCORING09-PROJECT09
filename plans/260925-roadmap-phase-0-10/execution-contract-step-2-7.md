@@ -1,6 +1,6 @@
 # STEP 2.7 Execution Contract — feature-table assembly and final feature contract
 
-**Status:** `[APPROVED WITH CONDITIONS 2026-10-05 — AWAITING THE OWNER'S AUTHORIZATION TO COOK]`
+**Status:** `[CLOSED — Owner-approved 2026-10-05; code commit 80a5719; closure recorded in the journal]`
 **Execution plan:** [`execution-plan-step-2-7.md`](execution-plan-step-2-7.md)
 **PHASE plan:** [`execution-plan-phase-2.md`](execution-plan-phase-2.md) §STEP 2.7
 **Baseline:** `HEAD = origin/main = 597f7e2` (STEP 2.6 closure) · tag `phase1-closed` → `5ef25a0` · `pytest` 328 passed
@@ -317,5 +317,8 @@ scope, accepted historical baseline or another settled category; no test is chan
 | Journal entry of 2026-10-05 | `[OWNER-APPROVED]` 2026-10-05: committed with the STEP 2.7 code commit; no DEC; governance 59 · 11 · 8 |
 | Repository findings of the plan | `[OWNER-APPROVED]` 2026-10-05: audit records 19 (P4), provenance 80/80 (P3), evidence 11 kept as recorded (P5), STEP 2.2 `artifacts` listing in the later listings (§L); no historical record is rewritten |
 | Contract boundary | `[OWNER-APPROVED]` 2026-10-05: §F; nothing data-derived is fitted in STEP 2.7 |
-| Authorization to cook | Not yet given; waits for the Owner's explicit `ck cook` |
+| Authorization to cook | `[OWNER-APPROVED]` 2026-10-05: Pha 1 only, then Pha 2 after the Owner's review of Pha 1; recorded at closure (review finding F-03) |
+| Pha 2 execution conditions | `[OWNER-APPROVED]` 2026-10-05: runs on battery power instead of AC (review observation F-05); after the A15.2 hard stop, the root-cause fix of the report renderer and one regression test, with the report re-rendered from the unchanged evidence and no rebuild, reseal or unlock (review findings F-01, F-02) |
+| Review findings | AI independent-context review, PASS WITH LOW FINDINGS (`plans/reports/code-review-261005-0930-step-2-7-independent-review-report.md`, reconstructed after the original was lost in a machine restart): F-01 to F-03 accepted as governance and history findings; F-04 DEFERRED to the STEP 2.8 contract freeze; F-05 to F-08 observations |
+| Closure | `[OWNER-APPROVED]` 2026-10-05: code commit `80a5719`; closure recorded in the journal |
 | Open | None |
