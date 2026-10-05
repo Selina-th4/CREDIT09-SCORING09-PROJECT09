@@ -24,6 +24,7 @@ VERDICT_STOP = "STOP"
 
 # Governance-count gate of each validator, the counts it was written for, and the evidence recording them.
 GOVERNANCE_GATES = {
+    "STEP 2.6": ("G25", (59, 11, 8), Path("docs/evidence/13-pos-card-aggregation/evidence.json")),
     "STEP 2.5 INST": ("G25", (59, 11, 8),
                       Path("docs/evidence/12-previous-installments-aggregation/installments/evidence.json")),
     "STEP 2.5 PREV": ("G25", (59, 11, 8),
@@ -34,12 +35,15 @@ GOVERNANCE_GATES = {
     "STEP 2.1": ("G18", (54, 6, 8), None),
     "STEP 1.8": ("L3.21", (48, 0, 8), None),
 }
-SCOPE_GATES = {"STEP 2.5 INST": "G23", "STEP 2.5 PREV": "G23", "STEP 2.4": "G21", "STEP 2.3": "G19",
-               "STEP 2.2": "G20", "STEP 2.1": "G15"}
+SCOPE_GATES = {"STEP 2.6": "G23", "STEP 2.5 INST": "G23", "STEP 2.5 PREV": "G23", "STEP 2.4": "G21",
+               "STEP 2.3": "G19", "STEP 2.2": "G20", "STEP 2.1": "G15"}
 # The sealed folder is matched through the seal registry, never by file names.
 SEALED_DIR = splits.artifact_paths()[1].parent.as_posix()
 SEALED_LISTING_LATER = {"STEP 2.2"}
 SEALED_DIR_LATER = {"STEP 2.1"}
+# Some validators report extra artifacts without naming them; their folder is then listed here.
+ARTIFACTS_DIR = splits.artifact_paths()[0].parent.as_posix()
+UNLISTED_ARTIFACTS = f"{ARTIFACTS_DIR} holds unexpected files"
 # Handoff-validator failures with a known cause and their printed detail; L1.4 is derived from the manifest.
 PREVIOUSLY_ACCEPTED = {"STEP 1.8": {
     "L1.3": "['plans/260925-roadmap-phase-0-10/plan.md', 'docs/quyet-dinh-da-chot.md']",
@@ -179,6 +183,9 @@ def scope_cause(baseline: Baseline, step: str, detail, allowed_changes, own_scop
                 problems.append(f"{path} is not a change of this step")
         elif item == f"{SEALED_DIR} exists" and step in SEALED_DIR_LATER:
             continue
+        elif item == UNLISTED_ARTIFACTS:
+            if artifacts_listing() != baseline.later_listings.get(step, {}).get(ARTIFACTS_DIR):
+                problems.append(f"{ARTIFACTS_DIR} holds files beyond the outputs of later steps")
         elif " holds [" in item:
             folder, listing = item.split(" holds ", 1)
             names = _literal(listing)
@@ -191,6 +198,11 @@ def scope_cause(baseline: Baseline, step: str, detail, allowed_changes, own_scop
         else:
             problems.append(f"unrecognised finding {item!r}")
     return problems
+
+
+def artifacts_listing() -> list:
+    folder = PROJECT_ROOT / ARTIFACTS_DIR
+    return sorted(p.name for p in folder.iterdir() if p.name != ".gitkeep") if folder.exists() else []
 
 
 def finding(item: str, reason: str, explanation: str) -> dict:

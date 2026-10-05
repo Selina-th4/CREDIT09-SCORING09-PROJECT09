@@ -33,6 +33,7 @@ SEALED_BLOCKS = {
     "installments": Path("data/sealed/holdout_installments.parquet"),
     "pos": Path("data/sealed/holdout_pos.parquet"),
     "card": Path("data/sealed/holdout_card.parquet"),
+    "feature_table": Path("data/sealed/holdout_feature_table.parquet"),
 }
 # Values whose per-column counts must survive routing unchanged.
 WATCHED_VALUES = (365243,)
@@ -635,6 +636,61 @@ def route_rows(membership_root: Path, out_root: Path, source: pa.Table, key: str
     _settle_sealed(path, block, data, recorded_sha)
     checks["sealed_bytes_equal"] = True
     return development, record
+
+
+def assemble_sealed(membership_root: Path, out_root: Path, development: dict, recorded_blocks: dict, assemble,
+                    expected_columns: list, expected_members: int | None = None, recorded: dict | None = None,
+                    compare_only: bool = False) -> tuple:
+    # The only reader of sealed blocks: each is hashed against its recorded seal before its values are used, and
+    # only booleans, hashes, the path and the column names leave this function.
+    block = "feature_table"
+    rel = SEALED_BLOCKS[block]
+    dev_ids, hold_ids = _verified_membership(membership_root)
+    member_ids = np.sort(np.concatenate([dev_ids, hold_ids]))
+    if set(development) != set(recorded_blocks):
+        raise HoldoutAccessError("Development blocks and recorded sealed blocks differ")
+    holdout_blocks = {}
+    for name, sha in recorded_blocks.items():
+        data = (membership_root / SEALED_BLOCKS[name]).read_bytes()
+        if ev.sha256_bytes(data) != sha:
+            raise HoldoutAccessError(f"sealed {name} block differs from its recorded seal")
+        holdout_blocks[name] = pq.read_table(pa.BufferReader(data))
+
+    development_table = assemble(development, dev_ids)
+    holdout = assemble(holdout_blocks, hold_ids)
+    built = assemble({name: pa.concat_tables([development[name], holdout_blocks[name]]) for name in development},
+                     member_ids)
+    union = pa.concat_tables([development_table, holdout])
+    checks = {
+        "inputs_verified": True,
+        "conservation": (development_table.num_rows == len(dev_ids) and holdout.num_rows == len(hold_ids)
+                         and (expected_members is None or len(member_ids) == expected_members)),
+        "disjointness": np.intersect1d(dev_ids, hold_ids).size == 0,
+        "membership_equal": (np.array_equal(np.sort(development_table.column(ID).to_numpy()), np.sort(dev_ids))
+                             and np.array_equal(np.sort(holdout.column(ID).to_numpy()), np.sort(hold_ids))
+                             and np.array_equal(np.sort(union.column(ID).to_numpy()), member_ids)),
+        "canonical_equivalence": not canonical_problems(built, union),
+        "schema": (development_table.column_names == list(expected_columns) == holdout.column_names
+                   and [f.type for f in development_table.schema] == [f.type for f in holdout.schema]),
+    }
+    data = _parquet_bytes(holdout)
+    sha = ev.sha256_bytes(data)
+    record = {"block": block, "path": rel.as_posix(), "file_sha256": sha, "content_sha256": canonical_sha256(holdout),
+              "columns": holdout.column_names, "checks": checks}
+    path = out_root / rel
+    recorded_sha = recorded["file_sha256"] if recorded else None
+    if compare_only:
+        on_disk = ev.sha256_bytes(path.read_bytes()) if path.exists() else None
+        checks["sealed_bytes_equal"] = on_disk == sha and recorded_sha in (None, sha)
+        # An existing sealed file is never replaced; a candidate may only confirm it.
+        checks["sealed_conflict_free"] = on_disk in (None, sha) and recorded_sha in (None, sha)
+        return development_table, record
+    failed = [k for k, ok in checks.items() if not ok]
+    if failed:
+        raise HoldoutAccessError("assembly checks failed: " + ", ".join(failed))
+    _settle_sealed(path, block, data, recorded_sha)
+    checks["sealed_bytes_equal"] = True
+    return development_table, record
 
 
 def scan_source(rel: str, source: str) -> list:

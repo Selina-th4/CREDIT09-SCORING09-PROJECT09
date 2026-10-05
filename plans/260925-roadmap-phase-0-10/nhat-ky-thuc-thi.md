@@ -1454,3 +1454,44 @@ contract §O, plan §11). Neither commit is pushed; the Owner pushes both.
 review reports stay untracked and untouched. No DEC is created.
 
 STEP 2.7 has not started.
+
+### 2026-10-05 — PHASE 2 carry-forward governance (Owner decisions before the STEP 2.7 plan)
+
+**Context.** The PHASE 1 handoff (evidence 07) carries seven items that require an Owner decision in PHASE 2: CF-M-3,
+CF-M-4, CF-365243, CF-THRESHOLD, CF-N2, CF-SAME-PERSON and CF-DCL-2. All seven are `UNRESOLVED` in evidence 07 and none
+blocks PHASE 2. Evidence 07 is an immutable PHASE 1 artifact; the final status of each item is written in the STEP 2.9
+closure matrix (PHASE 2 closure gate C10), not in evidence 07. On 2026-10-05 the Owner decided the handling of each
+item and the governance strategy below. No DEC is created; governance stays DEC 59 · DEC-049+ 11 · `[CHƯA CHỐT]` 8.
+
+**Status vocabulary.** The following statuses are distinct and are never merged: RESOLVED; HANDLING RESOLVED;
+ACCEPTED LIMITATION; DEFERRED TO LATER PHASE; SEMANTICALLY UNRESOLVED.
+
+| Item | Owner decision | Status |
+|---|---|---|
+| CF-M-3 | M-A. The 37,422 POS `SK_ID_PREV` (loans, not rows) absent from `previous_application` stay in the POS block as decided in OD26-02: not removed, not a data error, not orphans at the customer-routing layer; no feature represents the gap; no further investigation of the cause. M-5 = 0 as recorded in evidence 13 | HANDLING RESOLVED + SEMANTIC CAUSE UNRESOLVED: the handling is decided and implemented; the business cause of the gap against `previous_application` is not established and is not inferred |
+| CF-M-4 | M-A. The same rule for the 11,372 card `SK_ID_PREV` (accounts, not rows) absent from `previous_application`; no cross-table feature. M-6 = 0 as recorded in evidence 13 | HANDLING RESOLVED + SEMANTIC CAUSE UNRESOLVED |
+| CF-365243 | S-A. The value 365243 is kept unchanged throughout PHASE 2: not converted to a missing value, no `*_IS_365243` flag, no "missing" meaning, no change to closed blocks and no rebuild of STEP 2.3 or STEP 2.5. Its final handling moves to PHASE 3, where any treatment requires Owner approval, sits in the preprocessing pipeline under DEC-029, is fitted in fold-train where it depends on data, is never fitted on the Holdout, and assigns no unproven business meaning | DEFERRED TO PHASE 3 + SEMANTIC NOT ASSERTED |
+| CF-THRESHOLD | T-A. DEC-054 places the decision in STEP 2.8. The value is decided there from Development baseline evidence only: no value from memory or an unchecked secondary source, no Holdout, no use for tuning or model selection before governance allows it. STEP 2.7 only tracks the item | DECISION LOCATION RESOLVED, VALUE DEFERRED TO STEP 2.8 |
+| CF-N2 | N-A. Closed on the STEP 2.1 evidence under DEC-049: 120 compared columns, 0 structural duplicate groups of two or more rows (evidence 08). N2 is not extended beyond the DEC-049 definition, and no new N2 run on other tables counts as its resolution | RESOLVED |
+| CF-SAME-PERSON | P-A. DEC-050 applies with its verbatim limitation. No claim that same-person cases do not exist; no fingerprint matching of `SK_ID_CURR`; no identity inferred from `DAYS_BIRTH`, gender or other demographic fields; no repartition; the membership sealed under DEC-057 is unchanged. The limitation is carried into governance and reporting, in particular PHASE 4 and PHASE 11 | ACCEPTED LIMITATION (DEC-050) |
+| CF-DCL-2 | D-A. No business-critical feature is defined or ranked in STEP 2.7: no model importance, no list based on intuition. STEP 2.9 records its status. If PHASE 5 or PHASE 7 needs such a definition for explainability, reason codes or What-if, it is decided there with its own evidence and governance | DEFERRED / NOT DEFINED IN STEP 2.7 |
+
+**Lifecycle (strategy W-A).**
+
+- STEP 2.7 tracks and documents the seven items only: no feature value changes, no reopening of STEP 2.1–2.6, no new
+  feature and no scope extension. Its execution contract carries a tracking table for them.
+- STEP 2.8 decides the CF-THRESHOLD value from Development evidence.
+- STEP 2.9 writes the closure matrix with the final status of all seven items, confirms that no `[CHƯA CHỐT]` item
+  breaks a PHASE 2 closure gate, and confirms that every item moved to PHASE 3, 5 or 7 has a status and a destination.
+
+**Test governance for STEP 2.7.** Baseline on `597f7e2`: `pytest` 328 passed, exit 0. After STEP 2.7 the 328 existing
+tests and every new STEP 2.7 test must pass; no existing test is changed to make it pass. Before the STEP 2.7 commit,
+the full suite runs on the final code, with exit code, test count and duration recorded, and every code file is
+confirmed stable before the final build and test run. A regression failure is classified as implementation
+regression, governance baseline drift, later-step scope, accepted historical baseline, or another category settled
+by governance.
+
+**STEP 2.7 decisions.** The Owner approved OD27-01 to OD27-18 and the resolutions C1 and C2 of the STEP 2.7 Owner
+review on 2026-10-05. They are recorded in full in the STEP 2.7 execution contract when it is written.
+
+STEP 2.7: brainstorm and Owner review complete; the plan has not started.
