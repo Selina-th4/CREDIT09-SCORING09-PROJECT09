@@ -372,7 +372,8 @@ the four G23/G25 gates) · later-STEP scope 8 · previously accepted 5 − 4 = 1
 failing). Check: STEP 1.8 has 37 failures and 16 passes (53); the findings grow from 19 to 56. **Expected R4 tally:
 0 · 11 · 8 · 1 · 36.** Historical determinism: STEP 2.4, 2.5 PREV, 2.5 INST, 2.6 and 2.7 print
 `GOVERNANCE_SNAPSHOT … builds stopped only on the registry counts`, which is not a problem; this path and R-pre run
-for the first time at R4 (U5).
+for the first time at R4 (U5). Commit 2b does not change this expectation: `tests/test_regression.py` is committed
+before R4 and is not a STEP 1.8 dependency.
 
 **L3.21:** it is the STEP 1.8 governance gate, kept out of the checkpoint delta only while its detail is a count. Once
 the anchor is gone the recomputation stops before the counts are computed, so its detail is `recomputation stopped`
@@ -428,6 +429,10 @@ rewritten.
 
 No `git add .`; paths are staged one by one.
 
+Exception (Owner-approved 2026-10-09): in commit 2b, `tests/test_regression.py` may change only
+`test_real_manifest_covers_the_full_immutable_set`, the snapshot table `GOVERNANCE_MANIFEST_DELTA`, the helper
+`_manifest_matches` and their new tests.
+
 ## Q. Stop conditions
 
 A failed gate; a Holdout read, statistic or unlock; an absolute count that would expose a Holdout figure; any use of
@@ -438,7 +443,7 @@ early-stopping hook, `eval_set`, importance or SHAP; a feature outside the 503 e
 before the T4 (c) classification is implemented and tested and R1 is recorded; a suppressed or caught `AnchorError`; a
 commit-SHA allow-list or a classification rule based on a commit SHA, `git diff` or ancestry; an existing test failing
 or needing a change, except the approved tally schema evolution (§S, CP3 F2); a write outside §P; a resource stop (§L);
-a review finding of Critical, High or Medium severity; a new Owner-level question. From CP5: a hash change outside the permitted list of plan §11; R1 gates other than the 53 of §M.1; a fingerprint mismatch; DEC-060 already present or not the next number; a governance text that breaks §M.1; an R4 tally other than 0 · 11 · 8 · 1 · 36 or a historical-determinism problem; G26 not PASS at the final validation; a main-tree baseline build or any fit beyond the two G17 builds.
+a review finding of Critical, High or Medium severity; a new Owner-level question. From CP5: a hash change outside the permitted list of plan §11; R1 gates other than the 53 of §M.1; a fingerprint mismatch; DEC-060 already present or not the next number; a governance text that breaks §M.1; an R4 tally other than 0 · 11 · 8 · 1 · 36 or a historical-determinism problem; G26 not PASS at the final validation; a main-tree baseline build or any fit beyond the two G17 builds. The approved change of `tests/test_regression.py` in commit 2b is not a stop condition; any other change or failure of an existing test still is.
 
 ## R. Commits
 
@@ -446,6 +451,7 @@ a review finding of Critical, High or Medium severity; a new Owner-level questio
 |---|---|---|
 | 1 | Pha A: code, tests, `regression.py`, `quality-leakage/evidence.json`, package index, `docs/15-quality-leakage-audit.md`, this contract and the plan | After CP2 and the Pha A verification, with Owner approval |
 | 2 | Pha B: `leakage_baseline.py`, `src/pipeline/regression.py` (the T4 (c) classification), script and tests, `threshold/evidence.json`, frozen contract, package index, `docs/15-leakage-threshold.md`, contract and plan revisions; never the journal or the governance files | After CP4, CP5 and R1, with Owner approval of the staged paths |
+| 2b | Test maintenance: `tests/test_regression.py` (snapshot-aware manifest check), this contract and the plan | After commit 2, before commit 3, with Owner approval of the diff |
 | 3 | Governance: `docs/quyet-dinh-da-chot.md` and `docs/00-pham-vi-du-an.md` only | After commit 2 |
 | 4 | Reconciliation: `EXPECTED_GOVERNANCE` and the rebuilt governance metadata of evidence 15 and reports 15, the R4 record and the package state `FINAL` after the final validation | After commit 3, validate and R4 |
 | 5 | Closure: journal entry (the only commit that holds it), review report, contract and plan status | After the review and Owner approval |
@@ -515,6 +521,9 @@ Subjects carry no phase labels; the Owner pushes.
 | CP5 execution | `[OWNER-DECIDED]` 2026-10-09: C0–C3 authorized; authoritative paths `src/pipeline/regression.py` and `src/pipeline/leakage_baseline.py`; commit 2 not yet authorized |
 | CP5 Option A | `[OWNER-DECIDED]` 2026-10-09: the threshold part's `inputs.eligibility.sha256` always names the current quality part — `refresh-governance` rewrites it after the quality part changes; G23 rejects a stale or wrong eligibility input; a narrow change to `scripts/audit_features.py` and `tests/test_audit_features.py` only, then a new code freeze, one final R1, one validation and exactly two G17 builds, all on AC power; the battery exception covered the earlier C3 run only |
 | CP5 Option A run | `[OWNER-DECIDED]` 2026-10-09: the Option A run proceeds on AC power; then the contract, plan and journal are reconciled with it, records only |
+| CP5 manifest test | `[OWNER-DECIDED]` 2026-10-09: the approved governance edits make `tests/test_regression.py::test_real_manifest_covers_the_full_immutable_set` fail, because the PHASE 1 manifest pins both governance documents; option 2 (a snapshot-aware check: exactly no discrepancy at 59 · 11 · 8, exactly the three governance discrepancies in their returned order at 60 · 12 · 7, any other snapshot fails) and M2 (commit 2b with the test, this contract and the plan, before commit 3); commit 3 stays the two governance documents; the manifest and historical evidence are not changed |
+| CP5 manifest test diff | `[OWNER-DECIDED]` 2026-10-09: the reviewed test diff and the contract and plan wording for commit 2b approved for implementation |
+| CP5 state-A validation | `[OWNER-DECIDED]` 2026-10-09: the full suite is run with the two governance documents temporarily set to their `HEAD` content, from a verified backup outside the repository, and restored and verified at once |
 | Open | commit 2 (Owner approval of the staged paths); DEC-060 and dated-update text (C5); reconciliation and R4; commit 4; review and closure |
 
 ### S.1 Approval provenance
@@ -544,3 +553,5 @@ group of messages, the group is given; the row-by-row mapping inside a group is 
 | CP5 battery | 2026-10-09 18:23 | working tree; proposed for commit 2 |
 | CP5 Option A (after the read-only audit requested 19:15) | 2026-10-09 19:18 | working tree; proposed for commit 2 |
 | CP5 Option A run (AC power confirmed by the Owner); records reconciliation | 2026-10-09 20:24; 21:34 | working tree; proposed for commit 2 |
+| CP5 manifest test (failure found after the governance edits approved 23:21) | 2026-10-09 23:31; 23:35 | working tree; proposed for commit 2b |
+| CP5 manifest test diff; CP5 state-A validation | 2026-10-09 23:38; 23:40 and 23:44 | working tree; proposed for commit 2b |

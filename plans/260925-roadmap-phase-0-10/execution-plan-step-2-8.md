@@ -402,6 +402,7 @@ Owner approval. Paths are authoritative: `scripts/audit_features.py`, `src/pipel
 | C2 | Code and tests (§11.2) | `scripts/audit_features.py`, `tests/test_audit_features.py` | targeted tests, full suite, `tests/test_code_hygiene.py`; `src/pipeline/regression.py` and `src/pipeline/leakage_baseline.py` byte-identical | — |
 | C3 | `record-threshold` → `freeze-contract` → `regression --record-checkpoint` (final R1) → `validate` → `determinism` (G17) | threshold evidence, `docs/15-leakage-threshold.md`, package index, `feature_contract.json` | R1 tally 0 · 6 · 8 · 5 · 0 and the 53 gates of contract §M.1; G1–G26 PASS (G26 at 59 · 11 · 8); G17 PASS over five canonical files and the frozen contract | **Owner review before commit 2** |
 | C4 | Commit 2 with the staged paths of contract §R; each committed blob equals its raw R1 fingerprint | — | — | — |
+| C4b | `tests/test_regression.py` made snapshot-aware (contract §P exception); full suite with the governance edits (state B) and with the two governance documents temporarily at `HEAD` from a verified backup (state A); commit 2b with the test, the contract and this plan | `tests/test_regression.py`, contract, plan | full suite and hygiene in both states; restored hashes `84b499b6…` / `bcc8ae4b…` | **Owner approval before commit 2b** |
 | C5 | DEC-060 and the dated updates written after the Owner approves the exact text; commit 3 with the two governance files only; full suite | governance files | `governance_counts()` = 60 · 12 · 7; the text requirements of contract §M.1 | **Owner approval of the text** |
 | C6 | `EXPECTED_GOVERNANCE` line → `refresh-governance` → `validate` (G26 PENDING) → `regression --record-r4` → `validate` → `finalize-package` → `validate` | `scripts/audit_features.py` (one line), both parts, package index, both reports 15 | R4 = 0 · 11 · 8 · 1 · 36; G1–G26 PASS | **Owner review before commit 4** |
 | C7 | Independent review, report under `plans/reports/`, commit 5 with the journal, the report and the status lines | journal, report, contract, plan | no Critical, High or Medium finding | **Owner approval before commit 5**; the Owner pushes |
@@ -449,6 +450,9 @@ Owner approval. Paths are authoritative: `scripts/audit_features.py`, `src/pipel
 | `docs/quyet-dinh-da-chot.md`, `docs/00-pham-vi-du-an.md` | — | change | — |
 | Journal | — | — | — (commit 5) |
 
+Commit 2b changes `tests/test_regression.py`, the contract and this plan only; no evidence, manifest or governance
+document.
+
 `data/`, `artifacts/`, evidence 01–14, STEP 2.1–2.7, the Holdout seal (`unlock_count` 0) and the four Owner files never
 change. Any other hash change stops the work.
 
@@ -466,3 +470,7 @@ Observed on 2026-10-09 on the Option A code (`scripts/audit_features.py` `f21bec
 `validate` PASS 24 · FAIL 0 (G1–G16, G20–G26 and the verdict check), exit 0, full output kept; G17 PASS with two
 temporary builds and six identical files; AC power throughout. Commit 2 waits for the Owner's approval of the staged
 paths; C5 and later are not started.
+
+Commit 2 `a30230145893e5236742264d22e75bf270241938` was created and verified by C4 on 2026-10-09. The approved
+governance edits then made the manifest test fail (one failure in the full suite); C4b makes that test snapshot-aware.
+Commit 2b waits for the Owner's approval of the staged paths; commit 3 stays the two governance documents.

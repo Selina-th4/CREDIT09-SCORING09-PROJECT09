@@ -355,6 +355,20 @@ def _sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 
+# Manifest discrepancies the approved governance documents may cause, by registry snapshot; any other snapshot fails.
+GOVERNANCE_MANIFEST_DELTA = {
+    (59, 11, 8): [],
+    (60, 12, 7): ["docs/00-pham-vi-du-an.md: SHA-256 differs from the pinned value",
+                  "docs/00-pham-vi-du-an.md: classification unchanged does not match the base blob",
+                  "docs/quyet-dinh-da-chot.md: SHA-256 differs from the pinned value"],
+}
+
+
+def _manifest_matches(problems: list, counts: tuple) -> bool:
+    expected = GOVERNANCE_MANIFEST_DELTA.get(tuple(counts))
+    return expected is not None and problems == expected
+
+
 def _manifest_case():
     # Sixteen base files differ from the base commit, more than the ten the handoff validator prints.
     base = {f"src/m{i:02d}.py": f"base {i}".encode() for i in range(20)}
@@ -481,10 +495,14 @@ def test_real_manifest_covers_the_full_immutable_set():
     assert {f["path"] for f in manifest["handoff_provenance"]} == set(RG.HANDOFF_FILES.values())
     listing = RG.base_listing(manifest)
     assert set(listing) == set(files) and len(files) == 105
-    assert RG.manifest_problems(manifest, listing, RG.read_project_file) == []
+    counts = RG.governance_counts()
+    problems = RG.manifest_problems(manifest, listing, RG.read_project_file)
+    assert _manifest_matches(problems, counts), f"governance {counts}: {problems}"
     handoff = PROJECT_ROOT / AB.HANDOFF_EVIDENCE_REL
+    # Reached only when the list above is exactly the accepted delta, so ignoring those paths hides nothing else.
+    ignore = RG.GOVERNANCE_FILES if GOVERNANCE_MANIFEST_DELTA[counts] else ()
     earlier = RG.earlier_baseline(manifest, listing, RG.read_project_file, ev.read_json(handoff), RG.MANIFEST_SHA256,
-                                  _sha256(handoff.read_bytes()))
+                                  _sha256(handoff.read_bytes()), ignore)
     assert all(problems == [] for _, problems in earlier.values())
     differing = [p for p in listing if files[p]["classification"] != "unchanged"]
     assert len(differing) == 15 and "src/loading.py" in differing[10:]
@@ -510,3 +528,48 @@ def test_development_conflicts_are_found_before_any_write(tmp_path):
     with pytest.raises(AB.SealRefused, match="on disk differs"):
         _seal(tmp_path, inputs, checks=lambda candidates: AB.development_conflicts(tmp_path, candidates, {}))
     assert _files(tmp_path) == before and path.read_bytes() == b"stale"
+
+
+GOV_DELTA = GOVERNANCE_MANIFEST_DELTA[(60, 12, 7)]
+NON_GOV = "src/config.py: SHA-256 differs from the pinned value"
+
+
+def _altered_config(path):
+    data = RG.read_project_file(path)
+    return data + b"x" if path == "src/config.py" else data
+
+
+@pytest.mark.parametrize("problems,counts,ok", [
+    ([], (59, 11, 8), True),
+    (GOV_DELTA, (60, 12, 7), True),
+    ([], (60, 12, 8), False),
+    (GOV_DELTA, (61, 13, 7), False),
+    (GOV_DELTA, (59, 11, 8), False),
+    ([], (60, 12, 7), False),
+    (GOV_DELTA[:2], (60, 12, 7), False),
+    (list(reversed(GOV_DELTA)), (60, 12, 7), False),
+    (GOV_DELTA + [NON_GOV], (60, 12, 7), False),
+    (GOV_DELTA[:2] + ["docs/quyet-dinh-da-chot.md: missing"], (60, 12, 7), False),
+    (GOV_DELTA[:2] + ["docs/quyet-dinh-da-chot.md: SHA-256 differs from the pinned VALUE"], (60, 12, 7), False),
+])
+def test_the_manifest_accepts_only_the_exact_governance_delta_of_a_known_snapshot(problems, counts, ok):
+    assert _manifest_matches(problems, counts) is ok
+
+
+def test_a_changed_non_governance_file_breaks_the_real_manifest_check():
+    manifest = ev.read_json(PROJECT_ROOT / RG.MANIFEST_REL)
+    problems = RG.manifest_problems(manifest, RG.base_listing(manifest), _altered_config)
+    assert NON_GOV in problems and not _manifest_matches(problems, RG.governance_counts())
+
+
+def test_ignoring_the_governance_files_keeps_every_other_baseline_check():
+    manifest = ev.read_json(PROJECT_ROOT / RG.MANIFEST_REL)
+    listing = RG.base_listing(manifest)
+    handoff = PROJECT_ROOT / AB.HANDOFF_EVIDENCE_REL
+    earlier = RG.earlier_baseline(manifest, listing, RG.read_project_file, ev.read_json(handoff), "0" * 64, "0" * 64,
+                                  RG.GOVERNANCE_FILES)
+    assert all("manifest differs from its pinned SHA-256" in p for _, p in earlier.values())
+    assert "handoff evidence differs from its pinned SHA-256" in earlier["L4.19"][1]
+    earlier = RG.earlier_baseline(manifest, listing, _altered_config, ev.read_json(handoff), RG.MANIFEST_SHA256,
+                                  _sha256(handoff.read_bytes()), RG.GOVERNANCE_FILES)
+    assert all(NON_GOV in p for _, p in earlier.values())
