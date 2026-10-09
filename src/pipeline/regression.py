@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
-from src.loading import sha256_of
+from src.loading import sha256_of, verify_raw_data
 from src.paths import PROJECT_ROOT
 from src.pipeline import evidence as ev
 from src.pipeline import splits
@@ -74,11 +74,23 @@ DRIFT_STEPS = {
                   Path("data/processed/fairness_code_gender.parquet"))),
 }
 CLASSES = ("implementation regression", "governance baseline drift", "later-STEP scope baseline",
-           "previously accepted baseline")
+           "previously accepted baseline", "historical checkpoint boundary")
 # Reason code of each classified failure; the explanation beside it states the evidence used.
 REASONS = {"execution": "EXECUTION_FAILURE", "unproven": "CAUSE_NOT_PROVEN", "unknown": "NO_ACCEPTED_CAUSE",
            "mismatch": "DETERMINISM_MISMATCH", "governance": "GOVERNANCE_SNAPSHOT", "scope": "LATER_STEP_OUTPUTS",
-           "accepted": "KNOWN_CAUSE_UNCHANGED", "rendering": "GOVERNANCE_RENDERING_ONLY"}
+           "accepted": "KNOWN_CAUSE_UNCHANGED", "rendering": "GOVERNANCE_RENDERING_ONLY",
+           "checkpoint": "GOVERNANCE_AFTER_CHECKPOINT"}
+# The handoff validator is judged against its recorded checkpoint once the governance documents change after it.
+CHECKPOINT_STEP = "STEP 1.8"
+GOVERNANCE_FILES = ("docs/quyet-dinh-da-chot.md", "docs/00-pham-vi-du-an.md")
+# Handoff outputs the validator reads, and the folder it lists, outside the base-commit tree.
+HANDOFF_OUTPUTS = ("docs/evidence/07-phase-1-handoff/evidence.json", "docs/07-phase-1-handoff.md")
+HANDOFF_LISTED_DIR = "docs/evidence/07-phase-1-handoff"
+ANCHOR_GATE = "L3.23"
+ANCHOR_EFFECT = "AnchorError: DCL-1 anchor in docs/00-pham-vi-du-an.md found 0 times"
+STOPPED_EFFECT = f"recomputation stopped: {ANCHOR_EFFECT}"
+TRUNCATED_GATES = ("L1.4",)
+CHECKPOINT_KEYS = ("gates", "implementation_regressions", "governance", "state", "base_commit", "provenance_commit")
 
 GATE_LINE = re.compile(r"^  (PASS|FAIL|NOT_APPLICABLE) +(\S+) (.*?)(?:   \[(.*)\])?$")
 SUMMARY_LINE = re.compile(r"^PASS (\d+) · FAIL (\d+)(?: · NOT_APPLICABLE (\d+))? \((.*)\)$")
@@ -102,6 +114,7 @@ class Baseline:
     later_listings: STEP -> {folder: names} its write-scope gate prints once later outputs exist.
     allowed_changes: working-tree paths the running STEP may change.
     write_scope: the running STEP's full write-scope check.
+    checkpoint: loader of the recorded handoff-validator checkpoint, if any.
     """
     expected: tuple
     validators: dict
@@ -109,6 +122,7 @@ class Baseline:
     later_listings: dict
     allowed_changes: tuple
     write_scope: Callable[[], list]
+    checkpoint: Callable[[], dict | None] | None = None
 
 
 def governance_counts() -> tuple:
@@ -274,10 +288,12 @@ def handoff_cause(manifest: dict, handoff_evidence: dict) -> list:
 
 
 def earlier_baseline(manifest: dict, listing: dict, read, handoff_evidence: dict, manifest_sha: str,
-                     handoff_sha: str) -> dict:
-    # Expected printed detail and outstanding cause problems of each accepted handoff-validator failure.
+                     handoff_sha: str, ignore: tuple = ()) -> dict:
+    # Expected printed detail and outstanding cause problems of each accepted handoff-validator failure; manifest
+    # problems of the ignored paths are left out once a checkpoint has proved their cause.
     problems = [] if manifest_sha == MANIFEST_SHA256 else ["manifest differs from its pinned SHA-256"]
-    problems += manifest_problems(manifest, listing, read)
+    ignored = tuple(f"{path}:" for path in ignore)
+    problems += [p for p in manifest_problems(manifest, listing, read) if not p.startswith(ignored)]
     files = {f["path"]: f for f in manifest["files"]}
     differing = [p for p in listing if files.get(p, {}).get("classification") != "unchanged"]
     frozen = files.get(FROZEN_MODULE, {})
@@ -457,25 +473,149 @@ def drift_check(baseline: Baseline, step: str, tmp: Path, current: tuple) -> lis
                                      artifacts_equal, current)
 
 
-def run(baseline: Baseline) -> int:
+def dependency_paths(manifest: dict) -> list:
+    # Files the handoff validator reads, pins or lists: the base-commit tree of the manifest and its own files.
+    return sorted({f["path"] for f in manifest["files"]} | set(HANDOFF_FILES.values()) | set(HANDOFF_OUTPUTS))
+
+
+def dependency_state(manifest: dict) -> dict:
+    # Content identity of the dependency files, the raw pins and the listed folder; nothing else is included.
+    paths = dependency_paths(manifest)
+    folder = PROJECT_ROOT / HANDOFF_LISTED_DIR
+    return {
+        "files": {p: sha256_of(PROJECT_ROOT / p) if (PROJECT_ROOT / p).is_file() else None for p in paths},
+        "raw_problems": verify_raw_data(),
+        "listing": sorted(f.name for f in folder.iterdir()) if folder.exists() else [],
+        "manifest_sha256": sha256_of(PROJECT_ROOT / MANIFEST_REL),
+    }
+
+
+def checkpoint_record(gates: list, implementation_regressions: int, current: tuple, state: dict, manifest: dict,
+                      commit: str) -> dict:
+    # The commit is kept for traceability only; no rule reads it.
+    return {"gates": [list(g) for g in gates], "implementation_regressions": implementation_regressions,
+            "governance": list(current), "state": state, "base_commit": manifest["base_commit"],
+            "provenance_commit": commit}
+
+
+def _expected_shape(code: str, before: list, after: list, changed: set, listing: list, accepted: list) -> bool:
+    status, _, title, detail = after
+    if "docs/00-pham-vi-du-an.md" in changed and status == "FAIL" and (
+            detail == STOPPED_EFFECT or (code == ANCHOR_GATE and detail == ANCHOR_EFFECT)):
+        return True
+    old, new = _literal(before[3]), _literal(detail)
+    if status != before[0] or title != before[2] or not isinstance(old, list) or not isinstance(new, list):
+        return False
+    if code in TRUNCATED_GATES:
+        # The validator prints only the first paths, so a new governance path can push an accepted one out of view.
+        return (old == [p for p in listing if p in accepted][:PRINTED_PATHS]
+                and new == [p for p in listing if p in accepted or p in changed][:PRINTED_PATHS])
+    added = [p for p in new if p not in old]
+    return bool(added) and set(added) <= changed and [p for p in new if p not in changed] == [p for p in old
+                                                                                              if p not in changed]
+
+
+def checkpoint_cause(record, state: dict, gates: list, current: tuple, expected: tuple, listing: list,
+                     accepted: list) -> tuple:
+    """Problems, gate codes of the governance delta and the changed files, judged against the recorded checkpoint.
+
+    The classification uses the recorded checkpoint content and the current content only: no commit identifier,
+    diff or ancestry. An empty problem list with a non-empty delta is a historical checkpoint boundary.
+    """
+    if not isinstance(record, dict) or any(k not in record for k in CHECKPOINT_KEYS):
+        return ["no complete STEP 1.8 checkpoint"], set(), set()
+    before = record["state"]
+    changed = {p for p in set(before["files"]) | set(state["files"]) if before["files"].get(p) != state["files"].get(p)}
+    problems = []
+    if record["implementation_regressions"] != 0:
+        problems.append("the checkpoint holds implementation regressions")
+    if not changed <= set(GOVERNANCE_FILES):
+        problems.append(f"historical dependencies changed beyond the governance documents: "
+                        f"{sorted(changed - set(GOVERNANCE_FILES))}")
+    if not state["manifest_sha256"] == before["manifest_sha256"] == MANIFEST_SHA256:
+        problems.append("the manifest differs from its pin or from the checkpoint")
+    if state["raw_problems"] or before["raw_problems"]:
+        problems.append("raw files differ from their pins")
+    if state["listing"] != before["listing"]:
+        problems.append(f"{HANDOFF_LISTED_DIR} listing differs from the checkpoint")
+    if changed and (tuple(current) == tuple(record["governance"]) or tuple(current) != tuple(expected)):
+        problems.append(f"governance counts {tuple(current)} are not a reconciled change from "
+                        f"{tuple(record['governance'])}")
+    old = {g[1]: list(g) for g in record["gates"]}
+    new = {g[1]: list(g) for g in gates}
+    if set(old) != set(new):
+        problems.append("the gate list differs from the checkpoint")
+    delta = set()
+    governance_gate = GOVERNANCE_GATES[CHECKPOINT_STEP][0]
+    for code in sorted(set(old) & set(new)):
+        if old[code] == new[code] or (code == governance_gate and new[code][3] != STOPPED_EFFECT):
+            continue
+        if changed and _expected_shape(code, old[code], new[code], changed, listing, accepted):
+            delta.add(code)
+        else:
+            problems.append(f"{code} differs from the checkpoint beyond the governance delta")
+    return problems, delta, changed
+
+
+def apply_checkpoint(classified: dict, step: str, delta: set) -> dict:
+    out = {k: [] for k in CLASSES}
+    items = {f"{step} {code}" for code in delta}
+    for label, findings in classified.items():
+        for f in findings:
+            if f["item"] in items:
+                out[CLASSES[4]].append(finding(f["item"], "checkpoint", (
+                    "differs from the recorded checkpoint only by the approved governance documents or the expected "
+                    "DCL-1 anchor effect; every other historical dependency matches the checkpoint")))
+            else:
+                out[label].append(f)
+    return out
+
+
+def handoff_classes(baseline: Baseline, gates: list, current: tuple, own_scope: list, sealed_files: int,
+                    manifest: dict, handoff: dict) -> dict:
+    listing = base_listing(manifest)
+    record = baseline.checkpoint() if baseline.checkpoint else None
+    problems, delta, changed = [], set(), set()
+    if record is not None:
+        files = {f["path"]: f for f in manifest["files"]}
+        accepted = [p for p in listing if files.get(p, {}).get("classification") != "unchanged"]
+        problems, delta, changed = checkpoint_cause(record, dependency_state(manifest), gates, current,
+                                                    baseline.expected, list(listing), accepted)
+    use = not problems and bool(delta)
+    earlier = earlier_baseline(manifest, listing, read_project_file, handoff, sha256_of(PROJECT_ROOT / MANIFEST_REL),
+                               sha256_of(PROJECT_ROOT / HANDOFF_EVIDENCE_REL), GOVERNANCE_FILES if use else ())
+    out = classify(baseline, CHECKPOINT_STEP, gates, current, None, baseline.allowed_changes, own_scope, sealed_files,
+                   earlier)
+    if use:
+        return apply_checkpoint(out, CHECKPOINT_STEP, delta)
+    if problems and changed:
+        out[CLASSES[0]].append(finding(f"{CHECKPOINT_STEP} checkpoint", "unproven", "; ".join(problems)))
+    return out
+
+
+def run_tables(baseline: Baseline) -> tuple:
     tables = {k: [] for k in CLASSES}
+    captured = {}
     current = governance_counts()
     own_scope = baseline.write_scope()
     sealed_files = sum(1 for v in splits.sealed_file_stats(PROJECT_ROOT).values() if v is not None)
     manifest = ev.read_json(PROJECT_ROOT / MANIFEST_REL)
     handoff = ev.read_json(PROJECT_ROOT / HANDOFF_EVIDENCE_REL)
-    earlier = earlier_baseline(manifest, base_listing(manifest), read_project_file, handoff,
-                               sha256_of(PROJECT_ROOT / MANIFEST_REL), sha256_of(PROJECT_ROOT / HANDOFF_EVIDENCE_REL))
     for step, script in baseline.validators.items():
         done = _run([str(PROJECT_ROOT / script), "validate"])
         gates, problems = validator_run(done.returncode, done.stdout, done.stderr)
         if problems:
             tables[CLASSES[0]].append(finding(f"{step} validator", "execution", "; ".join(problems)))
             continue
-        evidence_rel = GOVERNANCE_GATES[step][2]
-        recorded = _counts(ev.read_json(PROJECT_ROOT / evidence_rel)) if evidence_rel else None
-        for label, items in classify(baseline, step, gates, current, recorded, baseline.allowed_changes, own_scope,
-                                     sealed_files, earlier if step == "STEP 1.8" else None).items():
+        captured[step] = gates
+        if step == CHECKPOINT_STEP:
+            classified = handoff_classes(baseline, gates, current, own_scope, sealed_files, manifest, handoff)
+        else:
+            evidence_rel = GOVERNANCE_GATES[step][2]
+            recorded = _counts(ev.read_json(PROJECT_ROOT / evidence_rel)) if evidence_rel else None
+            classified = classify(baseline, step, gates, current, recorded, baseline.allowed_changes, own_scope,
+                                  sealed_files)
+        for label, items in classified.items():
             tables[label] += items
     with tempfile.TemporaryDirectory() as tmp:
         for step in baseline.drift_steps:
@@ -488,8 +628,17 @@ def run(baseline: Baseline) -> int:
                 tables[CLASSES[1]].append(finding(item, "rendering", (
                     "seed 0 and 1 builds identical; artifacts byte-identical; content hashes equal; evidence equal "
                     "without governance and verdict; report differs only in the verdict and governance lines")))
+    return tables, captured
+
+
+def print_tables(tables: dict) -> None:
     for title, items in tables.items():
         print(f"\n{title}: {len(items)}")
         for f in items:
             print(f"  {f['item']}  [{f['reason']}]  {f['explanation']}")
+
+
+def run(baseline: Baseline) -> int:
+    tables, _ = run_tables(baseline)
+    print_tables(tables)
     return 1 if tables[CLASSES[0]] else 0

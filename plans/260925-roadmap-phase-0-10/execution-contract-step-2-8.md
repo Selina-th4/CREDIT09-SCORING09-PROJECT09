@@ -1,6 +1,6 @@
 # STEP 2.8 Execution Contract — data-quality validation, leakage audit, leakage threshold and frozen contract
 
-**Status:** `[CP2 APPROVED 2026-10-05 — PHA A VERIFIED; PHA B WAITING FOR CP3]`
+**Status:** `[CP5 PLAN APPROVED 2026-10-09 — C0–C3 AUTHORIZED; COMMIT 2 AND LATER NOT YET AUTHORIZED]`
 **Execution plan:** [`execution-plan-step-2-8.md`](execution-plan-step-2-8.md)
 **PHASE plan:** [`execution-plan-phase-2.md`](execution-plan-phase-2.md) §STEP 2.8
 **Baseline:** `HEAD = origin/main = 2c9f0a1` (STEP 2.7 closure) · tag `phase1-closed` → `5ef25a0` · `pytest` 352 passed
@@ -13,7 +13,7 @@ DEC-045, DEC-050, DEC-051, DEC-052, DEC-053, DEC-054, DEC-055, DEC-056, DEC-057,
 
 | Item | Value |
 |---|---|
-| Language | English — project convention from STEP 1.6 onward |
+| Language | English — project convention from STEP 1.6 onward; DEC entries stay Vietnamese, the registry language (DEC-059 item 3; STEP 2.2 contract) |
 | Source of the rules | STEP 2.8 brainstorm and Owner reviews, 2026-10-05: OD28-01 to OD28-13, the resolutions B1–B4 and 4a–4e (cited as OD28-n, B-n, 4x) |
 | Decisions created | Exactly one DEC, the leakage-threshold DEC, and only after CP4 and CP5 (§N). No other DEC |
 | Labels | `[OWNER-DECIDED]` · `[OWNER DECISION REQUIRED — B4]` · `[OBSERVED]` · `[DERIVED]` |
@@ -61,7 +61,7 @@ classification threshold.
 | 1 | Pha 0 — this contract and plan | **CP1**: approval of contract and plan |
 | 2 | Pha A — data quality, leakage audit, eligibility evidence, carry-forward status, regression framework | **CP2**: eligibility of every group, each decision with a reference |
 | 3 | Pha A commit | after CP2 and the Pha A verification |
-| 4 | — | **CP3**: B4 (§H) |
+| 4 | — | **CP3**: B4 (§H) — approved 2026-10-05 |
 | 5 | Pha B — diagnostic baseline, threshold evidence | **CP4**: baseline evidence reviewed; leakage-warning threshold decided |
 | 6 | — | **CP5**: explicit authorization of the threshold DEC |
 | 7 | Frozen contract finalization, R1, governance commit, reconciliation, R4 (§N) | — |
@@ -113,7 +113,7 @@ No check uses the label beyond the `TARGET` integrity gate. No value is changed,
 |---|---|---|
 | STEP 2.7 draft | `artifacts/feature_contract.json`, SHA-256 `7e323c5fe4a662b10032462ec59a3b3e1da6a82b4e1dc9d1047d3e237f5fe5be` | Historical; never modified |
 | Pha A working metadata | eligibility register inside `quality-leakage/evidence.json` | Evidence only; not a contract |
-| STEP 2.8 frozen contract | `docs/evidence/15-quality-leakage-audit/feature_contract.json`, tracked | Created only in Pha B after CP4; SHA-256 pinned in the package index |
+| STEP 2.8 frozen contract | `docs/evidence/15-quality-leakage-audit/feature_contract.json`, tracked | Created only in Pha B after CP5, since its header carries the threshold rule and the authorized DEC reference; proposed for freeze, effective only after the final validation, never before CP5 (Owner-approved lifecycle clarification; not a new DEC); SHA-256 pinned in the package index |
 
 The frozen contract keeps the fourteen fields of each entry unchanged from the draft. Its header adds: the draft's
 path and SHA-256 as provenance; the eligibility state and decision reference of every group; the F-04 correction
@@ -138,15 +138,30 @@ the last validation.
 
 ## H. Diagnostic baseline (Pha B, OD28-01, OD28-02, B3)
 
-`[OWNER DECISION REQUIRED — B4]` — decided at CP3, before any baseline code runs:
+**B4 — `[OWNER-DECIDED]` at CP3, 2026-10-05, reference `CP3-2026-10-05/B4`:**
 
-1. model family, one of DEC-020;
-2. exact fixed configuration;
-3. deterministic settings (threads, deterministic modes);
-4. preprocessing, fitted inside each fold-train (DEC-029);
-5. treatment of 365243 (no transformation is allowed before PHASE 3 unless the Owner decides otherwise);
-6. seed 42;
-7. the existing 5 folds and OOF AUC as the metric.
+1. **Model family:** LightGBM 4.7.0 (DEC-020). "LightGBM is selected solely as the fixed diagnostic baseline for STEP
+   2.8 threshold-warning evidence. This does not constitute model preference, performance ranking, or PHASE 3 model
+   selection." No performance claim is used to justify it.
+2. **Configuration:** `objective="binary"`, `boosting_type="gbdt"`, `n_estimators=100`, `learning_rate=0.1`,
+   `num_leaves=31`, `max_depth=-1`, `min_child_samples=20`, `min_child_weight=0.001`, `min_split_gain=0.0`,
+   `subsample=1.0`, `subsample_freq=0`, `subsample_for_bin=200000`, `colsample_bytree=1.0`, `reg_alpha=0.0`,
+   `reg_lambda=0.0`, `class_weight=None`, `is_unbalance=False`; no early stopping, no `eval_set`, no callback; no
+   resampling. The booster's resolved parameters are asserted equal to this list.
+3. **Determinism:** `deterministic=True`, `force_row_wise=True`, `num_threads=1`, `random_state=42`, `verbose=-1`.
+4. **Preprocessing, fitted inside each fold-train (DEC-029):** the 488 numeric features pass through unchanged (no
+   imputation, scaling or clipping); the 15 string features, with missing values normalized to `np.nan`, go through
+   `OneHotEncoder(categories="auto", drop=None, handle_unknown="ignore", min_frequency=None, max_categories=None,
+   sparse_output=False, dtype=float64)`; LightGBM native categorical handling is not used.
+5. **365243:** unchanged in STEP 2.8; its final treatment belongs to PHASE 3 (CF-365243 S-A).
+6. **Seed and folds:** seed 42; the existing 5 Stratified folds of `splits.json`; no new split or fold.
+7. **Metric:** ROC-AUC only over the K = 5 existing StratifiedKFold folds — the AUC of folds 0–4, their mean, their
+   standard deviation with `ddof=1` (`sqrt(Σ (AUC_k − mean)² / 4)`) and the pooled OOF AUC (formulas in plan §4.14). The
+   OOF vector is not stored; its SHA-256 follows plan §4.7. Eligibility stays at source-feature level: 503 source
+   features (460 ELIGIBLE and 43 ELIGIBLE_WITH_AUDIT); one-hot columns create no eligibility decision (G23).
+
+The evidence states: "baseline AUC is not a PHASE 3 comparison point." It holds no row-level probability, feature
+importance, SHAP or feature ranking.
 
 Fixed rules: exactly one model, one configuration, one preprocessing specification; only the features the Owner
 marked eligible at CP2; Development only; no tuning, comparison, selection, ablation or SHAP; the model is never
@@ -156,7 +171,14 @@ while it is unset. Evidence: configuration, fold-level and aggregate OOF AUC, se
 ## I. Threshold (CP4, CP5, OD28-03)
 
 The Owner reviews the evidence and decides the rule and value at CP4; nothing numeric is chosen before. The decision is
-recorded in `threshold/evidence.json`, in the frozen contract header and, after CP5, in the threshold DEC.
+recorded in `threshold/evidence.json`, in the frozen contract header and, after CP5, in the threshold DEC. The CP4
+decision is in §S (row CP4 trigger); `threshold/evidence.json` (`threshold`) is its authoritative record, written from
+`THRESHOLD_DECISION` in `scripts/audit_features.py` and checked by G24. The record carries the reserved DEC number
+`DEC-060` and nothing else about the DEC. Before the governance commit G26 requires the number to be reserved (no
+`## DEC-060 ` heading, 60 = highest DEC + 1); after the reconciliation it requires DEC-060 to exist exactly once, to
+cite `CP4-2026-10-09/leakage-warning-trigger` and `docs/evidence/15-quality-leakage-audit/threshold/evidence.json`, and
+to hold no copy of the rule, value or operator. The frozen contract header mirrors the rule and reference; G25 requires
+the mirror to equal the threshold evidence exactly, so the evidence stays the single source.
 
 ## J. Determinism
 
@@ -182,20 +204,20 @@ Codes follow the `G\d+` pattern already read by the regression framework.
 | G10 | A | Audit completeness: every feature with a `SIGNAL_NOT_EXCLUDED` constituent has a record; 19 records unchanged |
 | G11 | A | Every carry-forward of §D has a status |
 | G12 | A | Eligibility: every predictor in one group; every group has one state and a decision reference (after CP2) |
-| G13 | A, B | Scans: no-fit (Pha A), label independence of the eligibility code, access scan (no sealed literal, no gated name, no `assemble_sealed`) |
+| G13 | A, B | Scans: no-fit in `scripts/audit_features.py` (fitting only inside `src/pipeline/leakage_baseline.py`), label independence of the eligibility code, access scan (no sealed literal, no gated name, no `assemble_sealed`); in the baseline module no tuning, early stopping, `eval_set`, second model, importance or SHAP |
 | G14 | A, B | Report equals the rendering of the stored evidence after a JSON round trip |
 | G15 | A, B | Writes only in §P |
 | G16 | A, B | Governance counts as expected for the current snapshot |
 | G17 | A, B | Determinism (§J) |
 | G18 | A, B | Full `pytest` |
 | G19 | A, B | Regression (§M) |
-| G20 | B | B4 gate: the baseline refuses to run with B4 unset; the configuration equals the recorded B4 |
-| G21 | B | Development only: training and scoring rows equal the Development membership; folds equal `splits.json` |
-| G22 | B | Preprocessing fitted inside fold-train only |
-| G23 | B | Features used equal the CP2 eligible set |
-| G24 | B | Threshold decision recorded with its Owner reference (after CP4) |
-| G25 | B | Frozen contract: fourteen fields unchanged from the draft; header provenance to the draft SHA-256; eligibility, F-04 and destination text in the header; SHA-256 pinned in the package index |
-| G26 | B | Governance reconciliation records: R1 (commit, snapshot, result, scope) and R4 present and consistent |
+| G20 | B | B4 gate: the baseline refuses to run with B4 unset; the configuration equals the recorded B4; the booster's resolved parameters equal B4 in every fold |
+| G21 | B | Development only: training and scoring rows equal the Development membership in order; folds equal `splits.json`; `unlock_count` 0 before and after |
+| G22 | B | Preprocessing fitted inside fold-train only: encoder categories equal the fold-train values of each fold; no fit on the whole Development or on the held-out fold |
+| G23 | B | Source-level eligibility: the source features equal the 503 eligible features; every one-hot column maps to exactly one eligible string feature; none comes from an INELIGIBLE feature; the mapping is deterministic and recorded; the threshold part's `inputs.eligibility` names `quality-leakage/evidence.json` with the SHA-256 of the current quality part, also after `refresh-governance` |
+| G24 | B | Threshold decision recorded with its Owner reference (after CP4) and the reserved DEC number `DEC-060` (after CP5) |
+| G25 | B | Frozen contract: fourteen fields unchanged from the draft; header provenance to the draft SHA-256; eligibility, F-04 and destination text in the header; the mirrored threshold rule and reference equal the threshold evidence; SHA-256 pinned in the package index |
+| G26 | B | Governance reconciliation records, by snapshot. At 59 · 11 · 8: R1 present; raw SHA-256 of `scripts/audit_features.py`, `src/pipeline/regression.py`, `src/pipeline/leakage_baseline.py` equal R1; DEC-060 reserved. At 60 · 12 · 7 before R4: PENDING. After R4: raw SHA-256 of the two `src/pipeline` files and the masked SHA-256 of `scripts/audit_features.py` (only the `EXPECTED_GOVERNANCE` line masked) equal R1; `EXPECTED_GOVERNANCE` equals the live counts; DEC-060 exists as §I states; the R4 tally equals its expectation |
 
 ### K.1 Gate mapping
 
@@ -242,6 +264,34 @@ STEP 2.7 peaked at about 10.7 GB. Every heavy run records wall time and peak res
 24 GB peak resident memory, a growing swap or a killed process, the run stops and is reported. No architecture is
 changed to save memory without Owner approval. AC power is expected; running on battery needs Owner approval.
 
+Runtime observations, recorded as observations and not as decisions (the journal holds the same record):
+
+| When (+07) | Observation | Method |
+|---|---|---|
+| 2026-10-05 23:48:45–23:48:58 | The first Pha B threshold build started on battery and was stopped about ten seconds later; nothing was written; the Owner then chose not to run the baseline on battery | `pmset`; process stopped |
+| 2026-10-05 from 23:51:30; 2026-10-09 | Every later heavy run (Pha B build, determinism, regression; CP4 validate and regression) ran on AC power | `pmset` before each run; power sampler during the CP4 regression |
+| Pha B threshold build | 84.6 s wall, 9.23 GB maximum resident set size | `/usr/bin/time -l` on the whole command |
+| Pha B threshold build | 69.7 s wall, 8.59 GB peak (stored in `threshold/evidence.json`, `resources`) | `time.perf_counter` and `resource.getrusage(RUSAGE_SELF)` inside the process |
+| CP4 regression (G19) | 1981 s wall, 10.65 GB maximum resident set size | `/usr/bin/time -l` |
+| CP4 regression (G19) | 8.90 GB peak of the largest Python process; swap 0 | `ps` sampled every 15 s |
+| CP4 validate | 23 s wall, 4.34 GB maximum resident set size | `/usr/bin/time -l` |
+| 2026-10-09 17:09:34 | The first final-R1 attempt (AC power until then) found the machine on battery after about 16 minutes; the run was stopped and recorded nothing; a temporary folder of the interrupted run (17 MB, created 17:07:05) stays in the system temporary directory, unopened, by Owner decision | power sampler; task stopped |
+| 2026-10-09 18:24–18:59 | Final R1, validate and G17 ran on battery, 86 % to 65 %, by Owner decision | `pmset` before each run; power sampler |
+| Final R1 | 1901.5 s wall, 10.62 GB maximum resident set size | `/usr/bin/time -l` |
+| Final R1 | 8.89 GB peak of the largest Python process; swap 0 | `ps` sampled every 15 s |
+| C3 validate | 22.6 s wall, 4.31 GB maximum resident set size | `/usr/bin/time -l` |
+| G17, two temporary builds | 169.3 s wall, 9.68 GB maximum resident set size | `/usr/bin/time -l` |
+| G17, two temporary builds | 8.88 GB peak of the largest Python process; swap 0 | `ps` sampled every 15 s |
+
+| 2026-10-09 20:25–21:03 | Final R1, validate and G17 on the Option A code, on AC power throughout; these replace the 18:24–18:59 results above as the evidence of record, which stay as measured history | `pmset` before each run; power sampler (0 battery samples) |
+| Final R1 on the Option A code | 2026.3 s wall, 10.39 GB maximum resident set size | `/usr/bin/time -l` |
+| Final R1 on the Option A code | 9.61 GB peak of the largest Python process; swap 0 | `ps` sampled every 15 s |
+| Validate on the Option A code | 22.2 s wall, 4.34 GB maximum resident set size | `/usr/bin/time -l` |
+| G17 on the Option A code, two temporary builds | 167.7 s wall, 9.41 GB maximum resident set size | `/usr/bin/time -l` |
+| G17 on the Option A code, two temporary builds | 8.76 GB peak of the largest Python process; swap 0 | `ps` sampled every 15 s |
+
+Each pair measures different things and is kept as measured; neither value replaces the other.
+
 ## M. Regression (OD28-08, OD28-13, B1, B2)
 
 - **Validators, in order:** STEP 2.7, 2.6, 2.5 INST, 2.5 PREV, 2.4, 2.3, 2.2, 2.1, 1.8.
@@ -259,18 +309,93 @@ changed to save memory without Owner approval. AC power is expected; running on 
   at that checkpoint." It is recorded here, in the regression code documentation and in the journal; no DEC.
 - **Expected tallies at Pha A verification (59 · 11 · 8, STEP 2.8 uncommitted):** implementation 0; governance drift 6;
   later-STEP scope 8; previously accepted 5; historical determinism PASS ×5.
-- **R4 expectations (new snapshot):** implementation 0; every additional failure classified only by the rules above.
-  The exact R4 list is written in the Pha B revision of this contract from the actual repository state, before R4
-  runs; any other result stops the work.
+- **Expected tallies at Pha B verification (59 · 11 · 8, before the governance commit):** implementation 0;
+  governance drift 6; later-STEP scope 8; previously accepted 5; historical determinism PASS ×5.
+- **Expected tally with the five classes (T4 (c)) before the governance commit:** 0 · 6 · 8 · 5 · 0.
+- **R4 expectations (new snapshot):** implementation 0; every additional failure classified only by the rules above
+  and, for STEP 1.8, by the historical-checkpoint rule. The exact R4 list is written into this contract after the
+  governance commit content is confirmed at CP5 and before R4 runs; any other result stops the work.
+- **T4 (verified read-only 2026-10-05; plan §4.13):** both governance files match the PHASE 1 manifest today
+  (`unchanged` describes `docs/00-pham-vi-du-an.md` against the PHASE 1 base commit, not later commits). The planned
+  governance commit changes both files, after which: the manifest problems make L1.3, L1.4, L1.5, L3.20 and L4.19 of
+  STEP 1.8 implementation regressions; the STEP 1.8 L1.3 and L1.4 details change; and removing the §13 row that holds
+  the DCL-1 anchor stops the STEP 1.8 recomputation, failing its remaining L3 and L4 gates.
+- **T4 decision (Owner, 2026-10-05): option (c), historical checkpoint preservation, refined by F1–F3** (plan §4.13).
+  STEP 1.8 is evaluated against its R1 checkpoint. `regression.py` gains a fifth class, appended as `CLASSES[4]` =
+  "historical checkpoint boundary", for STEP 1.8 only: valid historical checkpoint + approved governance delta + no
+  other historical dependency change + expected error/diff shape. The STEP 1.8 historical dependency file set (D1–D5) is
+  derived from `scripts/phase1_handoff.py` and the manifest; files outside it, including all STEP 2.8 Pha B files, never
+  block the classification. All non-governance historical pins recorded by the checkpoint must remain unchanged
+  (manifest pins, handoff pinned texts, frozen-module pin, other pins); the delta from the accepted checkpoint detail is
+  limited to the two governance files and/or the expected DCL-1 anchor effect. A commit SHA is provenance only: no SHA
+  comparison, `git diff` or ancestry in any rule. No PHASE 1 artifact or manifest change; no suppression, bypass or
+  catching of `AnchorError`. The four existing classes keep order and semantics; the tally has five entries, computed
+  from the output (expected 0 · 6 · 8 · 5 · 0); the one directly affected test is updated as an approved schema
+  evolution (§S). The `changed_in` observation is non-blocking provenance.
+
+### M.1 R4 expectation (derived 2026-10-09; conditionally approved by the Owner, U1)
+
+A prediction from the classification code, the 53 gates of the R1 checkpoint and the pinned snapshots; it is not an
+observed result. If R4 differs, the work stops, the evidence is kept and the discrepancy is reported; neither the
+expectation nor the classification is changed.
+
+**Assumed state at R4:** registry 60 · 12 · 7 after the governance commit; `EXPECTED_GOVERNANCE` = 60 · 12 · 7; the
+final R1 checkpoint recorded at 59 · 11 · 8; working-tree changes only in `ALLOWED_STATUS`; the §13 row that holds the
+DCL-1 anchor removed.
+
+**Rules applied:** R-gov (`governance_cause`), R-pre (`precondition_cause`, STEP 2.7 `A0` only), R-drift
+(`drift_problems`), R-ckpt (`checkpoint_cause`, `_expected_shape`, `apply_checkpoint`; a finding moves to the fifth
+class from any class), R-acc (`earlier_baseline` with the governance files ignored). With row 1 of §13 removed,
+`declared_items` of the STEP 1.8 validator raises `AnchorError: DCL-1 anchor in docs/00-pham-vi-du-an.md found 0 times`
+after every raw read; L1.1–L2.4 and the static L4.10–L4.18 are computed first, every other gate reads
+`recomputation stopped: …` and L3.23 reads the error itself.
+
+| Gate | At R1 | Predicted at R4 | Class | Rule |
+|---|---|---|---|---|
+| STEP 2.7 A15.4; STEP 2.6 G25; STEP 2.5 INST G25; STEP 2.5 PREV G25; STEP 2.4 G23 | PASS | FAIL, detail `(60, 12, 7)` | governance drift ×5 | R-gov |
+| STEP 2.7 A0 | PASS | FAIL, detail `['governance counts (60, 12, 7)']` | governance drift | R-pre |
+| STEP 2.3 G21; STEP 2.2 G22; STEP 2.1 G18 | governance drift | unchanged | governance drift ×3 | R-gov |
+| STEP 2.2 G19 and STEP 2.3 G18 determinism | governance drift | unchanged | governance drift ×2 | R-drift |
+| Eight write-scope gates | later-STEP scope | unchanged | later-STEP scope ×8 | `scope_cause` |
+| STEP 1.8 L1.3 | previously accepted | adds `docs/00-pham-vi-du-an.md` | checkpoint boundary | R-ckpt, list shape |
+| STEP 1.8 L1.4 | previously accepted | `docs/00-pham-vi-du-an.md` enters the ten printed paths | checkpoint boundary | R-ckpt, truncated print |
+| STEP 1.8 L1.5 | previously accepted | unchanged | previously accepted | R-acc |
+| STEP 1.8 L3.20, L4.19 | previously accepted | `recomputation stopped` | checkpoint boundary ×2 | R-ckpt |
+| STEP 1.8 L3.21 | governance drift | `recomputation stopped` | checkpoint boundary | R-ckpt |
+| STEP 1.8 L3.1–L3.19, L3.22, L4.1–L4.9, L4.20 | PASS | `recomputation stopped` | checkpoint boundary ×30 | R-ckpt |
+| STEP 1.8 L3.23 | PASS | `AnchorError` | checkpoint boundary | R-ckpt (anchor gate) |
+| STEP 1.8 L1.1, L1.2, L1.6, L2.1–L2.4, L4.10–L4.18 | PASS | PASS | — | — |
+
+**Tally:** implementation 0 · governance drift 6 − 1 + 1 + 1 + 4 = 11 (the six at R1, less L3.21, plus A15.4, A0 and
+the four G23/G25 gates) · later-STEP scope 8 · previously accepted 5 − 4 = 1 (L1.5) · historical checkpoint boundary
+4 + 1 + 31 = 36 (L1.3, L1.4, L3.20, L4.19 from previously accepted; L3.21 from governance drift; 31 gates newly
+failing). Check: STEP 1.8 has 37 failures and 16 passes (53); the findings grow from 19 to 56. **Expected R4 tally:
+0 · 11 · 8 · 1 · 36.** Historical determinism: STEP 2.4, 2.5 PREV, 2.5 INST, 2.6 and 2.7 print
+`GOVERNANCE_SNAPSHOT … builds stopped only on the registry counts`, which is not a problem; this path and R-pre run
+for the first time at R4 (U5).
+
+**L3.21:** it is the STEP 1.8 governance gate, kept out of the checkpoint delta only while its detail is a count. Once
+the anchor is gone the recomputation stops before the counts are computed, so its detail is `recomputation stopped`
+and it moves to the fifth class. If the anchor survived, L3.21 would stay in governance drift, the other STEP 1.8
+gates would recompute and the tally would differ.
+
+**Text requirements for the governance commit:** the §13 row `| 1 | Ngưỡng cảnh báo rò rỉ cho phạm vi 7 bảng | **2** |`
+is absent from `docs/00-pham-vi-du-an.md`; "ngưỡng này được xác định ở **PHASE 2**" occurs exactly once in
+`docs/quyet-dinh-da-chot.md` (DEC-030); the heading `## 13. Danh sách [CHƯA CHỐT]` and its table structure stay and no
+added line in §13 starts with `| <digit> |`; the journal does not repeat the heading "STEP 0.8 — Pre-Phase-1 Readiness
+Audit".
 
 ## N. Governance reconciliation (4a)
 
-CP5 → **R1**: the full regression and historical determinism under 59 · 11 · 8 on the final STEP 2.8 code, recorded
-with commit SHA, snapshot, result and exact scope (the last valid historical determinism checkpoint for STEP 2.4–2.7
-under that snapshot) → **governance commit**: the threshold DEC in `docs/quyet-dinh-da-chot.md` and removal of item 1
-from `docs/00-pham-vi-du-an.md` §13, nothing else → update `EXPECTED_GOVERNANCE` of STEP 2.8 to the counts computed
-from the repository → rebuild evidence 15 (governance metadata only; the frozen contract is unchanged) → validate →
-**R4** → independent review → closure. No STEP 2.1–2.7 record is rewritten.
+T4 (c) implemented and tested → CP4 → CP5 (governance commit content confirmed) → **R1**, the STEP 1.8 checkpoint: the
+full regression and historical determinism under 59 · 11 · 8 on the final STEP 2.8 code, recorded with commit SHA,
+snapshot, result and exact scope (the last valid historical determinism checkpoint for STEP 2.4–2.7 under that snapshot)
+→ **governance commit**: the threshold DEC in `docs/quyet-dinh-da-chot.md`, removal of item 1 from
+`docs/00-pham-vi-du-an.md` §13 and the consistent handling of item 1 in the "Chưa chốt" table of
+`docs/quyet-dinh-da-chot.md` (exact content confirmed at CP5; no DEC for this bookkeeping), nothing else → update
+`EXPECTED_GOVERNANCE` of STEP 2.8 to the counts computed from the repository → rebuild evidence 15 (governance metadata
+only; the frozen contract is unchanged) → validate → **R4** → independent review → closure. No STEP 2.1–2.7 record is
+rewritten.
 
 ## O. Carry-forward
 
@@ -292,7 +417,7 @@ from the repository → rebuild evidence 15 (governance metadata only; the froze
 
 | Kind | Pha A | Pha B (after CP3) | Only after CP5 |
 |---|---|---|---|
-| Code | `scripts/audit_features.py`, `src/pipeline/regression.py` (§M only) | `src/pipeline/leakage_baseline.py`, `scripts/audit_features.py` | `scripts/audit_features.py` (`EXPECTED_GOVERNANCE` only) |
+| Code | `scripts/audit_features.py`, `src/pipeline/regression.py` (§M only) | `src/pipeline/leakage_baseline.py`, `scripts/audit_features.py`; `src/pipeline/regression.py` only for the historical-checkpoint classification (T4 (c)) | `scripts/audit_features.py` (`EXPECTED_GOVERNANCE` only) |
 | Tests | `tests/test_audit_features.py` | same file | — |
 | Evidence | `docs/evidence/15-quality-leakage-audit/evidence.json`, `docs/evidence/15-quality-leakage-audit/quality-leakage/evidence.json` | `docs/evidence/15-quality-leakage-audit/threshold/evidence.json`, `docs/evidence/15-quality-leakage-audit/feature_contract.json`, package index | rebuilt governance metadata |
 | Reports | `docs/15-quality-leakage-audit.md` | `docs/15-leakage-threshold.md` | rebuilt governance lines |
@@ -306,20 +431,24 @@ No `git add .`; paths are staged one by one.
 ## Q. Stop conditions
 
 A failed gate; a Holdout read, statistic or unlock; an absolute count that would expose a Holdout figure; any use of
-performance for eligibility; a baseline run before CP3 or with a configuration other than B4; tuning or a second
-model; a threshold or DEC before CP4 or CP5; a change to a STEP 2.1–2.7 artifact; an implementation regression or
-an unclassifiable failure; an existing test failing or needing a change; a write outside §P; a resource stop (§L);
-a review finding of Critical, High or Medium severity; a new Owner-level question.
+performance for eligibility; a baseline run before the Owner approves the Pha B plan and orders the cook, or with a
+configuration other than B4; tuning or a second model; a threshold or DEC before CP4 or CP5; a change to a STEP 2.1–2.7
+artifact; an implementation regression or an unclassifiable failure; a resolved booster parameter other than B4; an
+early-stopping hook, `eval_set`, importance or SHAP; a feature outside the 503 eligible source features; a threshold DEC
+before the T4 (c) classification is implemented and tested and R1 is recorded; a suppressed or caught `AnchorError`; a
+commit-SHA allow-list or a classification rule based on a commit SHA, `git diff` or ancestry; an existing test failing
+or needing a change, except the approved tally schema evolution (§S, CP3 F2); a write outside §P; a resource stop (§L);
+a review finding of Critical, High or Medium severity; a new Owner-level question. From CP5: a hash change outside the permitted list of plan §11; R1 gates other than the 53 of §M.1; a fingerprint mismatch; DEC-060 already present or not the next number; a governance text that breaks §M.1; an R4 tally other than 0 · 11 · 8 · 1 · 36 or a historical-determinism problem; G26 not PASS at the final validation; a main-tree baseline build or any fit beyond the two G17 builds.
 
 ## R. Commits
 
 | Commit | Content | When |
 |---|---|---|
 | 1 | Pha A: code, tests, `regression.py`, `quality-leakage/evidence.json`, package index, `docs/15-quality-leakage-audit.md`, this contract and the plan | After CP2 and the Pha A verification, with Owner approval |
-| 2 | Pha B: `leakage_baseline.py`, script and tests, `threshold/evidence.json`, frozen contract, package index, `docs/15-leakage-threshold.md`, contract and plan revisions | After CP4, CP5 and R1 |
+| 2 | Pha B: `leakage_baseline.py`, `src/pipeline/regression.py` (the T4 (c) classification), script and tests, `threshold/evidence.json`, frozen contract, package index, `docs/15-leakage-threshold.md`, contract and plan revisions; never the journal or the governance files | After CP4, CP5 and R1, with Owner approval of the staged paths |
 | 3 | Governance: `docs/quyet-dinh-da-chot.md` and `docs/00-pham-vi-du-an.md` only | After commit 2 |
-| 4 | Reconciliation: `EXPECTED_GOVERNANCE` and the rebuilt governance metadata of evidence 15 and reports 15 | After commit 3, validate and R4 |
-| 5 | Closure: journal entry, review report, contract and plan status | After the review and Owner approval |
+| 4 | Reconciliation: `EXPECTED_GOVERNANCE` and the rebuilt governance metadata of evidence 15 and reports 15, the R4 record and the package state `FINAL` after the final validation | After commit 3, validate and R4 |
+| 5 | Closure: journal entry (the only commit that holds it), review report, contract and plan status | After the review and Owner approval |
 
 Subjects carry no phase labels; the Owner pushes.
 
@@ -342,7 +471,7 @@ Subjects carry no phase labels; the Owner pushes.
 | OD28-13 Regression | `[OWNER-DECIDED]` 2026-10-05: STEP 2.7 included; order §M |
 | B1, B2 | `[OWNER-DECIDED]` 2026-10-05: R1 + R4; §M, §N |
 | B3 | `[OWNER-DECIDED]` 2026-10-05: baseline on eligible features only |
-| B4 | `[OWNER DECISION REQUIRED — B4]` at CP3 (§H) |
+| B4 | `[OWNER-DECIDED]` 2026-10-05 at CP3 (§H; row CP3 B4 below) |
 | 4a | `[OWNER-DECIDED]` 2026-10-05: reconciliation inside STEP 2.8 (§N) |
 | 4b | `[OWNER-DECIDED]` 2026-10-05: tracked frozen contract in package 15 (§F) |
 | 4c | `[OWNER-DECIDED]` 2026-10-05: four states, group decisions at CP2 with references (§E) |
@@ -364,4 +493,54 @@ Subjects carry no phase labels; the Owner pushes.
 | CP2 C6 | `[OWNER-DECIDED]` 2026-10-05: one journal checkpoint after the CP2 rerun and before commit 1, covering Pha A, the CP2 decisions and the rerun |
 | CP2 CF-THRESHOLD | `[OWNER-DECIDED]` 2026-10-05: one carry-forward entry in evidence 15, status OPEN, value decided at CP4/CP5 in Pha B; traceability only, no CP2 decision, outside the eligibility groups |
 | CP2 authorization | The Owner's CP2 approval authorizes only the CP2 rerun of Pha A and its verification, up to the pre-commit review of commit 1. It authorizes neither Pha B, a baseline, AUC or OOF, a threshold, the threshold DEC, the frozen contract nor any Holdout access |
-| Open | B4 (CP3); threshold rule and value (CP4); threshold DEC (CP5) |
+| CP3 B4 | `[OWNER-DECIDED]` 2026-10-05, reference `CP3-2026-10-05/B4`: B4-01 to B4-13 as recorded in §H (LightGBM 4.7.0 with the mandatory statement; resolved configuration; determinism; one-hot preprocessing fitted inside fold-train; 365243 unchanged; seed 42 and the existing folds; ROC-AUC only; OOF not stored, SHA-256 per plan §4.7; source-level eligibility G23; evidence without row-level probability, importance, SHAP or ranking; "baseline AUC is not a PHASE 3 comparison point."; resource limits of §L) |
+| CP3 T4 | `[OWNER-DECIDED]` 2026-10-05: option (c), historical checkpoint preservation (§M, plan §4.13); resolved before any threshold DEC; PHASE 1 historical artifacts and the manifest are not modified; no suppression, no SHA allow-list |
+| CP3 F1 | `[OWNER-DECIDED]` 2026-10-05: no `git diff`, commit-SHA comparison or ancestry in the classification; it uses the checkpoint evidence and current content of the STEP 1.8 historical dependency file set (plan §4.13); commit SHAs are provenance only |
+| CP3 F2 | `[OWNER-DECIDED]` 2026-10-05: approved schema evolution — `CLASSES[0]`–`CLASSES[3]` unchanged, `CLASSES[4]` appended; `tests/test_audit_features.py::test_the_tally_is_read_from_the_printed_tables` updated from four to five entries; no test deleted or weakened; no tally hard-coded in production logic |
+| CP3 F3 | `[OWNER-DECIDED]` 2026-10-05: condition 3 reads "all non-governance historical pins recorded by the STEP 1.8 checkpoint remain unchanged", distinguishing manifest pins, handoff pinned texts, the frozen-module pin and other pins; condition 4 reads "the delta from the accepted STEP 1.8 checkpoint detail is limited to the two approved governance files and/or the expected DCL-1 anchor effect"; T4-01 to T4-08 tests required (plan §6) |
+| CP3 "Chưa chốt" bookkeeping | `[OWNER-DECIDED]` 2026-10-05: when the threshold DEC is created at CP5, item 1 is handled consistently in §13 and in the "Chưa chốt" table of `docs/quyet-dinh-da-chot.md`; exact content confirmed at CP5; no DEC for this bookkeeping |
+| CP3 manifest observation | `[OWNER-DECIDED]` 2026-10-05: the `changed_in` observation is non-blocking provenance; the manifest is not modified or rebuilt |
+| CP3 ddof | `[OWNER-DECIDED]` 2026-10-05: the standard deviation of the five fold AUC uses `ddof=1` |
+| CP3 frozen-contract lifecycle | `[OWNER-DECIDED]` 2026-10-05: CP2 → CP3 → Pha B evidence → CP4 → CP5 → final validation → proposed frozen contract; never effective before CP5. Owner-approved lifecycle clarification of §F ("after CP4" → "after CP5"); not a new DEC |
+| CP3 resource wording | `[OWNER-DECIDED]` 2026-10-05: memory figures in the plan are a preliminary estimate only; the actual peak RSS is authoritative and recorded in the evidence |
+| CP3 authorization | CP3 authorizes only the Pha B plan (`ck plan`). It authorizes neither the Pha B run, training, AUC or OOF, calibration, a threshold, the threshold DEC, the frozen contract nor any Holdout access |
+| Pha B approval | `[OWNER-DECIDED]` 2026-10-05, recorded at CP4: the Pha B plan approved and Pha B authorized to run; T4 (c) approved with D5 read at boundary-list (file-name) level only; the STEP 1.8 L1.4 delta read with the validator's printed-path truncation (option (a)). Runtime conditions are observations, recorded in §L |
+| CP4 trigger | `[OWNER-DECIDED]` 2026-10-09, reference `CP4-2026-10-09/leakage-warning-trigger`: an investigation is triggered when `mean_5fold_development_roc_auc >= 0.90`, the mean ROC-AUC over the five existing Stratified CV folds on Development. An activated trigger means investigation required, not leakage confirmed; a value below 0.90 does not establish that leakage is absent. It applies only to the Development five-fold protocol; no Holdout data, prediction, metric or sealed content sets, validates, adjusts or justifies it. It is not a model-selection criterion, operational cutoff, tuning objective or PASS/FAIL performance gate, and it is not changed after model results are inspected. 0.90 is an Owner-selected internal governance rule, not established by the project evidence as empirically optimal or externally mandated. The baseline (mean 0.777282, pooled OOF 0.777279, fold SD 0.001356 with `ddof=1`) is an observation, not a PHASE 3 floor or selection requirement, and gives the trigger no statistical validity. No DEC at CP4 |
+| CP4 superseded proposals | `[OWNER-DECIDED]` 2026-10-09: "CV AUC above 0.82 read as leakage" and "Holdout AUC of at least 0.75 as a minimum PASS gate" (`docs/khao-sat-chi-so-credit-scoring.md` §5.3 and §8 item 2) are superseded by the CP4 trigger; the proposal document is left unchanged and the supersession is recorded here and in `threshold/evidence.json` |
+| CP4 review | `[OWNER-DECIDED]` 2026-10-09: CP4 validation accepted (G1–G16 and G20–G24 PASS; G19 PASS with 0 · 6 · 8 · 5 · 0; G18 465 passed); G17 PASS in Pha B and not rerun at CP4; planning for CP5 authorized |
+| CP5 planning decisions | `[OWNER-DECIDED]` 2026-10-09: a new DEC-060, DEC-054 unchanged; [CHƯA CHỐT] item 1 resolved with items 2–8 keeping their numbers and dated updates instead of rewritten history; approval provenance for CP1–CP4; runtime observations in the journal and §L, not in the threshold evidence; R1 fingerprints verified by G26; two G17 refits; an analytic R4 expectation; DEC-060 reserved in commit 2 and verified after commit 3 |
+| CP5 K1–K7 | `[OWNER-DECIDED]` 2026-10-09: K1 raw SHA-256 of the three code files plus a masked SHA-256 of `scripts/audit_features.py` (only the `EXPECTED_GOVERNANCE` line); K2 no main-tree baseline build, non-fitting update modes, exactly two temporary G17 builds; K3 the threshold rule mirrored in the frozen-contract header and checked by G25; K4 `EXPECTED_TALLIES` keyed by snapshot; K5 the journal only in commit 5; K6 `src/pipeline/regression.py` in commit 2 after its diff and SHA-256 are reviewed; K7 `FINAL` in commit 4 after the final validation |
+| CP5 U1–U5 | `[OWNER-DECIDED]` 2026-10-09: U1 the R4 expectation 0 · 11 · 8 · 1 · 36 approved conditionally (§M.1); U2 report headers rendered from the package-index state, `notes.partial` kept as the historical Pha A note; U3 the expected-tally test moved to `EXPECTED_TALLIES[(59, 11, 8)]` with a check of both snapshots; U4 the DEC-060 and dated-update text approved only at C5, before commit 3; U5 R-pre and the governance-only stop exercised for the first time at R4, any deviation a STOP |
+| CP5 battery | `[OWNER-DECIDED]` 2026-10-09: C3 resumes at final R1 on battery power, the AC condition waived for this run; the temporary folder of the interrupted R1 is kept unopened and unchanged |
+| CP5 execution | `[OWNER-DECIDED]` 2026-10-09: C0–C3 authorized; authoritative paths `src/pipeline/regression.py` and `src/pipeline/leakage_baseline.py`; commit 2 not yet authorized |
+| CP5 Option A | `[OWNER-DECIDED]` 2026-10-09: the threshold part's `inputs.eligibility.sha256` always names the current quality part — `refresh-governance` rewrites it after the quality part changes; G23 rejects a stale or wrong eligibility input; a narrow change to `scripts/audit_features.py` and `tests/test_audit_features.py` only, then a new code freeze, one final R1, one validation and exactly two G17 builds, all on AC power; the battery exception covered the earlier C3 run only |
+| CP5 Option A run | `[OWNER-DECIDED]` 2026-10-09: the Option A run proceeds on AC power; then the contract, plan and journal are reconciled with it, records only |
+| Open | commit 2 (Owner approval of the staged paths); DEC-060 and dated-update text (C5); reconciliation and R4; commit 4; review and closure |
+
+### S.1 Approval provenance
+
+Every approval in §S was given by the Owner in a message of the working session; none of them existed as a repository
+artifact at the time it was given. Times are the message times in +07, to the minute. Where several rows came from one
+group of messages, the group is given; the row-by-row mapping inside a group is not recorded separately.
+
+| Rows | Owner message (+07) | First repository record |
+|---|---|---|
+| OD28-01 to OD28-13; B1, B2, B3; 4a–4e; governance-history principle | 2026-10-05 17:09, 17:15 and 17:21; confirmed 17:26 | this contract, commit `a2a1dcb` (2026-10-05 20:22) |
+| CP1; authorization to cook | 2026-10-05 17:31; Pha A ordered 17:36 | commit `a2a1dcb` |
+| CP2 rows (eligibility, R04 split, S1–S3, C1–C6, CF-THRESHOLD, authorization) | 2026-10-05 18:35; commit 1 and the journal in it approved 19:44 | commit `a2a1dcb` |
+| CP3 B4; CP3 authorization | 2026-10-05 20:28 (B4 refinement) and 20:36 (final approval) | working tree; proposed for commit 2 |
+| CP3 ddof; frozen-contract lifecycle; resource wording | 2026-10-05 20:45 (plan review), restated 23:10 | working tree; proposed for commit 2 |
+| CP3 T4; "Chưa chốt" bookkeeping; manifest observation | 2026-10-05 23:10 | working tree; proposed for commit 2 |
+| CP3 F1, F2, F3 | 2026-10-05 23:22 | working tree; proposed for commit 2 |
+| Pha B approval (plan, T4 (c), D5 boundary-list level) | 2026-10-05 23:32 | working tree; proposed for commit 2 |
+| Pha B approval (L1.4 truncation-aware delta, option (a)) | 2026-10-05 23:37, the Owner's answer choosing the recommended option | working tree; proposed for commit 2 |
+| No baseline run on battery | 2026-10-05 23:51 | working tree; proposed for commit 2 |
+| CP4 trigger; CP4 superseded proposals | 2026-10-09 15:07 | `threshold/evidence.json` and this contract, working tree; proposed for commit 2 |
+| CP4 review | 2026-10-09 15:54 | working tree; proposed for commit 2 |
+| CP5 planning decisions | 2026-10-09 16:05 | working tree; proposed for commit 2 |
+| CP5 K1–K7 | 2026-10-09 16:18 | working tree; proposed for commit 2 |
+| CP5 U1–U5 | 2026-10-09 16:30 | working tree; proposed for commit 2 |
+| CP5 execution (C0–C3) | 2026-10-09 16:37; AC power confirmed by the Owner 16:41 | working tree; proposed for commit 2 |
+| CP5 battery | 2026-10-09 18:23 | working tree; proposed for commit 2 |
+| CP5 Option A (after the read-only audit requested 19:15) | 2026-10-09 19:18 | working tree; proposed for commit 2 |
+| CP5 Option A run (AC power confirmed by the Owner); records reconciliation | 2026-10-09 20:24; 21:34 | working tree; proposed for commit 2 |

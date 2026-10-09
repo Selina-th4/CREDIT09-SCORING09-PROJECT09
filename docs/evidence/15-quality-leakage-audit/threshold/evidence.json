@@ -1,0 +1,5462 @@
+{
+ "access_scan": [],
+ "b4": {
+  "class_imbalance": "none",
+  "early_stopping": "none",
+  "encoder": {
+   "categories": "auto",
+   "drop": null,
+   "dtype": "float64",
+   "handle_unknown": "ignore",
+   "max_categories": null,
+   "min_frequency": null,
+   "sparse_output": false
+  },
+  "folds": 5,
+  "model": {
+   "boosting_type": "gbdt",
+   "class_weight": null,
+   "colsample_bytree": 1.0,
+   "deterministic": true,
+   "force_row_wise": true,
+   "is_unbalance": false,
+   "learning_rate": 0.1,
+   "max_depth": -1,
+   "min_child_samples": 20,
+   "min_child_weight": 0.001,
+   "min_split_gain": 0.0,
+   "n_estimators": 100,
+   "num_leaves": 31,
+   "num_threads": 1,
+   "objective": "binary",
+   "random_state": 42,
+   "reg_alpha": 0.0,
+   "reg_lambda": 0.0,
+   "subsample": 1.0,
+   "subsample_for_bin": 200000,
+   "subsample_freq": 0,
+   "verbose": -1
+  },
+  "reference": "CP3-2026-10-05/B4",
+  "seed": 42,
+  "statement": "LightGBM is selected solely as the fixed diagnostic baseline for STEP 2.8 threshold-warning evidence. This does not constitute model preference, performance ranking, or PHASE 3 model selection."
+ },
+ "baseline_scan": [],
+ "boundaries": {
+  "comparison": "baseline AUC is not a PHASE 3 comparison point.",
+  "holdout": "no Holdout row, identifier or statistic is read; unlock_count stays 0.",
+  "scope": "Development only; no tuning, model comparison, model selection, ablation, SHAP, feature ranking or calibration; not a final model.",
+  "threshold": "no threshold is chosen here; the rule and value are decided at CP4."
+ },
+ "environment": {
+  "architecture": "arm64",
+  "lightgbm": "4.7.0",
+  "numpy": "2.5.3",
+  "os": "macOS-27.0.1-arm64-arm-64bit",
+  "pandas": "2.2.3",
+  "python": "3.12.4",
+  "scikit-learn": "1.9.0"
+ },
+ "features": {
+  "eligible": 460,
+  "excluded_ineligible": [
+   "BUR_DAYS_CREDIT_UPDATE_MAX",
+   "BUR_DAYS_CREDIT_UPDATE_MEAN",
+   "BUR_DAYS_CREDIT_UPDATE_MIN"
+  ],
+  "folds": [
+   {
+    "categories": {
+     "EMERGENCYSTATE_MODE": [
+      "No",
+      "Yes",
+      "<missing>"
+     ],
+     "FLAG_OWN_CAR": [
+      "N",
+      "Y"
+     ],
+     "FLAG_OWN_REALTY": [
+      "N",
+      "Y"
+     ],
+     "FONDKAPREMONT_MODE": [
+      "not specified",
+      "org spec account",
+      "reg oper account",
+      "reg oper spec account",
+      "<missing>"
+     ],
+     "HOUSETYPE_MODE": [
+      "block of flats",
+      "specific housing",
+      "terraced house",
+      "<missing>"
+     ],
+     "NAME_CONTRACT_TYPE": [
+      "Cash loans",
+      "Revolving loans"
+     ],
+     "NAME_EDUCATION_TYPE": [
+      "Academic degree",
+      "Higher education",
+      "Incomplete higher",
+      "Lower secondary",
+      "Secondary / secondary special"
+     ],
+     "NAME_FAMILY_STATUS": [
+      "Civil marriage",
+      "Married",
+      "Separated",
+      "Single / not married",
+      "Unknown",
+      "Widow"
+     ],
+     "NAME_HOUSING_TYPE": [
+      "Co-op apartment",
+      "House / apartment",
+      "Municipal apartment",
+      "Office apartment",
+      "Rented apartment",
+      "With parents"
+     ],
+     "NAME_INCOME_TYPE": [
+      "Businessman",
+      "Commercial associate",
+      "Maternity leave",
+      "Pensioner",
+      "State servant",
+      "Student",
+      "Unemployed",
+      "Working"
+     ],
+     "NAME_TYPE_SUITE": [
+      "Children",
+      "Family",
+      "Group of people",
+      "Other_A",
+      "Other_B",
+      "Spouse, partner",
+      "Unaccompanied",
+      "<missing>"
+     ],
+     "OCCUPATION_TYPE": [
+      "Accountants",
+      "Cleaning staff",
+      "Cooking staff",
+      "Core staff",
+      "Drivers",
+      "HR staff",
+      "High skill tech staff",
+      "IT staff",
+      "Laborers",
+      "Low-skill Laborers",
+      "Managers",
+      "Medicine staff",
+      "Private service staff",
+      "Realty agents",
+      "Sales staff",
+      "Secretaries",
+      "Security staff",
+      "Waiters/barmen staff",
+      "<missing>"
+     ],
+     "ORGANIZATION_TYPE": [
+      "Advertising",
+      "Agriculture",
+      "Bank",
+      "Business Entity Type 1",
+      "Business Entity Type 2",
+      "Business Entity Type 3",
+      "Cleaning",
+      "Construction",
+      "Culture",
+      "Electricity",
+      "Emergency",
+      "Government",
+      "Hotel",
+      "Housing",
+      "Industry: type 1",
+      "Industry: type 10",
+      "Industry: type 11",
+      "Industry: type 12",
+      "Industry: type 13",
+      "Industry: type 2",
+      "Industry: type 3",
+      "Industry: type 4",
+      "Industry: type 5",
+      "Industry: type 6",
+      "Industry: type 7",
+      "Industry: type 8",
+      "Industry: type 9",
+      "Insurance",
+      "Kindergarten",
+      "Legal Services",
+      "Medicine",
+      "Military",
+      "Mobile",
+      "Other",
+      "Police",
+      "Postal",
+      "Realtor",
+      "Religion",
+      "Restaurant",
+      "School",
+      "Security",
+      "Security Ministries",
+      "Self-employed",
+      "Services",
+      "Telecom",
+      "Trade: type 1",
+      "Trade: type 2",
+      "Trade: type 3",
+      "Trade: type 4",
+      "Trade: type 5",
+      "Trade: type 6",
+      "Trade: type 7",
+      "Transport: type 1",
+      "Transport: type 2",
+      "Transport: type 3",
+      "Transport: type 4",
+      "University",
+      "XNA"
+     ],
+     "WALLSMATERIAL_MODE": [
+      "Block",
+      "Mixed",
+      "Monolithic",
+      "Others",
+      "Panel",
+      "Stone, brick",
+      "Wooden",
+      "<missing>"
+     ],
+     "WEEKDAY_APPR_PROCESS_START": [
+      "FRIDAY",
+      "MONDAY",
+      "SATURDAY",
+      "SUNDAY",
+      "THURSDAY",
+      "TUESDAY",
+      "WEDNESDAY"
+     ]
+    },
+    "encoded": [
+     [
+      "NAME_CONTRACT_TYPE=Cash loans",
+      "NAME_CONTRACT_TYPE"
+     ],
+     [
+      "NAME_CONTRACT_TYPE=Revolving loans",
+      "NAME_CONTRACT_TYPE"
+     ],
+     [
+      "FLAG_OWN_CAR=N",
+      "FLAG_OWN_CAR"
+     ],
+     [
+      "FLAG_OWN_CAR=Y",
+      "FLAG_OWN_CAR"
+     ],
+     [
+      "FLAG_OWN_REALTY=N",
+      "FLAG_OWN_REALTY"
+     ],
+     [
+      "FLAG_OWN_REALTY=Y",
+      "FLAG_OWN_REALTY"
+     ],
+     [
+      "NAME_TYPE_SUITE=Children",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=Family",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=Group of people",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=Other_A",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=Other_B",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=Spouse, partner",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=Unaccompanied",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=<missing>",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Businessman",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Commercial associate",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Maternity leave",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Pensioner",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=State servant",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Student",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Unemployed",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Working",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_EDUCATION_TYPE=Academic degree",
+      "NAME_EDUCATION_TYPE"
+     ],
+     [
+      "NAME_EDUCATION_TYPE=Higher education",
+      "NAME_EDUCATION_TYPE"
+     ],
+     [
+      "NAME_EDUCATION_TYPE=Incomplete higher",
+      "NAME_EDUCATION_TYPE"
+     ],
+     [
+      "NAME_EDUCATION_TYPE=Lower secondary",
+      "NAME_EDUCATION_TYPE"
+     ],
+     [
+      "NAME_EDUCATION_TYPE=Secondary / secondary special",
+      "NAME_EDUCATION_TYPE"
+     ],
+     [
+      "NAME_FAMILY_STATUS=Civil marriage",
+      "NAME_FAMILY_STATUS"
+     ],
+     [
+      "NAME_FAMILY_STATUS=Married",
+      "NAME_FAMILY_STATUS"
+     ],
+     [
+      "NAME_FAMILY_STATUS=Separated",
+      "NAME_FAMILY_STATUS"
+     ],
+     [
+      "NAME_FAMILY_STATUS=Single / not married",
+      "NAME_FAMILY_STATUS"
+     ],
+     [
+      "NAME_FAMILY_STATUS=Unknown",
+      "NAME_FAMILY_STATUS"
+     ],
+     [
+      "NAME_FAMILY_STATUS=Widow",
+      "NAME_FAMILY_STATUS"
+     ],
+     [
+      "NAME_HOUSING_TYPE=Co-op apartment",
+      "NAME_HOUSING_TYPE"
+     ],
+     [
+      "NAME_HOUSING_TYPE=House / apartment",
+      "NAME_HOUSING_TYPE"
+     ],
+     [
+      "NAME_HOUSING_TYPE=Municipal apartment",
+      "NAME_HOUSING_TYPE"
+     ],
+     [
+      "NAME_HOUSING_TYPE=Office apartment",
+      "NAME_HOUSING_TYPE"
+     ],
+     [
+      "NAME_HOUSING_TYPE=Rented apartment",
+      "NAME_HOUSING_TYPE"
+     ],
+     [
+      "NAME_HOUSING_TYPE=With parents",
+      "NAME_HOUSING_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Accountants",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Cleaning staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Cooking staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Core staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Drivers",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=HR staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=High skill tech staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=IT staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Laborers",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Low-skill Laborers",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Managers",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Medicine staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Private service staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Realty agents",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Sales staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Secretaries",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Security staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Waiters/barmen staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=<missing>",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=FRIDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=MONDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=SATURDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=SUNDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=THURSDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=TUESDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=WEDNESDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "ORGANIZATION_TYPE=Advertising",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Agriculture",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Bank",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Business Entity Type 1",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Business Entity Type 2",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Business Entity Type 3",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Cleaning",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Construction",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Culture",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Electricity",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Emergency",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Government",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Hotel",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Housing",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 1",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 10",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 11",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 12",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 13",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 2",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 3",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 4",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 5",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 6",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 7",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 8",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 9",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Insurance",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Kindergarten",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Legal Services",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Medicine",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Military",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Mobile",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Other",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Police",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Postal",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Realtor",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Religion",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Restaurant",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=School",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Security",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Security Ministries",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Self-employed",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Services",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Telecom",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 1",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 2",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 3",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 4",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 5",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 6",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 7",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Transport: type 1",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Transport: type 2",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Transport: type 3",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Transport: type 4",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=University",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=XNA",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "FONDKAPREMONT_MODE=not specified",
+      "FONDKAPREMONT_MODE"
+     ],
+     [
+      "FONDKAPREMONT_MODE=org spec account",
+      "FONDKAPREMONT_MODE"
+     ],
+     [
+      "FONDKAPREMONT_MODE=reg oper account",
+      "FONDKAPREMONT_MODE"
+     ],
+     [
+      "FONDKAPREMONT_MODE=reg oper spec account",
+      "FONDKAPREMONT_MODE"
+     ],
+     [
+      "FONDKAPREMONT_MODE=<missing>",
+      "FONDKAPREMONT_MODE"
+     ],
+     [
+      "HOUSETYPE_MODE=block of flats",
+      "HOUSETYPE_MODE"
+     ],
+     [
+      "HOUSETYPE_MODE=specific housing",
+      "HOUSETYPE_MODE"
+     ],
+     [
+      "HOUSETYPE_MODE=terraced house",
+      "HOUSETYPE_MODE"
+     ],
+     [
+      "HOUSETYPE_MODE=<missing>",
+      "HOUSETYPE_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Block",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Mixed",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Monolithic",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Others",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Panel",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Stone, brick",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Wooden",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=<missing>",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "EMERGENCYSTATE_MODE=No",
+      "EMERGENCYSTATE_MODE"
+     ],
+     [
+      "EMERGENCYSTATE_MODE=Yes",
+      "EMERGENCYSTATE_MODE"
+     ],
+     [
+      "EMERGENCYSTATE_MODE=<missing>",
+      "EMERGENCYSTATE_MODE"
+     ]
+    ],
+    "encoded_sha256": "739099019e89e9147e5c8d052adcc69a046cadb03b462f3a8313f53840ccde6c",
+    "fold": 0
+   },
+   {
+    "categories": {
+     "EMERGENCYSTATE_MODE": [
+      "No",
+      "Yes",
+      "<missing>"
+     ],
+     "FLAG_OWN_CAR": [
+      "N",
+      "Y"
+     ],
+     "FLAG_OWN_REALTY": [
+      "N",
+      "Y"
+     ],
+     "FONDKAPREMONT_MODE": [
+      "not specified",
+      "org spec account",
+      "reg oper account",
+      "reg oper spec account",
+      "<missing>"
+     ],
+     "HOUSETYPE_MODE": [
+      "block of flats",
+      "specific housing",
+      "terraced house",
+      "<missing>"
+     ],
+     "NAME_CONTRACT_TYPE": [
+      "Cash loans",
+      "Revolving loans"
+     ],
+     "NAME_EDUCATION_TYPE": [
+      "Academic degree",
+      "Higher education",
+      "Incomplete higher",
+      "Lower secondary",
+      "Secondary / secondary special"
+     ],
+     "NAME_FAMILY_STATUS": [
+      "Civil marriage",
+      "Married",
+      "Separated",
+      "Single / not married",
+      "Widow"
+     ],
+     "NAME_HOUSING_TYPE": [
+      "Co-op apartment",
+      "House / apartment",
+      "Municipal apartment",
+      "Office apartment",
+      "Rented apartment",
+      "With parents"
+     ],
+     "NAME_INCOME_TYPE": [
+      "Businessman",
+      "Commercial associate",
+      "Maternity leave",
+      "Pensioner",
+      "State servant",
+      "Student",
+      "Unemployed",
+      "Working"
+     ],
+     "NAME_TYPE_SUITE": [
+      "Children",
+      "Family",
+      "Group of people",
+      "Other_A",
+      "Other_B",
+      "Spouse, partner",
+      "Unaccompanied",
+      "<missing>"
+     ],
+     "OCCUPATION_TYPE": [
+      "Accountants",
+      "Cleaning staff",
+      "Cooking staff",
+      "Core staff",
+      "Drivers",
+      "HR staff",
+      "High skill tech staff",
+      "IT staff",
+      "Laborers",
+      "Low-skill Laborers",
+      "Managers",
+      "Medicine staff",
+      "Private service staff",
+      "Realty agents",
+      "Sales staff",
+      "Secretaries",
+      "Security staff",
+      "Waiters/barmen staff",
+      "<missing>"
+     ],
+     "ORGANIZATION_TYPE": [
+      "Advertising",
+      "Agriculture",
+      "Bank",
+      "Business Entity Type 1",
+      "Business Entity Type 2",
+      "Business Entity Type 3",
+      "Cleaning",
+      "Construction",
+      "Culture",
+      "Electricity",
+      "Emergency",
+      "Government",
+      "Hotel",
+      "Housing",
+      "Industry: type 1",
+      "Industry: type 10",
+      "Industry: type 11",
+      "Industry: type 12",
+      "Industry: type 13",
+      "Industry: type 2",
+      "Industry: type 3",
+      "Industry: type 4",
+      "Industry: type 5",
+      "Industry: type 6",
+      "Industry: type 7",
+      "Industry: type 8",
+      "Industry: type 9",
+      "Insurance",
+      "Kindergarten",
+      "Legal Services",
+      "Medicine",
+      "Military",
+      "Mobile",
+      "Other",
+      "Police",
+      "Postal",
+      "Realtor",
+      "Religion",
+      "Restaurant",
+      "School",
+      "Security",
+      "Security Ministries",
+      "Self-employed",
+      "Services",
+      "Telecom",
+      "Trade: type 1",
+      "Trade: type 2",
+      "Trade: type 3",
+      "Trade: type 4",
+      "Trade: type 5",
+      "Trade: type 6",
+      "Trade: type 7",
+      "Transport: type 1",
+      "Transport: type 2",
+      "Transport: type 3",
+      "Transport: type 4",
+      "University",
+      "XNA"
+     ],
+     "WALLSMATERIAL_MODE": [
+      "Block",
+      "Mixed",
+      "Monolithic",
+      "Others",
+      "Panel",
+      "Stone, brick",
+      "Wooden",
+      "<missing>"
+     ],
+     "WEEKDAY_APPR_PROCESS_START": [
+      "FRIDAY",
+      "MONDAY",
+      "SATURDAY",
+      "SUNDAY",
+      "THURSDAY",
+      "TUESDAY",
+      "WEDNESDAY"
+     ]
+    },
+    "encoded": [
+     [
+      "NAME_CONTRACT_TYPE=Cash loans",
+      "NAME_CONTRACT_TYPE"
+     ],
+     [
+      "NAME_CONTRACT_TYPE=Revolving loans",
+      "NAME_CONTRACT_TYPE"
+     ],
+     [
+      "FLAG_OWN_CAR=N",
+      "FLAG_OWN_CAR"
+     ],
+     [
+      "FLAG_OWN_CAR=Y",
+      "FLAG_OWN_CAR"
+     ],
+     [
+      "FLAG_OWN_REALTY=N",
+      "FLAG_OWN_REALTY"
+     ],
+     [
+      "FLAG_OWN_REALTY=Y",
+      "FLAG_OWN_REALTY"
+     ],
+     [
+      "NAME_TYPE_SUITE=Children",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=Family",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=Group of people",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=Other_A",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=Other_B",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=Spouse, partner",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=Unaccompanied",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=<missing>",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Businessman",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Commercial associate",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Maternity leave",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Pensioner",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=State servant",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Student",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Unemployed",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Working",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_EDUCATION_TYPE=Academic degree",
+      "NAME_EDUCATION_TYPE"
+     ],
+     [
+      "NAME_EDUCATION_TYPE=Higher education",
+      "NAME_EDUCATION_TYPE"
+     ],
+     [
+      "NAME_EDUCATION_TYPE=Incomplete higher",
+      "NAME_EDUCATION_TYPE"
+     ],
+     [
+      "NAME_EDUCATION_TYPE=Lower secondary",
+      "NAME_EDUCATION_TYPE"
+     ],
+     [
+      "NAME_EDUCATION_TYPE=Secondary / secondary special",
+      "NAME_EDUCATION_TYPE"
+     ],
+     [
+      "NAME_FAMILY_STATUS=Civil marriage",
+      "NAME_FAMILY_STATUS"
+     ],
+     [
+      "NAME_FAMILY_STATUS=Married",
+      "NAME_FAMILY_STATUS"
+     ],
+     [
+      "NAME_FAMILY_STATUS=Separated",
+      "NAME_FAMILY_STATUS"
+     ],
+     [
+      "NAME_FAMILY_STATUS=Single / not married",
+      "NAME_FAMILY_STATUS"
+     ],
+     [
+      "NAME_FAMILY_STATUS=Widow",
+      "NAME_FAMILY_STATUS"
+     ],
+     [
+      "NAME_HOUSING_TYPE=Co-op apartment",
+      "NAME_HOUSING_TYPE"
+     ],
+     [
+      "NAME_HOUSING_TYPE=House / apartment",
+      "NAME_HOUSING_TYPE"
+     ],
+     [
+      "NAME_HOUSING_TYPE=Municipal apartment",
+      "NAME_HOUSING_TYPE"
+     ],
+     [
+      "NAME_HOUSING_TYPE=Office apartment",
+      "NAME_HOUSING_TYPE"
+     ],
+     [
+      "NAME_HOUSING_TYPE=Rented apartment",
+      "NAME_HOUSING_TYPE"
+     ],
+     [
+      "NAME_HOUSING_TYPE=With parents",
+      "NAME_HOUSING_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Accountants",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Cleaning staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Cooking staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Core staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Drivers",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=HR staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=High skill tech staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=IT staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Laborers",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Low-skill Laborers",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Managers",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Medicine staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Private service staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Realty agents",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Sales staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Secretaries",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Security staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Waiters/barmen staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=<missing>",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=FRIDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=MONDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=SATURDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=SUNDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=THURSDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=TUESDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=WEDNESDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "ORGANIZATION_TYPE=Advertising",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Agriculture",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Bank",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Business Entity Type 1",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Business Entity Type 2",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Business Entity Type 3",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Cleaning",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Construction",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Culture",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Electricity",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Emergency",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Government",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Hotel",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Housing",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 1",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 10",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 11",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 12",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 13",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 2",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 3",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 4",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 5",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 6",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 7",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 8",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 9",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Insurance",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Kindergarten",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Legal Services",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Medicine",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Military",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Mobile",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Other",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Police",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Postal",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Realtor",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Religion",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Restaurant",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=School",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Security",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Security Ministries",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Self-employed",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Services",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Telecom",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 1",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 2",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 3",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 4",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 5",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 6",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 7",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Transport: type 1",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Transport: type 2",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Transport: type 3",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Transport: type 4",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=University",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=XNA",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "FONDKAPREMONT_MODE=not specified",
+      "FONDKAPREMONT_MODE"
+     ],
+     [
+      "FONDKAPREMONT_MODE=org spec account",
+      "FONDKAPREMONT_MODE"
+     ],
+     [
+      "FONDKAPREMONT_MODE=reg oper account",
+      "FONDKAPREMONT_MODE"
+     ],
+     [
+      "FONDKAPREMONT_MODE=reg oper spec account",
+      "FONDKAPREMONT_MODE"
+     ],
+     [
+      "FONDKAPREMONT_MODE=<missing>",
+      "FONDKAPREMONT_MODE"
+     ],
+     [
+      "HOUSETYPE_MODE=block of flats",
+      "HOUSETYPE_MODE"
+     ],
+     [
+      "HOUSETYPE_MODE=specific housing",
+      "HOUSETYPE_MODE"
+     ],
+     [
+      "HOUSETYPE_MODE=terraced house",
+      "HOUSETYPE_MODE"
+     ],
+     [
+      "HOUSETYPE_MODE=<missing>",
+      "HOUSETYPE_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Block",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Mixed",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Monolithic",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Others",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Panel",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Stone, brick",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Wooden",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=<missing>",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "EMERGENCYSTATE_MODE=No",
+      "EMERGENCYSTATE_MODE"
+     ],
+     [
+      "EMERGENCYSTATE_MODE=Yes",
+      "EMERGENCYSTATE_MODE"
+     ],
+     [
+      "EMERGENCYSTATE_MODE=<missing>",
+      "EMERGENCYSTATE_MODE"
+     ]
+    ],
+    "encoded_sha256": "529f7ece1a0309ef3bdff8431d06c1ac4e1064cb9d950646794837103a300801",
+    "fold": 1
+   },
+   {
+    "categories": {
+     "EMERGENCYSTATE_MODE": [
+      "No",
+      "Yes",
+      "<missing>"
+     ],
+     "FLAG_OWN_CAR": [
+      "N",
+      "Y"
+     ],
+     "FLAG_OWN_REALTY": [
+      "N",
+      "Y"
+     ],
+     "FONDKAPREMONT_MODE": [
+      "not specified",
+      "org spec account",
+      "reg oper account",
+      "reg oper spec account",
+      "<missing>"
+     ],
+     "HOUSETYPE_MODE": [
+      "block of flats",
+      "specific housing",
+      "terraced house",
+      "<missing>"
+     ],
+     "NAME_CONTRACT_TYPE": [
+      "Cash loans",
+      "Revolving loans"
+     ],
+     "NAME_EDUCATION_TYPE": [
+      "Academic degree",
+      "Higher education",
+      "Incomplete higher",
+      "Lower secondary",
+      "Secondary / secondary special"
+     ],
+     "NAME_FAMILY_STATUS": [
+      "Civil marriage",
+      "Married",
+      "Separated",
+      "Single / not married",
+      "Unknown",
+      "Widow"
+     ],
+     "NAME_HOUSING_TYPE": [
+      "Co-op apartment",
+      "House / apartment",
+      "Municipal apartment",
+      "Office apartment",
+      "Rented apartment",
+      "With parents"
+     ],
+     "NAME_INCOME_TYPE": [
+      "Businessman",
+      "Commercial associate",
+      "Maternity leave",
+      "Pensioner",
+      "State servant",
+      "Student",
+      "Unemployed",
+      "Working"
+     ],
+     "NAME_TYPE_SUITE": [
+      "Children",
+      "Family",
+      "Group of people",
+      "Other_A",
+      "Other_B",
+      "Spouse, partner",
+      "Unaccompanied",
+      "<missing>"
+     ],
+     "OCCUPATION_TYPE": [
+      "Accountants",
+      "Cleaning staff",
+      "Cooking staff",
+      "Core staff",
+      "Drivers",
+      "HR staff",
+      "High skill tech staff",
+      "IT staff",
+      "Laborers",
+      "Low-skill Laborers",
+      "Managers",
+      "Medicine staff",
+      "Private service staff",
+      "Realty agents",
+      "Sales staff",
+      "Secretaries",
+      "Security staff",
+      "Waiters/barmen staff",
+      "<missing>"
+     ],
+     "ORGANIZATION_TYPE": [
+      "Advertising",
+      "Agriculture",
+      "Bank",
+      "Business Entity Type 1",
+      "Business Entity Type 2",
+      "Business Entity Type 3",
+      "Cleaning",
+      "Construction",
+      "Culture",
+      "Electricity",
+      "Emergency",
+      "Government",
+      "Hotel",
+      "Housing",
+      "Industry: type 1",
+      "Industry: type 10",
+      "Industry: type 11",
+      "Industry: type 12",
+      "Industry: type 13",
+      "Industry: type 2",
+      "Industry: type 3",
+      "Industry: type 4",
+      "Industry: type 5",
+      "Industry: type 6",
+      "Industry: type 7",
+      "Industry: type 8",
+      "Industry: type 9",
+      "Insurance",
+      "Kindergarten",
+      "Legal Services",
+      "Medicine",
+      "Military",
+      "Mobile",
+      "Other",
+      "Police",
+      "Postal",
+      "Realtor",
+      "Religion",
+      "Restaurant",
+      "School",
+      "Security",
+      "Security Ministries",
+      "Self-employed",
+      "Services",
+      "Telecom",
+      "Trade: type 1",
+      "Trade: type 2",
+      "Trade: type 3",
+      "Trade: type 4",
+      "Trade: type 5",
+      "Trade: type 6",
+      "Trade: type 7",
+      "Transport: type 1",
+      "Transport: type 2",
+      "Transport: type 3",
+      "Transport: type 4",
+      "University",
+      "XNA"
+     ],
+     "WALLSMATERIAL_MODE": [
+      "Block",
+      "Mixed",
+      "Monolithic",
+      "Others",
+      "Panel",
+      "Stone, brick",
+      "Wooden",
+      "<missing>"
+     ],
+     "WEEKDAY_APPR_PROCESS_START": [
+      "FRIDAY",
+      "MONDAY",
+      "SATURDAY",
+      "SUNDAY",
+      "THURSDAY",
+      "TUESDAY",
+      "WEDNESDAY"
+     ]
+    },
+    "encoded": [
+     [
+      "NAME_CONTRACT_TYPE=Cash loans",
+      "NAME_CONTRACT_TYPE"
+     ],
+     [
+      "NAME_CONTRACT_TYPE=Revolving loans",
+      "NAME_CONTRACT_TYPE"
+     ],
+     [
+      "FLAG_OWN_CAR=N",
+      "FLAG_OWN_CAR"
+     ],
+     [
+      "FLAG_OWN_CAR=Y",
+      "FLAG_OWN_CAR"
+     ],
+     [
+      "FLAG_OWN_REALTY=N",
+      "FLAG_OWN_REALTY"
+     ],
+     [
+      "FLAG_OWN_REALTY=Y",
+      "FLAG_OWN_REALTY"
+     ],
+     [
+      "NAME_TYPE_SUITE=Children",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=Family",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=Group of people",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=Other_A",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=Other_B",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=Spouse, partner",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=Unaccompanied",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=<missing>",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Businessman",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Commercial associate",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Maternity leave",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Pensioner",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=State servant",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Student",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Unemployed",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Working",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_EDUCATION_TYPE=Academic degree",
+      "NAME_EDUCATION_TYPE"
+     ],
+     [
+      "NAME_EDUCATION_TYPE=Higher education",
+      "NAME_EDUCATION_TYPE"
+     ],
+     [
+      "NAME_EDUCATION_TYPE=Incomplete higher",
+      "NAME_EDUCATION_TYPE"
+     ],
+     [
+      "NAME_EDUCATION_TYPE=Lower secondary",
+      "NAME_EDUCATION_TYPE"
+     ],
+     [
+      "NAME_EDUCATION_TYPE=Secondary / secondary special",
+      "NAME_EDUCATION_TYPE"
+     ],
+     [
+      "NAME_FAMILY_STATUS=Civil marriage",
+      "NAME_FAMILY_STATUS"
+     ],
+     [
+      "NAME_FAMILY_STATUS=Married",
+      "NAME_FAMILY_STATUS"
+     ],
+     [
+      "NAME_FAMILY_STATUS=Separated",
+      "NAME_FAMILY_STATUS"
+     ],
+     [
+      "NAME_FAMILY_STATUS=Single / not married",
+      "NAME_FAMILY_STATUS"
+     ],
+     [
+      "NAME_FAMILY_STATUS=Unknown",
+      "NAME_FAMILY_STATUS"
+     ],
+     [
+      "NAME_FAMILY_STATUS=Widow",
+      "NAME_FAMILY_STATUS"
+     ],
+     [
+      "NAME_HOUSING_TYPE=Co-op apartment",
+      "NAME_HOUSING_TYPE"
+     ],
+     [
+      "NAME_HOUSING_TYPE=House / apartment",
+      "NAME_HOUSING_TYPE"
+     ],
+     [
+      "NAME_HOUSING_TYPE=Municipal apartment",
+      "NAME_HOUSING_TYPE"
+     ],
+     [
+      "NAME_HOUSING_TYPE=Office apartment",
+      "NAME_HOUSING_TYPE"
+     ],
+     [
+      "NAME_HOUSING_TYPE=Rented apartment",
+      "NAME_HOUSING_TYPE"
+     ],
+     [
+      "NAME_HOUSING_TYPE=With parents",
+      "NAME_HOUSING_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Accountants",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Cleaning staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Cooking staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Core staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Drivers",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=HR staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=High skill tech staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=IT staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Laborers",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Low-skill Laborers",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Managers",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Medicine staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Private service staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Realty agents",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Sales staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Secretaries",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Security staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Waiters/barmen staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=<missing>",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=FRIDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=MONDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=SATURDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=SUNDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=THURSDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=TUESDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=WEDNESDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "ORGANIZATION_TYPE=Advertising",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Agriculture",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Bank",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Business Entity Type 1",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Business Entity Type 2",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Business Entity Type 3",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Cleaning",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Construction",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Culture",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Electricity",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Emergency",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Government",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Hotel",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Housing",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 1",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 10",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 11",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 12",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 13",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 2",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 3",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 4",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 5",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 6",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 7",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 8",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 9",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Insurance",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Kindergarten",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Legal Services",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Medicine",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Military",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Mobile",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Other",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Police",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Postal",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Realtor",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Religion",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Restaurant",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=School",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Security",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Security Ministries",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Self-employed",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Services",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Telecom",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 1",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 2",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 3",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 4",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 5",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 6",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 7",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Transport: type 1",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Transport: type 2",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Transport: type 3",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Transport: type 4",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=University",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=XNA",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "FONDKAPREMONT_MODE=not specified",
+      "FONDKAPREMONT_MODE"
+     ],
+     [
+      "FONDKAPREMONT_MODE=org spec account",
+      "FONDKAPREMONT_MODE"
+     ],
+     [
+      "FONDKAPREMONT_MODE=reg oper account",
+      "FONDKAPREMONT_MODE"
+     ],
+     [
+      "FONDKAPREMONT_MODE=reg oper spec account",
+      "FONDKAPREMONT_MODE"
+     ],
+     [
+      "FONDKAPREMONT_MODE=<missing>",
+      "FONDKAPREMONT_MODE"
+     ],
+     [
+      "HOUSETYPE_MODE=block of flats",
+      "HOUSETYPE_MODE"
+     ],
+     [
+      "HOUSETYPE_MODE=specific housing",
+      "HOUSETYPE_MODE"
+     ],
+     [
+      "HOUSETYPE_MODE=terraced house",
+      "HOUSETYPE_MODE"
+     ],
+     [
+      "HOUSETYPE_MODE=<missing>",
+      "HOUSETYPE_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Block",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Mixed",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Monolithic",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Others",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Panel",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Stone, brick",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Wooden",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=<missing>",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "EMERGENCYSTATE_MODE=No",
+      "EMERGENCYSTATE_MODE"
+     ],
+     [
+      "EMERGENCYSTATE_MODE=Yes",
+      "EMERGENCYSTATE_MODE"
+     ],
+     [
+      "EMERGENCYSTATE_MODE=<missing>",
+      "EMERGENCYSTATE_MODE"
+     ]
+    ],
+    "encoded_sha256": "739099019e89e9147e5c8d052adcc69a046cadb03b462f3a8313f53840ccde6c",
+    "fold": 2
+   },
+   {
+    "categories": {
+     "EMERGENCYSTATE_MODE": [
+      "No",
+      "Yes",
+      "<missing>"
+     ],
+     "FLAG_OWN_CAR": [
+      "N",
+      "Y"
+     ],
+     "FLAG_OWN_REALTY": [
+      "N",
+      "Y"
+     ],
+     "FONDKAPREMONT_MODE": [
+      "not specified",
+      "org spec account",
+      "reg oper account",
+      "reg oper spec account",
+      "<missing>"
+     ],
+     "HOUSETYPE_MODE": [
+      "block of flats",
+      "specific housing",
+      "terraced house",
+      "<missing>"
+     ],
+     "NAME_CONTRACT_TYPE": [
+      "Cash loans",
+      "Revolving loans"
+     ],
+     "NAME_EDUCATION_TYPE": [
+      "Academic degree",
+      "Higher education",
+      "Incomplete higher",
+      "Lower secondary",
+      "Secondary / secondary special"
+     ],
+     "NAME_FAMILY_STATUS": [
+      "Civil marriage",
+      "Married",
+      "Separated",
+      "Single / not married",
+      "Unknown",
+      "Widow"
+     ],
+     "NAME_HOUSING_TYPE": [
+      "Co-op apartment",
+      "House / apartment",
+      "Municipal apartment",
+      "Office apartment",
+      "Rented apartment",
+      "With parents"
+     ],
+     "NAME_INCOME_TYPE": [
+      "Businessman",
+      "Commercial associate",
+      "Maternity leave",
+      "Pensioner",
+      "State servant",
+      "Student",
+      "Unemployed",
+      "Working"
+     ],
+     "NAME_TYPE_SUITE": [
+      "Children",
+      "Family",
+      "Group of people",
+      "Other_A",
+      "Other_B",
+      "Spouse, partner",
+      "Unaccompanied",
+      "<missing>"
+     ],
+     "OCCUPATION_TYPE": [
+      "Accountants",
+      "Cleaning staff",
+      "Cooking staff",
+      "Core staff",
+      "Drivers",
+      "HR staff",
+      "High skill tech staff",
+      "IT staff",
+      "Laborers",
+      "Low-skill Laborers",
+      "Managers",
+      "Medicine staff",
+      "Private service staff",
+      "Realty agents",
+      "Sales staff",
+      "Secretaries",
+      "Security staff",
+      "Waiters/barmen staff",
+      "<missing>"
+     ],
+     "ORGANIZATION_TYPE": [
+      "Advertising",
+      "Agriculture",
+      "Bank",
+      "Business Entity Type 1",
+      "Business Entity Type 2",
+      "Business Entity Type 3",
+      "Cleaning",
+      "Construction",
+      "Culture",
+      "Electricity",
+      "Emergency",
+      "Government",
+      "Hotel",
+      "Housing",
+      "Industry: type 1",
+      "Industry: type 10",
+      "Industry: type 11",
+      "Industry: type 12",
+      "Industry: type 13",
+      "Industry: type 2",
+      "Industry: type 3",
+      "Industry: type 4",
+      "Industry: type 5",
+      "Industry: type 6",
+      "Industry: type 7",
+      "Industry: type 8",
+      "Industry: type 9",
+      "Insurance",
+      "Kindergarten",
+      "Legal Services",
+      "Medicine",
+      "Military",
+      "Mobile",
+      "Other",
+      "Police",
+      "Postal",
+      "Realtor",
+      "Religion",
+      "Restaurant",
+      "School",
+      "Security",
+      "Security Ministries",
+      "Self-employed",
+      "Services",
+      "Telecom",
+      "Trade: type 1",
+      "Trade: type 2",
+      "Trade: type 3",
+      "Trade: type 4",
+      "Trade: type 5",
+      "Trade: type 6",
+      "Trade: type 7",
+      "Transport: type 1",
+      "Transport: type 2",
+      "Transport: type 3",
+      "Transport: type 4",
+      "University",
+      "XNA"
+     ],
+     "WALLSMATERIAL_MODE": [
+      "Block",
+      "Mixed",
+      "Monolithic",
+      "Others",
+      "Panel",
+      "Stone, brick",
+      "Wooden",
+      "<missing>"
+     ],
+     "WEEKDAY_APPR_PROCESS_START": [
+      "FRIDAY",
+      "MONDAY",
+      "SATURDAY",
+      "SUNDAY",
+      "THURSDAY",
+      "TUESDAY",
+      "WEDNESDAY"
+     ]
+    },
+    "encoded": [
+     [
+      "NAME_CONTRACT_TYPE=Cash loans",
+      "NAME_CONTRACT_TYPE"
+     ],
+     [
+      "NAME_CONTRACT_TYPE=Revolving loans",
+      "NAME_CONTRACT_TYPE"
+     ],
+     [
+      "FLAG_OWN_CAR=N",
+      "FLAG_OWN_CAR"
+     ],
+     [
+      "FLAG_OWN_CAR=Y",
+      "FLAG_OWN_CAR"
+     ],
+     [
+      "FLAG_OWN_REALTY=N",
+      "FLAG_OWN_REALTY"
+     ],
+     [
+      "FLAG_OWN_REALTY=Y",
+      "FLAG_OWN_REALTY"
+     ],
+     [
+      "NAME_TYPE_SUITE=Children",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=Family",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=Group of people",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=Other_A",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=Other_B",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=Spouse, partner",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=Unaccompanied",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=<missing>",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Businessman",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Commercial associate",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Maternity leave",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Pensioner",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=State servant",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Student",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Unemployed",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Working",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_EDUCATION_TYPE=Academic degree",
+      "NAME_EDUCATION_TYPE"
+     ],
+     [
+      "NAME_EDUCATION_TYPE=Higher education",
+      "NAME_EDUCATION_TYPE"
+     ],
+     [
+      "NAME_EDUCATION_TYPE=Incomplete higher",
+      "NAME_EDUCATION_TYPE"
+     ],
+     [
+      "NAME_EDUCATION_TYPE=Lower secondary",
+      "NAME_EDUCATION_TYPE"
+     ],
+     [
+      "NAME_EDUCATION_TYPE=Secondary / secondary special",
+      "NAME_EDUCATION_TYPE"
+     ],
+     [
+      "NAME_FAMILY_STATUS=Civil marriage",
+      "NAME_FAMILY_STATUS"
+     ],
+     [
+      "NAME_FAMILY_STATUS=Married",
+      "NAME_FAMILY_STATUS"
+     ],
+     [
+      "NAME_FAMILY_STATUS=Separated",
+      "NAME_FAMILY_STATUS"
+     ],
+     [
+      "NAME_FAMILY_STATUS=Single / not married",
+      "NAME_FAMILY_STATUS"
+     ],
+     [
+      "NAME_FAMILY_STATUS=Unknown",
+      "NAME_FAMILY_STATUS"
+     ],
+     [
+      "NAME_FAMILY_STATUS=Widow",
+      "NAME_FAMILY_STATUS"
+     ],
+     [
+      "NAME_HOUSING_TYPE=Co-op apartment",
+      "NAME_HOUSING_TYPE"
+     ],
+     [
+      "NAME_HOUSING_TYPE=House / apartment",
+      "NAME_HOUSING_TYPE"
+     ],
+     [
+      "NAME_HOUSING_TYPE=Municipal apartment",
+      "NAME_HOUSING_TYPE"
+     ],
+     [
+      "NAME_HOUSING_TYPE=Office apartment",
+      "NAME_HOUSING_TYPE"
+     ],
+     [
+      "NAME_HOUSING_TYPE=Rented apartment",
+      "NAME_HOUSING_TYPE"
+     ],
+     [
+      "NAME_HOUSING_TYPE=With parents",
+      "NAME_HOUSING_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Accountants",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Cleaning staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Cooking staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Core staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Drivers",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=HR staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=High skill tech staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=IT staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Laborers",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Low-skill Laborers",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Managers",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Medicine staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Private service staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Realty agents",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Sales staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Secretaries",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Security staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Waiters/barmen staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=<missing>",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=FRIDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=MONDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=SATURDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=SUNDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=THURSDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=TUESDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=WEDNESDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "ORGANIZATION_TYPE=Advertising",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Agriculture",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Bank",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Business Entity Type 1",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Business Entity Type 2",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Business Entity Type 3",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Cleaning",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Construction",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Culture",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Electricity",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Emergency",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Government",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Hotel",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Housing",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 1",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 10",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 11",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 12",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 13",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 2",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 3",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 4",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 5",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 6",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 7",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 8",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 9",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Insurance",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Kindergarten",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Legal Services",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Medicine",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Military",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Mobile",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Other",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Police",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Postal",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Realtor",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Religion",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Restaurant",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=School",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Security",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Security Ministries",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Self-employed",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Services",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Telecom",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 1",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 2",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 3",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 4",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 5",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 6",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 7",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Transport: type 1",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Transport: type 2",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Transport: type 3",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Transport: type 4",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=University",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=XNA",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "FONDKAPREMONT_MODE=not specified",
+      "FONDKAPREMONT_MODE"
+     ],
+     [
+      "FONDKAPREMONT_MODE=org spec account",
+      "FONDKAPREMONT_MODE"
+     ],
+     [
+      "FONDKAPREMONT_MODE=reg oper account",
+      "FONDKAPREMONT_MODE"
+     ],
+     [
+      "FONDKAPREMONT_MODE=reg oper spec account",
+      "FONDKAPREMONT_MODE"
+     ],
+     [
+      "FONDKAPREMONT_MODE=<missing>",
+      "FONDKAPREMONT_MODE"
+     ],
+     [
+      "HOUSETYPE_MODE=block of flats",
+      "HOUSETYPE_MODE"
+     ],
+     [
+      "HOUSETYPE_MODE=specific housing",
+      "HOUSETYPE_MODE"
+     ],
+     [
+      "HOUSETYPE_MODE=terraced house",
+      "HOUSETYPE_MODE"
+     ],
+     [
+      "HOUSETYPE_MODE=<missing>",
+      "HOUSETYPE_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Block",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Mixed",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Monolithic",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Others",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Panel",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Stone, brick",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Wooden",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=<missing>",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "EMERGENCYSTATE_MODE=No",
+      "EMERGENCYSTATE_MODE"
+     ],
+     [
+      "EMERGENCYSTATE_MODE=Yes",
+      "EMERGENCYSTATE_MODE"
+     ],
+     [
+      "EMERGENCYSTATE_MODE=<missing>",
+      "EMERGENCYSTATE_MODE"
+     ]
+    ],
+    "encoded_sha256": "739099019e89e9147e5c8d052adcc69a046cadb03b462f3a8313f53840ccde6c",
+    "fold": 3
+   },
+   {
+    "categories": {
+     "EMERGENCYSTATE_MODE": [
+      "No",
+      "Yes",
+      "<missing>"
+     ],
+     "FLAG_OWN_CAR": [
+      "N",
+      "Y"
+     ],
+     "FLAG_OWN_REALTY": [
+      "N",
+      "Y"
+     ],
+     "FONDKAPREMONT_MODE": [
+      "not specified",
+      "org spec account",
+      "reg oper account",
+      "reg oper spec account",
+      "<missing>"
+     ],
+     "HOUSETYPE_MODE": [
+      "block of flats",
+      "specific housing",
+      "terraced house",
+      "<missing>"
+     ],
+     "NAME_CONTRACT_TYPE": [
+      "Cash loans",
+      "Revolving loans"
+     ],
+     "NAME_EDUCATION_TYPE": [
+      "Academic degree",
+      "Higher education",
+      "Incomplete higher",
+      "Lower secondary",
+      "Secondary / secondary special"
+     ],
+     "NAME_FAMILY_STATUS": [
+      "Civil marriage",
+      "Married",
+      "Separated",
+      "Single / not married",
+      "Unknown",
+      "Widow"
+     ],
+     "NAME_HOUSING_TYPE": [
+      "Co-op apartment",
+      "House / apartment",
+      "Municipal apartment",
+      "Office apartment",
+      "Rented apartment",
+      "With parents"
+     ],
+     "NAME_INCOME_TYPE": [
+      "Businessman",
+      "Commercial associate",
+      "Maternity leave",
+      "Pensioner",
+      "State servant",
+      "Student",
+      "Unemployed",
+      "Working"
+     ],
+     "NAME_TYPE_SUITE": [
+      "Children",
+      "Family",
+      "Group of people",
+      "Other_A",
+      "Other_B",
+      "Spouse, partner",
+      "Unaccompanied",
+      "<missing>"
+     ],
+     "OCCUPATION_TYPE": [
+      "Accountants",
+      "Cleaning staff",
+      "Cooking staff",
+      "Core staff",
+      "Drivers",
+      "HR staff",
+      "High skill tech staff",
+      "IT staff",
+      "Laborers",
+      "Low-skill Laborers",
+      "Managers",
+      "Medicine staff",
+      "Private service staff",
+      "Realty agents",
+      "Sales staff",
+      "Secretaries",
+      "Security staff",
+      "Waiters/barmen staff",
+      "<missing>"
+     ],
+     "ORGANIZATION_TYPE": [
+      "Advertising",
+      "Agriculture",
+      "Bank",
+      "Business Entity Type 1",
+      "Business Entity Type 2",
+      "Business Entity Type 3",
+      "Cleaning",
+      "Construction",
+      "Culture",
+      "Electricity",
+      "Emergency",
+      "Government",
+      "Hotel",
+      "Housing",
+      "Industry: type 1",
+      "Industry: type 10",
+      "Industry: type 11",
+      "Industry: type 12",
+      "Industry: type 13",
+      "Industry: type 2",
+      "Industry: type 3",
+      "Industry: type 4",
+      "Industry: type 5",
+      "Industry: type 6",
+      "Industry: type 7",
+      "Industry: type 8",
+      "Industry: type 9",
+      "Insurance",
+      "Kindergarten",
+      "Legal Services",
+      "Medicine",
+      "Military",
+      "Mobile",
+      "Other",
+      "Police",
+      "Postal",
+      "Realtor",
+      "Religion",
+      "Restaurant",
+      "School",
+      "Security",
+      "Security Ministries",
+      "Self-employed",
+      "Services",
+      "Telecom",
+      "Trade: type 1",
+      "Trade: type 2",
+      "Trade: type 3",
+      "Trade: type 4",
+      "Trade: type 5",
+      "Trade: type 6",
+      "Trade: type 7",
+      "Transport: type 1",
+      "Transport: type 2",
+      "Transport: type 3",
+      "Transport: type 4",
+      "University",
+      "XNA"
+     ],
+     "WALLSMATERIAL_MODE": [
+      "Block",
+      "Mixed",
+      "Monolithic",
+      "Others",
+      "Panel",
+      "Stone, brick",
+      "Wooden",
+      "<missing>"
+     ],
+     "WEEKDAY_APPR_PROCESS_START": [
+      "FRIDAY",
+      "MONDAY",
+      "SATURDAY",
+      "SUNDAY",
+      "THURSDAY",
+      "TUESDAY",
+      "WEDNESDAY"
+     ]
+    },
+    "encoded": [
+     [
+      "NAME_CONTRACT_TYPE=Cash loans",
+      "NAME_CONTRACT_TYPE"
+     ],
+     [
+      "NAME_CONTRACT_TYPE=Revolving loans",
+      "NAME_CONTRACT_TYPE"
+     ],
+     [
+      "FLAG_OWN_CAR=N",
+      "FLAG_OWN_CAR"
+     ],
+     [
+      "FLAG_OWN_CAR=Y",
+      "FLAG_OWN_CAR"
+     ],
+     [
+      "FLAG_OWN_REALTY=N",
+      "FLAG_OWN_REALTY"
+     ],
+     [
+      "FLAG_OWN_REALTY=Y",
+      "FLAG_OWN_REALTY"
+     ],
+     [
+      "NAME_TYPE_SUITE=Children",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=Family",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=Group of people",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=Other_A",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=Other_B",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=Spouse, partner",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=Unaccompanied",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_TYPE_SUITE=<missing>",
+      "NAME_TYPE_SUITE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Businessman",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Commercial associate",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Maternity leave",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Pensioner",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=State servant",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Student",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Unemployed",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_INCOME_TYPE=Working",
+      "NAME_INCOME_TYPE"
+     ],
+     [
+      "NAME_EDUCATION_TYPE=Academic degree",
+      "NAME_EDUCATION_TYPE"
+     ],
+     [
+      "NAME_EDUCATION_TYPE=Higher education",
+      "NAME_EDUCATION_TYPE"
+     ],
+     [
+      "NAME_EDUCATION_TYPE=Incomplete higher",
+      "NAME_EDUCATION_TYPE"
+     ],
+     [
+      "NAME_EDUCATION_TYPE=Lower secondary",
+      "NAME_EDUCATION_TYPE"
+     ],
+     [
+      "NAME_EDUCATION_TYPE=Secondary / secondary special",
+      "NAME_EDUCATION_TYPE"
+     ],
+     [
+      "NAME_FAMILY_STATUS=Civil marriage",
+      "NAME_FAMILY_STATUS"
+     ],
+     [
+      "NAME_FAMILY_STATUS=Married",
+      "NAME_FAMILY_STATUS"
+     ],
+     [
+      "NAME_FAMILY_STATUS=Separated",
+      "NAME_FAMILY_STATUS"
+     ],
+     [
+      "NAME_FAMILY_STATUS=Single / not married",
+      "NAME_FAMILY_STATUS"
+     ],
+     [
+      "NAME_FAMILY_STATUS=Unknown",
+      "NAME_FAMILY_STATUS"
+     ],
+     [
+      "NAME_FAMILY_STATUS=Widow",
+      "NAME_FAMILY_STATUS"
+     ],
+     [
+      "NAME_HOUSING_TYPE=Co-op apartment",
+      "NAME_HOUSING_TYPE"
+     ],
+     [
+      "NAME_HOUSING_TYPE=House / apartment",
+      "NAME_HOUSING_TYPE"
+     ],
+     [
+      "NAME_HOUSING_TYPE=Municipal apartment",
+      "NAME_HOUSING_TYPE"
+     ],
+     [
+      "NAME_HOUSING_TYPE=Office apartment",
+      "NAME_HOUSING_TYPE"
+     ],
+     [
+      "NAME_HOUSING_TYPE=Rented apartment",
+      "NAME_HOUSING_TYPE"
+     ],
+     [
+      "NAME_HOUSING_TYPE=With parents",
+      "NAME_HOUSING_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Accountants",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Cleaning staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Cooking staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Core staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Drivers",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=HR staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=High skill tech staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=IT staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Laborers",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Low-skill Laborers",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Managers",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Medicine staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Private service staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Realty agents",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Sales staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Secretaries",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Security staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=Waiters/barmen staff",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "OCCUPATION_TYPE=<missing>",
+      "OCCUPATION_TYPE"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=FRIDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=MONDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=SATURDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=SUNDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=THURSDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=TUESDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "WEEKDAY_APPR_PROCESS_START=WEDNESDAY",
+      "WEEKDAY_APPR_PROCESS_START"
+     ],
+     [
+      "ORGANIZATION_TYPE=Advertising",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Agriculture",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Bank",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Business Entity Type 1",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Business Entity Type 2",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Business Entity Type 3",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Cleaning",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Construction",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Culture",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Electricity",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Emergency",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Government",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Hotel",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Housing",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 1",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 10",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 11",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 12",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 13",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 2",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 3",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 4",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 5",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 6",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 7",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 8",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Industry: type 9",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Insurance",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Kindergarten",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Legal Services",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Medicine",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Military",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Mobile",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Other",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Police",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Postal",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Realtor",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Religion",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Restaurant",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=School",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Security",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Security Ministries",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Self-employed",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Services",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Telecom",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 1",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 2",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 3",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 4",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 5",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 6",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Trade: type 7",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Transport: type 1",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Transport: type 2",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Transport: type 3",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=Transport: type 4",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=University",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "ORGANIZATION_TYPE=XNA",
+      "ORGANIZATION_TYPE"
+     ],
+     [
+      "FONDKAPREMONT_MODE=not specified",
+      "FONDKAPREMONT_MODE"
+     ],
+     [
+      "FONDKAPREMONT_MODE=org spec account",
+      "FONDKAPREMONT_MODE"
+     ],
+     [
+      "FONDKAPREMONT_MODE=reg oper account",
+      "FONDKAPREMONT_MODE"
+     ],
+     [
+      "FONDKAPREMONT_MODE=reg oper spec account",
+      "FONDKAPREMONT_MODE"
+     ],
+     [
+      "FONDKAPREMONT_MODE=<missing>",
+      "FONDKAPREMONT_MODE"
+     ],
+     [
+      "HOUSETYPE_MODE=block of flats",
+      "HOUSETYPE_MODE"
+     ],
+     [
+      "HOUSETYPE_MODE=specific housing",
+      "HOUSETYPE_MODE"
+     ],
+     [
+      "HOUSETYPE_MODE=terraced house",
+      "HOUSETYPE_MODE"
+     ],
+     [
+      "HOUSETYPE_MODE=<missing>",
+      "HOUSETYPE_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Block",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Mixed",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Monolithic",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Others",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Panel",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Stone, brick",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=Wooden",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "WALLSMATERIAL_MODE=<missing>",
+      "WALLSMATERIAL_MODE"
+     ],
+     [
+      "EMERGENCYSTATE_MODE=No",
+      "EMERGENCYSTATE_MODE"
+     ],
+     [
+      "EMERGENCYSTATE_MODE=Yes",
+      "EMERGENCYSTATE_MODE"
+     ],
+     [
+      "EMERGENCYSTATE_MODE=<missing>",
+      "EMERGENCYSTATE_MODE"
+     ]
+    ],
+    "encoded_sha256": "739099019e89e9147e5c8d052adcc69a046cadb03b462f3a8313f53840ccde6c",
+    "fold": 4
+   }
+  ],
+  "numeric": [
+   "CNT_CHILDREN",
+   "AMT_INCOME_TOTAL",
+   "AMT_CREDIT",
+   "AMT_ANNUITY",
+   "AMT_GOODS_PRICE",
+   "REGION_POPULATION_RELATIVE",
+   "DAYS_BIRTH",
+   "DAYS_EMPLOYED",
+   "DAYS_REGISTRATION",
+   "DAYS_ID_PUBLISH",
+   "OWN_CAR_AGE",
+   "FLAG_MOBIL",
+   "FLAG_EMP_PHONE",
+   "FLAG_WORK_PHONE",
+   "FLAG_CONT_MOBILE",
+   "FLAG_PHONE",
+   "FLAG_EMAIL",
+   "CNT_FAM_MEMBERS",
+   "REGION_RATING_CLIENT",
+   "REGION_RATING_CLIENT_W_CITY",
+   "HOUR_APPR_PROCESS_START",
+   "REG_REGION_NOT_LIVE_REGION",
+   "REG_REGION_NOT_WORK_REGION",
+   "LIVE_REGION_NOT_WORK_REGION",
+   "REG_CITY_NOT_LIVE_CITY",
+   "REG_CITY_NOT_WORK_CITY",
+   "LIVE_CITY_NOT_WORK_CITY",
+   "EXT_SOURCE_1",
+   "EXT_SOURCE_2",
+   "EXT_SOURCE_3",
+   "APARTMENTS_AVG",
+   "BASEMENTAREA_AVG",
+   "YEARS_BEGINEXPLUATATION_AVG",
+   "YEARS_BUILD_AVG",
+   "COMMONAREA_AVG",
+   "ELEVATORS_AVG",
+   "ENTRANCES_AVG",
+   "FLOORSMAX_AVG",
+   "FLOORSMIN_AVG",
+   "LANDAREA_AVG",
+   "LIVINGAPARTMENTS_AVG",
+   "LIVINGAREA_AVG",
+   "NONLIVINGAPARTMENTS_AVG",
+   "NONLIVINGAREA_AVG",
+   "APARTMENTS_MODE",
+   "BASEMENTAREA_MODE",
+   "YEARS_BEGINEXPLUATATION_MODE",
+   "YEARS_BUILD_MODE",
+   "COMMONAREA_MODE",
+   "ELEVATORS_MODE",
+   "ENTRANCES_MODE",
+   "FLOORSMAX_MODE",
+   "FLOORSMIN_MODE",
+   "LANDAREA_MODE",
+   "LIVINGAPARTMENTS_MODE",
+   "LIVINGAREA_MODE",
+   "NONLIVINGAPARTMENTS_MODE",
+   "NONLIVINGAREA_MODE",
+   "APARTMENTS_MEDI",
+   "BASEMENTAREA_MEDI",
+   "YEARS_BEGINEXPLUATATION_MEDI",
+   "YEARS_BUILD_MEDI",
+   "COMMONAREA_MEDI",
+   "ELEVATORS_MEDI",
+   "ENTRANCES_MEDI",
+   "FLOORSMAX_MEDI",
+   "FLOORSMIN_MEDI",
+   "LANDAREA_MEDI",
+   "LIVINGAPARTMENTS_MEDI",
+   "LIVINGAREA_MEDI",
+   "NONLIVINGAPARTMENTS_MEDI",
+   "NONLIVINGAREA_MEDI",
+   "TOTALAREA_MODE",
+   "OBS_30_CNT_SOCIAL_CIRCLE",
+   "DEF_30_CNT_SOCIAL_CIRCLE",
+   "OBS_60_CNT_SOCIAL_CIRCLE",
+   "DEF_60_CNT_SOCIAL_CIRCLE",
+   "DAYS_LAST_PHONE_CHANGE",
+   "FLAG_DOCUMENT_2",
+   "FLAG_DOCUMENT_3",
+   "FLAG_DOCUMENT_4",
+   "FLAG_DOCUMENT_5",
+   "FLAG_DOCUMENT_6",
+   "FLAG_DOCUMENT_7",
+   "FLAG_DOCUMENT_8",
+   "FLAG_DOCUMENT_9",
+   "FLAG_DOCUMENT_10",
+   "FLAG_DOCUMENT_11",
+   "FLAG_DOCUMENT_12",
+   "FLAG_DOCUMENT_13",
+   "FLAG_DOCUMENT_14",
+   "FLAG_DOCUMENT_15",
+   "FLAG_DOCUMENT_16",
+   "FLAG_DOCUMENT_17",
+   "FLAG_DOCUMENT_18",
+   "FLAG_DOCUMENT_19",
+   "FLAG_DOCUMENT_20",
+   "FLAG_DOCUMENT_21",
+   "AMT_REQ_CREDIT_BUREAU_HOUR",
+   "AMT_REQ_CREDIT_BUREAU_DAY",
+   "AMT_REQ_CREDIT_BUREAU_WEEK",
+   "AMT_REQ_CREDIT_BUREAU_MON",
+   "AMT_REQ_CREDIT_BUREAU_QRT",
+   "AMT_REQ_CREDIT_BUREAU_YEAR",
+   "BUR_ROW_COUNT",
+   "BUR_PRESENT",
+   "BUR_CREDIT_ACTIVE_CLOSED_COUNT",
+   "BUR_CREDIT_ACTIVE_ACTIVE_COUNT",
+   "BUR_CREDIT_ACTIVE_SOLD_COUNT",
+   "BUR_CREDIT_ACTIVE_BAD_DEBT_COUNT",
+   "BUR_CREDIT_ACTIVE_UNLISTED_COUNT",
+   "BUR_CREDIT_CURRENCY_CURRENCY_1_COUNT",
+   "BUR_CREDIT_CURRENCY_CURRENCY_2_COUNT",
+   "BUR_CREDIT_CURRENCY_CURRENCY_3_COUNT",
+   "BUR_CREDIT_CURRENCY_CURRENCY_4_COUNT",
+   "BUR_CREDIT_CURRENCY_UNLISTED_COUNT",
+   "BUR_CREDIT_TYPE_CONSUMER_CREDIT_COUNT",
+   "BUR_CREDIT_TYPE_CREDIT_CARD_COUNT",
+   "BUR_CREDIT_TYPE_CAR_LOAN_COUNT",
+   "BUR_CREDIT_TYPE_MORTGAGE_COUNT",
+   "BUR_CREDIT_TYPE_MICROLOAN_COUNT",
+   "BUR_CREDIT_TYPE_LOAN_FOR_BUSINESS_DEVELOPMENT_COUNT",
+   "BUR_CREDIT_TYPE_ANOTHER_TYPE_OF_LOAN_COUNT",
+   "BUR_CREDIT_TYPE_UNKNOWN_TYPE_OF_LOAN_COUNT",
+   "BUR_CREDIT_TYPE_LOAN_FOR_WORKING_CAPITAL_REPLENISHMENT_COUNT",
+   "BUR_CREDIT_TYPE_CASH_LOAN_NON_EARMARKED_COUNT",
+   "BUR_CREDIT_TYPE_REAL_ESTATE_LOAN_COUNT",
+   "BUR_CREDIT_TYPE_LOAN_FOR_THE_PURCHASE_OF_EQUIPMENT_COUNT",
+   "BUR_CREDIT_TYPE_LOAN_FOR_PURCHASE_OF_SHARES_MARGIN_LENDING_COUNT",
+   "BUR_CREDIT_TYPE_INTERBANK_CREDIT_COUNT",
+   "BUR_CREDIT_TYPE_MOBILE_OPERATOR_LOAN_COUNT",
+   "BUR_CREDIT_TYPE_UNLISTED_COUNT",
+   "BUR_AMT_CREDIT_SUM_CUR1_SUM",
+   "BUR_AMT_CREDIT_SUM_CUR1_MEAN",
+   "BUR_AMT_CREDIT_SUM_CUR1_MIN",
+   "BUR_AMT_CREDIT_SUM_CUR1_MAX",
+   "BUR_AMT_CREDIT_SUM_DEBT_CUR1_SUM",
+   "BUR_AMT_CREDIT_SUM_DEBT_CUR1_MEAN",
+   "BUR_AMT_CREDIT_SUM_DEBT_CUR1_MIN",
+   "BUR_AMT_CREDIT_SUM_DEBT_CUR1_MAX",
+   "BUR_AMT_CREDIT_SUM_LIMIT_CUR1_SUM",
+   "BUR_AMT_CREDIT_SUM_LIMIT_CUR1_MEAN",
+   "BUR_AMT_CREDIT_SUM_LIMIT_CUR1_MIN",
+   "BUR_AMT_CREDIT_SUM_LIMIT_CUR1_MAX",
+   "BUR_AMT_CREDIT_SUM_OVERDUE_CUR1_SUM",
+   "BUR_AMT_CREDIT_SUM_OVERDUE_CUR1_MEAN",
+   "BUR_AMT_CREDIT_SUM_OVERDUE_CUR1_MIN",
+   "BUR_AMT_CREDIT_SUM_OVERDUE_CUR1_MAX",
+   "BUR_AMT_CREDIT_MAX_OVERDUE_CUR1_SUM",
+   "BUR_AMT_CREDIT_MAX_OVERDUE_CUR1_MEAN",
+   "BUR_AMT_CREDIT_MAX_OVERDUE_CUR1_MIN",
+   "BUR_AMT_CREDIT_MAX_OVERDUE_CUR1_MAX",
+   "BUR_AMT_ANNUITY_CUR1_SUM",
+   "BUR_AMT_ANNUITY_CUR1_MEAN",
+   "BUR_AMT_ANNUITY_CUR1_MIN",
+   "BUR_AMT_ANNUITY_CUR1_MAX",
+   "BUR_CREDIT_DAY_OVERDUE_SUM",
+   "BUR_CREDIT_DAY_OVERDUE_MEAN",
+   "BUR_CREDIT_DAY_OVERDUE_MIN",
+   "BUR_CREDIT_DAY_OVERDUE_MAX",
+   "BUR_CNT_CREDIT_PROLONG_SUM",
+   "BUR_CNT_CREDIT_PROLONG_MEAN",
+   "BUR_CNT_CREDIT_PROLONG_MIN",
+   "BUR_CNT_CREDIT_PROLONG_MAX",
+   "BUR_DAYS_CREDIT_MIN",
+   "BUR_DAYS_CREDIT_MAX",
+   "BUR_DAYS_CREDIT_MEAN",
+   "BUR_DAYS_CREDIT_ENDDATE_MIN",
+   "BUR_DAYS_CREDIT_ENDDATE_MAX",
+   "BUR_DAYS_CREDIT_ENDDATE_MEAN",
+   "BUR_DAYS_ENDDATE_FACT_MIN",
+   "BUR_DAYS_ENDDATE_FACT_MAX",
+   "BUR_DAYS_ENDDATE_FACT_MEAN",
+   "BB_ROW_COUNT",
+   "BB_PRESENT",
+   "BB_LOAN_COUNT",
+   "BB_LOAN_MONTH_COUNT_MIN",
+   "BB_LOAN_MONTH_COUNT_MAX",
+   "BB_LOAN_MONTH_COUNT_MEAN",
+   "BB_STATUS_C_COUNT",
+   "BB_STATUS_0_COUNT",
+   "BB_STATUS_X_COUNT",
+   "BB_STATUS_1_COUNT",
+   "BB_STATUS_5_COUNT",
+   "BB_STATUS_2_COUNT",
+   "BB_STATUS_3_COUNT",
+   "BB_STATUS_4_COUNT",
+   "BB_STATUS_UNLISTED_COUNT",
+   "BB_MONTHS_BALANCE_MIN",
+   "BB_MONTHS_BALANCE_MAX",
+   "PREV_ROW_COUNT",
+   "PREV_PRESENT",
+   "PREV_NAME_CONTRACT_TYPE_CASH_LOANS_COUNT",
+   "PREV_NAME_CONTRACT_TYPE_CONSUMER_LOANS_COUNT",
+   "PREV_NAME_CONTRACT_TYPE_REVOLVING_LOANS_COUNT",
+   "PREV_NAME_CONTRACT_TYPE_XNA_COUNT",
+   "PREV_NAME_CONTRACT_TYPE_UNLISTED_COUNT",
+   "PREV_NAME_CONTRACT_STATUS_APPROVED_COUNT",
+   "PREV_NAME_CONTRACT_STATUS_CANCELED_COUNT",
+   "PREV_NAME_CONTRACT_STATUS_REFUSED_COUNT",
+   "PREV_NAME_CONTRACT_STATUS_UNUSED_OFFER_COUNT",
+   "PREV_NAME_CONTRACT_STATUS_UNLISTED_COUNT",
+   "PREV_CODE_REJECT_REASON_XAP_COUNT",
+   "PREV_CODE_REJECT_REASON_HC_COUNT",
+   "PREV_CODE_REJECT_REASON_LIMIT_COUNT",
+   "PREV_CODE_REJECT_REASON_SCO_COUNT",
+   "PREV_CODE_REJECT_REASON_CLIENT_COUNT",
+   "PREV_CODE_REJECT_REASON_SCOFR_COUNT",
+   "PREV_CODE_REJECT_REASON_XNA_COUNT",
+   "PREV_CODE_REJECT_REASON_VERIF_COUNT",
+   "PREV_CODE_REJECT_REASON_SYSTEM_COUNT",
+   "PREV_CODE_REJECT_REASON_UNLISTED_COUNT",
+   "PREV_FLAG_LAST_APPL_PER_CONTRACT_Y_COUNT",
+   "PREV_FLAG_LAST_APPL_PER_CONTRACT_N_COUNT",
+   "PREV_FLAG_LAST_APPL_PER_CONTRACT_UNLISTED_COUNT",
+   "PREV_NAME_PAYMENT_TYPE_CASH_THROUGH_THE_BANK_COUNT",
+   "PREV_NAME_PAYMENT_TYPE_XNA_COUNT",
+   "PREV_NAME_PAYMENT_TYPE_NON_CASH_FROM_YOUR_ACCOUNT_COUNT",
+   "PREV_NAME_PAYMENT_TYPE_CASHLESS_FROM_THE_ACCOUNT_OF_THE_EMPLOYER_COUNT",
+   "PREV_NAME_PAYMENT_TYPE_UNLISTED_COUNT",
+   "PREV_NAME_CLIENT_TYPE_REPEATER_COUNT",
+   "PREV_NAME_CLIENT_TYPE_NEW_COUNT",
+   "PREV_NAME_CLIENT_TYPE_REFRESHED_COUNT",
+   "PREV_NAME_CLIENT_TYPE_XNA_COUNT",
+   "PREV_NAME_CLIENT_TYPE_UNLISTED_COUNT",
+   "PREV_NAME_PORTFOLIO_POS_COUNT",
+   "PREV_NAME_PORTFOLIO_CASH_COUNT",
+   "PREV_NAME_PORTFOLIO_XNA_COUNT",
+   "PREV_NAME_PORTFOLIO_CARDS_COUNT",
+   "PREV_NAME_PORTFOLIO_CARS_COUNT",
+   "PREV_NAME_PORTFOLIO_UNLISTED_COUNT",
+   "PREV_NAME_PRODUCT_TYPE_XNA_COUNT",
+   "PREV_NAME_PRODUCT_TYPE_X_SELL_COUNT",
+   "PREV_NAME_PRODUCT_TYPE_WALK_IN_COUNT",
+   "PREV_NAME_PRODUCT_TYPE_UNLISTED_COUNT",
+   "PREV_CHANNEL_TYPE_CREDIT_AND_CASH_OFFICES_COUNT",
+   "PREV_CHANNEL_TYPE_COUNTRY_WIDE_COUNT",
+   "PREV_CHANNEL_TYPE_STONE_COUNT",
+   "PREV_CHANNEL_TYPE_REGIONAL_LOCAL_COUNT",
+   "PREV_CHANNEL_TYPE_CONTACT_CENTER_COUNT",
+   "PREV_CHANNEL_TYPE_AP_CASH_LOAN_COUNT",
+   "PREV_CHANNEL_TYPE_CHANNEL_OF_CORPORATE_SALES_COUNT",
+   "PREV_CHANNEL_TYPE_CAR_DEALER_COUNT",
+   "PREV_CHANNEL_TYPE_UNLISTED_COUNT",
+   "PREV_NAME_YIELD_GROUP_XNA_COUNT",
+   "PREV_NAME_YIELD_GROUP_MIDDLE_COUNT",
+   "PREV_NAME_YIELD_GROUP_HIGH_COUNT",
+   "PREV_NAME_YIELD_GROUP_LOW_NORMAL_COUNT",
+   "PREV_NAME_YIELD_GROUP_LOW_ACTION_COUNT",
+   "PREV_NAME_YIELD_GROUP_UNLISTED_COUNT",
+   "PREV_NAME_TYPE_SUITE_UNACCOMPANIED_COUNT",
+   "PREV_NAME_TYPE_SUITE_FAMILY_COUNT",
+   "PREV_NAME_TYPE_SUITE_SPOUSE_PARTNER_COUNT",
+   "PREV_NAME_TYPE_SUITE_CHILDREN_COUNT",
+   "PREV_NAME_TYPE_SUITE_OTHER_B_COUNT",
+   "PREV_NAME_TYPE_SUITE_OTHER_A_COUNT",
+   "PREV_NAME_TYPE_SUITE_GROUP_OF_PEOPLE_COUNT",
+   "PREV_NAME_TYPE_SUITE_UNLISTED_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_XAP_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_XNA_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_REPAIRS_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_OTHER_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_URGENT_NEEDS_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_BUYING_A_USED_CAR_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_BUILDING_A_HOUSE_OR_AN_ANNEX_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_EVERYDAY_EXPENSES_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_MEDICINE_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_PAYMENTS_ON_OTHER_LOANS_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_EDUCATION_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_JOURNEY_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_PURCHASE_OF_ELECTRONIC_EQUIPMENT_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_BUYING_A_NEW_CAR_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_WEDDING_GIFT_HOLIDAY_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_BUYING_A_HOME_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_CAR_REPAIRS_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_FURNITURE_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_BUYING_A_HOLIDAY_HOME_LAND_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_BUSINESS_DEVELOPMENT_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_GASIFICATION_WATER_SUPPLY_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_BUYING_A_GARAGE_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_HOBBY_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_MONEY_FOR_A_THIRD_PERSON_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_REFUSAL_TO_NAME_THE_GOAL_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_UNLISTED_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_XNA_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_MOBILE_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_CONSUMER_ELECTRONICS_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_COMPUTERS_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_AUDIO_VIDEO_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_FURNITURE_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_PHOTO_CINEMA_EQUIPMENT_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_CONSTRUCTION_MATERIALS_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_CLOTHING_AND_ACCESSORIES_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_AUTO_ACCESSORIES_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_JEWELRY_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_HOMEWARES_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_MEDICAL_SUPPLIES_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_VEHICLES_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_SPORT_AND_LEISURE_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_GARDENING_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_OTHER_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_OFFICE_APPLIANCES_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_TOURISM_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_MEDICINE_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_DIRECT_SALES_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_FITNESS_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_ADDITIONAL_SERVICE_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_EDUCATION_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_WEAPON_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_INSURANCE_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_ANIMALS_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_HOUSE_CONSTRUCTION_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_UNLISTED_COUNT",
+   "PREV_NAME_SELLER_INDUSTRY_XNA_COUNT",
+   "PREV_NAME_SELLER_INDUSTRY_CONSUMER_ELECTRONICS_COUNT",
+   "PREV_NAME_SELLER_INDUSTRY_CONNECTIVITY_COUNT",
+   "PREV_NAME_SELLER_INDUSTRY_FURNITURE_COUNT",
+   "PREV_NAME_SELLER_INDUSTRY_CONSTRUCTION_COUNT",
+   "PREV_NAME_SELLER_INDUSTRY_CLOTHING_COUNT",
+   "PREV_NAME_SELLER_INDUSTRY_INDUSTRY_COUNT",
+   "PREV_NAME_SELLER_INDUSTRY_AUTO_TECHNOLOGY_COUNT",
+   "PREV_NAME_SELLER_INDUSTRY_JEWELRY_COUNT",
+   "PREV_NAME_SELLER_INDUSTRY_MLM_PARTNERS_COUNT",
+   "PREV_NAME_SELLER_INDUSTRY_TOURISM_COUNT",
+   "PREV_NAME_SELLER_INDUSTRY_UNLISTED_COUNT",
+   "PREV_PRODUCT_COMBINATION_CASH_COUNT",
+   "PREV_PRODUCT_COMBINATION_POS_HOUSEHOLD_WITH_INTEREST_COUNT",
+   "PREV_PRODUCT_COMBINATION_POS_MOBILE_WITH_INTEREST_COUNT",
+   "PREV_PRODUCT_COMBINATION_CASH_X_SELL_MIDDLE_COUNT",
+   "PREV_PRODUCT_COMBINATION_CASH_X_SELL_LOW_COUNT",
+   "PREV_PRODUCT_COMBINATION_CARD_STREET_COUNT",
+   "PREV_PRODUCT_COMBINATION_POS_INDUSTRY_WITH_INTEREST_COUNT",
+   "PREV_PRODUCT_COMBINATION_POS_HOUSEHOLD_WITHOUT_INTEREST_COUNT",
+   "PREV_PRODUCT_COMBINATION_CARD_X_SELL_COUNT",
+   "PREV_PRODUCT_COMBINATION_CASH_STREET_HIGH_COUNT",
+   "PREV_PRODUCT_COMBINATION_CASH_X_SELL_HIGH_COUNT",
+   "PREV_PRODUCT_COMBINATION_CASH_STREET_MIDDLE_COUNT",
+   "PREV_PRODUCT_COMBINATION_CASH_STREET_LOW_COUNT",
+   "PREV_PRODUCT_COMBINATION_POS_MOBILE_WITHOUT_INTEREST_COUNT",
+   "PREV_PRODUCT_COMBINATION_POS_OTHER_WITH_INTEREST_COUNT",
+   "PREV_PRODUCT_COMBINATION_POS_INDUSTRY_WITHOUT_INTEREST_COUNT",
+   "PREV_PRODUCT_COMBINATION_POS_OTHERS_WITHOUT_INTEREST_COUNT",
+   "PREV_PRODUCT_COMBINATION_UNLISTED_COUNT",
+   "PREV_AMT_ANNUITY_SUM",
+   "PREV_AMT_ANNUITY_MEAN",
+   "PREV_AMT_ANNUITY_MIN",
+   "PREV_AMT_ANNUITY_MAX",
+   "PREV_AMT_GOODS_PRICE_SUM",
+   "PREV_AMT_GOODS_PRICE_MEAN",
+   "PREV_AMT_GOODS_PRICE_MIN",
+   "PREV_AMT_GOODS_PRICE_MAX",
+   "PREV_AMT_APPLICATION_SUM",
+   "PREV_AMT_APPLICATION_MEAN",
+   "PREV_AMT_APPLICATION_MIN",
+   "PREV_AMT_APPLICATION_MAX",
+   "PREV_AMT_CREDIT_SUM",
+   "PREV_AMT_CREDIT_MEAN",
+   "PREV_AMT_CREDIT_MIN",
+   "PREV_AMT_CREDIT_MAX",
+   "PREV_AMT_DOWN_PAYMENT_SUM",
+   "PREV_AMT_DOWN_PAYMENT_MEAN",
+   "PREV_AMT_DOWN_PAYMENT_MIN",
+   "PREV_AMT_DOWN_PAYMENT_MAX",
+   "PREV_CNT_PAYMENT_MIN",
+   "PREV_CNT_PAYMENT_MAX",
+   "PREV_CNT_PAYMENT_MEAN",
+   "PREV_RATE_DOWN_PAYMENT_MIN",
+   "PREV_RATE_DOWN_PAYMENT_MAX",
+   "PREV_RATE_DOWN_PAYMENT_MEAN",
+   "PREV_DAYS_DECISION_MIN",
+   "PREV_DAYS_DECISION_MAX",
+   "PREV_DAYS_DECISION_MEAN",
+   "INST_ROW_COUNT",
+   "INST_PRESENT",
+   "INST_LOAN_COUNT",
+   "INST_LOAN_ROW_COUNT_MIN",
+   "INST_LOAN_ROW_COUNT_MAX",
+   "INST_LOAN_ROW_COUNT_MEAN",
+   "INST_AMT_INSTALMENT_LOAN_MEAN_MEAN",
+   "INST_AMT_INSTALMENT_LOAN_MIN_MIN",
+   "INST_AMT_INSTALMENT_LOAN_MAX_MAX",
+   "INST_AMT_PAYMENT_LOAN_MEAN_MEAN",
+   "INST_AMT_PAYMENT_LOAN_MIN_MIN",
+   "INST_AMT_PAYMENT_LOAN_MAX_MAX",
+   "INST_DAYS_INSTALMENT_LOAN_MEAN_MEAN",
+   "INST_DAYS_INSTALMENT_LOAN_MIN_MIN",
+   "INST_DAYS_INSTALMENT_LOAN_MAX_MAX",
+   "INST_DAYS_ENTRY_PAYMENT_LOAN_MEAN_MEAN",
+   "INST_DAYS_ENTRY_PAYMENT_LOAN_MIN_MIN",
+   "INST_DAYS_ENTRY_PAYMENT_LOAN_MAX_MAX",
+   "INST_NUM_INSTALMENT_NUMBER_LOAN_MAX_MAX",
+   "INST_NUM_INSTALMENT_VERSION_LOAN_MAX_MAX",
+   "POS_ROW_COUNT",
+   "POS_PRESENT",
+   "POS_LOAN_COUNT",
+   "POS_LOAN_ROW_COUNT_MIN",
+   "POS_LOAN_ROW_COUNT_MAX",
+   "POS_LOAN_ROW_COUNT_MEAN",
+   "POS_NAME_CONTRACT_STATUS_ACTIVE_COUNT",
+   "POS_NAME_CONTRACT_STATUS_COMPLETED_COUNT",
+   "POS_NAME_CONTRACT_STATUS_SIGNED_COUNT",
+   "POS_NAME_CONTRACT_STATUS_DEMAND_COUNT",
+   "POS_NAME_CONTRACT_STATUS_RETURNED_TO_THE_STORE_COUNT",
+   "POS_NAME_CONTRACT_STATUS_APPROVED_COUNT",
+   "POS_NAME_CONTRACT_STATUS_AMORTIZED_DEBT_COUNT",
+   "POS_NAME_CONTRACT_STATUS_CANCELED_COUNT",
+   "POS_NAME_CONTRACT_STATUS_XNA_COUNT",
+   "POS_NAME_CONTRACT_STATUS_UNLISTED_COUNT",
+   "POS_CNT_INSTALMENT_LOAN_MEAN_MEAN",
+   "POS_CNT_INSTALMENT_LOAN_MIN_MIN",
+   "POS_CNT_INSTALMENT_LOAN_MAX_MAX",
+   "POS_SK_DPD_LOAN_MEAN_MEAN",
+   "POS_SK_DPD_LOAN_MIN_MIN",
+   "POS_SK_DPD_LOAN_MAX_MAX",
+   "POS_SK_DPD_DEF_LOAN_MEAN_MEAN",
+   "POS_SK_DPD_DEF_LOAN_MIN_MIN",
+   "POS_SK_DPD_DEF_LOAN_MAX_MAX",
+   "CC_ROW_COUNT",
+   "CC_PRESENT",
+   "CC_ACCOUNT_COUNT",
+   "CC_ACCOUNT_ROW_COUNT_MIN",
+   "CC_ACCOUNT_ROW_COUNT_MAX",
+   "CC_ACCOUNT_ROW_COUNT_MEAN",
+   "CC_NAME_CONTRACT_STATUS_ACTIVE_COUNT",
+   "CC_NAME_CONTRACT_STATUS_COMPLETED_COUNT",
+   "CC_NAME_CONTRACT_STATUS_SIGNED_COUNT",
+   "CC_NAME_CONTRACT_STATUS_DEMAND_COUNT",
+   "CC_NAME_CONTRACT_STATUS_SENT_PROPOSAL_COUNT",
+   "CC_NAME_CONTRACT_STATUS_REFUSED_COUNT",
+   "CC_NAME_CONTRACT_STATUS_APPROVED_COUNT",
+   "CC_NAME_CONTRACT_STATUS_UNLISTED_COUNT",
+   "CC_AMT_BALANCE_ACCOUNT_MEAN_MEAN",
+   "CC_AMT_BALANCE_ACCOUNT_MIN_MIN",
+   "CC_AMT_BALANCE_ACCOUNT_MAX_MAX",
+   "CC_AMT_CREDIT_LIMIT_ACTUAL_ACCOUNT_MEAN_MEAN",
+   "CC_AMT_CREDIT_LIMIT_ACTUAL_ACCOUNT_MIN_MIN",
+   "CC_AMT_CREDIT_LIMIT_ACTUAL_ACCOUNT_MAX_MAX",
+   "CC_AMT_DRAWINGS_ATM_CURRENT_ACCOUNT_MEAN_MEAN",
+   "CC_AMT_DRAWINGS_ATM_CURRENT_ACCOUNT_MIN_MIN",
+   "CC_AMT_DRAWINGS_ATM_CURRENT_ACCOUNT_MAX_MAX",
+   "CC_AMT_DRAWINGS_CURRENT_ACCOUNT_MEAN_MEAN",
+   "CC_AMT_DRAWINGS_CURRENT_ACCOUNT_MIN_MIN",
+   "CC_AMT_DRAWINGS_CURRENT_ACCOUNT_MAX_MAX",
+   "CC_AMT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MEAN_MEAN",
+   "CC_AMT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MIN_MIN",
+   "CC_AMT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MAX_MAX",
+   "CC_AMT_DRAWINGS_POS_CURRENT_ACCOUNT_MEAN_MEAN",
+   "CC_AMT_DRAWINGS_POS_CURRENT_ACCOUNT_MIN_MIN",
+   "CC_AMT_DRAWINGS_POS_CURRENT_ACCOUNT_MAX_MAX",
+   "CC_AMT_INST_MIN_REGULARITY_ACCOUNT_MEAN_MEAN",
+   "CC_AMT_INST_MIN_REGULARITY_ACCOUNT_MIN_MIN",
+   "CC_AMT_INST_MIN_REGULARITY_ACCOUNT_MAX_MAX",
+   "CC_AMT_PAYMENT_CURRENT_ACCOUNT_MEAN_MEAN",
+   "CC_AMT_PAYMENT_CURRENT_ACCOUNT_MIN_MIN",
+   "CC_AMT_PAYMENT_CURRENT_ACCOUNT_MAX_MAX",
+   "CC_AMT_PAYMENT_TOTAL_CURRENT_ACCOUNT_MEAN_MEAN",
+   "CC_AMT_PAYMENT_TOTAL_CURRENT_ACCOUNT_MIN_MIN",
+   "CC_AMT_PAYMENT_TOTAL_CURRENT_ACCOUNT_MAX_MAX",
+   "CC_AMT_RECEIVABLE_PRINCIPAL_ACCOUNT_MEAN_MEAN",
+   "CC_AMT_RECEIVABLE_PRINCIPAL_ACCOUNT_MIN_MIN",
+   "CC_AMT_RECEIVABLE_PRINCIPAL_ACCOUNT_MAX_MAX",
+   "CC_AMT_RECIVABLE_ACCOUNT_MEAN_MEAN",
+   "CC_AMT_RECIVABLE_ACCOUNT_MIN_MIN",
+   "CC_AMT_RECIVABLE_ACCOUNT_MAX_MAX",
+   "CC_AMT_TOTAL_RECEIVABLE_ACCOUNT_MEAN_MEAN",
+   "CC_AMT_TOTAL_RECEIVABLE_ACCOUNT_MIN_MIN",
+   "CC_AMT_TOTAL_RECEIVABLE_ACCOUNT_MAX_MAX",
+   "CC_CNT_DRAWINGS_ATM_CURRENT_ACCOUNT_MEAN_MEAN",
+   "CC_CNT_DRAWINGS_ATM_CURRENT_ACCOUNT_MIN_MIN",
+   "CC_CNT_DRAWINGS_ATM_CURRENT_ACCOUNT_MAX_MAX",
+   "CC_CNT_DRAWINGS_CURRENT_ACCOUNT_MEAN_MEAN",
+   "CC_CNT_DRAWINGS_CURRENT_ACCOUNT_MIN_MIN",
+   "CC_CNT_DRAWINGS_CURRENT_ACCOUNT_MAX_MAX",
+   "CC_CNT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MEAN_MEAN",
+   "CC_CNT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MIN_MIN",
+   "CC_CNT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MAX_MAX",
+   "CC_CNT_DRAWINGS_POS_CURRENT_ACCOUNT_MEAN_MEAN",
+   "CC_CNT_DRAWINGS_POS_CURRENT_ACCOUNT_MIN_MIN",
+   "CC_CNT_DRAWINGS_POS_CURRENT_ACCOUNT_MAX_MAX",
+   "CC_CNT_INSTALMENT_MATURE_CUM_ACCOUNT_MEAN_MEAN",
+   "CC_CNT_INSTALMENT_MATURE_CUM_ACCOUNT_MIN_MIN",
+   "CC_CNT_INSTALMENT_MATURE_CUM_ACCOUNT_MAX_MAX",
+   "CC_SK_DPD_ACCOUNT_MEAN_MEAN",
+   "CC_SK_DPD_ACCOUNT_MIN_MIN",
+   "CC_SK_DPD_ACCOUNT_MAX_MAX",
+   "CC_SK_DPD_DEF_ACCOUNT_MEAN_MEAN",
+   "CC_SK_DPD_DEF_ACCOUNT_MIN_MIN",
+   "CC_SK_DPD_DEF_ACCOUNT_MAX_MAX"
+  ],
+  "sources": [
+   "NAME_CONTRACT_TYPE",
+   "FLAG_OWN_CAR",
+   "FLAG_OWN_REALTY",
+   "CNT_CHILDREN",
+   "AMT_INCOME_TOTAL",
+   "AMT_CREDIT",
+   "AMT_ANNUITY",
+   "AMT_GOODS_PRICE",
+   "NAME_TYPE_SUITE",
+   "NAME_INCOME_TYPE",
+   "NAME_EDUCATION_TYPE",
+   "NAME_FAMILY_STATUS",
+   "NAME_HOUSING_TYPE",
+   "REGION_POPULATION_RELATIVE",
+   "DAYS_BIRTH",
+   "DAYS_EMPLOYED",
+   "DAYS_REGISTRATION",
+   "DAYS_ID_PUBLISH",
+   "OWN_CAR_AGE",
+   "FLAG_MOBIL",
+   "FLAG_EMP_PHONE",
+   "FLAG_WORK_PHONE",
+   "FLAG_CONT_MOBILE",
+   "FLAG_PHONE",
+   "FLAG_EMAIL",
+   "OCCUPATION_TYPE",
+   "CNT_FAM_MEMBERS",
+   "REGION_RATING_CLIENT",
+   "REGION_RATING_CLIENT_W_CITY",
+   "WEEKDAY_APPR_PROCESS_START",
+   "HOUR_APPR_PROCESS_START",
+   "REG_REGION_NOT_LIVE_REGION",
+   "REG_REGION_NOT_WORK_REGION",
+   "LIVE_REGION_NOT_WORK_REGION",
+   "REG_CITY_NOT_LIVE_CITY",
+   "REG_CITY_NOT_WORK_CITY",
+   "LIVE_CITY_NOT_WORK_CITY",
+   "ORGANIZATION_TYPE",
+   "EXT_SOURCE_1",
+   "EXT_SOURCE_2",
+   "EXT_SOURCE_3",
+   "APARTMENTS_AVG",
+   "BASEMENTAREA_AVG",
+   "YEARS_BEGINEXPLUATATION_AVG",
+   "YEARS_BUILD_AVG",
+   "COMMONAREA_AVG",
+   "ELEVATORS_AVG",
+   "ENTRANCES_AVG",
+   "FLOORSMAX_AVG",
+   "FLOORSMIN_AVG",
+   "LANDAREA_AVG",
+   "LIVINGAPARTMENTS_AVG",
+   "LIVINGAREA_AVG",
+   "NONLIVINGAPARTMENTS_AVG",
+   "NONLIVINGAREA_AVG",
+   "APARTMENTS_MODE",
+   "BASEMENTAREA_MODE",
+   "YEARS_BEGINEXPLUATATION_MODE",
+   "YEARS_BUILD_MODE",
+   "COMMONAREA_MODE",
+   "ELEVATORS_MODE",
+   "ENTRANCES_MODE",
+   "FLOORSMAX_MODE",
+   "FLOORSMIN_MODE",
+   "LANDAREA_MODE",
+   "LIVINGAPARTMENTS_MODE",
+   "LIVINGAREA_MODE",
+   "NONLIVINGAPARTMENTS_MODE",
+   "NONLIVINGAREA_MODE",
+   "APARTMENTS_MEDI",
+   "BASEMENTAREA_MEDI",
+   "YEARS_BEGINEXPLUATATION_MEDI",
+   "YEARS_BUILD_MEDI",
+   "COMMONAREA_MEDI",
+   "ELEVATORS_MEDI",
+   "ENTRANCES_MEDI",
+   "FLOORSMAX_MEDI",
+   "FLOORSMIN_MEDI",
+   "LANDAREA_MEDI",
+   "LIVINGAPARTMENTS_MEDI",
+   "LIVINGAREA_MEDI",
+   "NONLIVINGAPARTMENTS_MEDI",
+   "NONLIVINGAREA_MEDI",
+   "FONDKAPREMONT_MODE",
+   "HOUSETYPE_MODE",
+   "TOTALAREA_MODE",
+   "WALLSMATERIAL_MODE",
+   "EMERGENCYSTATE_MODE",
+   "OBS_30_CNT_SOCIAL_CIRCLE",
+   "DEF_30_CNT_SOCIAL_CIRCLE",
+   "OBS_60_CNT_SOCIAL_CIRCLE",
+   "DEF_60_CNT_SOCIAL_CIRCLE",
+   "DAYS_LAST_PHONE_CHANGE",
+   "FLAG_DOCUMENT_2",
+   "FLAG_DOCUMENT_3",
+   "FLAG_DOCUMENT_4",
+   "FLAG_DOCUMENT_5",
+   "FLAG_DOCUMENT_6",
+   "FLAG_DOCUMENT_7",
+   "FLAG_DOCUMENT_8",
+   "FLAG_DOCUMENT_9",
+   "FLAG_DOCUMENT_10",
+   "FLAG_DOCUMENT_11",
+   "FLAG_DOCUMENT_12",
+   "FLAG_DOCUMENT_13",
+   "FLAG_DOCUMENT_14",
+   "FLAG_DOCUMENT_15",
+   "FLAG_DOCUMENT_16",
+   "FLAG_DOCUMENT_17",
+   "FLAG_DOCUMENT_18",
+   "FLAG_DOCUMENT_19",
+   "FLAG_DOCUMENT_20",
+   "FLAG_DOCUMENT_21",
+   "AMT_REQ_CREDIT_BUREAU_HOUR",
+   "AMT_REQ_CREDIT_BUREAU_DAY",
+   "AMT_REQ_CREDIT_BUREAU_WEEK",
+   "AMT_REQ_CREDIT_BUREAU_MON",
+   "AMT_REQ_CREDIT_BUREAU_QRT",
+   "AMT_REQ_CREDIT_BUREAU_YEAR",
+   "BUR_ROW_COUNT",
+   "BUR_PRESENT",
+   "BUR_CREDIT_ACTIVE_CLOSED_COUNT",
+   "BUR_CREDIT_ACTIVE_ACTIVE_COUNT",
+   "BUR_CREDIT_ACTIVE_SOLD_COUNT",
+   "BUR_CREDIT_ACTIVE_BAD_DEBT_COUNT",
+   "BUR_CREDIT_ACTIVE_UNLISTED_COUNT",
+   "BUR_CREDIT_CURRENCY_CURRENCY_1_COUNT",
+   "BUR_CREDIT_CURRENCY_CURRENCY_2_COUNT",
+   "BUR_CREDIT_CURRENCY_CURRENCY_3_COUNT",
+   "BUR_CREDIT_CURRENCY_CURRENCY_4_COUNT",
+   "BUR_CREDIT_CURRENCY_UNLISTED_COUNT",
+   "BUR_CREDIT_TYPE_CONSUMER_CREDIT_COUNT",
+   "BUR_CREDIT_TYPE_CREDIT_CARD_COUNT",
+   "BUR_CREDIT_TYPE_CAR_LOAN_COUNT",
+   "BUR_CREDIT_TYPE_MORTGAGE_COUNT",
+   "BUR_CREDIT_TYPE_MICROLOAN_COUNT",
+   "BUR_CREDIT_TYPE_LOAN_FOR_BUSINESS_DEVELOPMENT_COUNT",
+   "BUR_CREDIT_TYPE_ANOTHER_TYPE_OF_LOAN_COUNT",
+   "BUR_CREDIT_TYPE_UNKNOWN_TYPE_OF_LOAN_COUNT",
+   "BUR_CREDIT_TYPE_LOAN_FOR_WORKING_CAPITAL_REPLENISHMENT_COUNT",
+   "BUR_CREDIT_TYPE_CASH_LOAN_NON_EARMARKED_COUNT",
+   "BUR_CREDIT_TYPE_REAL_ESTATE_LOAN_COUNT",
+   "BUR_CREDIT_TYPE_LOAN_FOR_THE_PURCHASE_OF_EQUIPMENT_COUNT",
+   "BUR_CREDIT_TYPE_LOAN_FOR_PURCHASE_OF_SHARES_MARGIN_LENDING_COUNT",
+   "BUR_CREDIT_TYPE_INTERBANK_CREDIT_COUNT",
+   "BUR_CREDIT_TYPE_MOBILE_OPERATOR_LOAN_COUNT",
+   "BUR_CREDIT_TYPE_UNLISTED_COUNT",
+   "BUR_AMT_CREDIT_SUM_CUR1_SUM",
+   "BUR_AMT_CREDIT_SUM_CUR1_MEAN",
+   "BUR_AMT_CREDIT_SUM_CUR1_MIN",
+   "BUR_AMT_CREDIT_SUM_CUR1_MAX",
+   "BUR_AMT_CREDIT_SUM_DEBT_CUR1_SUM",
+   "BUR_AMT_CREDIT_SUM_DEBT_CUR1_MEAN",
+   "BUR_AMT_CREDIT_SUM_DEBT_CUR1_MIN",
+   "BUR_AMT_CREDIT_SUM_DEBT_CUR1_MAX",
+   "BUR_AMT_CREDIT_SUM_LIMIT_CUR1_SUM",
+   "BUR_AMT_CREDIT_SUM_LIMIT_CUR1_MEAN",
+   "BUR_AMT_CREDIT_SUM_LIMIT_CUR1_MIN",
+   "BUR_AMT_CREDIT_SUM_LIMIT_CUR1_MAX",
+   "BUR_AMT_CREDIT_SUM_OVERDUE_CUR1_SUM",
+   "BUR_AMT_CREDIT_SUM_OVERDUE_CUR1_MEAN",
+   "BUR_AMT_CREDIT_SUM_OVERDUE_CUR1_MIN",
+   "BUR_AMT_CREDIT_SUM_OVERDUE_CUR1_MAX",
+   "BUR_AMT_CREDIT_MAX_OVERDUE_CUR1_SUM",
+   "BUR_AMT_CREDIT_MAX_OVERDUE_CUR1_MEAN",
+   "BUR_AMT_CREDIT_MAX_OVERDUE_CUR1_MIN",
+   "BUR_AMT_CREDIT_MAX_OVERDUE_CUR1_MAX",
+   "BUR_AMT_ANNUITY_CUR1_SUM",
+   "BUR_AMT_ANNUITY_CUR1_MEAN",
+   "BUR_AMT_ANNUITY_CUR1_MIN",
+   "BUR_AMT_ANNUITY_CUR1_MAX",
+   "BUR_CREDIT_DAY_OVERDUE_SUM",
+   "BUR_CREDIT_DAY_OVERDUE_MEAN",
+   "BUR_CREDIT_DAY_OVERDUE_MIN",
+   "BUR_CREDIT_DAY_OVERDUE_MAX",
+   "BUR_CNT_CREDIT_PROLONG_SUM",
+   "BUR_CNT_CREDIT_PROLONG_MEAN",
+   "BUR_CNT_CREDIT_PROLONG_MIN",
+   "BUR_CNT_CREDIT_PROLONG_MAX",
+   "BUR_DAYS_CREDIT_MIN",
+   "BUR_DAYS_CREDIT_MAX",
+   "BUR_DAYS_CREDIT_MEAN",
+   "BUR_DAYS_CREDIT_ENDDATE_MIN",
+   "BUR_DAYS_CREDIT_ENDDATE_MAX",
+   "BUR_DAYS_CREDIT_ENDDATE_MEAN",
+   "BUR_DAYS_ENDDATE_FACT_MIN",
+   "BUR_DAYS_ENDDATE_FACT_MAX",
+   "BUR_DAYS_ENDDATE_FACT_MEAN",
+   "BB_ROW_COUNT",
+   "BB_PRESENT",
+   "BB_LOAN_COUNT",
+   "BB_LOAN_MONTH_COUNT_MIN",
+   "BB_LOAN_MONTH_COUNT_MAX",
+   "BB_LOAN_MONTH_COUNT_MEAN",
+   "BB_STATUS_C_COUNT",
+   "BB_STATUS_0_COUNT",
+   "BB_STATUS_X_COUNT",
+   "BB_STATUS_1_COUNT",
+   "BB_STATUS_5_COUNT",
+   "BB_STATUS_2_COUNT",
+   "BB_STATUS_3_COUNT",
+   "BB_STATUS_4_COUNT",
+   "BB_STATUS_UNLISTED_COUNT",
+   "BB_MONTHS_BALANCE_MIN",
+   "BB_MONTHS_BALANCE_MAX",
+   "PREV_ROW_COUNT",
+   "PREV_PRESENT",
+   "PREV_NAME_CONTRACT_TYPE_CASH_LOANS_COUNT",
+   "PREV_NAME_CONTRACT_TYPE_CONSUMER_LOANS_COUNT",
+   "PREV_NAME_CONTRACT_TYPE_REVOLVING_LOANS_COUNT",
+   "PREV_NAME_CONTRACT_TYPE_XNA_COUNT",
+   "PREV_NAME_CONTRACT_TYPE_UNLISTED_COUNT",
+   "PREV_NAME_CONTRACT_STATUS_APPROVED_COUNT",
+   "PREV_NAME_CONTRACT_STATUS_CANCELED_COUNT",
+   "PREV_NAME_CONTRACT_STATUS_REFUSED_COUNT",
+   "PREV_NAME_CONTRACT_STATUS_UNUSED_OFFER_COUNT",
+   "PREV_NAME_CONTRACT_STATUS_UNLISTED_COUNT",
+   "PREV_CODE_REJECT_REASON_XAP_COUNT",
+   "PREV_CODE_REJECT_REASON_HC_COUNT",
+   "PREV_CODE_REJECT_REASON_LIMIT_COUNT",
+   "PREV_CODE_REJECT_REASON_SCO_COUNT",
+   "PREV_CODE_REJECT_REASON_CLIENT_COUNT",
+   "PREV_CODE_REJECT_REASON_SCOFR_COUNT",
+   "PREV_CODE_REJECT_REASON_XNA_COUNT",
+   "PREV_CODE_REJECT_REASON_VERIF_COUNT",
+   "PREV_CODE_REJECT_REASON_SYSTEM_COUNT",
+   "PREV_CODE_REJECT_REASON_UNLISTED_COUNT",
+   "PREV_FLAG_LAST_APPL_PER_CONTRACT_Y_COUNT",
+   "PREV_FLAG_LAST_APPL_PER_CONTRACT_N_COUNT",
+   "PREV_FLAG_LAST_APPL_PER_CONTRACT_UNLISTED_COUNT",
+   "PREV_NAME_PAYMENT_TYPE_CASH_THROUGH_THE_BANK_COUNT",
+   "PREV_NAME_PAYMENT_TYPE_XNA_COUNT",
+   "PREV_NAME_PAYMENT_TYPE_NON_CASH_FROM_YOUR_ACCOUNT_COUNT",
+   "PREV_NAME_PAYMENT_TYPE_CASHLESS_FROM_THE_ACCOUNT_OF_THE_EMPLOYER_COUNT",
+   "PREV_NAME_PAYMENT_TYPE_UNLISTED_COUNT",
+   "PREV_NAME_CLIENT_TYPE_REPEATER_COUNT",
+   "PREV_NAME_CLIENT_TYPE_NEW_COUNT",
+   "PREV_NAME_CLIENT_TYPE_REFRESHED_COUNT",
+   "PREV_NAME_CLIENT_TYPE_XNA_COUNT",
+   "PREV_NAME_CLIENT_TYPE_UNLISTED_COUNT",
+   "PREV_NAME_PORTFOLIO_POS_COUNT",
+   "PREV_NAME_PORTFOLIO_CASH_COUNT",
+   "PREV_NAME_PORTFOLIO_XNA_COUNT",
+   "PREV_NAME_PORTFOLIO_CARDS_COUNT",
+   "PREV_NAME_PORTFOLIO_CARS_COUNT",
+   "PREV_NAME_PORTFOLIO_UNLISTED_COUNT",
+   "PREV_NAME_PRODUCT_TYPE_XNA_COUNT",
+   "PREV_NAME_PRODUCT_TYPE_X_SELL_COUNT",
+   "PREV_NAME_PRODUCT_TYPE_WALK_IN_COUNT",
+   "PREV_NAME_PRODUCT_TYPE_UNLISTED_COUNT",
+   "PREV_CHANNEL_TYPE_CREDIT_AND_CASH_OFFICES_COUNT",
+   "PREV_CHANNEL_TYPE_COUNTRY_WIDE_COUNT",
+   "PREV_CHANNEL_TYPE_STONE_COUNT",
+   "PREV_CHANNEL_TYPE_REGIONAL_LOCAL_COUNT",
+   "PREV_CHANNEL_TYPE_CONTACT_CENTER_COUNT",
+   "PREV_CHANNEL_TYPE_AP_CASH_LOAN_COUNT",
+   "PREV_CHANNEL_TYPE_CHANNEL_OF_CORPORATE_SALES_COUNT",
+   "PREV_CHANNEL_TYPE_CAR_DEALER_COUNT",
+   "PREV_CHANNEL_TYPE_UNLISTED_COUNT",
+   "PREV_NAME_YIELD_GROUP_XNA_COUNT",
+   "PREV_NAME_YIELD_GROUP_MIDDLE_COUNT",
+   "PREV_NAME_YIELD_GROUP_HIGH_COUNT",
+   "PREV_NAME_YIELD_GROUP_LOW_NORMAL_COUNT",
+   "PREV_NAME_YIELD_GROUP_LOW_ACTION_COUNT",
+   "PREV_NAME_YIELD_GROUP_UNLISTED_COUNT",
+   "PREV_NAME_TYPE_SUITE_UNACCOMPANIED_COUNT",
+   "PREV_NAME_TYPE_SUITE_FAMILY_COUNT",
+   "PREV_NAME_TYPE_SUITE_SPOUSE_PARTNER_COUNT",
+   "PREV_NAME_TYPE_SUITE_CHILDREN_COUNT",
+   "PREV_NAME_TYPE_SUITE_OTHER_B_COUNT",
+   "PREV_NAME_TYPE_SUITE_OTHER_A_COUNT",
+   "PREV_NAME_TYPE_SUITE_GROUP_OF_PEOPLE_COUNT",
+   "PREV_NAME_TYPE_SUITE_UNLISTED_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_XAP_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_XNA_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_REPAIRS_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_OTHER_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_URGENT_NEEDS_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_BUYING_A_USED_CAR_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_BUILDING_A_HOUSE_OR_AN_ANNEX_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_EVERYDAY_EXPENSES_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_MEDICINE_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_PAYMENTS_ON_OTHER_LOANS_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_EDUCATION_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_JOURNEY_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_PURCHASE_OF_ELECTRONIC_EQUIPMENT_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_BUYING_A_NEW_CAR_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_WEDDING_GIFT_HOLIDAY_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_BUYING_A_HOME_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_CAR_REPAIRS_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_FURNITURE_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_BUYING_A_HOLIDAY_HOME_LAND_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_BUSINESS_DEVELOPMENT_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_GASIFICATION_WATER_SUPPLY_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_BUYING_A_GARAGE_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_HOBBY_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_MONEY_FOR_A_THIRD_PERSON_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_REFUSAL_TO_NAME_THE_GOAL_COUNT",
+   "PREV_NAME_CASH_LOAN_PURPOSE_UNLISTED_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_XNA_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_MOBILE_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_CONSUMER_ELECTRONICS_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_COMPUTERS_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_AUDIO_VIDEO_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_FURNITURE_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_PHOTO_CINEMA_EQUIPMENT_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_CONSTRUCTION_MATERIALS_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_CLOTHING_AND_ACCESSORIES_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_AUTO_ACCESSORIES_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_JEWELRY_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_HOMEWARES_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_MEDICAL_SUPPLIES_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_VEHICLES_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_SPORT_AND_LEISURE_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_GARDENING_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_OTHER_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_OFFICE_APPLIANCES_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_TOURISM_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_MEDICINE_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_DIRECT_SALES_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_FITNESS_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_ADDITIONAL_SERVICE_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_EDUCATION_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_WEAPON_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_INSURANCE_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_ANIMALS_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_HOUSE_CONSTRUCTION_COUNT",
+   "PREV_NAME_GOODS_CATEGORY_UNLISTED_COUNT",
+   "PREV_NAME_SELLER_INDUSTRY_XNA_COUNT",
+   "PREV_NAME_SELLER_INDUSTRY_CONSUMER_ELECTRONICS_COUNT",
+   "PREV_NAME_SELLER_INDUSTRY_CONNECTIVITY_COUNT",
+   "PREV_NAME_SELLER_INDUSTRY_FURNITURE_COUNT",
+   "PREV_NAME_SELLER_INDUSTRY_CONSTRUCTION_COUNT",
+   "PREV_NAME_SELLER_INDUSTRY_CLOTHING_COUNT",
+   "PREV_NAME_SELLER_INDUSTRY_INDUSTRY_COUNT",
+   "PREV_NAME_SELLER_INDUSTRY_AUTO_TECHNOLOGY_COUNT",
+   "PREV_NAME_SELLER_INDUSTRY_JEWELRY_COUNT",
+   "PREV_NAME_SELLER_INDUSTRY_MLM_PARTNERS_COUNT",
+   "PREV_NAME_SELLER_INDUSTRY_TOURISM_COUNT",
+   "PREV_NAME_SELLER_INDUSTRY_UNLISTED_COUNT",
+   "PREV_PRODUCT_COMBINATION_CASH_COUNT",
+   "PREV_PRODUCT_COMBINATION_POS_HOUSEHOLD_WITH_INTEREST_COUNT",
+   "PREV_PRODUCT_COMBINATION_POS_MOBILE_WITH_INTEREST_COUNT",
+   "PREV_PRODUCT_COMBINATION_CASH_X_SELL_MIDDLE_COUNT",
+   "PREV_PRODUCT_COMBINATION_CASH_X_SELL_LOW_COUNT",
+   "PREV_PRODUCT_COMBINATION_CARD_STREET_COUNT",
+   "PREV_PRODUCT_COMBINATION_POS_INDUSTRY_WITH_INTEREST_COUNT",
+   "PREV_PRODUCT_COMBINATION_POS_HOUSEHOLD_WITHOUT_INTEREST_COUNT",
+   "PREV_PRODUCT_COMBINATION_CARD_X_SELL_COUNT",
+   "PREV_PRODUCT_COMBINATION_CASH_STREET_HIGH_COUNT",
+   "PREV_PRODUCT_COMBINATION_CASH_X_SELL_HIGH_COUNT",
+   "PREV_PRODUCT_COMBINATION_CASH_STREET_MIDDLE_COUNT",
+   "PREV_PRODUCT_COMBINATION_CASH_STREET_LOW_COUNT",
+   "PREV_PRODUCT_COMBINATION_POS_MOBILE_WITHOUT_INTEREST_COUNT",
+   "PREV_PRODUCT_COMBINATION_POS_OTHER_WITH_INTEREST_COUNT",
+   "PREV_PRODUCT_COMBINATION_POS_INDUSTRY_WITHOUT_INTEREST_COUNT",
+   "PREV_PRODUCT_COMBINATION_POS_OTHERS_WITHOUT_INTEREST_COUNT",
+   "PREV_PRODUCT_COMBINATION_UNLISTED_COUNT",
+   "PREV_AMT_ANNUITY_SUM",
+   "PREV_AMT_ANNUITY_MEAN",
+   "PREV_AMT_ANNUITY_MIN",
+   "PREV_AMT_ANNUITY_MAX",
+   "PREV_AMT_GOODS_PRICE_SUM",
+   "PREV_AMT_GOODS_PRICE_MEAN",
+   "PREV_AMT_GOODS_PRICE_MIN",
+   "PREV_AMT_GOODS_PRICE_MAX",
+   "PREV_AMT_APPLICATION_SUM",
+   "PREV_AMT_APPLICATION_MEAN",
+   "PREV_AMT_APPLICATION_MIN",
+   "PREV_AMT_APPLICATION_MAX",
+   "PREV_AMT_CREDIT_SUM",
+   "PREV_AMT_CREDIT_MEAN",
+   "PREV_AMT_CREDIT_MIN",
+   "PREV_AMT_CREDIT_MAX",
+   "PREV_AMT_DOWN_PAYMENT_SUM",
+   "PREV_AMT_DOWN_PAYMENT_MEAN",
+   "PREV_AMT_DOWN_PAYMENT_MIN",
+   "PREV_AMT_DOWN_PAYMENT_MAX",
+   "PREV_CNT_PAYMENT_MIN",
+   "PREV_CNT_PAYMENT_MAX",
+   "PREV_CNT_PAYMENT_MEAN",
+   "PREV_RATE_DOWN_PAYMENT_MIN",
+   "PREV_RATE_DOWN_PAYMENT_MAX",
+   "PREV_RATE_DOWN_PAYMENT_MEAN",
+   "PREV_DAYS_DECISION_MIN",
+   "PREV_DAYS_DECISION_MAX",
+   "PREV_DAYS_DECISION_MEAN",
+   "INST_ROW_COUNT",
+   "INST_PRESENT",
+   "INST_LOAN_COUNT",
+   "INST_LOAN_ROW_COUNT_MIN",
+   "INST_LOAN_ROW_COUNT_MAX",
+   "INST_LOAN_ROW_COUNT_MEAN",
+   "INST_AMT_INSTALMENT_LOAN_MEAN_MEAN",
+   "INST_AMT_INSTALMENT_LOAN_MIN_MIN",
+   "INST_AMT_INSTALMENT_LOAN_MAX_MAX",
+   "INST_AMT_PAYMENT_LOAN_MEAN_MEAN",
+   "INST_AMT_PAYMENT_LOAN_MIN_MIN",
+   "INST_AMT_PAYMENT_LOAN_MAX_MAX",
+   "INST_DAYS_INSTALMENT_LOAN_MEAN_MEAN",
+   "INST_DAYS_INSTALMENT_LOAN_MIN_MIN",
+   "INST_DAYS_INSTALMENT_LOAN_MAX_MAX",
+   "INST_DAYS_ENTRY_PAYMENT_LOAN_MEAN_MEAN",
+   "INST_DAYS_ENTRY_PAYMENT_LOAN_MIN_MIN",
+   "INST_DAYS_ENTRY_PAYMENT_LOAN_MAX_MAX",
+   "INST_NUM_INSTALMENT_NUMBER_LOAN_MAX_MAX",
+   "INST_NUM_INSTALMENT_VERSION_LOAN_MAX_MAX",
+   "POS_ROW_COUNT",
+   "POS_PRESENT",
+   "POS_LOAN_COUNT",
+   "POS_LOAN_ROW_COUNT_MIN",
+   "POS_LOAN_ROW_COUNT_MAX",
+   "POS_LOAN_ROW_COUNT_MEAN",
+   "POS_NAME_CONTRACT_STATUS_ACTIVE_COUNT",
+   "POS_NAME_CONTRACT_STATUS_COMPLETED_COUNT",
+   "POS_NAME_CONTRACT_STATUS_SIGNED_COUNT",
+   "POS_NAME_CONTRACT_STATUS_DEMAND_COUNT",
+   "POS_NAME_CONTRACT_STATUS_RETURNED_TO_THE_STORE_COUNT",
+   "POS_NAME_CONTRACT_STATUS_APPROVED_COUNT",
+   "POS_NAME_CONTRACT_STATUS_AMORTIZED_DEBT_COUNT",
+   "POS_NAME_CONTRACT_STATUS_CANCELED_COUNT",
+   "POS_NAME_CONTRACT_STATUS_XNA_COUNT",
+   "POS_NAME_CONTRACT_STATUS_UNLISTED_COUNT",
+   "POS_CNT_INSTALMENT_LOAN_MEAN_MEAN",
+   "POS_CNT_INSTALMENT_LOAN_MIN_MIN",
+   "POS_CNT_INSTALMENT_LOAN_MAX_MAX",
+   "POS_SK_DPD_LOAN_MEAN_MEAN",
+   "POS_SK_DPD_LOAN_MIN_MIN",
+   "POS_SK_DPD_LOAN_MAX_MAX",
+   "POS_SK_DPD_DEF_LOAN_MEAN_MEAN",
+   "POS_SK_DPD_DEF_LOAN_MIN_MIN",
+   "POS_SK_DPD_DEF_LOAN_MAX_MAX",
+   "CC_ROW_COUNT",
+   "CC_PRESENT",
+   "CC_ACCOUNT_COUNT",
+   "CC_ACCOUNT_ROW_COUNT_MIN",
+   "CC_ACCOUNT_ROW_COUNT_MAX",
+   "CC_ACCOUNT_ROW_COUNT_MEAN",
+   "CC_NAME_CONTRACT_STATUS_ACTIVE_COUNT",
+   "CC_NAME_CONTRACT_STATUS_COMPLETED_COUNT",
+   "CC_NAME_CONTRACT_STATUS_SIGNED_COUNT",
+   "CC_NAME_CONTRACT_STATUS_DEMAND_COUNT",
+   "CC_NAME_CONTRACT_STATUS_SENT_PROPOSAL_COUNT",
+   "CC_NAME_CONTRACT_STATUS_REFUSED_COUNT",
+   "CC_NAME_CONTRACT_STATUS_APPROVED_COUNT",
+   "CC_NAME_CONTRACT_STATUS_UNLISTED_COUNT",
+   "CC_AMT_BALANCE_ACCOUNT_MEAN_MEAN",
+   "CC_AMT_BALANCE_ACCOUNT_MIN_MIN",
+   "CC_AMT_BALANCE_ACCOUNT_MAX_MAX",
+   "CC_AMT_CREDIT_LIMIT_ACTUAL_ACCOUNT_MEAN_MEAN",
+   "CC_AMT_CREDIT_LIMIT_ACTUAL_ACCOUNT_MIN_MIN",
+   "CC_AMT_CREDIT_LIMIT_ACTUAL_ACCOUNT_MAX_MAX",
+   "CC_AMT_DRAWINGS_ATM_CURRENT_ACCOUNT_MEAN_MEAN",
+   "CC_AMT_DRAWINGS_ATM_CURRENT_ACCOUNT_MIN_MIN",
+   "CC_AMT_DRAWINGS_ATM_CURRENT_ACCOUNT_MAX_MAX",
+   "CC_AMT_DRAWINGS_CURRENT_ACCOUNT_MEAN_MEAN",
+   "CC_AMT_DRAWINGS_CURRENT_ACCOUNT_MIN_MIN",
+   "CC_AMT_DRAWINGS_CURRENT_ACCOUNT_MAX_MAX",
+   "CC_AMT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MEAN_MEAN",
+   "CC_AMT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MIN_MIN",
+   "CC_AMT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MAX_MAX",
+   "CC_AMT_DRAWINGS_POS_CURRENT_ACCOUNT_MEAN_MEAN",
+   "CC_AMT_DRAWINGS_POS_CURRENT_ACCOUNT_MIN_MIN",
+   "CC_AMT_DRAWINGS_POS_CURRENT_ACCOUNT_MAX_MAX",
+   "CC_AMT_INST_MIN_REGULARITY_ACCOUNT_MEAN_MEAN",
+   "CC_AMT_INST_MIN_REGULARITY_ACCOUNT_MIN_MIN",
+   "CC_AMT_INST_MIN_REGULARITY_ACCOUNT_MAX_MAX",
+   "CC_AMT_PAYMENT_CURRENT_ACCOUNT_MEAN_MEAN",
+   "CC_AMT_PAYMENT_CURRENT_ACCOUNT_MIN_MIN",
+   "CC_AMT_PAYMENT_CURRENT_ACCOUNT_MAX_MAX",
+   "CC_AMT_PAYMENT_TOTAL_CURRENT_ACCOUNT_MEAN_MEAN",
+   "CC_AMT_PAYMENT_TOTAL_CURRENT_ACCOUNT_MIN_MIN",
+   "CC_AMT_PAYMENT_TOTAL_CURRENT_ACCOUNT_MAX_MAX",
+   "CC_AMT_RECEIVABLE_PRINCIPAL_ACCOUNT_MEAN_MEAN",
+   "CC_AMT_RECEIVABLE_PRINCIPAL_ACCOUNT_MIN_MIN",
+   "CC_AMT_RECEIVABLE_PRINCIPAL_ACCOUNT_MAX_MAX",
+   "CC_AMT_RECIVABLE_ACCOUNT_MEAN_MEAN",
+   "CC_AMT_RECIVABLE_ACCOUNT_MIN_MIN",
+   "CC_AMT_RECIVABLE_ACCOUNT_MAX_MAX",
+   "CC_AMT_TOTAL_RECEIVABLE_ACCOUNT_MEAN_MEAN",
+   "CC_AMT_TOTAL_RECEIVABLE_ACCOUNT_MIN_MIN",
+   "CC_AMT_TOTAL_RECEIVABLE_ACCOUNT_MAX_MAX",
+   "CC_CNT_DRAWINGS_ATM_CURRENT_ACCOUNT_MEAN_MEAN",
+   "CC_CNT_DRAWINGS_ATM_CURRENT_ACCOUNT_MIN_MIN",
+   "CC_CNT_DRAWINGS_ATM_CURRENT_ACCOUNT_MAX_MAX",
+   "CC_CNT_DRAWINGS_CURRENT_ACCOUNT_MEAN_MEAN",
+   "CC_CNT_DRAWINGS_CURRENT_ACCOUNT_MIN_MIN",
+   "CC_CNT_DRAWINGS_CURRENT_ACCOUNT_MAX_MAX",
+   "CC_CNT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MEAN_MEAN",
+   "CC_CNT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MIN_MIN",
+   "CC_CNT_DRAWINGS_OTHER_CURRENT_ACCOUNT_MAX_MAX",
+   "CC_CNT_DRAWINGS_POS_CURRENT_ACCOUNT_MEAN_MEAN",
+   "CC_CNT_DRAWINGS_POS_CURRENT_ACCOUNT_MIN_MIN",
+   "CC_CNT_DRAWINGS_POS_CURRENT_ACCOUNT_MAX_MAX",
+   "CC_CNT_INSTALMENT_MATURE_CUM_ACCOUNT_MEAN_MEAN",
+   "CC_CNT_INSTALMENT_MATURE_CUM_ACCOUNT_MIN_MIN",
+   "CC_CNT_INSTALMENT_MATURE_CUM_ACCOUNT_MAX_MAX",
+   "CC_SK_DPD_ACCOUNT_MEAN_MEAN",
+   "CC_SK_DPD_ACCOUNT_MIN_MIN",
+   "CC_SK_DPD_ACCOUNT_MAX_MAX",
+   "CC_SK_DPD_DEF_ACCOUNT_MEAN_MEAN",
+   "CC_SK_DPD_DEF_ACCOUNT_MIN_MIN",
+   "CC_SK_DPD_DEF_ACCOUNT_MAX_MAX"
+  ],
+  "sources_sha256": "6122260f1d99bcfbb0cc6ac347fd1253a445d9a45409ee17fff618bc47ef4ff2",
+  "string": [
+   "NAME_CONTRACT_TYPE",
+   "FLAG_OWN_CAR",
+   "FLAG_OWN_REALTY",
+   "NAME_TYPE_SUITE",
+   "NAME_INCOME_TYPE",
+   "NAME_EDUCATION_TYPE",
+   "NAME_FAMILY_STATUS",
+   "NAME_HOUSING_TYPE",
+   "OCCUPATION_TYPE",
+   "WEEKDAY_APPR_PROCESS_START",
+   "ORGANIZATION_TYPE",
+   "FONDKAPREMONT_MODE",
+   "HOUSETYPE_MODE",
+   "WALLSMATERIAL_MODE",
+   "EMERGENCYSTATE_MODE"
+  ],
+  "with_audit": 43
+ },
+ "governance": {
+  "chua_chot": 8,
+  "dec": 59,
+  "dec_049_plus": 11,
+  "provenance": "NEW"
+ },
+ "inputs": {
+  "draft_contract": {
+   "path": "artifacts/feature_contract.json",
+   "provenance": "REUSED",
+   "sha256": "7e323c5fe4a662b10032462ec59a3b3e1da6a82b4e1dc9d1047d3e237f5fe5be",
+   "source": "docs/evidence/14-feature-assembly/evidence.json"
+  },
+  "eligibility": {
+   "path": "docs/evidence/15-quality-leakage-audit/quality-leakage/evidence.json",
+   "sha256": "fb38542a1fd2ce2a13985e06a016424d10d1a9a6db441fdf42fc212d3836d082"
+  },
+  "feature_table": {
+   "path": "data/processed/feature_table.parquet",
+   "provenance": "REUSED",
+   "sha256": "d6ed122aef481b5f4240e3f176a1cf21c80e0f0e66bc68de769eba604ac3e376",
+   "source": "docs/evidence/14-feature-assembly/evidence.json"
+  },
+  "splits": {
+   "path": "artifacts/splits.json",
+   "provenance": "REUSED",
+   "sha256": "524b713a924adbb40cec66338edd035ca099a889db7e08824f5340226ef57f6f",
+   "source": "docs/evidence/09-holdout-seal/evidence.json"
+  }
+ },
+ "metrics": {
+  "fold_auc": [
+   0.7764624313595567,
+   0.7754125885398542,
+   0.7781639228301404,
+   0.7775633251104367,
+   0.7788081985470514
+  ],
+  "formulas": {
+   "fold": "AUC_k = roc_auc_score(y[fold == k], oof[fold == k]) for k = 0..4",
+   "mean": "mean = (1 / 5) * sum(AUC_k)",
+   "pooled": "pooled = roc_auc_score(y, oof) over every Development row",
+   "std": "std = sqrt(sum((AUC_k - mean)^2) / (5 - 1)), ddof=1"
+  },
+  "mean": 0.7772820932774078,
+  "pooled": 0.7772792642756151,
+  "std": 0.0013557844243579093
+ },
+ "oof": {
+  "fold_order": "0, 1, 2, 3, 4",
+  "folds_sha256": "37d16d6b703e759d757c411336565bf39108839ccec1666b021172ac4c1d7222",
+  "ids_sha256": "754108e4a763b6746cd410a1a5914ead8988df60f052e2494a6e9ec32b236abf",
+  "sha256": "8182f31095a6942d62ffad56f1d9a8d3b93f5d56dfb1eaa2bebacb858a96e0f0",
+  "specification": "Rows in the order of data/processed/feature_table.parquet (SK_ID_CURR ascending), Development members only; value predict_proba(X)[:, 1] of the model fitted while the row's fold was held out, not rounded; IEEE-754 float64 little-endian (<f8), contiguous, no header, no separator; SHA-256 hex. ids_sha256 and folds_sha256 hash int64 little-endian (<i8) in the same order.",
+  "splits_sha256": "524b713a924adbb40cec66338edd035ca099a889db7e08824f5340226ef57f6f"
+ },
+ "part": "threshold",
+ "preprocessing": {
+  "missing": "normalized to NaN; its own category when present in fold-train",
+  "native_categorical": "not used",
+  "numeric": "488 source features passed through: no imputation, scaling or clipping; 365243 untreated",
+  "string": "15 source features: one-hot encoder fitted inside each fold-train",
+  "unknown": "handle_unknown=ignore: every one-hot column of the feature is 0"
+ },
+ "r1": {
+  "code": {
+   "scripts/audit_features.py": {
+    "masked_sha256": "f293c9478fecc7d0b478d8ae9c89ea067ac682a290ce0134383d640af5fa7ad7",
+    "sha256": "f21bec43932044c8d0b361a0925fb7c4aba8ad4c28ef5e3543aa9c038846290d"
+   },
+   "src/pipeline/leakage_baseline.py": {
+    "sha256": "e186bbf58627c7b374063cb2564b44b5c3c4ae79904b18fb198a4581ec4a1ebb"
+   },
+   "src/pipeline/regression.py": {
+    "sha256": "0f8178ec22d2b36806cc7f096d26d9d7d7efe1870dd8999eaa04ee1411c8ddd9"
+   }
+  },
+  "governance": [
+   59,
+   11,
+   8
+  ],
+  "historical_determinism": "PASS: STEP 2.7, STEP 2.6, STEP 2.5 INST, STEP 2.5 PREV, STEP 2.4",
+  "provenance_commit": "a2a1dcb4f4b1bb3c2e767a610a4b1f38993f58ae",
+  "tally": [
+   0,
+   6,
+   8,
+   5,
+   0
+  ],
+  "worktree_clean": false
+ },
+ "resolved_configuration": {
+  "expected": {
+   "bagging_fraction": "1",
+   "bagging_freq": "0",
+   "bin_construct_sample_cnt": "200000",
+   "boosting": "gbdt",
+   "deterministic": "1",
+   "early_stopping_round": "0",
+   "feature_fraction": "1",
+   "force_row_wise": "1",
+   "is_unbalance": "0",
+   "lambda_l1": "0",
+   "lambda_l2": "0",
+   "learning_rate": "0.1",
+   "max_depth": "-1",
+   "min_data_in_leaf": "20",
+   "min_gain_to_split": "0",
+   "min_sum_hessian_in_leaf": "0.001",
+   "num_iterations": "100",
+   "num_leaves": "31",
+   "num_threads": "1",
+   "objective": "binary",
+   "seed": "42",
+   "verbosity": "-1"
+  },
+  "folds_equal": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ "resources": {
+  "note": "measured by the main-tree build; copied by the determinism builds",
+  "peak_rss_gb": 8.59,
+  "wall_seconds": 69.7
+ },
+ "step": "STEP 2.8",
+ "step18_checkpoint": {
+  "base_commit": "6682940649df1ceaccb884ccaa09d5c517560e57",
+  "gates": [
+   [
+    "PASS",
+    "L1.1",
+    "raw integrity 8/8 before and after",
+    null
+   ],
+   [
+    "PASS",
+    "L1.2",
+    "evidence 01-06 match their pins",
+    null
+   ],
+   [
+    "FAIL",
+    "L1.3",
+    "other pinned inputs, the contract and the plan match their pins",
+    "['plans/260925-roadmap-phase-0-10/plan.md', 'docs/quyet-dinh-da-chot.md']"
+   ],
+   [
+    "FAIL",
+    "L1.4",
+    "immutable paths byte-identical to the base commit",
+    "['docs/quyet-dinh-da-chot.md', 'plans/260925-roadmap-phase-0-10/plan.md', 'scripts/khao_sat_application_train.py', 'scripts/khao_sat_bureau.py', 'scripts/khao_sat_chung.py', 'scripts/khao_sat_pos_card.py', 'scripts/khao_sat_previous.py', 'scripts/leakage_evidence.py', 'scripts/temporal_semantics.py', 'scripts/verify_raw_data.py']"
+   ],
+   [
+    "FAIL",
+    "L1.5",
+    "frozen common module unchanged",
+    null
+   ],
+   [
+    "PASS",
+    "L1.6",
+    "no split/processed artifact created within the boundary",
+    null
+   ],
+   [
+    "PASS",
+    "L2.1",
+    "raw-read registry equals the contract; read log equals the registry",
+    null
+   ],
+   [
+    "PASS",
+    "L2.2",
+    "application_train read returns exactly SK_ID_CURR",
+    null
+   ],
+   [
+    "PASS",
+    "L2.3",
+    "dictionary schema",
+    null
+   ],
+   [
+    "PASS",
+    "L2.4",
+    "every read returns its declared integer keys without NaN",
+    null
+   ],
+   [
+    "PASS",
+    "L3.1",
+    "M-1 recomputed; X-1 equals M-1",
+    null
+   ],
+   [
+    "PASS",
+    "L3.2",
+    "M-1 components match their operands",
+    null
+   ],
+   [
+    "PASS",
+    "L3.3",
+    "M-2 recomputed; X-6 = 0; M-2 <= M-1",
+    null
+   ],
+   [
+    "PASS",
+    "L3.4",
+    "X-2 ... X-5 equal their K8 operands",
+    null
+   ],
+   [
+    "PASS",
+    "L3.5",
+    "M-3, M-4 recomputed; X-7, X-8",
+    null
+   ],
+   [
+    "PASS",
+    "L3.6",
+    "preconditions P-1 ... P-3",
+    null
+   ],
+   [
+    "PASS",
+    "L3.7",
+    "M-5, M-6 recomputed and bounded; findings carried",
+    null
+   ],
+   [
+    "PASS",
+    "L3.8",
+    "every record complete",
+    null
+   ],
+   [
+    "PASS",
+    "L3.9",
+    "DERIVED formulas over operand IDs re-evaluate",
+    null
+   ],
+   [
+    "PASS",
+    "L3.10",
+    "REUSED operands resolve; historical K8 only in erratum and X-6",
+    null
+   ],
+   [
+    "PASS",
+    "L3.11",
+    "NEW records never labelled REUSED",
+    null
+   ],
+   [
+    "PASS",
+    "L3.12",
+    "erratum complete",
+    null
+   ],
+   [
+    "PASS",
+    "L3.13",
+    "dictionary reconciliation; DR-8 = 0",
+    null
+   ],
+   [
+    "PASS",
+    "L3.14",
+    "coverage matrix complete; B1/B2 cells assessed",
+    null
+   ],
+   [
+    "PASS",
+    "L3.15",
+    "carry-forward exact cover",
+    null
+   ],
+   [
+    "PASS",
+    "L3.16",
+    "register items complete; blockers backed by an Owner decision",
+    null
+   ],
+   [
+    "PASS",
+    "L3.17",
+    "leakage handoff equals evidence 06",
+    null
+   ],
+   [
+    "PASS",
+    "L3.18",
+    "no-status set derived and disjoint",
+    null
+   ],
+   [
+    "PASS",
+    "L3.19",
+    "PHASE 2 Entry Contract complete",
+    null
+   ],
+   [
+    "FAIL",
+    "L3.20",
+    "readiness verdict recomputed",
+    "stored=READY WITH CARRY-FORWARD recomputed=BLOCKED"
+   ],
+   [
+    "FAIL",
+    "L3.21",
+    "governance counts 48 / 0 / 8",
+    "{'dec': 59, 'dec_049_plus': 11, 'chua_chot': 8}"
+   ],
+   [
+    "PASS",
+    "L3.22",
+    "threshold discrepancy preserved, unresolved",
+    null
+   ],
+   [
+    "PASS",
+    "L3.23",
+    "harvest and declared anchors found",
+    null
+   ],
+   [
+    "PASS",
+    "L4.1",
+    "Markdown tables well-formed",
+    null
+   ],
+   [
+    "PASS",
+    "L4.2",
+    "no control or format characters",
+    null
+   ],
+   [
+    "PASS",
+    "L4.3",
+    "relative links resolve",
+    null
+   ],
+   [
+    "PASS",
+    "L4.4",
+    "no absolute path and no URL",
+    null
+   ],
+   [
+    "PASS",
+    "L4.5",
+    "English number format",
+    null
+   ],
+   [
+    "PASS",
+    "L4.6",
+    "no verdict wording",
+    null
+   ],
+   [
+    "PASS",
+    "L4.7",
+    "no threshold value and no target metric",
+    null
+   ],
+   [
+    "PASS",
+    "L4.8",
+    "report equals the rendering of the evidence",
+    null
+   ],
+   [
+    "PASS",
+    "L4.9",
+    "zero figures",
+    null
+   ],
+   [
+    "PASS",
+    "L4.10",
+    "AST: no label-column literal",
+    null
+   ],
+   [
+    "PASS",
+    "L4.11",
+    "AST: application_train usecols literal; excluded files absent",
+    null
+   ],
+   [
+    "PASS",
+    "L4.12",
+    "AST: single read_csv site with registry usecols",
+    null
+   ],
+   [
+    "PASS",
+    "L4.13",
+    "AST: no forbidden import or call",
+    null
+   ],
+   [
+    "PASS",
+    "L4.14",
+    "AST: no aggregation, join, concat or set",
+    null
+   ],
+   [
+    "PASS",
+    "L4.15",
+    "AST: no split/processed path access; writes only in write_outputs",
+    null
+   ],
+   [
+    "PASS",
+    "L4.16",
+    "AST: no clock; BUILD_DATE only in provenance",
+    null
+   ],
+   [
+    "PASS",
+    "L4.17",
+    "AST: N2 absent",
+    null
+   ],
+   [
+    "PASS",
+    "L4.18",
+    "runtime read guard",
+    null
+   ],
+   [
+    "FAIL",
+    "L4.19",
+    "artifact provenance",
+    null
+   ],
+   [
+    "PASS",
+    "L4.20",
+    "boundary statements present",
+    null
+   ]
+  ],
+  "governance": [
+   59,
+   11,
+   8
+  ],
+  "implementation_regressions": 0,
+  "provenance_commit": "a2a1dcb4f4b1bb3c2e767a610a4b1f38993f58ae",
+  "state": {
+   "files": {
+    "data/interim/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "data/processed/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "data/raw/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "data/raw/CHECKSUMS.txt": "10e22270babad71f7404203815ac1ee102b5e324c18c5ee103aca89907799fb0",
+    "docs/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/00-pham-vi-du-an.md": "9aff0f50a735a2aef85202a75b8fb51b7c02f939958844fa7a7143d2753cd0e8",
+    "docs/01-khao-sat-application-train.md": "372118f1816d72cfb853e7a685c52b94f1431419cda7a374f08f175a2ad30cbe",
+    "docs/02-khao-sat-bureau.md": "47d5cf2d31ec877ec8cb35e6df9e58c326a5cae476823f53f9162f6d0348b573",
+    "docs/03-khao-sat-previous.md": "f2a7eedf6ae1d4778f1c3e978f59d0e4a3800eb48b97ad6a24cb8485d1c62a09",
+    "docs/04-khao-sat-pos-card.md": "3c4473c9ad2546e7feb821c9e661fdce652f00933106e32aa5f5dab09d08e588",
+    "docs/05-temporal-semantics.md": "184f6b831ac2b910bbb0ddeb9fef88071d9878f34f505048a33c926d36a96c38",
+    "docs/06-leakage-evidence.md": "43a2348326c752efbaf25fa36e69e98c3bff64b45da9dbf49753aad389d5de23",
+    "docs/07-phase-1-handoff.md": "b790c17d724f7df32e94d891e4db98b1193768847cc61f92377e0b9ddd807bfa",
+    "docs/evidence/01-khao-sat-application-train/evidence.json": "6d62d55c56bedf37d5a7a5cc61f467abce9bbe8dd791953f76d1db119e6526d5",
+    "docs/evidence/01-khao-sat-application-train/figures/01-target-distribution.png": "d26fafecb52f9f2b7d6cc04e4b71ffc1ec93a72a21242da248e9c01b830b1e8b",
+    "docs/evidence/01-khao-sat-application-train/figures/02-missingness-all.png": "e2a13405be3d231598cdc6aa0a6d3937c59070dd660ea091d5fdb2ed1c02cb6d",
+    "docs/evidence/01-khao-sat-application-train/figures/03-missingness-top20.png": "396a4d2a463e7aaf9843352dce001b3157fbab8e88e9e60a48fd7912426ef7ee",
+    "docs/evidence/01-khao-sat-application-train/figures/04-missing-per-row.png": "7f4bf67e3a08adc1fd385fbf878e3ac6163d4ac46acc178c1314ceab4b62bcc1",
+    "docs/evidence/01-khao-sat-application-train/figures/05-money-variables.png": "998dabe0a01c192aa9240b70e982ef92ba21921c8891202fcf550bae487cdc9c",
+    "docs/evidence/01-khao-sat-application-train/figures/06-days-variables.png": "dac7b1d54dc5776dfbc22079cf9d24e0f44dce5489629b76d1f809864690b3fb",
+    "docs/evidence/01-khao-sat-application-train/figures/07-ext-source.png": "2dac388a49a2bb7217a278e7e2f088f70ebbafebea2d966589f0df91bfe5f95e",
+    "docs/evidence/01-khao-sat-application-train/figures/08-apartments-avg-mode-medi.png": "dd0e1cdd0340be0b63b9d177775dea46fbd87b7c1fe7635c874cd6a01d5f43b7",
+    "docs/evidence/01-khao-sat-application-train/figures/09-flag-document.png": "3de2c92e3ea10e175022d3a7faf09816c51fd4dd56705bc7f043b12b704286c2",
+    "docs/evidence/01-khao-sat-application-train/figures/10-categorical-five.png": "ed3353b3c8cb456a8b758d61e678ca5fa9439338524c089f04ff2cfed38b8de1",
+    "docs/evidence/01-khao-sat-application-train/figures/11-bad-rate-categorical.png": "8dc51df619065667b7b9277d95a01eb081ca00d29869772bc1f214e224290e30",
+    "docs/evidence/01-khao-sat-application-train/figures/12-bad-rate-numeric-bins.png": "e69208c241352e4c73d86672ad8d4546b09199ea183f869ea3ad8a23554606c2",
+    "docs/evidence/02-khao-sat-bureau/evidence.json": "b8d8ecb17b44b364880c3270ec5297f65d47e0d72ebc0c2a9d70321e8dfa7db8",
+    "docs/evidence/02-khao-sat-bureau/figures/01-bureau-missingness.png": "b06d8921b7794ab79b0972effa583767baf14ee0262fc894b6457b1a4d7ea7ad",
+    "docs/evidence/02-khao-sat-bureau/figures/02-bureau-amt.png": "b4019c44d38c94a2537d08d995eeafe874408710cdec4d8004d3fe6344e57859",
+    "docs/evidence/02-khao-sat-bureau/figures/03-bureau-days.png": "7105963bc64c1e8833c85abdcd5da5bacb8a2a91fb327288c5a2439566e1855f",
+    "docs/evidence/02-khao-sat-bureau/figures/04-bureau-credit-active.png": "a9a6bcca03754ac6288f96865236a6e98b38a3b2f6e8d9baa4ccddc392122ed1",
+    "docs/evidence/02-khao-sat-bureau/figures/05-bureau-credit-type.png": "588683bd0dfbc4e8ead105f314d1819733db008832a8e35183a59ebddd7cd2c0",
+    "docs/evidence/02-khao-sat-bureau/figures/06-bureau-currency.png": "ba3a3c67d8d9d26128467a87cba29c705c31112374e1568d502ff315cf10658f",
+    "docs/evidence/02-khao-sat-bureau/figures/07-balance-status.png": "4879bf8d57b5a82ef8064a5ac8966e2e74b1a4c624c6799a7021e3d747c24796",
+    "docs/evidence/02-khao-sat-bureau/figures/08-balance-months.png": "02fc54bf42df52e6218a14acf11ca922dcdb7f5abe500e9d2a4255082ee74497",
+    "docs/evidence/02-khao-sat-bureau/figures/09-months-per-loan.png": "7b9ba40f47213b4ea7b62431d840717a879f6680e27b295d8729e2dbb0d105e0",
+    "docs/evidence/02-khao-sat-bureau/figures/10-loans-per-customer.png": "bbb07453c95598f2e5561b6761fbaa6e1936fa401324b1b2986c1faaba9e9482",
+    "docs/evidence/02-khao-sat-bureau/figures/11-coverage.png": "e9e7f9a667d0ef3136d31ecd55c20f8e09d0b6fcf9cbbbe1a2eb3eb64642f4a4",
+    "docs/evidence/03-khao-sat-previous/evidence.json": "b9348465daa2b73761406681f5f09b80f8a7c6d147a65c13afcca6f0ef847cb2",
+    "docs/evidence/03-khao-sat-previous/figures/01-prev-missingness.png": "d56595655d7d5c1f98693e102c6f86334b7d82616f748989d377d99944a398b3",
+    "docs/evidence/03-khao-sat-previous/figures/02-prev-amt.png": "4431a173844469ec2a2e144d2640f6673b82c70be16f8a3f132433934ed9e3c8",
+    "docs/evidence/03-khao-sat-previous/figures/03-prev-days.png": "b559740c411f77ce18942065d5ce9aaccf507506e260605f2964115bec910afd",
+    "docs/evidence/03-khao-sat-previous/figures/04-prev-contract-status.png": "105a99a1728ece91030565db35f07968948963ca634403a2eb89515d6f061453",
+    "docs/evidence/03-khao-sat-previous/figures/05-prev-reject-reason.png": "c51b54b6555478a140ae8f729256ccd6108461dfb45590f93c28a8c26305a132",
+    "docs/evidence/03-khao-sat-previous/figures/06-prev-categorical-four.png": "934d65b89c3c39a90e70982d9defeb93e950d721be1782ada61d1ee656456a53",
+    "docs/evidence/03-khao-sat-previous/figures/07-inst-missingness.png": "e91d25670123a55f5ff9742aed42469d99623cfe7e840629cc4ab4005f372cc4",
+    "docs/evidence/03-khao-sat-previous/figures/08-inst-amt.png": "2c8b7369d63f10903fd709ecd0acc1c8c55eae9369336de893968b78c8e3369d",
+    "docs/evidence/03-khao-sat-previous/figures/09-inst-days.png": "786c992691722daa25c2086c97d78090f57e444a4da562e47d163c622744fc42",
+    "docs/evidence/03-khao-sat-previous/figures/10-inst-instalment-number.png": "2bf61885fe674ee76f77fc6918cf6833c02e9423d3c40613bbb0fe3099ed1dd2",
+    "docs/evidence/03-khao-sat-previous/figures/11-payments-per-prev.png": "0d3249731da713ca989ea088588cd1654a6f16b78d9af83be8d1d2765f616c19",
+    "docs/evidence/03-khao-sat-previous/figures/12-coverage.png": "be386991ac9ed6641b80c1c0139ef0b1858e4f3c987d79f09a8d0491210c7629",
+    "docs/evidence/03-khao-sat-previous/figures/13-prev-per-customer.png": "0a7069a925b4f71e7f0ea11b14d3f007fd8a85e15aaa75c2fc74eeb26134940a",
+    "docs/evidence/04-khao-sat-pos-card/evidence.json": "1146b795792ca5f59ccd15dad12ca754332d78446703cb1f23d2f4e48a2576ce",
+    "docs/evidence/04-khao-sat-pos-card/figures/01-pos-missingness.png": "192fe1efe67c3e5d32b65efd047f9254898666429ff3e7465c6c8ef5ab163916",
+    "docs/evidence/04-khao-sat-pos-card/figures/02-card-missingness.png": "2ba7ee631c068f13b1ed05bcd272abb3415ab1499980676c4930d6570c0d0909",
+    "docs/evidence/04-khao-sat-pos-card/figures/03-months-balance-both.png": "97f41578c5f99b43100b8d7e84fc199debc98f1d52e1de5ddda3ecd3cebeb195",
+    "docs/evidence/04-khao-sat-pos-card/figures/04-pos-instalment-counts.png": "661246aa34ff2bc7a8662db81f9e031a9b49080ba481377800c114f2de34445c",
+    "docs/evidence/04-khao-sat-pos-card/figures/05-pos-dpd.png": "3b3bbeda780a423058650ff88f51ac951418916894e2ba5e2c19855ff786eeed",
+    "docs/evidence/04-khao-sat-pos-card/figures/06-card-balance-limit.png": "bbb070bd3dc4e1c84cb2d46dac7358b1d944bf830d3c650b940a408a211bd467",
+    "docs/evidence/04-khao-sat-pos-card/figures/07-card-drawings-amt.png": "5aff018014896c2cf7039e5076922ea2d96830f895e556ca04d692bf23ef87ed",
+    "docs/evidence/04-khao-sat-pos-card/figures/08-card-drawings-cnt.png": "4997af3d1dc17410c8fe03258488268d1471ec7b7fd9ae9b2cb791bf07375e65",
+    "docs/evidence/04-khao-sat-pos-card/figures/09-card-dpd.png": "08344e6422ad24c7fb6dff77bac240c6c3126eac604a1239f8b891808793daff",
+    "docs/evidence/04-khao-sat-pos-card/figures/10-contract-status-both.png": "13c127868a901d0433e9cc68407edd699ff2f6944bdb78fe422f3cf768461bbb",
+    "docs/evidence/04-khao-sat-pos-card/figures/11-months-per-prev-both.png": "eb1536a5761ae51f4efcb6b30d521194985e6262b274d29e6776b8fc2ab78790",
+    "docs/evidence/04-khao-sat-pos-card/figures/12-coverage.png": "52df961916d659b4c58fcea102d6f8ae1352eb85f4fd382c9cda24ceba1e26bf",
+    "docs/evidence/04-khao-sat-pos-card/figures/13-key-overlap.png": "eb7a9a4ba142259b72a3a5cdce2539d94e5aa71cecf06cc21bd7f7104f05ce38",
+    "docs/evidence/05-temporal-semantics/evidence.json": "6f5e4b271ef441ea3d1b6965fffcee1668bb8b2feca577757ed18d036f2d9983",
+    "docs/evidence/05-temporal-semantics/figures/01-days-value-range.png": "21b5fa70e259df428f15355d88a0b5319bbc0667d7631a9202daf5a6e0cb1a15",
+    "docs/evidence/06-leakage-evidence/evidence.json": "ecde38cc8b1578d894dc8b83a8c8e0e9fa5b2e9ba3ec50ca7ba58df18988be0d",
+    "docs/evidence/07-phase-1-handoff/evidence.json": "bbf9a42cea7e13d2f3cf396135d8bc25bd4d51e5bcfbb060ec525a4a49da2b76",
+    "docs/quyet-dinh-da-chot.md": "c452862d16077f8983fe791a22d3caedf89483273063d1755317b2ec2980e3b5",
+    "docs/tu-dien-du-lieu.md": "3b78e35f89c381180d48fcf02f157b1f9767f7aef229894c8f7250bbce3e03f8",
+    "plans/260925-roadmap-phase-0-10/execution-contract-step-1-6.md": "98d99290b76b12dfe4c4fb5ea8c6c8b4e642d86600ef9f4427fee0072fdd1e62",
+    "plans/260925-roadmap-phase-0-10/execution-contract-step-1-7.md": "ce061cf95147b5208dded62517f65e9dcb09b9cfd5bf2103c748a725d62cff5c",
+    "plans/260925-roadmap-phase-0-10/execution-contract-step-1-8.md": "c9386b71ee2ce5cca024cde947090dae0f64613b7bb86808aeaaaedc303f4380",
+    "plans/260925-roadmap-phase-0-10/execution-plan-step-1-6.md": "350142070bf9c1752d82d0f22cf0923f2528289c07d6fd1e3b1430ae06937527",
+    "plans/260925-roadmap-phase-0-10/execution-plan-step-1-7.md": "b1b97b7acaf9d9de3f198ef49eb796e485b5a5f39170253c14ad4322c41447e8",
+    "plans/260925-roadmap-phase-0-10/execution-plan-step-1-8.md": "b0174a32b14fbe12add7e8f982f38b28f8a11faf6e8984ae1f9859614677545b",
+    "plans/260925-roadmap-phase-0-10/hop-dong-chung-step-1-3-1-5.md": "6a7b949d0df6a338d4a3659e78842050b0c27faa78f0e51e17cf058af18024e2",
+    "plans/260925-roadmap-phase-0-10/hop-dong-thuc-thi-step-1-2.md": "33660b64cfd154134692c2001098c0a8572abe0291ed6f205775a98b6af93852",
+    "plans/260925-roadmap-phase-0-10/ke-hoach-thuc-thi-step-1-3.md": "f4177646d33793a92005d98094db8995217624d9d260bc081c29fa71f860dd17",
+    "plans/260925-roadmap-phase-0-10/ke-hoach-thuc-thi-step-1-4.md": "c611a84633ecb836c40f5ae78db1f920c21be1753cd31505425cf5c453fb34f7",
+    "plans/260925-roadmap-phase-0-10/ke-hoach-thuc-thi-step-1-5.md": "0aa3c294e5b9e84dc41c43e7be5c7b7a4ea789f693c64c28d207d3953f34ddf3",
+    "plans/260925-roadmap-phase-0-10/phu-luc-step-1-3-bureau.md": "28ac2225be3928ad3a427695c50cd3d7c8b925c23b1ce51277cd35683ed0dac4",
+    "plans/260925-roadmap-phase-0-10/phu-luc-step-1-4-previous.md": "a9977ba458a00a22db53480f9f8aa202b0d32b147d01cb3c8bd36c5831f0cd84",
+    "plans/260925-roadmap-phase-0-10/phu-luc-step-1-5-pos-card.md": "bdcd47b28fc1247a511e678987a113e642957e312c2037b8656044108ce6295d",
+    "plans/260925-roadmap-phase-0-10/plan.md": "5af2e7716a959d67c8529be661b392279cb7a4295a5c5a1c958e69f395ae9421",
+    "scripts/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "scripts/khao_sat_application_train.py": "c9e424114e4eb45afcac4c32e7b7287cee6dbc0a7fd270d18ad943d0f2f2f9c6",
+    "scripts/khao_sat_bureau.py": "6be211071d385f02970e7621be8581aa4dbadaa7a7714a18300999aabbfce978",
+    "scripts/khao_sat_chung.py": "e9e240cf6026b7cc3d08c22fd83da1c493be6471756055b01b9c1235e36fe4a2",
+    "scripts/khao_sat_pos_card.py": "2acfb37f3b788fc0c53f1887373c45d1dad0b562d73efe829a8e43f50dfeae63",
+    "scripts/khao_sat_previous.py": "ae078d5cd7e8b254d53943bfea6a235aeadc0163a8d0c75c9a7435ea4042736b",
+    "scripts/leakage_evidence.py": "153c629e3c0c87f9196a1ee0ea899509c6dda8f6662673a1ef9e4b564a720a72",
+    "scripts/phase1_handoff.py": "88238dae7f7ed074e1f10047a1d674c482d73857083d030b61b186de04326600",
+    "scripts/temporal_semantics.py": "e049507b58387e46f5caec47f33cf9f90a988daea3cd9b2bf3dc4f85a04e256e",
+    "scripts/verify_raw_data.py": "51580896bc15ccac1f2b9a59a89e9e3adf17eaef9a7dcdb0f9f9aa8b1eb7d640",
+    "src/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/config.py": "5f9af2ec19444726926abfb251d6a6546016d0a8e00417a2e930fa7674dc7a28",
+    "src/contracts/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/explain/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/features/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/loading.py": "57b853711fb33605d0c3274347563d65d95c23e17f305d25718f1e63d1281c43",
+    "src/models/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/paths.py": "446d8ff4486ca4fcef72f361ab6df6407c2e15972a45c13e81dae4f599afafad",
+    "src/pipeline/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/scoring/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tests/test_config.py": "4d7f75788d05f99e9791a58e3f85bbb74af9ea7ef735d05834822e83e875c411",
+    "tests/test_loading.py": "bee83381dd005ad2ebd62f565d27491c838a2da47fae7228844c700a5d75be24"
+   },
+   "listing": [
+    "evidence.json"
+   ],
+   "manifest_sha256": "f07884b314d80cdc2c4b367072e372931f25f75cfa6367a7c8eb3046ae72e29f",
+   "raw_problems": []
+  }
+ },
+ "threshold": {
+  "baseline_observation": {
+   "activated": false,
+   "mean_5fold_development_roc_auc": 0.7772820932774078,
+   "note": "an observation of the diagnostic baseline; a trigger not activated does not establish that leakage is absent"
+  },
+  "dec": "DEC-060",
+  "decided": "2026-10-09",
+  "kind": "project-specific investigation trigger",
+  "operator": ">=",
+  "reference": "CP4-2026-10-09/leakage-warning-trigger",
+  "rule": "mean_5fold_development_roc_auc >= 0.90",
+  "semantics": [
+   "An activated trigger means an investigation is required, not that leakage is confirmed.",
+   "A value below 0.90 does not establish that leakage is absent.",
+   "The trigger applies only to the mean ROC-AUC of the existing Development five-fold protocol.",
+   "No Holdout data, prediction, metric or sealed content sets, validates, adjusts or justifies the trigger.",
+   "It is not a model-selection criterion, an operational decision cutoff, a tuning objective or a PASS/FAIL model-performance gate.",
+   "It is not changed after model results are inspected.",
+   "0.90 is an Owner-selected internal governance rule; the project evidence does not establish it as empirically optimal or externally mandated, and it is neither a regulatory threshold nor an industry benchmark.",
+   "The baseline values are observations, not PHASE 3 floors or selection requirements, and give the 0.90 trigger no statistical validity."
+  ],
+  "statistic": "mean ROC-AUC over the five existing Stratified CV folds on Development",
+  "supersedes": [
+   {
+    "proposal": "CV AUC above 0.82 read as leakage",
+    "source": "docs/khao-sat-chi-so-credit-scoring.md §5.3 and §8 item 2 (proposal document, left unchanged)"
+   },
+   {
+    "proposal": "Holdout AUC of at least 0.75 as a minimum PASS gate",
+    "source": "docs/khao-sat-chi-so-credit-scoring.md §5.3 (proposal document, left unchanged)"
+   }
+  ],
+  "value": 0.9
+ },
+ "title": "fixed diagnostic baseline for the leakage-warning threshold",
+ "verdict": "PASS"
+}

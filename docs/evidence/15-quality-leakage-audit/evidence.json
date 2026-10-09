@@ -6,8 +6,9 @@
   "source": "docs/evidence/14-feature-assembly/evidence.json"
  },
  "frozen_contract": {
-  "created": false,
-  "path": "docs/evidence/15-quality-leakage-audit/feature_contract.json"
+  "created": true,
+  "path": "docs/evidence/15-quality-leakage-audit/feature_contract.json",
+  "sha256": "0f9e26a1f659bd957b32c75e9407832e22f52090c990ef1ed191102d87c5aeb4"
  },
  "governance": {
   "chua_chot": 8,
@@ -22,12 +23,15 @@
    "path": "docs/evidence/15-quality-leakage-audit/quality-leakage/evidence.json",
    "sha256": "fb38542a1fd2ce2a13985e06a016424d10d1a9a6db441fdf42fc212d3836d082",
    "verdict": "PASS"
+  },
+  {
+   "part": "threshold",
+   "path": "docs/evidence/15-quality-leakage-audit/threshold/evidence.json",
+   "sha256": "e3d992062dc7f029f7674c8a7f50a9ec5e480ce6af0bb7910d2343bd890352bb",
+   "verdict": "PASS"
   }
  ],
- "pending": [
-  "threshold",
-  "feature_contract"
- ],
+ "pending": [],
  "state": "PARTIAL",
  "step": "STEP 2.8",
  "title": "data quality, leakage audit, leakage threshold and frozen contract",

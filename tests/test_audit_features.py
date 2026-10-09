@@ -131,9 +131,9 @@ def test_the_step_scope_gate_accepts_only_changes_of_this_step():
 
 def test_the_tally_is_read_from_the_printed_tables():
     text = ("\nimplementation regression: 0\n\ngovernance baseline drift: 6\n  x\n\nlater-STEP scope baseline: 8\n"
-            "\npreviously accepted baseline: 5\n")
-    assert AF.tally(text) == (0, 6, 8, 5)
-    assert AF.tally("governance baseline drift: 6\n") == (-1, 6, -1, -1)
+            "\npreviously accepted baseline: 5\n\nhistorical checkpoint boundary: 0\n")
+    assert AF.tally(text) == (0, 6, 8, 5, 0)
+    assert AF.tally("governance baseline drift: 6\n") == (-1, 6, -1, -1, -1)
 
 
 def _entry(name, kind, dtype, semantics, transform="identity"):
@@ -451,3 +451,622 @@ def test_the_report_is_unchanged_by_a_json_round_trip_of_its_evidence(doc):
     }
     assert list(built["notes"]) != sorted(built["notes"])
     assert AF.render(built) == AF.render(json.loads(ev.canonical_json(built)))
+
+
+FOUR_CLASSES = ("implementation regression", "governance baseline drift", "later-STEP scope baseline",
+                "previously accepted baseline")
+GOV = rg.GOVERNANCE_FILES
+PLAN = "plans/260925-roadmap-phase-0-10/plan.md"
+LISTING = ["docs/00-pham-vi-du-an.md", "docs/quyet-dinh-da-chot.md", PLAN, *(f"scripts/s{i:02d}.py" for i in range(12))]
+ACCEPTED = ["docs/quyet-dinh-da-chot.md", PLAN, *(f"scripts/s{i:02d}.py" for i in range(11))]
+EVOLVED = (60, 12, 7)
+
+
+def _state(**changes):
+    files = {p: "0" * 64 for p in [*LISTING, *rg.HANDOFF_FILES.values(), *rg.HANDOFF_OUTPUTS]}
+    files.update({p.replace("__", "/"): v for p, v in changes.items()})
+    return {"files": files, "raw_problems": [], "listing": ["evidence.json"], "manifest_sha256": rg.MANIFEST_SHA256}
+
+
+def _changed(*paths, base=None):
+    state = copy.deepcopy(base or _state())
+    for path in paths:
+        state["files"][path] = "1" * 64
+    return state
+
+
+def _checkpoint_gates():
+    return [["PASS", "L1.1", "raw integrity", None],
+            ["FAIL", "L1.3", "pinned inputs", str([PLAN, "docs/quyet-dinh-da-chot.md"])],
+            ["FAIL", "L1.4", "immutable paths", str([p for p in LISTING if p in ACCEPTED][:rg.PRINTED_PATHS])],
+            ["FAIL", "L1.5", "frozen module", None],
+            ["PASS", "L1.6", "boundary listing", None],
+            ["FAIL", "L3.20", "readiness", "stored=READY WITH CARRY-FORWARD recomputed=BLOCKED"],
+            ["FAIL", "L3.21", "governance counts 48 / 0 / 8", "{'dec': 59, 'dec_049_plus': 11, 'chua_chot': 8}"],
+            ["PASS", "L3.23", "recomputation", None],
+            ["PASS", "L4.9", "images", None],
+            ["FAIL", "L4.19", "artifact provenance", None]]
+
+
+def _record(gates=None, regressions=0, state=None):
+    return rg.checkpoint_record(gates or _checkpoint_gates(), regressions, CURRENT, state or _state(),
+                                {"base_commit": "6682940649df1ceaccb884ccaa09d5c517560e57"}, "a" * 40)
+
+
+def _evolved_gates(anchor_removed=True):
+    gates = copy.deepcopy(_checkpoint_gates())
+    by = {g[1]: g for g in gates}
+    by["L1.3"][3] = str([PLAN, "docs/00-pham-vi-du-an.md", "docs/quyet-dinh-da-chot.md"])
+    by["L1.4"][3] = str([p for p in LISTING if p in ACCEPTED or p in GOV][:rg.PRINTED_PATHS])
+    by["L3.21"][3] = "{'dec': 60, 'dec_049_plus': 12, 'chua_chot': 7}"
+    if anchor_removed:
+        for code in ("L3.20", "L3.21", "L4.9", "L4.19"):
+            by[code][0], by[code][3] = "FAIL", rg.STOPPED_EFFECT
+        by["L3.23"][0], by["L3.23"][3] = "FAIL", rg.ANCHOR_EFFECT
+    return gates
+
+
+def _cause(record, state, gates, current=EVOLVED, expected=EVOLVED):
+    return rg.checkpoint_cause(record, state, gates, current, expected, LISTING, ACCEPTED)
+
+
+def _classified(codes):
+    out = {k: [] for k in rg.CLASSES}
+    for code in codes:
+        out[rg.CLASSES[0]].append(rg.finding(f"STEP 1.8 {code}", "unproven", "detail changed"))
+    out[rg.CLASSES[3]].append(rg.finding("STEP 1.8 L1.5", "accepted", "unchanged"))
+    return out
+
+
+def test_t4_01_governance_delta_with_the_dcl1_anchor_effect_is_a_historical_checkpoint_boundary():
+    problems, delta, changed = _cause(_record(), _changed(*GOV), _evolved_gates())
+    assert problems == [] and changed == set(GOV)
+    assert delta == {"L1.3", "L1.4", "L3.20", "L3.21", "L3.23", "L4.9", "L4.19"}
+    out = rg.apply_checkpoint(_classified(sorted(delta)), "STEP 1.8", delta)
+    assert sorted(f["item"] for f in out[rg.CLASSES[4]]) == sorted(f"STEP 1.8 {c}" for c in delta)
+    assert {f["reason"] for f in out[rg.CLASSES[4]]} == {"GOVERNANCE_AFTER_CHECKPOINT"}
+    assert not out[rg.CLASSES[0]] and [f["item"] for f in out[rg.CLASSES[3]]] == ["STEP 1.8 L1.5"]
+
+
+def test_t4_01_l14_accepts_an_accepted_path_pushed_out_of_the_printed_list_only_by_the_governance_path():
+    gates = _evolved_gates()
+    pushed = _literal_list(_checkpoint_gates()[2][3])[-1]
+    assert pushed not in _literal_list(next(g for g in gates if g[1] == "L1.4")[3])
+    assert _cause(_record(), _changed(*GOV), gates)[0] == []
+    other = copy.deepcopy(gates)
+    wrong = [p for p in LISTING if (p in ACCEPTED or p in GOV) and p != PLAN][:rg.PRINTED_PATHS]
+    next(g for g in other if g[1] == "L1.4")[3] = str(wrong)
+    assert any("L1.4" in p for p in _cause(_record(), _changed(*GOV), other)[0])
+
+
+def _literal_list(text):
+    return json.loads(text.replace("'", '"'))
+
+
+def test_t4_02_another_dependency_file_changed_is_not_a_boundary():
+    problems, _, _ = _cause(_record(), _changed(*GOV, "scripts/s03.py"), _evolved_gates())
+    assert any("beyond the governance documents" in p for p in problems)
+
+
+@pytest.mark.parametrize("mutate", [
+    lambda s: s.update(manifest_sha256="f" * 64),
+    lambda s: s["files"].update({rg.HANDOFF_FILES["script"]: "2" * 64}),
+    lambda s: s["files"].update({rg.FROZEN_MODULE: "2" * 64}),
+    lambda s: s["files"].update({"docs/evidence/07-phase-1-handoff/evidence.json": "2" * 64}),
+    lambda s: s.update(raw_problems=["bureau.csv: SHA-256 differs"]),
+    lambda s: s.update(listing=["evidence.json", "figure.png"]),
+])
+def test_t4_03_a_non_governance_historical_pin_mismatch_is_not_a_boundary(mutate):
+    state = _changed(*GOV)
+    mutate(state)
+    problems, _, _ = _cause(_record(), state, _evolved_gates())
+    assert problems
+
+
+@pytest.mark.parametrize("code,detail", [
+    ("L3.23", "AnchorError: DCL-2 anchor"),
+    ("L3.23", "AnchorError: DCL-1 anchor in docs/00-pham-vi-du-an.md found 2 times"),
+    ("L3.20", "recomputation stopped: KeyError: 'records'"),
+    ("L4.9", "['figure.png']"),
+])
+def test_t4_04_an_unexpected_exception_or_anchor_is_not_a_boundary(code, detail):
+    gates = _evolved_gates()
+    next(g for g in gates if g[1] == code)[3] = detail
+    problems, _, _ = _cause(_record(), _changed(*GOV), gates)
+    assert any(code in p for p in problems)
+
+
+@pytest.mark.parametrize("record", [None, {}, {k: v for k, v in _record().items() if k != "state"}])
+def test_t4_05_without_a_complete_checkpoint_there_is_no_boundary(record):
+    problems, delta, _ = _cause(record, _changed(*GOV), _evolved_gates())
+    assert problems == ["no complete STEP 1.8 checkpoint"] and delta == set()
+
+
+def test_t4_06_a_checkpoint_holding_implementation_regressions_is_not_valid():
+    problems, _, _ = _cause(_record(regressions=1), _changed(*GOV), _evolved_gates())
+    assert "the checkpoint holds implementation regressions" in problems
+
+
+def test_t4_07_files_outside_the_step18_dependency_set_never_take_part():
+    manifest = ev.read_json(PROJECT_ROOT / rg.MANIFEST_REL)
+    paths = rg.dependency_paths(manifest)
+    assert set(paths) == {f["path"] for f in manifest["files"]} | set(rg.HANDOFF_FILES.values()) | set(
+        rg.HANDOFF_OUTPUTS)
+    outside = ["src/pipeline/leakage_baseline.py", "scripts/audit_features.py", "tests/test_audit_features.py",
+               "docs/evidence/15-quality-leakage-audit/threshold/evidence.json", "docs/15-leakage-threshold.md",
+               "src/pipeline/regression.py"]
+    assert not set(outside) & set(paths)
+    assert set(GOV) <= set(paths)
+
+
+def test_t4_08_governance_delta_with_the_anchor_kept_moves_only_the_changed_details():
+    problems, delta, _ = _cause(_record(), _changed(*GOV), _evolved_gates(anchor_removed=False))
+    assert problems == [] and delta == {"L1.3", "L1.4"}
+    out = rg.apply_checkpoint(_classified(["L1.3", "L1.4"]), "STEP 1.8", delta)
+    assert [f["item"] for f in out[rg.CLASSES[4]]] == ["STEP 1.8 L1.3", "STEP 1.8 L1.4"]
+    assert [f["item"] for f in out[rg.CLASSES[3]]] == ["STEP 1.8 L1.5"]
+
+
+def test_t4_no_change_since_the_checkpoint_classifies_nothing_new():
+    assert _cause(_record(), _state(), _checkpoint_gates(), CURRENT, CURRENT) == ([], set(), set())
+
+
+def test_t4_governance_files_changed_without_reconciled_counts_is_not_a_boundary():
+    problems, _, _ = _cause(_record(), _changed(*GOV), _evolved_gates(), current=CURRENT, expected=CURRENT)
+    assert any("not a reconciled change" in p for p in problems)
+
+
+def test_t4_manifest_problems_of_the_governance_files_alone_are_left_out_of_the_accepted_causes(monkeypatch):
+    found = ["docs/quyet-dinh-da-chot.md: SHA-256 differs from the pinned value",
+             "docs/00-pham-vi-du-an.md: classification unchanged does not match the base blob",
+             "scripts/s01.py: SHA-256 differs from the pinned value"]
+    monkeypatch.setattr(rg, "manifest_problems", lambda *a: list(found))
+    manifest = {"files": [], "base_commit": "x", "handoff_provenance": []}
+    earlier = rg.earlier_baseline(manifest, {}, None, {}, rg.MANIFEST_SHA256, rg.HANDOFF_EVIDENCE_SHA256, GOV)
+    assert all(problems[:1] == ["scripts/s01.py: SHA-256 differs from the pinned value"]
+               for _, problems in earlier.values())
+    plain = rg.earlier_baseline(manifest, {}, None, {}, rg.MANIFEST_SHA256, rg.HANDOFF_EVIDENCE_SHA256)
+    assert all(problems[:3] == found for _, problems in plain.values())
+
+
+def test_t4_no_commit_sha_rule_in_the_classifier():
+    import ast
+    import inspect
+    names = ("checkpoint_cause", "_expected_shape", "apply_checkpoint", "handoff_classes", "dependency_state",
+             "dependency_paths")
+    for name in names:
+        tree = ast.parse(inspect.getsource(getattr(rg, name)))
+        constants = {n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str)}
+        assert not {c for c in constants if c in ("provenance_commit", "base_commit", "rev-parse", "diff", "git")}
+        assert not [n for n in ast.walk(tree) if isinstance(n, ast.Attribute) and n.attr in ("run", "check_output")]
+    record = _record()
+    other = {**copy.deepcopy(record), "provenance_commit": "0" * 40, "base_commit": "f" * 40}
+    assert _cause(record, _changed(*GOV), _evolved_gates()) == _cause(other, _changed(*GOV), _evolved_gates())
+
+
+def test_tally_schema_appends_the_fifth_class_and_keeps_the_four_existing_ones():
+    assert rg.CLASSES[:4] == FOUR_CLASSES and rg.CLASSES[4] == "historical checkpoint boundary"
+    assert len(rg.CLASSES) == 5 and AF.EXPECTED_TALLIES[(59, 11, 8)] == (0, 6, 8, 5, 0)
+    assert {k: rg.REASONS[k] for k in ("execution", "unproven", "unknown", "mismatch", "governance", "scope",
+                                        "accepted", "rendering")} == {
+        "execution": "EXECUTION_FAILURE", "unproven": "CAUSE_NOT_PROVEN", "unknown": "NO_ACCEPTED_CAUSE",
+        "mismatch": "DETERMINISM_MISMATCH", "governance": "GOVERNANCE_SNAPSHOT", "scope": "LATER_STEP_OUTPUTS",
+        "accepted": "KNOWN_CAUSE_UNCHANGED", "rendering": "GOVERNANCE_RENDERING_ONLY"}
+    assert AF.tally("historical checkpoint boundary: 2\n") == (-1, -1, -1, -1, 2)
+
+
+def _baseline_frame(n=400, seed=0):
+    rng = np.random.default_rng(seed)
+    import pandas as pd
+    x = rng.normal(size=n)
+    frame = pd.DataFrame({
+        "NUM": x,
+        "DAYS": np.where(rng.random(n) < 0.1, 365243.0, -rng.integers(1, 5000, n).astype(float)),
+        "CAT": pd.Series(rng.choice(["a", "b", None], n), dtype="string"),
+    })
+    labels = (x + rng.normal(size=n) > 0.5).astype(np.int64)
+    folds = np.arange(n) % 5
+    return frame, labels, folds
+
+
+def test_baseline_refuses_without_b4_or_with_another_configuration():
+    from src.pipeline import leakage_baseline as lb
+    frame, labels, folds = _baseline_frame()
+    with pytest.raises(lb.BaselineRefused, match="not recorded"):
+        lb.run_baseline(frame, labels, folds, ["NUM", "DAYS"], ["CAT"], None)
+    other = copy.deepcopy(lb.B4)
+    other["model"]["n_estimators"] = 200
+    with pytest.raises(lb.BaselineRefused, match="differs"):
+        lb.run_baseline(frame, labels, folds, ["NUM", "DAYS"], ["CAT"], other)
+
+
+def test_baseline_fits_each_fold_train_only_and_is_deterministic():
+    from src.pipeline import leakage_baseline as lb
+    frame, labels, folds = _baseline_frame()
+    frame.loc[folds == 2, "CAT"] = "only_in_fold_2"
+    first = lb.run_baseline(frame, labels, folds, ["NUM", "DAYS"], ["CAT"], lb.B4)
+    second = lb.run_baseline(frame, labels, folds, ["NUM", "DAYS"], ["CAT"], lb.B4)
+    assert lb.sha256_le(first["oof"], "<f8") == lb.sha256_le(second["oof"], "<f8")
+    assert first["metrics"] == second["metrics"] and not np.isnan(first["oof"]).any()
+    by_fold = {f["fold"]: f for f in first["folds"]}
+    assert "only_in_fold_2" not in by_fold[2]["categories"]["CAT"]
+    assert all("only_in_fold_2" in by_fold[k]["categories"]["CAT"] for k in (0, 1, 3, 4))
+    assert by_fold[0]["categories"]["CAT"][-1] == lb.MISSING_CATEGORY
+    assert all(f["resolved"] == lb.expected_resolved() for f in first["folds"])
+    aucs = np.array(first["metrics"]["fold_auc"])
+    assert first["metrics"]["std"] == float(np.sqrt(((aucs - aucs.mean()) ** 2).sum() / 4))
+    assert frame["DAYS"].eq(365243.0).sum() > 0
+
+
+def test_baseline_encoder_turns_an_unseen_category_into_zeros_and_keeps_missing_as_a_column():
+    from src.pipeline import leakage_baseline as lb
+    import pandas as pd
+    train = pd.DataFrame({"CAT": pd.Series(["a", None, "b"], dtype="string")})
+    encoder = lb._encoder().fit(lb.string_matrix(train, ["CAT"]))
+    held = pd.DataFrame({"CAT": pd.Series(["c", None], dtype="string")})
+    assert encoder.transform(lb.string_matrix(held, ["CAT"])).tolist() == [[0.0, 0.0, 0.0], [0.0, 0.0, 1.0]]
+    assert lb.encoded_columns(["CAT"], encoder.categories_) == [["CAT=a", "CAT"], ["CAT=b", "CAT"],
+                                                                 [f"CAT={lb.MISSING_CATEGORY}", "CAT"]]
+
+
+def test_resolved_configuration_mismatch_is_reported():
+    from src.pipeline import leakage_baseline as lb
+    params = dict(lb.expected_resolved())
+    assert lb.resolved_problems(params, 100, type("M", (), {"class_weight": None})()) == []
+    params["num_iterations"], params["early_stopping_round"] = "99", "10"
+    found = lb.resolved_problems(params, 99, type("M", (), {"class_weight": "balanced"})())
+    assert len(found) == 4
+
+
+def test_oof_hash_follows_the_canonical_serialization():
+    from src.pipeline import leakage_baseline as lb
+    import hashlib
+    values = np.array([0.25, 0.5, 0.125])
+    assert lb.sha256_le(values, "<f8") == hashlib.sha256(values.astype("<f8").tobytes()).hexdigest()
+    assert lb.sha256_le(values[::-1], "<f8") != lb.sha256_le(values, "<f8")
+    assert lb.sha256_le(values.astype(np.float32), "<f8") != lb.sha256_le(values.astype(np.float32), "<f4")
+    assert lb.sha256_le(np.array([3, 1]), "<i8") == hashlib.sha256(np.array([3, 1], "<i8").tobytes()).hexdigest()
+
+
+@pytest.mark.parametrize("source,found", [
+    ("from sklearn.model_selection import StratifiedKFold\n", "import"),
+    ("def f(m, x, y):\n    m.fit(x, y, eval_set=[(x, y)])\n", "keyword eval_set"),
+    ("def f(m):\n    return m.feature_importances_\n", "reference feature_importances_"),
+    ("import optuna\n", "import optuna"),
+    ("import lightgbm\nlightgbm.early_stopping(10)\n", "reference early_stopping"),
+])
+def test_the_baseline_scan_catches_tuning_early_stopping_folds_and_importance(source, found):
+    assert any(found in p for p in AF.baseline_scan_problems("x.py", source))
+
+
+def test_the_baseline_module_passes_its_scan_and_holds_no_sealed_literal():
+    assert AF.baseline_scan() == []
+    rel = "src/pipeline/leakage_baseline.py"
+    assert splits.scan_source(rel, (PROJECT_ROOT / rel).read_text(encoding="utf-8")) == []
+
+
+def test_source_level_eligibility_rejects_a_foreign_or_ineligible_encoded_column(doc):
+    part = ev.read_json(PROJECT_ROOT / AF.PART_REL)
+    sources = AF.eligible_sources(doc, part)
+    dtypes = {e["name"]: e["dtype"] for e in doc["entries"]}
+    strings = [n for n in sources if dtypes[n] == "string"]
+    categories = {s: ["x"] for s in strings}
+    from src.pipeline import leakage_baseline as lb
+    e = {"features": {"sources": sources, "string": strings, "eligible": 460, "with_audit": 43,
+                      "excluded_ineligible": AF.ineligible_sources(part),
+                      "folds": [{"fold": 0, "categories": categories,
+                                 "encoded": lb.encoded_columns(strings, [categories[s] for s in strings])}]}}
+    assert len(sources) == 503 and AF.source_level_problems(e, doc, part) == []
+    bad = copy.deepcopy(e)
+    bad["features"]["folds"][0]["encoded"].append(["BUR_DAYS_CREDIT_UPDATE_MAX=1", "BUR_DAYS_CREDIT_UPDATE_MAX"])
+    assert AF.source_level_problems(bad, doc, part)
+    used = copy.deepcopy(e)
+    used["features"]["sources"] = [*sources, "BUR_DAYS_CREDIT_UPDATE_MAX"]
+    assert "source features differ from the eligible set" in AF.source_level_problems(used, doc, part)
+
+
+def _threshold_evidence(mean=0.777282):
+    return {"metrics": {"mean": mean}, "threshold": AF.threshold_record(mean)}
+
+
+def test_the_cp4_trigger_is_recorded_with_its_reference_and_semantics():
+    record = AF.threshold_record(0.777282)
+    assert record["rule"] == "mean_5fold_development_roc_auc >= 0.90"
+    assert (record["operator"], record["value"]) == (">=", 0.90)
+    assert record["reference"] == "CP4-2026-10-09/leakage-warning-trigger"
+    assert record["kind"] == "project-specific investigation trigger"
+    text = " ".join(record["semantics"])
+    for phrase in ("not that leakage is confirmed", "does not establish that leakage is absent", "Holdout",
+                   "not a model-selection criterion", "not changed after model results",
+                   "Owner-selected internal governance rule", "no statistical validity"):
+        assert phrase in text
+    assert [s["proposal"] for s in record["supersedes"]] == ["CV AUC above 0.82 read as leakage",
+                                                              "Holdout AUC of at least 0.75 as a minimum PASS gate"]
+    assert AF.threshold_problems(_threshold_evidence()) == []
+
+
+@pytest.mark.parametrize("mean,activated", [(0.777282, False), (0.899999, False), (0.90, True), (0.95, True)])
+def test_the_trigger_activates_at_or_above_090_and_only_asks_for_an_investigation(mean, activated):
+    observed = AF.threshold_record(mean)["baseline_observation"]
+    assert observed["activated"] is activated
+    assert "does not establish that leakage is absent" in observed["note"]
+
+
+@pytest.mark.parametrize("mutate,found", [
+    (lambda r: r.update(value=0.82), "differs from the CP4 decision"),
+    (lambda r: r.update(rule="mean_5fold_development_roc_auc >= 0.82"), "rule text"),
+    (lambda r: r.update(operator=">"), "rule text"),
+    (lambda r: r.update(reference=""), "reference"),
+    (lambda r: r["semantics"].pop(), "semantics"),
+    (lambda r: r["baseline_observation"].update(activated=True), "differs from the CP4 decision"),
+])
+def test_g24_rejects_a_changed_or_incomplete_threshold_record(mutate, found):
+    e = _threshold_evidence()
+    mutate(e["threshold"])
+    assert any(found in p for p in AF.threshold_problems(e))
+
+
+def test_g24_rejects_a_missing_threshold_record():
+    assert AF.threshold_problems({"metrics": {"mean": 0.777282}, "threshold": "pending CP4"}) == [
+        "no threshold decision recorded"]
+
+
+def test_the_threshold_report_renders_the_trigger_and_survives_a_round_trip():
+    e = json.loads(ev.canonical_json(_threshold_evidence()))
+    record = e["threshold"]
+    assert AF.THRESHOLD_DECISION["rule"] in json.dumps(record)
+    assert AF.threshold_record(0.777282) == record
+
+
+def test_expected_tallies_keep_the_historical_snapshot_and_add_the_reconciled_one():
+    assert AF.EXPECTED_TALLIES == {(59, 11, 8): (0, 6, 8, 5, 0), (60, 12, 7): (0, 11, 8, 1, 36)}
+    assert AF.EXPECTED_GOVERNANCE in AF.EXPECTED_TALLIES
+    assert all(len(t) == len(rg.CLASSES) for t in AF.EXPECTED_TALLIES.values())
+    assert not hasattr(AF, "EXPECTED_TALLY")
+
+
+def test_g24_requires_the_reserved_dec_number():
+    assert AF.threshold_record(0.777282)["dec"] == "DEC-060"
+    e = _threshold_evidence()
+    del e["threshold"]["dec"]
+    assert "the reserved DEC number is missing" in AF.threshold_problems(e)
+
+
+SCRIPT = "import os\nEXPECTED_GOVERNANCE = (59, 11, 8)\nVALUE = 1\n"
+
+
+def test_the_masked_hash_ignores_only_the_governance_line():
+    masked = AF.masked_sha256(SCRIPT)
+    assert masked == AF.masked_sha256(SCRIPT.replace("(59, 11, 8)", "(60, 12, 7)"))
+    assert masked != AF.masked_sha256(SCRIPT.replace("VALUE = 1", "VALUE = 2"))
+    assert AF.masked_sha256(SCRIPT.replace("EXPECTED_GOVERNANCE", "OTHER")) is None
+    assert AF.masked_sha256(SCRIPT + "EXPECTED_GOVERNANCE = (1, 2, 3)\n") is None
+    text = (PROJECT_ROOT / "scripts/audit_features.py").read_text(encoding="utf-8")
+    assert AF.masked_sha256(text) is not None
+
+
+def _registry(*numbers, entry=""):
+    return "\n".join(f"## DEC-{n:03d} — title\n\nbody\n" for n in numbers) + entry + "\n## Chưa chốt\n"
+
+
+DEC_060 = ("## DEC-060 — threshold\n\n- decision `CP4-2026-10-09/leakage-warning-trigger` in "
+           "`docs/evidence/15-quality-leakage-audit/threshold/evidence.json`, key `threshold`\n")
+
+
+@pytest.mark.parametrize("text,reconciled,ok", [
+    (_registry(58, 59), False, True),
+    (_registry(58), False, False),
+    (_registry(58, 59, 60), False, False),
+    (_registry(58, 59, entry=DEC_060), True, True),
+    (_registry(58, 59), True, False),
+    (_registry(58, 59, entry=DEC_060 + DEC_060), True, False),
+    (_registry(58, 59, entry=DEC_060.replace("`CP4-2026-10-09/leakage-warning-trigger`", "CP4")), True, False),
+    (_registry(58, 59, entry=DEC_060 + "- rule mean_5fold_development_roc_auc >= 0.90\n"), True, False),
+    (_registry(58, 59, entry=DEC_060 + "- giá trị 0,90\n"), True, False),
+])
+def test_the_dec_number_is_reserved_before_the_governance_commit_and_present_after_it(text, reconciled, ok):
+    assert (AF.dec_problems(text, reconciled) == []) is ok
+
+
+def _fingerprints(audit="a", masked="m"):
+    return {AF.CODE_FILES[0]: {"sha256": audit, "masked_sha256": masked}, AF.CODE_FILES[1]: {"sha256": "r"},
+            AF.CODE_FILES[2]: {"sha256": "b"}}
+
+
+def _reconciliation(monkeypatch, tmp_path, expected, counts, registry, now):
+    (tmp_path / "docs").mkdir()
+    (tmp_path / AF.DECISIONS_REL).write_text(registry, encoding="utf-8")
+    monkeypatch.setattr(AF, "PROJECT_ROOT", tmp_path)
+    monkeypatch.setattr(AF, "EXPECTED_GOVERNANCE", expected)
+    monkeypatch.setattr(AF, "governance_counts", lambda: counts)
+    monkeypatch.setattr(AF, "code_fingerprints", lambda: now)
+
+
+def _r1():
+    return {"governance": [59, 11, 8], "tally": [0, 6, 8, 5, 0], "code": _fingerprints()}
+
+
+def test_g26_before_the_governance_commit_needs_unchanged_code_and_a_reserved_number(monkeypatch, tmp_path):
+    _reconciliation(monkeypatch, tmp_path, (59, 11, 8), (59, 11, 8), _registry(58, 59), _fingerprints())
+    assert AF.reconciliation_problems({"r1": _r1()}) == ("PASS", [])
+    monkeypatch.setattr(AF, "code_fingerprints", lambda: _fingerprints(audit="changed"))
+    status, found = AF.reconciliation_problems({"r1": _r1()})
+    assert status == "FAIL" and found == ["scripts/audit_features.py differs from its R1 fingerprint"]
+    assert AF.reconciliation_problems({"r1": {**_r1(), "code": None}})[0] == "FAIL"
+
+
+def test_g26_after_the_reconciliation_is_pending_until_r4_and_then_checks_the_masked_hash(monkeypatch, tmp_path):
+    r4 = {"governance": [60, 12, 7], "tally": [0, 11, 8, 1, 36]}
+    registry = _registry(58, 59, entry=DEC_060)
+    _reconciliation(monkeypatch, tmp_path, (60, 12, 7), (60, 12, 7), registry, _fingerprints(audit="new-line"))
+    assert AF.reconciliation_problems({"r1": _r1()}) == ("PENDING", ["R4 is not recorded"])
+    assert AF.reconciliation_problems({"r1": _r1(), "r4": r4}) == ("PASS", [])
+    monkeypatch.setattr(AF, "code_fingerprints", lambda: _fingerprints(masked="other"))
+    assert AF.reconciliation_problems({"r1": _r1(), "r4": r4})[0] == "FAIL"
+    monkeypatch.setattr(AF, "code_fingerprints", lambda: _fingerprints())
+    assert AF.reconciliation_problems({"r1": _r1(), "r4": {**r4, "tally": [0, 11, 8, 1, 35]}})[0] == "FAIL"
+    monkeypatch.setattr(AF, "governance_counts", lambda: (60, 12, 8))
+    assert AF.reconciliation_problems({"r1": _r1(), "r4": r4})[0] == "FAIL"
+
+
+def test_the_frozen_contract_keeps_the_draft_entries_and_mirrors_the_threshold(doc):
+    record = AF.threshold_record(0.777282)
+    frozen = AF.frozen_contract(record)
+    assert frozen["entries"] == doc["entries"] and frozen["fields"] == doc["fields"]
+    assert all(set(e) == set(doc["fields"]) for e in frozen["entries"])
+    header = frozen["header"]
+    assert header["draft"]["sha256"] == ev.sha256_bytes((PROJECT_ROOT / AF.DRAFT_CONTRACT_REL).read_bytes())
+    assert header["policies"]["categories"] == AF.F04_CATEGORIES != doc["header"]["policies"]["categories"]
+    assert [c["frozen"] for c in header["corrections"]] == [AF.F04_CATEGORIES, AF.SAME_PERSON_DESTINATION]
+    assert header["threshold"] == {"rule": record["rule"], "reference": record["reference"], "dec": "DEC-060",
+                                   "authority": f"{AF.THRESHOLD_REL.as_posix()}, key threshold"}
+    assert header["eligibility"]["tally"] == AF.EXPECTED_ELIGIBILITY
+    assert {g["group"]: (g["state"], g["reference"]) for g in header["eligibility"]["groups"]} == \
+        AF.ELIGIBILITY_DECISIONS
+    assert "governance" not in frozen and "governance" not in header
+
+
+def _frozen_root(tmp_path, record):
+    frozen = AF.frozen_contract(record)
+    ev.write_json(tmp_path / AF.FROZEN_CONTRACT_REL, frozen)
+    ev.write_json(tmp_path / AF.PACKAGE_REL, {"frozen_contract": {
+        "sha256": ev.sha256_bytes((tmp_path / AF.FROZEN_CONTRACT_REL).read_bytes())}})
+    return frozen
+
+
+def test_g25_accepts_the_rendered_contract_and_rejects_a_changed_mirror_or_entry(tmp_path):
+    t = {"threshold": AF.threshold_record(0.777282)}
+    frozen = _frozen_root(tmp_path, t["threshold"])
+    assert AF.frozen_contract_problems(tmp_path, t) == []
+    moved = {"threshold": {**t["threshold"], "rule": "mean_5fold_development_roc_auc >= 0.95"}}
+    assert "the threshold mirror differs from the threshold evidence" in AF.frozen_contract_problems(tmp_path, moved)
+    changed = copy.deepcopy(frozen)
+    changed["entries"][0]["dtype"] = "string"
+    ev.write_json(tmp_path / AF.FROZEN_CONTRACT_REL, changed)
+    found = AF.frozen_contract_problems(tmp_path, t)
+    assert "the fourteen-field entries differ from the draft" in found
+    assert "the frozen contract SHA-256 is not pinned in the package index" in found
+    assert AF.frozen_contract_problems(tmp_path / "missing", t) == ["the frozen contract does not exist"]
+
+
+def test_the_package_records_its_frozen_contract_and_finalizes_only_after_r4(tmp_path):
+    _part(tmp_path)
+    ev.write_json(tmp_path / AF.THRESHOLD_REL, {"verdict": "PASS", "r1": {"governance": list(AF.EXPECTED_GOVERNANCE)}})
+    ev.write_json(tmp_path / AF.FROZEN_CONTRACT_REL, {"step": "x"})
+    index = AF.package_index(tmp_path)
+    assert index["pending"] == [] and index["state"] == "PARTIAL"
+    assert index["frozen_contract"] == {"path": AF.FROZEN_CONTRACT_REL.as_posix(), "created": True,
+                                        "sha256": ev.sha256_bytes((tmp_path / AF.FROZEN_CONTRACT_REL).read_bytes())}
+    ev.write_json(tmp_path / AF.PACKAGE_REL, index)
+    assert AF.package_problems(tmp_path) == []
+    ev.write_json(tmp_path / AF.FROZEN_CONTRACT_REL, {"step": "y"})
+    assert AF.package_problems(tmp_path) == ["frozen contract: SHA-256 differs from the package index"]
+    ev.write_json(tmp_path / AF.FROZEN_CONTRACT_REL, {"step": "x"})
+    ev.write_json(tmp_path / AF.PACKAGE_REL, {**index, "state": "FINAL"})
+    assert AF.package_state(tmp_path) == "FINAL" and AF.package_index(tmp_path)["state"] == "FINAL"
+    assert AF.package_problems(tmp_path) == ["a FINAL package needs R4 and reconciled governance counts"]
+    ev.write_json(tmp_path / AF.PACKAGE_REL, {**index, "state": "DRAFT"})
+    assert AF.package_problems(tmp_path) == ["unknown package state DRAFT"]
+
+
+def test_report_headers_follow_the_package_state():
+    part = ev.read_json(PROJECT_ROOT / AF.PART_REL)
+    threshold = ev.read_json(PROJECT_ROOT / AF.THRESHOLD_REL)
+    for state in ("PARTIAL", "FINAL"):
+        assert AF.render(part, state).split("\n")[2] == (
+            f"**Verdict: {part['verdict']}** · package state {state} · eligibility {part['eligibility']['status']}")
+        assert AF.render_threshold(threshold, state).split("\n")[2].startswith(
+            f"**Verdict: {threshold['verdict']}** · package state {state} · leakage-warning trigger")
+    assert AF.render(part) == AF.render(part, "PARTIAL")
+    assert AF.package_state(PROJECT_ROOT / "missing") == "PARTIAL"
+
+
+NON_FITTING = ("record_threshold", "freeze_contract", "refresh_governance", "finalize_package", "record_r4",
+               "record_checkpoint", "write_threshold", "frozen_contract")
+
+
+def test_the_evidence_update_modes_never_fit_or_build():
+    import ast
+    tree = ast.parse((PROJECT_ROOT / "scripts/audit_features.py").read_text(encoding="utf-8"))
+    bodies = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
+    for name in NON_FITTING:
+        called = {c.func.attr if isinstance(c.func, ast.Attribute) else getattr(c.func, "id", None)
+                  for c in ast.walk(bodies[name]) if isinstance(c, ast.Call)}
+        assert not called & {"run_baseline", "build_threshold_part", "build_part", "build", "fit"}, name
+
+
+def _copy_package(tmp_path):
+    for rel in (AF.PART_REL, AF.THRESHOLD_REL, AF.PACKAGE_REL, AF.REPORT_REL, AF.THRESHOLD_REPORT_REL,
+                AF.DRAFT_CONTRACT_REL, AF.FEATURE_EVIDENCE_REL):
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_bytes((PROJECT_ROOT / rel).read_bytes())
+
+
+def _no_fit(*args, **kwargs):
+    raise AssertionError("a baseline fit was attempted")
+
+
+def test_freeze_and_refresh_write_evidence_without_fitting(tmp_path, monkeypatch):
+    _copy_package(tmp_path)
+    monkeypatch.setattr(AF, "PROJECT_ROOT", tmp_path)
+    monkeypatch.setattr(AF.lb, "run_baseline", _no_fit)
+    monkeypatch.setattr(AF, "build_threshold_part", _no_fit)
+    t = ev.read_json(tmp_path / AF.THRESHOLD_REL)
+    t["threshold"] = AF.threshold_record(t["metrics"]["mean"])
+    ev.write_json(tmp_path / AF.THRESHOLD_REL, t)
+    assert AF.freeze_contract() == 0
+    assert ev.read_json(tmp_path / AF.PACKAGE_REL)["frozen_contract"]["created"] is True
+    assert AF.frozen_contract_problems(tmp_path, ev.read_json(tmp_path / AF.THRESHOLD_REL)) == []
+    resources = t["resources"]
+    monkeypatch.setattr(AF, "EXPECTED_GOVERNANCE", (60, 12, 7))
+    monkeypatch.setattr(AF, "governance_counts", lambda: (60, 12, 7))
+    assert AF.refresh_governance() == 0
+    for rel in (AF.PART_REL, AF.THRESHOLD_REL):
+        g = ev.read_json(tmp_path / rel)["governance"]
+        assert (g["dec"], g["dec_049_plus"], g["chua_chot"]) == (60, 12, 7)
+    assert ev.read_json(tmp_path / AF.THRESHOLD_REL)["resources"] == resources
+    monkeypatch.setattr(AF, "governance_counts", lambda: (60, 12, 8))
+    assert AF.refresh_governance() == 1
+
+
+def test_finalize_refuses_before_r4_under_reconciled_counts(tmp_path, monkeypatch):
+    ev.write_json(tmp_path / AF.THRESHOLD_REL, {"r1": {"governance": [59, 11, 8]}})
+    monkeypatch.setattr(AF, "PROJECT_ROOT", tmp_path)
+    monkeypatch.setattr(AF, "validate", lambda root: 0)
+    assert AF.finalize_package() == 1
+    monkeypatch.setattr(AF, "EXPECTED_GOVERNANCE", (60, 12, 7))
+    assert AF.finalize_package() == 1
+
+
+def test_g23_rejects_an_eligibility_input_that_is_not_the_current_quality_part(tmp_path):
+    (tmp_path / AF.PART_REL).parent.mkdir(parents=True)
+    (tmp_path / AF.PART_REL).write_bytes((PROJECT_ROOT / AF.PART_REL).read_bytes())
+    current = ev.sha256_bytes((tmp_path / AF.PART_REL).read_bytes())
+    t = {"inputs": {"eligibility": {"path": AF.PART_REL.as_posix(), "sha256": current}}}
+    assert AF.eligibility_input_problems(t, tmp_path) == []
+    stale = {"inputs": {"eligibility": {"path": AF.PART_REL.as_posix(), "sha256": "0" * 64}}}
+    assert AF.eligibility_input_problems(stale, tmp_path) == [
+        "the eligibility input differs from the current quality part"]
+    moved = {"inputs": {"eligibility": {"path": "elsewhere.json", "sha256": current}}}
+    assert AF.eligibility_input_problems(moved, tmp_path) != []
+    assert AF.eligibility_input_problems({}, tmp_path) != []
+
+
+def test_refresh_points_the_threshold_part_at_the_rewritten_quality_part(tmp_path, monkeypatch):
+    _copy_package(tmp_path)
+    monkeypatch.setattr(AF, "PROJECT_ROOT", tmp_path)
+    monkeypatch.setattr(AF.lb, "run_baseline", _no_fit)
+    monkeypatch.setattr(AF, "build_threshold_part", _no_fit)
+    before = ev.sha256_bytes((tmp_path / AF.PART_REL).read_bytes())
+    assert AF.eligibility_input_problems(ev.read_json(tmp_path / AF.THRESHOLD_REL), tmp_path) == []
+    monkeypatch.setattr(AF, "EXPECTED_GOVERNANCE", (60, 12, 7))
+    monkeypatch.setattr(AF, "governance_counts", lambda: (60, 12, 7))
+    assert AF.refresh_governance() == 0
+    after = ev.sha256_bytes((tmp_path / AF.PART_REL).read_bytes())
+    t = ev.read_json(tmp_path / AF.THRESHOLD_REL)
+    assert after != before and t["inputs"]["eligibility"]["sha256"] == after
+    assert AF.eligibility_input_problems(t, tmp_path) == []
+    index = ev.read_json(tmp_path / AF.PACKAGE_REL)
+    assert {p["part"]: p["sha256"] for p in index["parts"]} == {
+        "quality-leakage": after, "threshold": ev.sha256_bytes((tmp_path / AF.THRESHOLD_REL).read_bytes())}
+    assert AF.package_problems(tmp_path) == []

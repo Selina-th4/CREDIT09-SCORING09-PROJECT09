@@ -1,14 +1,18 @@
 import argparse
 import ast
 import contextlib
+import copy
 import hashlib
+import importlib.metadata
 import io
 import os
 import platform
 import re
+import resource
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -24,6 +28,7 @@ from src.contracts import feature_contract as fc  # noqa: E402
 from src.loading import RAW_FILE_SPECS, sha256_of, verify_raw_data  # noqa: E402
 from src.paths import DATA_RAW, PROJECT_ROOT  # noqa: E402
 from src.pipeline import evidence as ev  # noqa: E402
+from src.pipeline import leakage_baseline as lb  # noqa: E402
 from src.pipeline import regression as rg  # noqa: E402
 from src.pipeline import splits  # noqa: E402
 from src.pipeline.regression import (  # noqa: E402
@@ -46,6 +51,8 @@ PACKAGE_REL = PACKAGE_DIR / "evidence.json"
 PART_REL = PACKAGE_DIR / "quality-leakage/evidence.json"
 FROZEN_CONTRACT_REL = PACKAGE_DIR / "feature_contract.json"
 REPORT_REL = Path("docs/15-quality-leakage-audit.md")
+THRESHOLD_REL = PACKAGE_DIR / "threshold/evidence.json"
+THRESHOLD_REPORT_REL = Path("docs/15-leakage-threshold.md")
 EVIDENCE_VERDICTS = (STAGING_EVIDENCE_REL, splits.SEAL_EVIDENCE_REL, APPLICATION_EVIDENCE_REL, BUREAU_EVIDENCE_REL,
                      PACKAGE_12 / "previous/evidence.json", PACKAGE_12 / "installments/evidence.json",
                      POS_CARD_EVIDENCE_REL, FEATURE_EVIDENCE_REL)
@@ -81,8 +88,79 @@ EXPECTED_DEVELOPMENT_ROWS = 246_008
 EXPECTED_COLUMNS = 508
 EXPECTED_ASSESSMENTS = 80
 EXPECTED_AUDIT_RECORDS = 19
-# Expected regression tallies: implementation, governance drift, later-STEP scope, previously accepted.
-EXPECTED_TALLY = (0, 6, 8, 5)
+# Expected regression tally per registry snapshot: implementation, governance drift, later-STEP scope, previously
+# accepted, historical checkpoint boundary. The second entry is derived from the classification rules, not observed.
+EXPECTED_TALLIES = {(59, 11, 8): (0, 6, 8, 5, 0), (60, 12, 7): (0, 11, 8, 1, 36)}
+EXPECTED_SOURCE_FEATURES = 503
+USABLE_STATES = ("ELIGIBLE", "ELIGIBLE_WITH_AUDIT")
+BASELINE_SOURCES = ("src/pipeline/leakage_baseline.py",)
+# Imports, keywords and names the baseline module may not hold: tuning, early stopping, other models, folds,
+# calibration, importance and SHAP.
+BASELINE_FORBIDDEN = {"optuna", "shap", "xgboost", "catboost", "early_stopping", "early_stopping_rounds", "eval_set",
+                      "callbacks", "feature_importances_", "feature_importance", "StratifiedKFold", "KFold",
+                      "train_test_split", "GridSearchCV", "RandomizedSearchCV", "CalibratedClassifierCV",
+                      "cross_val_score", "cross_val_predict"}
+OOF_SPECIFICATION = ("Rows in the order of data/processed/feature_table.parquet (SK_ID_CURR ascending), Development "
+                     "members only; value predict_proba(X)[:, 1] of the model fitted while the row's fold was held "
+                     "out, not rounded; IEEE-754 float64 little-endian (<f8), contiguous, no header, no separator; "
+                     "SHA-256 hex. ids_sha256 and folds_sha256 hash int64 little-endian (<i8) in the same order.")
+METRIC_FORMULAS = {
+    "fold": "AUC_k = roc_auc_score(y[fold == k], oof[fold == k]) for k = 0..4",
+    "mean": "mean = (1 / 5) * sum(AUC_k)",
+    "std": "std = sqrt(sum((AUC_k - mean)^2) / (5 - 1)), ddof=1",
+    "pooled": "pooled = roc_auc_score(y, oof) over every Development row",
+}
+BASELINE_BOUNDARIES = {
+    "comparison": lb.COMPARISON,
+    "scope": "Development only; no tuning, model comparison, model selection, ablation, SHAP, feature ranking or "
+             "calibration; not a final model.",
+    "holdout": "no Holdout row, identifier or statistic is read; unlock_count stays 0.",
+    "threshold": "no threshold is chosen here; the rule and value are decided at CP4.",
+}
+# The Owner's leakage-warning trigger. It asks for an investigation and decides nothing else.
+THRESHOLD_DECISION = {
+    "reference": "CP4-2026-10-09/leakage-warning-trigger",
+    "decided": "2026-10-09",
+    "rule": "mean_5fold_development_roc_auc >= 0.90",
+    "statistic": "mean ROC-AUC over the five existing Stratified CV folds on Development",
+    "operator": ">=",
+    "value": 0.90,
+    "kind": "project-specific investigation trigger",
+    "dec": "DEC-060",
+    "semantics": [
+        "An activated trigger means an investigation is required, not that leakage is confirmed.",
+        "A value below 0.90 does not establish that leakage is absent.",
+        "The trigger applies only to the mean ROC-AUC of the existing Development five-fold protocol.",
+        "No Holdout data, prediction, metric or sealed content sets, validates, adjusts or justifies the trigger.",
+        "It is not a model-selection criterion, an operational decision cutoff, a tuning objective or a PASS/FAIL "
+        "model-performance gate.",
+        "It is not changed after model results are inspected.",
+        "0.90 is an Owner-selected internal governance rule; the project evidence does not establish it as "
+        "empirically optimal or externally mandated, and it is neither a regulatory threshold nor an industry "
+        "benchmark.",
+        "The baseline values are observations, not PHASE 3 floors or selection requirements, and give the 0.90 "
+        "trigger no statistical validity.",
+    ],
+    "supersedes": [
+        {"proposal": "CV AUC above 0.82 read as leakage",
+         "source": "docs/khao-sat-chi-so-credit-scoring.md §5.3 and §8 item 2 (proposal document, left unchanged)"},
+        {"proposal": "Holdout AUC of at least 0.75 as a minimum PASS gate",
+         "source": "docs/khao-sat-chi-so-credit-scoring.md §5.3 (proposal document, left unchanged)"},
+    ],
+}
+
+DECISIONS_REL = Path("docs/quyet-dinh-da-chot.md")
+# Code whose identity R1 records. Only the EXPECTED_GOVERNANCE line of the first file may change after R1.
+CODE_FILES = ("scripts/audit_features.py", "src/pipeline/regression.py", "src/pipeline/leakage_baseline.py")
+GOVERNANCE_LINE = re.compile(r"^EXPECTED_GOVERNANCE = \(\d+, \d+, \d+\)$", re.M)
+# Corrected wording of the draft's category policy and same-person destination, applied in the frozen contract only.
+F04_CATEGORIES = ("Null for every column. No category vocabulary is fitted on all of Development before the folds or "
+                  "taken from the Holdout; vocabularies may be fitted inside fold-train in PHASE 3, within the "
+                  "preprocessing pipeline.")
+SAME_PERSON_DESTINATION = "later governance and reporting (PHASE 4, 11)"
+FROZEN_STATUS = ("frozen by STEP 2.8; in force from PHASE 3 only while the evidence 15 package index records the state "
+                 "FINAL")
+PACKAGE_STATES = ("PARTIAL", "FINAL")
 
 STATES = ("ELIGIBLE", "ELIGIBLE_WITH_AUDIT", "INELIGIBLE", "OWNER_DEFERRED")
 # Group id -> (eligibility state, reference); an empty mapping leaves every group undecided.
@@ -183,6 +261,8 @@ CODE_SOURCES = ("scripts/audit_features.py",)
 
 ALLOWED_STATUS = (
     "scripts/audit_features.py", "src/pipeline/regression.py", "tests/test_audit_features.py",
+    "src/pipeline/leakage_baseline.py", THRESHOLD_REL.as_posix(), THRESHOLD_REPORT_REL.as_posix(),
+    FROZEN_CONTRACT_REL.as_posix(),
     PACKAGE_REL.as_posix(), PART_REL.as_posix(), REPORT_REL.as_posix(),
     "plans/260925-roadmap-phase-0-10/execution-contract-step-2-8.md",
     "plans/260925-roadmap-phase-0-10/execution-plan-step-2-8.md",
@@ -192,6 +272,8 @@ ALLOWED_STATUS = (
     "docs/khao-sat-chi-so-credit-scoring.md", "docs/tieu-chi-danh-gia-du-an.md",
 )
 PACKAGE_FILES = {"evidence.json", "quality-leakage/evidence.json"}
+THRESHOLD_FILE = "threshold/evidence.json"
+FROZEN_FILE = "feature_contract.json"
 
 
 def stop(title: str, problems: list) -> None:
@@ -751,16 +833,29 @@ def build_part() -> dict:
     return part
 
 
+def package_state(root: Path) -> str:
+    return ev.read_json(root / PACKAGE_REL)["state"] if (root / PACKAGE_REL).exists() else "PARTIAL"
+
+
 def package_index(root: Path) -> dict:
+    # The state is kept from the stored index: only finalize_package writes FINAL.
     part = ev.read_json(root / PART_REL)
+    has_threshold = (root / THRESHOLD_REL).exists()
+    has_contract = (root / FROZEN_CONTRACT_REL).exists()
+    frozen = {"path": FROZEN_CONTRACT_REL.as_posix(), "created": has_contract}
+    if has_contract:
+        frozen["sha256"] = sha256_of(root / FROZEN_CONTRACT_REL)
     return {
         "step": STEP,
         "title": "data quality, leakage audit, leakage threshold and frozen contract",
-        "state": "PARTIAL",
+        "state": package_state(root),
         "parts": [{"part": "quality-leakage", "path": PART_REL.as_posix(), "sha256": sha256_of(root / PART_REL),
-                   "verdict": part["verdict"], "eligibility": part["eligibility"]["status"]}],
-        "pending": ["threshold", "feature_contract"],
-        "frozen_contract": {"path": FROZEN_CONTRACT_REL.as_posix(), "created": False},
+                   "verdict": part["verdict"], "eligibility": part["eligibility"]["status"]}]
+        + ([{"part": "threshold", "path": THRESHOLD_REL.as_posix(), "sha256": sha256_of(root / THRESHOLD_REL),
+             "verdict": ev.read_json(root / THRESHOLD_REL)["verdict"]}] if has_threshold else []),
+        "pending": [name for name, done in (("threshold", has_threshold), ("feature_contract", has_contract))
+                    if not done],
+        "frozen_contract": frozen,
         "draft_contract": part["inputs"]["draft_contract"],
         "governance": part["governance"],
         "verdict": part["verdict"],
@@ -771,20 +866,26 @@ def build(out_root: Path) -> int:
     part = build_part()
     ev.write_json(out_root / PART_REL, part)
     # The report is rendered from the stored evidence, so a JSON round trip cannot change it.
-    ev.write_text(out_root / REPORT_REL, render(ev.read_json(out_root / PART_REL)))
+    ev.write_text(out_root / REPORT_REL, render(ev.read_json(out_root / PART_REL), package_state(out_root)))
+    threshold = build_threshold_part(out_root)
+    ev.write_json(out_root / THRESHOLD_REL, threshold)
+    ev.write_text(out_root / THRESHOLD_REPORT_REL,
+                  render_threshold(ev.read_json(out_root / THRESHOLD_REL), package_state(out_root)))
+    ev.write_json(out_root / FROZEN_CONTRACT_REL, frozen_contract(ev.read_json(out_root / THRESHOLD_REL)["threshold"]))
     ev.write_json(out_root / PACKAGE_REL, package_index(out_root))
-    print(f"verdict: {part['verdict']}")
-    return 0 if part["verdict"] == VERDICT_PASS else 2
+    verdict = VERDICT_PASS if part["verdict"] == threshold["verdict"] == VERDICT_PASS else VERDICT_STOP
+    print(f"verdict: {verdict}")
+    return 0 if verdict == VERDICT_PASS else 2
 
 
-def render(e: dict) -> str:
+def render(e: dict, state: str = "PARTIAL") -> str:
     lines = []
     w = lines.append
     dq, lk, el = e["data_quality"], e["leakage"], e["eligibility"]
     obs = dq["observations"]
     w("# Data quality, leakage audit and eligibility evidence")
     w("")
-    w(f"**Verdict: {e['verdict']}** · package state PARTIAL · eligibility {el['status']}")
+    w(f"**Verdict: {e['verdict']}** · package state {state} · eligibility {el['status']}")
     w("")
     w(e["notes"]["partial"])
     w("")
@@ -911,6 +1012,479 @@ def render(e: dict) -> str:
     return "\n".join(lines)
 
 
+def eligible_sources(doc: dict, part: dict) -> list:
+    # Source features the Owner marked usable at CP2, in draft-contract order.
+    usable = {n for g in part["eligibility"]["groups"] if g["owner_decision"]["state"] in USABLE_STATES
+              for n in g["features"]}
+    return [e["name"] for e in doc["entries"] if e["kind"] == "predictor" and e["name"] in usable]
+
+
+def ineligible_sources(part: dict) -> list:
+    return sorted(n for g in part["eligibility"]["groups"] if g["owner_decision"]["state"] == "INELIGIBLE"
+                  for n in g["features"])
+
+
+def development_folds(ids) -> tuple:
+    # The fold of every feature-table row, taken from the stored split; the rows must be the Development members.
+    dev = splits.load_development(PROJECT_ROOT)
+    by_id = pd.Series(dev["fold"].to_numpy(), index=dev[ID].to_numpy())
+    problems = []
+    if len(ids) != len(by_id) or set(ids.tolist()) != set(by_id.index.tolist()):
+        problems.append("rows differ from the Development membership")
+    if not bool(np.all(np.diff(ids) > 0)):
+        problems.append(f"{ID} is not strictly ascending")
+    folds = by_id.reindex(ids).to_numpy() if not problems else np.empty(0, dtype=np.int64)
+    return np.asarray(folds, dtype=np.int64), problems
+
+
+def baseline_inputs(doc: dict, part: dict) -> tuple:
+    features = eligible_sources(doc, part)
+    dtypes = {e["name"]: e["dtype"] for e in doc["entries"]}
+    strings = [n for n in features if dtypes[n] == "string"]
+    numeric = [n for n in features if dtypes[n] != "string"]
+    table = pq.read_table(PROJECT_ROOT / FEATURE_TABLE_REL, columns=[ID, LABEL, *features])
+    ids = table.column(ID).to_numpy()
+    labels = table.column(LABEL).to_numpy()
+    folds, problems = development_folds(ids)
+    if problems:
+        stop("Development boundary", problems)
+    return table.select(features).to_pandas(), labels, folds, ids, numeric, strings
+
+
+def fold_train_categories(frame: pd.DataFrame, folds, strings: list) -> list:
+    # Categories each fold-train actually holds, recomputed independently of the encoder.
+    out = []
+    for k in range(lb.B4["folds"]):
+        rows = frame.loc[folds != k, strings]
+        out.append({s: sorted({str(v) for v in rows[s] if not pd.isna(v)})
+                    + ([lb.MISSING_CATEGORY] if bool(rows[s].isna().any()) else []) for s in strings})
+    return out
+
+
+def source_level_problems(e: dict, doc: dict, part: dict) -> list:
+    features = eligible_sources(doc, part)
+    strings = set(e["features"]["string"])
+    problems = []
+    if e["features"]["sources"] != features or len(features) != EXPECTED_SOURCE_FEATURES:
+        problems.append("source features differ from the eligible set")
+    tally_now = eligibility_tally(part["eligibility"]["groups"], ELIGIBILITY_DECISIONS)
+    if [tally_now[s] for s in USABLE_STATES] != [e["features"]["eligible"], e["features"]["with_audit"]]:
+        problems.append("source feature counts differ from the CP2 tally")
+    if set(e["features"]["excluded_ineligible"]) & set(features) or e["features"]["excluded_ineligible"] != \
+            ineligible_sources(part):
+        problems.append("an INELIGIBLE feature is used or the excluded list differs")
+    for f in e["features"]["folds"]:
+        if f["encoded"] != lb.encoded_columns(e["features"]["string"], [f["categories"][s] for s in
+                                                                        e["features"]["string"]]):
+            problems.append(f"fold {f['fold']}: encoded columns are not the deterministic mapping of the categories")
+        if any(source not in strings for _, source in f["encoded"]):
+            problems.append(f"fold {f['fold']}: an encoded column has no eligible string source")
+    return problems
+
+
+def eligibility_input_problems(e: dict, root: Path) -> list:
+    # The threshold part names the quality part that holds the eligibility; it must be the current one.
+    recorded = e.get("inputs", {}).get("eligibility", {})
+    if recorded.get("path") != PART_REL.as_posix() or recorded.get("sha256") != sha256_of(root / PART_REL):
+        return ["the eligibility input differs from the current quality part"]
+    return []
+
+
+def threshold_exposure_problems(e: dict) -> list:
+    problems = []
+
+    def walk(node, path):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                if k in FORBIDDEN_KEYS:
+                    problems.append(f"evidence holds {k}")
+                walk(v, f"{path}.{k}")
+        elif isinstance(node, list):
+            if sum(1 for v in node if isinstance(v, (int, float)) and not isinstance(v, bool)) > lb.B4["folds"]:
+                problems.append(f"numeric list at {path}")
+            for i, v in enumerate(node):
+                walk(v, f"{path}[{i}]")
+
+    walk(e, "threshold")
+    if any(isinstance(v, list) for v in e["oof"].values() if not isinstance(v, str)):
+        problems.append("the OOF block holds values")
+    return problems
+
+
+def baseline_scan_problems(rel: str, source: str) -> list:
+    problems = []
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            modules = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module or ""]
+            names = [] if isinstance(node, ast.Import) else [a.name for a in node.names]
+            for m in modules + names:
+                if m.split(".")[0] in BASELINE_FORBIDDEN or m in BASELINE_FORBIDDEN or m.startswith(
+                        "sklearn.model_selection"):
+                    problems.append(f"{rel}:{node.lineno} import {m}")
+        elif isinstance(node, ast.keyword) and node.arg in BASELINE_FORBIDDEN:
+            problems.append(f"{rel} keyword {node.arg}")
+        elif isinstance(node, (ast.Name, ast.Attribute)):
+            name = node.id if isinstance(node, ast.Name) else node.attr
+            if name in BASELINE_FORBIDDEN:
+                problems.append(f"{rel}:{node.lineno} reference {name}")
+    return problems
+
+
+def baseline_scan() -> list:
+    return [p for rel in BASELINE_SOURCES
+            for p in baseline_scan_problems(rel, (PROJECT_ROOT / rel).read_text(encoding="utf-8"))]
+
+
+def environment_block() -> dict:
+    return {"python": platform.python_version(), "numpy": np.__version__, "pandas": pd.__version__,
+            "scikit-learn": importlib.metadata.version("scikit-learn"),
+            "lightgbm": importlib.metadata.version("lightgbm"), "os": platform.platform(),
+            "architecture": platform.machine()}
+
+
+def threshold_record(mean: float) -> dict:
+    return {**copy.deepcopy(THRESHOLD_DECISION), "baseline_observation": {
+        "mean_5fold_development_roc_auc": mean,
+        "activated": mean >= THRESHOLD_DECISION["value"],
+        "note": "an observation of the diagnostic baseline; a trigger not activated does not establish that leakage "
+                "is absent",
+    }}
+
+
+def threshold_problems(t: dict) -> list:
+    record = t.get("threshold")
+    if not isinstance(record, dict):
+        return ["no threshold decision recorded"]
+    problems = []
+    if record != threshold_record(t["metrics"]["mean"]):
+        problems.append("the recorded threshold differs from the CP4 decision")
+    if record.get("rule") != f"mean_5fold_development_roc_auc {record.get('operator')} {record.get('value'):.2f}":
+        problems.append("the rule text differs from its operator and value")
+    if not record.get("reference") or len(record.get("semantics", [])) != len(THRESHOLD_DECISION["semantics"]):
+        problems.append("the reference or the trigger semantics are missing")
+    if not re.fullmatch(r"DEC-\d{3}", str(record.get("dec"))):
+        problems.append("the reserved DEC number is missing")
+    return problems
+
+
+def same_person_destination(e14: dict) -> str:
+    return next(c["destination"] for c in e14["carry_forward"] if c["item"] == "CF-SAME-PERSON")
+
+
+def frozen_contract(threshold: dict) -> dict:
+    # The STEP 2.7 entries unchanged, with a header carrying eligibility, the F-04 corrections and a mirror of the
+    # threshold rule; the threshold evidence stays the single source of the rule. No governance count is held here.
+    draft = draft_document()
+    e14 = ev.read_json(PROJECT_ROOT / FEATURE_EVIDENCE_REL)
+    part = ev.read_json(PROJECT_ROOT / PART_REL)
+    header = copy.deepcopy(draft["header"])
+    header["policies"]["categories"] = F04_CATEGORIES
+    groups = [{"group": g["group"], "title": g["title"], "state": g["owner_decision"]["state"],
+               "reference": g["owner_decision"]["reference"], "refinement": g["refinement"],
+               "audit_basis": g["audit_basis"], "features": g["features"]} for g in part["eligibility"]["groups"]]
+    header["draft"] = {"path": DRAFT_CONTRACT_REL.as_posix(), "sha256": e14["contract"]["sha256"],
+                       "step": draft["step"], "status": draft["status"]}
+    header["eligibility"] = {"states": list(STATES), "tally": part["eligibility"]["tally"], "groups": groups}
+    header["corrections"] = [
+        {"finding": "F-04", "item": "policies.categories", "draft": draft["header"]["policies"]["categories"],
+         "frozen": F04_CATEGORIES},
+        {"finding": "F-04", "item": "CF-SAME-PERSON destination", "evidence_14": same_person_destination(e14),
+         "frozen": SAME_PERSON_DESTINATION},
+    ]
+    header["threshold"] = {"rule": threshold["rule"], "reference": threshold["reference"], "dec": threshold["dec"],
+                           "authority": f"{THRESHOLD_REL.as_posix()}, key threshold"}
+    return {"step": STEP, "status": FROZEN_STATUS, "fields": list(draft["fields"]), "header": header,
+            "entries": copy.deepcopy(draft["entries"])}
+
+
+def frozen_contract_problems(root: Path, t: dict) -> list:
+    path = root / FROZEN_CONTRACT_REL
+    if not path.exists():
+        return ["the frozen contract does not exist"]
+    doc, draft = ev.read_json(path), draft_document()
+    problems = []
+    if doc.get("fields") != draft["fields"] or doc.get("entries") != draft["entries"]:
+        problems.append("the fourteen-field entries differ from the draft")
+    header = doc.get("header", {})
+    if header.get("draft", {}).get("sha256") != sha256_of(PROJECT_ROOT / DRAFT_CONTRACT_REL):
+        problems.append("the header provenance differs from the draft SHA-256")
+    if header.get("eligibility", {}).get("tally") != EXPECTED_ELIGIBILITY or any(
+            ELIGIBILITY_DECISIONS.get(g["group"]) != (g["state"], g["reference"])
+            for g in header.get("eligibility", {}).get("groups", [])):
+        problems.append("the header eligibility differs from the CP2 decisions")
+    if header.get("policies", {}).get("categories") != F04_CATEGORIES or SAME_PERSON_DESTINATION not in [
+            c.get("frozen") for c in header.get("corrections", [])]:
+        problems.append("the F-04 corrections are missing")
+    mirror, record = header.get("threshold", {}), t.get("threshold", {})
+    if [mirror.get(k) for k in ("rule", "reference", "dec")] != [record.get(k) for k in ("rule", "reference", "dec")]:
+        problems.append("the threshold mirror differs from the threshold evidence")
+    if "governance" in doc or doc != frozen_contract(record):
+        problems.append("the frozen contract differs from its rendering")
+    if ev.read_json(root / PACKAGE_REL)["frozen_contract"].get("sha256") != sha256_of(path):
+        problems.append("the frozen contract SHA-256 is not pinned in the package index")
+    return problems
+
+
+def masked_sha256(text: str):
+    # The one line the reconciliation may change is replaced by a fixed marker before hashing.
+    if len(GOVERNANCE_LINE.findall(text)) != 1:
+        return None
+    return ev.sha256_bytes(GOVERNANCE_LINE.sub("EXPECTED_GOVERNANCE = <masked>", text).encode("utf-8"))
+
+
+def code_fingerprints() -> dict:
+    out = {rel: {"sha256": sha256_of(PROJECT_ROOT / rel)} for rel in CODE_FILES}
+    out[CODE_FILES[0]]["masked_sha256"] = masked_sha256((PROJECT_ROOT / CODE_FILES[0]).read_text(encoding="utf-8"))
+    return out
+
+
+def dec_problems(text: str, reconciled: bool) -> list:
+    dec = THRESHOLD_DECISION["dec"]
+    numbers = [int(n) for n in re.findall(r"^## DEC-(\d{3}) ", text, re.M)]
+    if not reconciled:
+        return [] if int(dec[4:]) not in numbers and int(dec[4:]) == max(numbers, default=0) + 1 else [
+            f"{dec} is not the next free DEC number"]
+    entries = [block for block in re.split(r"^## ", text, flags=re.M) if block.startswith(f"{dec} ")]
+    if len(entries) != 1:
+        return [f"{dec} found {len(entries)} times"]
+    value = f"{THRESHOLD_DECISION['value']:.2f}"
+    problems = [f"{dec} does not cite {x}" for x in (THRESHOLD_DECISION["reference"], THRESHOLD_REL.as_posix())
+                if x not in entries[0]]
+    problems += [f"{dec} copies the threshold: {x}" for x in (THRESHOLD_DECISION["rule"], value,
+                                                               ",".join(value.split(".")),
+                                                               THRESHOLD_DECISION["operator"],
+                                                               "≥") if x in entries[0]]
+    return problems
+
+
+def reconciliation_problems(t: dict) -> tuple:
+    """G26: (status, problems), with status PASS, FAIL or PENDING.
+
+    While the counts equal those R1 ran under, the code must match R1 byte for byte and the reserved DEC number must
+    be the next free one. After the reconciliation the governance line may differ, so the audit script is compared on
+    its masked hash, the line itself on the live counts, and the reserved DEC must exist; until R4 is recorded the gate
+    is pending.
+    """
+    r1 = t.get("r1") or {}
+    code = r1.get("code")
+    if not code:
+        return "FAIL", ["R1 with code fingerprints is not recorded"]
+    snapshot = tuple(r1["governance"])
+    now = code_fingerprints()
+    text = (PROJECT_ROOT / DECISIONS_REL).read_text(encoding="utf-8")
+    problems = [] if tuple(r1["tally"]) == EXPECTED_TALLIES.get(snapshot) else [f"R1 tally {tuple(r1['tally'])}"]
+    if EXPECTED_GOVERNANCE == snapshot:
+        problems += [f"{rel} differs from its R1 fingerprint" for rel in CODE_FILES
+                     if now[rel]["sha256"] != code[rel]["sha256"]]
+        problems += dec_problems(text, reconciled=False)
+        return ("FAIL" if problems else "PASS"), problems
+    if not t.get("r4"):
+        return "PENDING", ["R4 is not recorded"]
+    problems += [f"{rel} differs from its R1 fingerprint" for rel in CODE_FILES[1:]
+                 if now[rel]["sha256"] != code[rel]["sha256"]]
+    masked = now[CODE_FILES[0]]["masked_sha256"]
+    if masked is None or masked != code[CODE_FILES[0]]["masked_sha256"]:
+        problems.append(f"{CODE_FILES[0]} differs from R1 beyond the governance line")
+    if governance_counts() != EXPECTED_GOVERNANCE or tuple(t["r4"]["governance"]) != EXPECTED_GOVERNANCE:
+        problems.append("the governance line differs from the live counts or from R4")
+    if tuple(t["r4"]["tally"]) != EXPECTED_TALLIES.get(EXPECTED_GOVERNANCE):
+        problems.append(f"R4 tally {tuple(t['r4']['tally'])}")
+    problems += dec_problems(text, reconciled=True)
+    return ("FAIL" if problems else "PASS"), problems
+
+
+def build_threshold_part(out_root: Path) -> dict:
+    started = time.perf_counter()
+    problems = pin_problems() + preread_problems()
+    e14 = ev.read_json(PROJECT_ROOT / FEATURE_EVIDENCE_REL)
+    problems += input_problems(e14)
+    part = ev.read_json(PROJECT_ROOT / PART_REL)
+    if part["verdict"] != VERDICT_PASS or part["eligibility"]["status"] != "RECORDED":
+        problems.append("the quality-leakage part is not PASS with recorded eligibility")
+    if problems:
+        stop("preconditions of the baseline", problems)
+    doc = draft_document()
+    frame, labels, folds, ids, numeric, strings = baseline_inputs(doc, part)
+    result = lb.run_baseline(frame, labels, folds, numeric, strings, lb.B4)
+    del frame
+    expected = lb.expected_resolved()
+    seal = ev.read_json(PROJECT_ROOT / splits.SEAL_EVIDENCE_REL)
+    previous = ev.read_json(PROJECT_ROOT / THRESHOLD_REL) if (PROJECT_ROOT / THRESHOLD_REL).exists() else {}
+    tally_now = eligibility_tally(part["eligibility"]["groups"], ELIGIBILITY_DECISIONS)
+    access = splits.access_scan(PROJECT_ROOT)
+    dec, dec_new, open_items = governance_counts()
+    metrics = result["metrics"]
+    e = {
+        "step": STEP,
+        "part": "threshold",
+        "title": "fixed diagnostic baseline for the leakage-warning threshold",
+        "b4": {**lb.B4, "statement": lb.STATEMENT},
+        "resolved_configuration": {"expected": expected,
+                                   "folds_equal": [f["resolved"] == expected for f in result["folds"]]},
+        "preprocessing": {
+            "numeric": f"{len(numeric)} source features passed through: no imputation, scaling or clipping; "
+                       "365243 untreated",
+            "string": f"{len(strings)} source features: one-hot encoder fitted inside each fold-train",
+            "missing": "normalized to NaN; its own category when present in fold-train",
+            "unknown": "handle_unknown=ignore: every one-hot column of the feature is 0",
+            "native_categorical": "not used",
+        },
+        "inputs": {
+            "feature_table": {"path": FEATURE_TABLE_REL.as_posix(), "sha256": e14["development"]["sha256"],
+                              "provenance": ev.REUSED, "source": FEATURE_EVIDENCE_REL.as_posix()},
+            "draft_contract": {"path": DRAFT_CONTRACT_REL.as_posix(), "sha256": e14["contract"]["sha256"],
+                               "provenance": ev.REUSED, "source": FEATURE_EVIDENCE_REL.as_posix()},
+            "eligibility": {"path": PART_REL.as_posix(), "sha256": sha256_of(PROJECT_ROOT / PART_REL)},
+            "splits": {"path": seal["artifacts"]["splits"]["path"], "sha256": seal["artifacts"]["splits"]["sha256"],
+                       "provenance": ev.REUSED, "source": splits.SEAL_EVIDENCE_REL.as_posix()},
+        },
+        "features": {
+            "sources": eligible_sources(doc, part),
+            "sources_sha256": ev.sha256_bytes("\n".join(eligible_sources(doc, part)).encode("utf-8")),
+            "eligible": tally_now["ELIGIBLE"], "with_audit": tally_now["ELIGIBLE_WITH_AUDIT"],
+            "numeric": numeric, "string": strings, "excluded_ineligible": ineligible_sources(part),
+            "folds": [{"fold": f["fold"], "categories": f["categories"], "encoded": f["encoded"],
+                       "encoded_sha256": ev.sha256_bytes(ev.canonical_json(f["encoded"]).encode("utf-8"))}
+                      for f in result["folds"]],
+        },
+        "oof": {
+            "sha256": lb.sha256_le(result["oof"], "<f8"),
+            "ids_sha256": lb.sha256_le(ids, "<i8"),
+            "folds_sha256": lb.sha256_le(folds, "<i8"),
+            "splits_sha256": seal["artifacts"]["splits"]["sha256"],
+            "fold_order": "0, 1, 2, 3, 4",
+            "specification": OOF_SPECIFICATION,
+        },
+        "metrics": {
+            "fold_auc": metrics["fold_auc"], "mean": metrics["mean"], "std": metrics["std"],
+            "pooled": metrics["pooled"], "formulas": METRIC_FORMULAS,
+        },
+        "boundaries": dict(BASELINE_BOUNDARIES),
+        "threshold": threshold_record(metrics["mean"]),
+        "environment": environment_block(),
+        "access_scan": access["violations"],
+        "baseline_scan": baseline_scan(),
+        "governance": {"dec": dec, "dec_049_plus": dec_new, "chua_chot": open_items, "provenance": ev.NEW},
+        "step18_checkpoint": previous.get("step18_checkpoint"),
+        "r1": previous.get("r1"),
+    }
+    if out_root == PROJECT_ROOT:
+        e["resources"] = {"wall_seconds": round(time.perf_counter() - started, 1),
+                          "peak_rss_gb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2 ** 30, 2),
+                          "note": "measured by the main-tree build; copied by the determinism builds"}
+    else:
+        e["resources"] = previous.get("resources")
+    ok = (all(e["resolved_configuration"]["folds_equal"]) and not access["violations"] and not e["baseline_scan"]
+          and len(e["features"]["sources"]) == EXPECTED_SOURCE_FEATURES
+          and (dec, dec_new, open_items) == EXPECTED_GOVERNANCE)
+    e["verdict"] = VERDICT_PASS if ok else VERDICT_STOP
+    return e
+
+
+def render_threshold(e: dict, state: str = "PARTIAL") -> str:
+    lines = []
+    w = lines.append
+    m, b4 = e["metrics"], e["b4"]
+    w("# Fixed diagnostic baseline for the leakage-warning threshold")
+    w("")
+    w(f"**Verdict: {e['verdict']}** · package state {state} · leakage-warning trigger "
+      f"`{e['threshold']['rule']}` (`{e['threshold']['reference']}`)")
+    w("")
+    w(b4["statement"])
+    w("")
+    w(f"{e['boundaries']['comparison']} {e['boundaries']['scope']}")
+    w("")
+    w("## 1. B4 configuration")
+    w("")
+    w(f"Reference `{b4['reference']}` · seed {b4['seed']} · {b4['folds']} existing folds · early stopping "
+      f"{b4['early_stopping']} · class-imbalance handling {b4['class_imbalance']}.")
+    w("")
+    w("| Parameter | Value | Resolved in the booster |")
+    w("|---|---|---|")
+    resolved = e["resolved_configuration"]["expected"]
+    for k in sorted(b4["model"]):
+        name = lb.RESOLVED_NAMES.get(k)
+        w(f"| `{k}` | `{b4['model'][k]}` | {f'`{name}: {resolved[name]}`' if name else 'checked on the model'} |")
+    w("")
+    w(f"Resolved parameters equal B4 in every fold: {all(e['resolved_configuration']['folds_equal'])}.")
+    w("")
+    w("## 2. Preprocessing")
+    w("")
+    for k in sorted(e["preprocessing"]):
+        w(f"- {k}: {e['preprocessing'][k]}.")
+    w("")
+    w("## 3. Source features")
+    w("")
+    f = e["features"]
+    w(f"{len(f['sources'])} source features (ELIGIBLE {f['eligible']} · ELIGIBLE_WITH_AUDIT {f['with_audit']}); "
+      f"numeric {len(f['numeric'])}, string {len(f['string'])}. Excluded INELIGIBLE: "
+      + ", ".join(f"`{n}`" for n in f["excluded_ineligible"]) + ".")
+    w("")
+    w("| Fold | One-hot columns | Mapping SHA-256 |")
+    w("|---:|---:|---|")
+    for fold in f["folds"]:
+        w(f"| {fold['fold']} | {len(fold['encoded'])} | `{fold['encoded_sha256'][:16]}…` |")
+    w("")
+    w("## 4. ROC-AUC (Development, out of fold)")
+    w("")
+    w("| Fold | AUC |")
+    w("|---:|---:|")
+    for k, value in enumerate(m["fold_auc"]):
+        w(f"| {k} | {value:.6f} |")
+    w("")
+    w(f"Mean {m['mean']:.6f} · standard deviation (ddof=1) {m['std']:.6f} · pooled OOF {m['pooled']:.6f}.")
+    w("")
+    for k in sorted(m["formulas"]):
+        w(f"- {k}: `{m['formulas'][k]}`")
+    w("")
+    w("## 5. OOF identity")
+    w("")
+    o = e["oof"]
+    w(f"- OOF SHA-256 `{o['sha256']}`; ids `{o['ids_sha256']}`; folds `{o['folds_sha256']}`; splits "
+      f"`{o['splits_sha256']}`; fold order {o['fold_order']}.")
+    w(f"- {o['specification']}")
+    w("")
+    w("## 6. Boundaries")
+    w("")
+    for k in sorted(e["boundaries"]):
+        w(f"- {k}: {e['boundaries'][k]}")
+    w("")
+    t = e["threshold"]
+    w("## 7. Leakage-warning trigger (CP4)")
+    w("")
+    w(f"Rule `{t['rule']}`: {t['statistic']}, {t['kind']}. Owner reference `{t['reference']}`, decided {t['decided']}; "
+      f"DEC number `{t.get('dec')}`.")
+    w("")
+    for line in t["semantics"]:
+        w(f"- {line}")
+    w("")
+    b = t["baseline_observation"]
+    w(f"Diagnostic baseline: mean {b['mean_5fold_development_roc_auc']:.6f}, trigger activated {b['activated']} "
+      f"({b['note']}).")
+    w("")
+    w("Superseded proposals, kept unchanged in their source:")
+    w("")
+    for item in t["supersedes"]:
+        w(f"- {item['proposal']} — {item['source']}.")
+    w("")
+    r = e["resources"] or {}
+    w(f"Resources: wall {r.get('wall_seconds')} s · peak RSS {r.get('peak_rss_gb')} GB ({r.get('note')}).")
+    w("")
+    env = e["environment"]
+    w("Environment: " + " · ".join(f"{k} {env[k]}" for k in sorted(env)) + ".")
+    w("")
+    c = e["step18_checkpoint"]
+    w(f"STEP 1.8 checkpoint recorded: {c is not None}"
+      + (f" (implementation regressions {c['implementation_regressions']}; governance {tuple(c['governance'])}; "
+         f"{len(c['state']['files'])} dependency files)." if c else "."))
+    w("")
+    for key in ("r1", "r4"):
+        if e.get(key):
+            w(f"{key.upper()} recorded: tally {tuple(e[key]['tally'])} at governance {tuple(e[key]['governance'])}.")
+            w("")
+    return "\n".join(lines)
+
+
 def files_under(folder: Path) -> set:
     return {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file() and p.name != ".gitkeep"}
 
@@ -924,7 +1498,8 @@ def write_scope_problems() -> list:
     if files_under(PROJECT_ROOT / DRAFT_CONTRACT_REL.parent) != {splits.artifact_paths()[0].name,
                                                                  DRAFT_CONTRACT_REL.name}:
         problems.append("artifacts holds unexpected files")
-    if (PROJECT_ROOT / PACKAGE_DIR).exists() and files_under(PROJECT_ROOT / PACKAGE_DIR) != PACKAGE_FILES:
+    if (PROJECT_ROOT / PACKAGE_DIR).exists() and not (
+            PACKAGE_FILES <= files_under(PROJECT_ROOT / PACKAGE_DIR) <= PACKAGE_FILES | {THRESHOLD_FILE, FROZEN_FILE}):
         problems.append(f"evidence package holds {sorted(files_under(PROJECT_ROOT / PACKAGE_DIR))}")
     status = subprocess.run(["git", "status", "--porcelain=v1", "--untracked-files=all"], cwd=PROJECT_ROOT,
                             capture_output=True, text=True, check=True).stdout.splitlines()
@@ -935,8 +1510,18 @@ def write_scope_problems() -> list:
 def package_problems(root: Path) -> list:
     package = ev.read_json(root / PACKAGE_REL)
     problems = []
-    if package["state"] != "PARTIAL" or package["frozen_contract"]["created"] or (root / FROZEN_CONTRACT_REL).exists():
+    contract = root / FROZEN_CONTRACT_REL
+    recorded = package["frozen_contract"]["created"]
+    if not recorded and (package["state"] != "PARTIAL" or contract.exists()):
         problems.append("a PARTIAL package must have no frozen contract")
+    if recorded and (not contract.exists() or sha256_of(contract) != package["frozen_contract"].get("sha256")):
+        problems.append("frozen contract: SHA-256 differs from the package index")
+    if package["state"] not in PACKAGE_STATES:
+        problems.append(f"unknown package state {package['state']}")
+    if package["state"] == "FINAL" and recorded:
+        t = ev.read_json(root / THRESHOLD_REL)
+        if not t.get("r4") or EXPECTED_GOVERNANCE == tuple((t.get("r1") or {}).get("governance", ())):
+            problems.append("a FINAL package needs R4 and reconciled governance counts")
     for p in package["parts"]:
         if sha256_of(root / p["path"]) != p["sha256"]:
             problems.append(f"{p['part']}: SHA-256 differs from the package index")
@@ -945,11 +1530,13 @@ def package_problems(root: Path) -> list:
 
 def validate(root: Path) -> int:
     e = ev.read_json(root / PART_REL)
+    t = ev.read_json(root / THRESHOLD_REL) if (root / THRESHOLD_REL).exists() else None
     results = []
 
-    def gate(code, title, ok, detail=""):
-        results.append(bool(ok))
-        print(f"  {'PASS' if ok else 'FAIL':<6}{code} {title}" + (f"   [{detail}]" if detail and not ok else ""))
+    def gate(code, title, ok, detail="", pending=False):
+        results.append(None if pending else bool(ok))
+        status = "PENDING" if pending else "PASS" if ok else "FAIL"
+        print(f"  {status:<6}{code} {title}" + (f"   [{detail}]" if detail and status != "PASS" else ""))
 
     now = verify_raw_data()
     pre = preread_problems()
@@ -974,9 +1561,9 @@ def validate(root: Path) -> int:
     gate("G7", "data-quality observations complete for every predictor",
          sorted(rebuilt["data_quality"]["observations"]["columns"]) == sorted(predictors)
          and rebuilt["data_quality"]["observations"] == e["data_quality"]["observations"])
-    exposure = exposure_problems(e)
-    gate("G8", "information exposure: observations hold no number; no forbidden count key", not exposure,
-         str(exposure[:5]))
+    exposure = exposure_problems(e) + (threshold_exposure_problems(t) if t else [])
+    gate("G8", "information exposure: observations hold no number; no forbidden count key; no row-level value",
+         not exposure, str(exposure[:5]))
     lk = rebuilt["leakage"]
     gate("G9", f"STEP 1.7 statuses verbatim, {EXPECTED_ASSESSMENTS}/{EXPECTED_ASSESSMENTS}, never merged",
          not lk["status_problems"] and len(lk["assessments"]) == EXPECTED_ASSESSMENTS
@@ -994,23 +1581,70 @@ def validate(root: Path) -> int:
          str(el["problems"] or el["tally"]))
     access = splits.access_scan(PROJECT_ROOT)
     scope = scope_scan()
-    gate("G13", "scans: no fit, transform or metric; no label in the eligibility code; no Holdout access",
-         not scope and not access["violations"] and scope == e["scope_scan"], str((scope + access["violations"])[:5]))
-    gate("G14", "report equals the rendering of the stored evidence",
-         (root / REPORT_REL).read_text(encoding="utf-8") == render(ev.read_json(root / PART_REL)))
+    fitting = baseline_scan()
+    gate("G13", "scans: no fit, transform or metric outside the baseline module; no tuning, early stopping, other "
+                "model, importance or SHAP in it; no label in the eligibility code; no Holdout access",
+         not scope and not fitting and not access["violations"] and scope == e["scope_scan"]
+         and (t is None or (t["baseline_scan"] == [] and t["access_scan"] == [])),
+         str((scope + fitting + access["violations"])[:5]))
+    state = package_state(root)
+    gate("G14", "reports equal the rendering of the stored evidence",
+         (root / REPORT_REL).read_text(encoding="utf-8") == render(ev.read_json(root / PART_REL), state)
+         and (t is None or (root / THRESHOLD_REPORT_REL).read_text(encoding="utf-8")
+              == render_threshold(ev.read_json(root / THRESHOLD_REL), state)))
     scope_problems = write_scope_problems() + package_problems(root)
-    gate("G15", "writes only in the allowed paths; package PARTIAL with no frozen contract",
+    gate("G15", "writes only in the allowed paths; package state consistent with its frozen contract",
          not scope_problems and ev.read_json(root / PACKAGE_REL) == package_index(root), str(scope_problems[:5]))
     counts = governance_counts()
     g = e["governance"]
     gate("G16", f"governance counts DEC {EXPECTED_GOVERNANCE[0]} · DEC-049+ {EXPECTED_GOVERNANCE[1]} · "
                 f"[CHƯA CHỐT] {EXPECTED_GOVERNANCE[2]}",
          counts == EXPECTED_GOVERNANCE == (g["dec"], g["dec_049_plus"], g["chua_chot"]), str(counts))
-    gate("—", f"verdict recorded as {VERDICT_PASS}", e["verdict"] == VERDICT_PASS, e["verdict"])
-    fails = results.count(False)
-    print(f"\nPASS {results.count(True)} · FAIL {fails} (G17 determinism, G18 pytest and G19 regression run "
-          "separately)")
-    return 1 if fails else 0
+    if t is not None:
+        validate_threshold(t, gate, root)
+    gate("—", f"verdict recorded as {VERDICT_PASS}", e["verdict"] == VERDICT_PASS and (t is None or t["verdict"]
+                                                                                      == VERDICT_PASS), e["verdict"])
+    fails, pending = results.count(False), results.count(None)
+    print(f"\nPASS {results.count(True)} · FAIL {fails}" + (f" · PENDING {pending}" if pending else "")
+          + " (G17 determinism, G18 pytest and G19 regression run separately)")
+    return 1 if fails else 2 if pending else 0
+
+
+def validate_threshold(t: dict, gate, root: Path = PROJECT_ROOT) -> None:
+    doc = draft_document()
+    part = ev.read_json(PROJECT_ROOT / PART_REL)
+    gate("G20", "B4 gate: configuration, statement and resolved booster parameters equal B4 in every fold",
+         t["b4"] == {**lb.B4, "statement": lb.STATEMENT} and t["resolved_configuration"]["expected"]
+         == lb.expected_resolved() and t["resolved_configuration"]["folds_equal"] == [True] * lb.B4["folds"])
+    ids = pq.read_table(PROJECT_ROOT / FEATURE_TABLE_REL, columns=[ID]).column(ID).to_numpy()
+    folds, problems = development_folds(ids)
+    seal = ev.read_json(PROJECT_ROOT / splits.SEAL_EVIDENCE_REL)
+    gate("G21", "Development only: rows equal the Development membership in order; folds equal splits.json; "
+                "unlock log initial",
+         not problems and not preread_problems() and lb.sha256_le(ids, "<i8") == t["oof"]["ids_sha256"]
+         and lb.sha256_le(folds, "<i8") == t["oof"]["folds_sha256"]
+         and t["inputs"]["splits"]["sha256"] == seal["artifacts"]["splits"]["sha256"], str(problems))
+    strings = t["features"]["string"]
+    frame = pq.read_table(PROJECT_ROOT / FEATURE_TABLE_REL, columns=strings).to_pandas()
+    recomputed = fold_train_categories(frame, folds, strings)
+    gate("G22", "preprocessing fitted inside fold-train only: the encoder categories of each fold equal the "
+                "fold-train values",
+         len(t["features"]["folds"]) == lb.B4["folds"]
+         and all(f["categories"] == r for f, r in zip(t["features"]["folds"], recomputed)))
+    found = source_level_problems(t, doc, part) + eligibility_input_problems(t, root)
+    gate("G23", f"source-level eligibility: {EXPECTED_SOURCE_FEATURES} eligible source features; every one-hot "
+                "column maps to one eligible string feature; no INELIGIBLE source; the eligibility input is the "
+                "current quality part", not found, str(found[:5]))
+    found = threshold_problems(t)
+    gate("G24", f"threshold decision recorded with its Owner reference: {THRESHOLD_DECISION['rule']} "
+                f"({THRESHOLD_DECISION['reference']}), an investigation trigger only; DEC number "
+                f"{THRESHOLD_DECISION['dec']}", not found, str(found))
+    found = frozen_contract_problems(root, t)
+    gate("G25", "frozen contract: fourteen-field entries equal the draft; header provenance, eligibility, F-04 "
+                "corrections and threshold mirror; SHA-256 pinned in the package index", not found, str(found[:5]))
+    status, found = reconciliation_problems(t)
+    gate("G26", f"reconciliation records: R1 code fingerprints, {THRESHOLD_DECISION['dec']} and, after the "
+                "reconciliation, R4", status == "PASS", str(found[:5]), pending=status == "PENDING")
 
 
 def determinism() -> int:
@@ -1023,13 +1657,13 @@ def determinism() -> int:
             done = subprocess.run([sys.executable, __file__, "build", "--out-root", str(root)], env=env, check=False)
             ok &= done.returncode == 0
             roots.append(root)
-        for rel in (PART_REL, PACKAGE_REL, REPORT_REL):
+        for rel in (PART_REL, PACKAGE_REL, REPORT_REL, THRESHOLD_REL, THRESHOLD_REPORT_REL, FROZEN_CONTRACT_REL):
             a, b, main = roots[0] / rel, roots[1] / rel, PROJECT_ROOT / rel
             same = a.exists() and b.exists() and main.exists() and ev.same_bytes(a, b) and ev.same_bytes(a, main)
             ok &= same
             print(f"  {'PASS' if same else 'FAIL':<6}E {rel.as_posix()}")
     print(f"\nG17 {'PASS' if ok else 'FAIL'} — two builds (PYTHONHASHSEED 0 and 1) and the canonical outputs agree "
-          "on evidence, package index and report")
+          "on evidence, package index, reports and frozen contract, including the OOF SHA-256 and the fold AUC")
     return 0 if ok else 1
 
 
@@ -1058,6 +1692,7 @@ BASELINE = rg.Baseline(
     },
     allowed_changes=ALLOWED_STATUS,
     write_scope=write_scope_problems,
+    checkpoint=lambda: load_checkpoint(),
 )
 # Historical determinism gates that must pass, or fail only because the registry counts moved on.
 DETERMINISM_GATES = {"STEP 2.7": ("scripts/assemble_features.py", "A15.1"),
@@ -1066,6 +1701,11 @@ DETERMINISM_GATES = {"STEP 2.7": ("scripts/assemble_features.py", "A15.1"),
                      "STEP 2.5 PREV": ("scripts/aggregate_previous.py", "G20"),
                      "STEP 2.4": ("scripts/aggregate_bureau.py", "G20")}
 TALLY_LINE = re.compile(r"^(" + "|".join(re.escape(c) for c in rg.CLASSES) + r"): (\d+)$", re.M)
+
+
+def load_checkpoint():
+    path = PROJECT_ROOT / THRESHOLD_REL
+    return ev.read_json(path).get("step18_checkpoint") if path.exists() else None
 
 
 def tally(text: str) -> tuple:
@@ -1093,27 +1733,157 @@ def historical_determinism() -> list:
     return problems
 
 
-def regression() -> int:
+def _git(*args: str) -> str:
+    return subprocess.run(["git", *args], cwd=PROJECT_ROOT, capture_output=True, text=True, check=True).stdout.strip()
+
+
+def record_checkpoint(tables: dict, captured: dict, actual: tuple) -> list:
+    # Records R1 as the STEP 1.8 checkpoint, then checks that it reads back with no governance delta.
+    manifest = ev.read_json(PROJECT_ROOT / rg.MANIFEST_REL)
+    gates = captured[rg.CHECKPOINT_STEP]
+    current = governance_counts()
+    implementation = sum(1 for f in tables[rg.CLASSES[0]] if f["item"].startswith(rg.CHECKPOINT_STEP))
+    commit = _git("rev-parse", "HEAD")
+    record = rg.checkpoint_record(gates, implementation, current, rg.dependency_state(manifest), manifest, commit)
+    listing = rg.base_listing(manifest)
+    files = {f["path"]: f for f in manifest["files"]}
+    accepted = [path for path in listing if files.get(path, {}).get("classification") != "unchanged"]
+    problems, delta, changed = rg.checkpoint_cause(record, rg.dependency_state(manifest), gates, current,
+                                                   EXPECTED_GOVERNANCE, list(listing), accepted)
+    if problems or delta or changed:
+        return problems + [f"unexpected delta {sorted(delta)} on {sorted(changed)}"]
+    e = ev.read_json(PROJECT_ROOT / THRESHOLD_REL)
+    e["step18_checkpoint"] = record
+    e["r1"] = {"tally": list(actual), "historical_determinism": "PASS: " + ", ".join(DETERMINISM_GATES),
+               "governance": list(current), "provenance_commit": commit,
+               "worktree_clean": _git("status", "--porcelain=v1") == "", "code": code_fingerprints()}
+    write_threshold(e)
+    print(f"\nR1 checkpoint recorded: STEP 1.8 implementation regressions {implementation}; "
+          f"{len(record['state']['files'])} dependency files; T4 self-check: no delta")
+    return []
+
+
+def write_threshold(e: dict) -> None:
+    ev.write_json(PROJECT_ROOT / THRESHOLD_REL, e)
+    ev.write_text(PROJECT_ROOT / THRESHOLD_REPORT_REL,
+                  render_threshold(ev.read_json(PROJECT_ROOT / THRESHOLD_REL), package_state(PROJECT_ROOT)))
+    ev.write_json(PROJECT_ROOT / PACKAGE_REL, package_index(PROJECT_ROOT))
+
+
+def record_r4(actual: tuple, current: tuple) -> list:
+    e = ev.read_json(PROJECT_ROOT / THRESHOLD_REL)
+    if EXPECTED_GOVERNANCE == tuple((e.get("r1") or {}).get("governance", ())):
+        return ["the governance counts are not reconciled"]
+    e["r4"] = {"tally": list(actual), "expected": list(EXPECTED_TALLIES[EXPECTED_GOVERNANCE]),
+               "governance": list(current), "historical_determinism": "no problem",
+               "provenance_commit": _git("rev-parse", "HEAD"),
+               "worktree_clean": _git("status", "--porcelain=v1") == ""}
+    write_threshold(e)
+    print(f"\nR4 recorded: tally {actual} at governance {current}")
+    return []
+
+
+def record_threshold() -> int:
+    # Records the CP4 decision in the existing threshold evidence; the baseline is not fitted again.
+    path = PROJECT_ROOT / THRESHOLD_REL
+    e = ev.read_json(path)
+    e["threshold"] = threshold_record(e["metrics"]["mean"])
+    write_threshold(e)
+    print(f"threshold recorded: {e['threshold']['rule']} ({e['threshold']['reference']}); baseline trigger "
+          f"activated {e['threshold']['baseline_observation']['activated']}")
+    return 0
+
+
+def freeze_contract() -> int:
+    # Writes the frozen contract from the stored threshold evidence; nothing is fitted.
+    t = ev.read_json(PROJECT_ROOT / THRESHOLD_REL)
+    found = threshold_problems(t)
+    if found:
+        print(f"STOP - frozen contract not written: {found}")
+        return 1
+    ev.write_json(PROJECT_ROOT / FROZEN_CONTRACT_REL, frozen_contract(t["threshold"]))
+    ev.write_json(PROJECT_ROOT / PACKAGE_REL, package_index(PROJECT_ROOT))
+    print(f"frozen contract written: {FROZEN_CONTRACT_REL.as_posix()} {sha256_of(PROJECT_ROOT / FROZEN_CONTRACT_REL)}")
+    return 0
+
+
+def refresh_governance() -> int:
+    # After the registry changes, rewrites the governance counts of both parts and their reports, then points the
+    # threshold part at the rewritten quality part; nothing is rebuilt or fitted and the recorded resources are kept.
+    counts = governance_counts()
+    if counts != EXPECTED_GOVERNANCE:
+        print(f"STOP - governance counts {counts} differ from {EXPECTED_GOVERNANCE}")
+        return 1
+    state = package_state(PROJECT_ROOT)
+    for rel, report, render_part in ((PART_REL, REPORT_REL, render), (THRESHOLD_REL, THRESHOLD_REPORT_REL,
+                                                                       render_threshold)):
+        e = ev.read_json(PROJECT_ROOT / rel)
+        e["governance"] = {"dec": counts[0], "dec_049_plus": counts[1], "chua_chot": counts[2], "provenance": ev.NEW}
+        if rel == THRESHOLD_REL:
+            e["inputs"]["eligibility"]["sha256"] = sha256_of(PROJECT_ROOT / PART_REL)
+        ev.write_json(PROJECT_ROOT / rel, e)
+        ev.write_text(PROJECT_ROOT / report, render_part(ev.read_json(PROJECT_ROOT / rel), state))
+    ev.write_json(PROJECT_ROOT / PACKAGE_REL, package_index(PROJECT_ROOT))
+    print(f"governance refreshed to {counts}")
+    return 0
+
+
+def finalize_package() -> int:
+    # FINAL is written only after a validation with no failed or pending gate, once R4 is recorded.
+    t = ev.read_json(PROJECT_ROOT / THRESHOLD_REL)
+    if not t.get("r4") or EXPECTED_GOVERNANCE == tuple((t.get("r1") or {}).get("governance", ())):
+        print("STOP - package not finalized: R4 is not recorded under reconciled counts")
+        return 1
+    if validate(PROJECT_ROOT) != 0:
+        print("STOP - package not finalized: the validation did not pass")
+        return 1
+    index = ev.read_json(PROJECT_ROOT / PACKAGE_REL)
+    index["state"] = "FINAL"
+    ev.write_json(PROJECT_ROOT / PACKAGE_REL, index)
+    ev.write_text(PROJECT_ROOT / REPORT_REL, render(ev.read_json(PROJECT_ROOT / PART_REL), "FINAL"))
+    ev.write_text(PROJECT_ROOT / THRESHOLD_REPORT_REL, render_threshold(ev.read_json(PROJECT_ROOT / THRESHOLD_REL),
+                                                                        "FINAL"))
+    print("package state FINAL")
+    return 0
+
+
+def regression(record: bool = False, r4: bool = False) -> int:
     buffer = io.StringIO()
     with contextlib.redirect_stdout(buffer):
-        status = rg.run(BASELINE)
+        tables, captured = rg.run_tables(BASELINE)
+        rg.print_tables(tables)
+    status = 1 if tables[rg.CLASSES[0]] else 0
     text = buffer.getvalue()
     print(text, end="")
     actual = tally(text)
-    print(f"\nactual tally {actual}; expected {EXPECTED_TALLY}: {'MATCH' if actual == EXPECTED_TALLY else 'MISMATCH'}")
+    expected = EXPECTED_TALLIES.get(EXPECTED_GOVERNANCE)
+    print(f"\nactual tally {actual}; expected {expected}: {'MATCH' if actual == expected else 'MISMATCH'}")
     print("\nhistorical determinism:")
     problems = historical_determinism()
     for p in problems:
         print(f"  {p}")
-    ok = not status and not problems and actual == EXPECTED_TALLY
+    ok = not status and not problems and actual == expected
     print(f"\nG19 {'PASS' if ok else 'FAIL'} — historical validators and determinism")
+    if record:
+        found = record_checkpoint(tables, captured, actual) if ok else ["G19 failed"]
+        for p in found:
+            print(f"  R1 checkpoint not recorded: {p}")
+        ok = ok and not found
+    if r4:
+        found = record_r4(actual, governance_counts()) if ok else ["G19 failed"]
+        for p in found:
+            print(f"  R4 not recorded: {p}")
+        ok = ok and not found
     return 0 if ok else 1
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="data quality, leakage audit and eligibility evidence")
-    ap.add_argument("mode", choices=["build", "validate", "determinism", "regression"])
+    ap.add_argument("mode", choices=["build", "validate", "determinism", "regression", "record-threshold",
+                                     "freeze-contract", "refresh-governance", "finalize-package"])
     ap.add_argument("--out-root", type=Path, default=PROJECT_ROOT)
+    ap.add_argument("--record-checkpoint", action="store_true")
+    ap.add_argument("--record-r4", action="store_true")
     args = ap.parse_args()
     if args.mode == "build":
         return build(args.out_root)
@@ -1121,7 +1891,15 @@ def main() -> int:
         return validate(args.out_root)
     if args.mode == "determinism":
         return determinism()
-    return regression()
+    if args.mode == "record-threshold":
+        return record_threshold()
+    if args.mode == "freeze-contract":
+        return freeze_contract()
+    if args.mode == "refresh-governance":
+        return refresh_governance()
+    if args.mode == "finalize-package":
+        return finalize_package()
+    return regression(args.record_checkpoint, args.record_r4)
 
 
 if __name__ == "__main__":
