@@ -366,7 +366,6 @@ Kho mã: GitHub riêng tư `Selina-th4/CREDIT09-SCORING09-PROJECT09`, git từ c
 
 | # | Nội dung | Quyết ở PHASE |
 |---|---|---|
-| 1 | Ngưỡng cảnh báo rò rỉ cho phạm vi 7 bảng | **2** |
 | 2 | Metric mục tiêu để chọn model cuối và ngưỡng số | 4 |
 | 3 | **Phương pháp hiệu chuẩn** và ngưỡng chấp nhận chất lượng hiệu chuẩn | 4 |
 | 4 | Chênh lệch tối thiểu để chấp nhận thay model | 4 |
@@ -383,6 +382,10 @@ Hai mục đã được gỡ khỏi danh sách ngày 2026-09-26: *tỷ lệ Hold
 chuyển từ PHASE 3 sang **PHASE 2**.
 
 Danh sách này khớp đúng Owner Additional Decisions ngày 2026-09-26.
+
+Cập nhật 2026-10-09: mục 1 (ngưỡng cảnh báo rò rỉ cho phạm vi 7 bảng) đã được gỡ khỏi bảng và được chốt bởi
+DEC-060 trong `docs/quyet-dinh-da-chot.md`; các mục 2–8 giữ nguyên số thứ tự. Câu trên ghi nhận danh sách ngày
+2026-09-26 và được giữ nguyên.
 
 ---
 

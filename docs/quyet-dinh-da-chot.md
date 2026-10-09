@@ -1154,6 +1154,38 @@ trong hợp đồng và plan thực thi của từng STEP.
 
 ---
 
+## DEC-060 — Ngưỡng cảnh báo rò rỉ được chốt tại STEP 2.8
+
+- **Ngày:** 2026-10-09
+- **Trạng thái:** [OWNER-CHỐT]
+- **PHASE/STEP liên quan:** PHASE 2 / STEP 2.8
+- **Bối cảnh:** DEC-030 giữ nguyên tắc điều tra rò rỉ khi AUC cao bất thường và để ngưỡng cụ thể ở mục 1
+  của danh sách Chưa chốt. DEC-054 đặt việc chốt ngưỡng tại STEP 2.8, sau một baseline chẩn đoán chỉ dùng
+  Development. Baseline đó và quyết định CP4 của Owner được ghi trong evidence của STEP 2.8.
+- **Quyết định:** Ngưỡng cảnh báo rò rỉ là quyết định CP4 của Owner, tham chiếu
+  `CP4-2026-10-09/leakage-warning-trigger`. Quy tắc, giá trị, phép so sánh và toàn bộ ngữ nghĩa có thẩm quyền
+  chỉ nằm ở `docs/evidence/15-quality-leakage-audit/threshold/evidence.json`, khóa `threshold`; DEC này không
+  chép lại chúng. Ngưỡng là tín hiệu nội bộ yêu cầu điều tra trên giao thức 5-fold của Development, không phải
+  bằng chứng rò rỉ: khi kích hoạt, rò rỉ chưa được xác nhận; khi không kích hoạt, rò rỉ chưa được loại trừ.
+  Ngưỡng không phải tiêu chí chọn model, ngưỡng quyết định vận hành, mục tiêu tinh chỉnh hay cổng PASS/FAIL
+  hiệu năng, không dùng dữ liệu Holdout, và không được thay đổi sau khi xem kết quả model.
+- **Các phương án đã cân nhắc:** Các đề xuất trước đó về cách đọc AUC cao và về một cổng PASS tối thiểu trên
+  Holdout; Owner thay thế chúng bằng quyết định CP4. Danh sách đề xuất bị thay thế và nguồn của chúng nằm ở
+  khóa `threshold.supersedes` của evidence trên; tài liệu đề xuất được giữ nguyên.
+- **Lý do chọn:** Owner chọn một quy tắc quản trị nội bộ của dự án, không phải ngưỡng của ngành hay của cơ quan
+  quản lý. Bằng chứng của dự án không xác lập giá trị này là tối ưu thực nghiệm hay bắt buộc từ bên ngoài;
+  baseline chẩn đoán chỉ là quan sát và không tạo giá trị thống kê cho ngưỡng.
+- **Ảnh hưởng tới project:** Mục 1 được gỡ khỏi danh sách Chưa chốt ở đây và ở `docs/00-pham-vi-du-an.md` §13;
+  các mục 2–8 giữ nguyên số thứ tự. Hợp đồng feature đóng băng của STEP 2.8 mang tham chiếu DEC này cùng một
+  bản phản chiếu quy tắc được kiểm tra tự động với evidence trên. DEC-030 và DEC-054 giữ nguyên.
+- **Artifact:** `docs/evidence/15-quality-leakage-audit/threshold/evidence.json` (khóa `threshold`);
+  `docs/15-leakage-threshold.md`; `docs/evidence/15-quality-leakage-audit/feature_contract.json`;
+  `plans/260925-roadmap-phase-0-10/execution-contract-step-2-8.md` §S
+- **Nguồn phê chuẩn:** Owner, quyết định CP4 ngày 2026-10-09; Owner duyệt văn bản DEC này ngày 2026-10-09
+- **Các phase bị ảnh hưởng:** 2, 3
+
+---
+
 ## Chưa chốt
 
 Các mục dưới đây **chưa phải quyết định**. Theo DEC-043, không được suy diễn giá trị, không được
@@ -1161,7 +1193,6 @@ khai báo trước trong `src/config.py`, và không được tự điền chỉ
 
 | # | Nội dung | Quyết ở PHASE |
 |---|---|---|
-| 1 | Ngưỡng cảnh báo rò rỉ cho phạm vi 7 bảng | **2** |
 | 2 | Metric mục tiêu để chọn model cuối và ngưỡng số | 4 |
 | 3 | **Phương pháp hiệu chuẩn** và ngưỡng chấp nhận chất lượng hiệu chuẩn | 4 |
 | 4 | Chênh lệch tối thiểu để chấp nhận thay model | 4 |
@@ -1173,12 +1204,16 @@ khai báo trước trong `src/config.py`, và không được tự điền chỉ
 Truy vết sang nhật ký: mục 1 → DEC-030 · mục 2 → DEC-023, DEC-025 · mục 3 → DEC-031 ·
 mục 4 → DEC-026 · mục 5 → DEC-034 · mục 6 → DEC-035 · mục 8 → DEC-036. Mục 7 chưa có DEC riêng.
 
+Cập nhật 2026-10-09: mục 1 đã được gỡ khỏi bảng trên và được chốt bởi **DEC-060**; các mục 2–8 giữ nguyên số
+thứ tự để truy vết không đổi.
+
 ### Đã gỡ khỏi danh sách
 
 | Nội dung cũ | Đã chốt bởi |
 |---|---|
 | Tỷ lệ Holdout, số fold | **DEC-041** — 20 % / 80 %, 5-fold Stratified CV |
 | Ngân sách tinh chỉnh siêu tham số | **DEC-042** — Optuna, tối đa 50 trial mỗi model |
+| Ngưỡng cảnh báo rò rỉ cho phạm vi 7 bảng (mục 1) | **DEC-060** — evidence `docs/evidence/15-quality-leakage-audit/threshold/evidence.json`, khóa `threshold` |
 
 ### Đã đổi PHASE
 
@@ -1188,6 +1223,9 @@ mục 4 → DEC-026 · mục 5 → DEC-034 · mục 6 → DEC-035 · mục 8 →
 
 Danh sách này khớp đúng Owner Additional Decisions ngày 2026-09-26. Tám mục còn lại đều được Owner
 xác nhận tường minh là **chưa chốt**, kèm PHASE sẽ quyết.
+
+Cập nhật 2026-10-09: sau DEC-060 còn bảy mục chưa chốt (mục 2–8). Hai câu trên ghi nhận danh sách ngày
+2026-09-26 và được giữ nguyên.
 
 ---
 
