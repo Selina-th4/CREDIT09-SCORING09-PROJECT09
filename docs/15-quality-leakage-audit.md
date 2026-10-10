@@ -1,6 +1,6 @@
 # Data quality, leakage audit and eligibility evidence
 
-**Verdict: PASS** · package state PARTIAL · eligibility RECORDED
+**Verdict: PASS** · package state FINAL · eligibility RECORDED
 
 This package is PARTIAL. It holds the STEP 2.8 Pha A part only; the threshold part and the frozen feature contract do not exist yet. The STEP 2.7 contract `artifacts/feature_contract.json` stays the historical draft and is not modified.
 
@@ -132,7 +132,7 @@ Predictors per state: ELIGIBLE 460 · ELIGIBLE_WITH_AUDIT 43 · INELIGIBLE 3 · 
 
 ## 7. Scans and governance
 
-Scope-scan findings: 0. Access-scan violations: 0. Governance counts: DEC 59 · DEC-049+ 11 · `[CHƯA CHỐT]` 8.
+Scope-scan findings: 0. Access-scan violations: 0. Governance counts: DEC 60 · DEC-049+ 12 · `[CHƯA CHỐT]` 7.
 
 - The no-fit, label and access scans are defense in depth: they detect named calls, imports and literals, not behaviour built at runtime by other means.
 

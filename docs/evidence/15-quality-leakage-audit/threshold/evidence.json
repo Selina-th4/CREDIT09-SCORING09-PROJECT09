@@ -4842,9 +4842,9 @@
   "with_audit": 43
  },
  "governance": {
-  "chua_chot": 8,
-  "dec": 59,
-  "dec_049_plus": 11,
+  "chua_chot": 7,
+  "dec": 60,
+  "dec_049_plus": 12,
   "provenance": "NEW"
  },
  "inputs": {
@@ -4856,7 +4856,7 @@
   },
   "eligibility": {
    "path": "docs/evidence/15-quality-leakage-audit/quality-leakage/evidence.json",
-   "sha256": "fb38542a1fd2ce2a13985e06a016424d10d1a9a6db441fdf42fc212d3836d082"
+   "sha256": "f3f7876515277f4650cd53cf1da473303a120835b67b8a3daff64ab7fa3d2459"
   },
   "feature_table": {
    "path": "data/processed/feature_table.parquet",
@@ -4931,6 +4931,30 @@
    8,
    5,
    0
+  ],
+  "worktree_clean": false
+ },
+ "r4": {
+  "expected": [
+   0,
+   11,
+   8,
+   1,
+   36
+  ],
+  "governance": [
+   60,
+   12,
+   7
+  ],
+  "historical_determinism": "no problem",
+  "provenance_commit": "cb9d98d86f125b8ef252e03860aea81b822c13ac",
+  "tally": [
+   0,
+   11,
+   8,
+   1,
+   36
   ],
   "worktree_clean": false
  },

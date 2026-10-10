@@ -1,6 +1,6 @@
 # Fixed diagnostic baseline for the leakage-warning threshold
 
-**Verdict: PASS** · package state PARTIAL · leakage-warning trigger `mean_5fold_development_roc_auc >= 0.90` (`CP4-2026-10-09/leakage-warning-trigger`)
+**Verdict: PASS** · package state FINAL · leakage-warning trigger `mean_5fold_development_roc_auc >= 0.90` (`CP4-2026-10-09/leakage-warning-trigger`)
 
 LightGBM is selected solely as the fixed diagnostic baseline for STEP 2.8 threshold-warning evidence. This does not constitute model preference, performance ranking, or PHASE 3 model selection.
 
@@ -113,3 +113,5 @@ Environment: architecture arm64 · lightgbm 4.7.0 · numpy 2.5.3 · os macOS-27.
 STEP 1.8 checkpoint recorded: True (implementation regressions 0; governance (59, 11, 8); 110 dependency files).
 
 R1 recorded: tally (0, 6, 8, 5, 0) at governance (59, 11, 8).
+
+R4 recorded: tally (0, 11, 8, 1, 36) at governance (60, 12, 7).

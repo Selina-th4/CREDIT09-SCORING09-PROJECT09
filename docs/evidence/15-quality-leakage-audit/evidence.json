@@ -11,9 +11,9 @@
   "sha256": "0f9e26a1f659bd957b32c75e9407832e22f52090c990ef1ed191102d87c5aeb4"
  },
  "governance": {
-  "chua_chot": 8,
-  "dec": 59,
-  "dec_049_plus": 11,
+  "chua_chot": 7,
+  "dec": 60,
+  "dec_049_plus": 12,
   "provenance": "NEW"
  },
  "parts": [
@@ -21,18 +21,18 @@
    "eligibility": "RECORDED",
    "part": "quality-leakage",
    "path": "docs/evidence/15-quality-leakage-audit/quality-leakage/evidence.json",
-   "sha256": "fb38542a1fd2ce2a13985e06a016424d10d1a9a6db441fdf42fc212d3836d082",
+   "sha256": "f3f7876515277f4650cd53cf1da473303a120835b67b8a3daff64ab7fa3d2459",
    "verdict": "PASS"
   },
   {
    "part": "threshold",
    "path": "docs/evidence/15-quality-leakage-audit/threshold/evidence.json",
-   "sha256": "e3d992062dc7f029f7674c8a7f50a9ec5e480ce6af0bb7910d2343bd890352bb",
+   "sha256": "e447e87ed46ce8e10078c5e700f8d739ca1d6bf7754a3a5165233c96d650062c",
    "verdict": "PASS"
   }
  ],
  "pending": [],
- "state": "PARTIAL",
+ "state": "FINAL",
  "step": "STEP 2.8",
  "title": "data quality, leakage audit, leakage threshold and frozen contract",
  "verdict": "PASS"
