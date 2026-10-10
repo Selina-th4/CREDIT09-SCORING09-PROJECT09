@@ -1,6 +1,6 @@
 # STEP 2.8 Execution Contract — data-quality validation, leakage audit, leakage threshold and frozen contract
 
-**Status:** `[CP5 PLAN APPROVED 2026-10-09 — C0–C3 AUTHORIZED; COMMIT 2 AND LATER NOT YET AUTHORIZED]`
+**Status:** `[CP5 COMPLETE — commits a2a1dcb, a302301, d3043fc, cb9d98d, 22481c6, 694b7be; closure recorded in the journal]`
 **Execution plan:** [`execution-plan-step-2-8.md`](execution-plan-step-2-8.md)
 **PHASE plan:** [`execution-plan-phase-2.md`](execution-plan-phase-2.md) §STEP 2.8
 **Baseline:** `HEAD = origin/main = 2c9f0a1` (STEP 2.7 closure) · tag `phase1-closed` → `5ef25a0` · `pytest` 352 passed
@@ -65,7 +65,7 @@ classification threshold.
 | 5 | Pha B — diagnostic baseline, threshold evidence | **CP4**: baseline evidence reviewed; leakage-warning threshold decided |
 | 6 | — | **CP5**: explicit authorization of the threshold DEC |
 | 7 | Frozen contract finalization, R1, governance commit, reconciliation, R4 (§N) | — |
-| 8 | AI independent-context review, pre-commit recheck, closure | Owner approvals as in earlier steps; the Owner pushes |
+| 8 | Read-only independent review in a fresh context, pre-commit recheck, closure | Owner approvals as in earlier steps; the Owner pushes |
 
 Pha B never starts automatically after Pha A, and nothing after CP4 starts before CP5.
 
@@ -282,15 +282,20 @@ Runtime observations, recorded as observations and not as decisions (the journal
 | C3 validate | 22.6 s wall, 4.31 GB maximum resident set size | `/usr/bin/time -l` |
 | G17, two temporary builds | 169.3 s wall, 9.68 GB maximum resident set size | `/usr/bin/time -l` |
 | G17, two temporary builds | 8.88 GB peak of the largest Python process; swap 0 | `ps` sampled every 15 s |
-
 | 2026-10-09 20:25–21:03 | Final R1, validate and G17 on the Option A code, on AC power throughout; these replace the 18:24–18:59 results above as the evidence of record, which stay as measured history | `pmset` before each run; power sampler (0 battery samples) |
 | Final R1 on the Option A code | 2026.3 s wall, 10.39 GB maximum resident set size | `/usr/bin/time -l` |
 | Final R1 on the Option A code | 9.61 GB peak of the largest Python process; swap 0 | `ps` sampled every 15 s |
 | Validate on the Option A code | 22.2 s wall, 4.34 GB maximum resident set size | `/usr/bin/time -l` |
 | G17 on the Option A code, two temporary builds | 167.7 s wall, 9.41 GB maximum resident set size | `/usr/bin/time -l` |
 | G17 on the Option A code, two temporary builds | 8.76 GB peak of the largest Python process; swap 0 | `ps` sampled every 15 s |
+| 2026-10-10 00:02:58–00:27:58 | R4 (`regression --record-r4`) on AC power throughout, started after the Owner confirmed AC power (00:02) | power sampler: 100 samples, all AC |
+| R4 | 1499.16 s wall, 9.37 GB maximum resident set size (9,372,631,040 bytes / 10⁹); 0 swaps | `/usr/bin/time -l` on the whole command |
+| R4 | 7.34 GiB peak resident set of the largest Python process (KiB / 2²⁰, at 00:11:16); swap 0 | `ps` sampled every 15 s |
 
-Each pair measures different things and is kept as measured; neither value replaces the other.
+Each pair measures different things and is kept as measured; neither value replaces the other. The two R4 memory
+figures use different definitions and units and are not equivalent. The R4 figures come from run logs kept outside
+the repository; the repository holds only what R4 wrote (the R4 record in `threshold/evidence.json`), so they cannot be
+verified independently from the repository alone.
 
 ## M. Regression (OD28-08, OD28-13, B1, B2)
 
@@ -402,7 +407,7 @@ rewritten.
 
 | Item | Destination | STEP 2.8 action |
 |---|---|---|
-| CF-THRESHOLD | **STEP 2.8 Pha B** | Decided at CP4; DEC after CP5 |
+| CF-THRESHOLD | **STEP 2.8 Pha B** | Resolved: DEC-060 (commit `cb9d98d`) |
 | F-04 `categories` wording | **Frozen contract** | Corrected in the header |
 | F-04 CF-SAME-PERSON destination | **Evidence 15 and frozen header** | Correct text; evidence 14 unchanged |
 | A15.1 | **STEP 2.8** | Regex extension and test (OD28-08) |
@@ -413,6 +418,8 @@ rewritten.
 | SAME-PERSON | PHASE 4, 11 | DEC-050 text verbatim |
 | N2 | RESOLVED | — |
 | STEP 2.6 F-01 | Deferred clean-up | — |
+| `validate` prints `PENDINGG26` for a pending gate (status column narrower than "PENDING") in `scripts/audit_features.py` | Later maintenance checkpoint; exact STEP to be assigned by the Owner | Not fixed: the line is inside the masked fingerprint checked by G26 |
+| The governance assertion of `test_freeze_and_refresh_write_evidence_without_fitting` no longer separates before and after, because it refreshes from the repository snapshot, now equal to the target | Later maintenance checkpoint; exact STEP to be assigned by the Owner | Not changed: outside the D1 exception |
 
 ## P. Write scope
 
@@ -433,6 +440,10 @@ Exception (Owner-approved 2026-10-09): in commit 2b, `tests/test_regression.py` 
 `test_real_manifest_covers_the_full_immutable_set`, the snapshot table `GOVERNANCE_MANIFEST_DELTA`, the helper
 `_manifest_matches` and their new tests.
 
+Exception approved by the Owner on 2026-10-10 and documented in the closure record: commit 4b may change only
+`test_refresh_points_the_threshold_part_at_the_rewritten_quality_part` and its helper `_set_governance` in
+`tests/test_audit_features.py`; no other test, code, evidence, contract, plan or journal.
+
 ## Q. Stop conditions
 
 A failed gate; a Holdout read, statistic or unlock; an absolute count that would expose a Holdout figure; any use of
@@ -443,20 +454,24 @@ early-stopping hook, `eval_set`, importance or SHAP; a feature outside the 503 e
 before the T4 (c) classification is implemented and tested and R1 is recorded; a suppressed or caught `AnchorError`; a
 commit-SHA allow-list or a classification rule based on a commit SHA, `git diff` or ancestry; an existing test failing
 or needing a change, except the approved tally schema evolution (§S, CP3 F2); a write outside §P; a resource stop (§L);
-a review finding of Critical, High or Medium severity; a new Owner-level question. From CP5: a hash change outside the permitted list of plan §11; R1 gates other than the 53 of §M.1; a fingerprint mismatch; DEC-060 already present or not the next number; a governance text that breaks §M.1; an R4 tally other than 0 · 11 · 8 · 1 · 36 or a historical-determinism problem; G26 not PASS at the final validation; a main-tree baseline build or any fit beyond the two G17 builds. The approved change of `tests/test_regression.py` in commit 2b is not a stop condition; any other change or failure of an existing test still is.
+a review finding of Critical, High or Medium severity; a new Owner-level question. From CP5: a hash change outside the permitted list of plan §11; R1 gates other than the 53 of §M.1; a fingerprint mismatch; DEC-060 already present or not the next number; a governance text that breaks §M.1; an R4 tally other than 0 · 11 · 8 · 1 · 36 or a historical-determinism problem; G26 not PASS at the final validation; a main-tree baseline build or any fit beyond the two G17 builds. The approved change of `tests/test_regression.py` in commit 2b is not a stop condition; any other change or failure of an existing test still is. The approved change of `tests/test_audit_features.py` in commit 4b is not a stop condition either. The full suite was not run before commit 4, although plan §5 requires it before every commit; the failure of that test at commit 4, itself a stop condition, was therefore not detected before that commit (journal, 2026-10-10).
 
 ## R. Commits
 
 | Commit | Content | When |
 |---|---|---|
-| 1 | Pha A: code, tests, `regression.py`, `quality-leakage/evidence.json`, package index, `docs/15-quality-leakage-audit.md`, this contract and the plan | After CP2 and the Pha A verification, with Owner approval |
+| 1 | Pha A: code, tests, `regression.py`, `quality-leakage/evidence.json`, package index, `docs/15-quality-leakage-audit.md`, this contract and the plan, the CP2 journal checkpoint (CP2 C6) | After CP2 and the Pha A verification, with Owner approval |
 | 2 | Pha B: `leakage_baseline.py`, `src/pipeline/regression.py` (the T4 (c) classification), script and tests, `threshold/evidence.json`, frozen contract, package index, `docs/15-leakage-threshold.md`, contract and plan revisions; never the journal or the governance files | After CP4, CP5 and R1, with Owner approval of the staged paths |
 | 2b | Test maintenance: `tests/test_regression.py` (snapshot-aware manifest check), this contract and the plan | After commit 2, before commit 3, with Owner approval of the diff |
 | 3 | Governance: `docs/quyet-dinh-da-chot.md` and `docs/00-pham-vi-du-an.md` only | After commit 2 |
 | 4 | Reconciliation: `EXPECTED_GOVERNANCE` and the rebuilt governance metadata of evidence 15 and reports 15, the R4 record and the package state `FINAL` after the final validation | After commit 3, validate and R4 |
-| 5 | Closure: journal entry (the only commit that holds it), review report, contract and plan status | After the review and Owner approval |
+| 4b | Test maintenance, one file: `tests/test_audit_features.py` — the refresh test made independent of the repository's governance snapshot and package state (§P exception) | After commit 4, with Owner approval of the diff |
+| 5 | Closure: the CP5 closure journal entry, the review report, contract and plan status | After the review and Owner approval |
 
 Subjects carry no phase labels; the Owner pushes.
+
+Created: 1 `a2a1dcb`, 2 `a302301`, 2b `d3043fc`, 3 `cb9d98d`, 4 `22481c6`, 4b `694b7be`; each commit's parent is the
+previous one.
 
 ## S. Owner decision record
 
@@ -509,7 +524,7 @@ Subjects carry no phase labels; the Owner pushes.
 | CP3 ddof | `[OWNER-DECIDED]` 2026-10-05: the standard deviation of the five fold AUC uses `ddof=1` |
 | CP3 frozen-contract lifecycle | `[OWNER-DECIDED]` 2026-10-05: CP2 → CP3 → Pha B evidence → CP4 → CP5 → final validation → proposed frozen contract; never effective before CP5. Owner-approved lifecycle clarification of §F ("after CP4" → "after CP5"); not a new DEC |
 | CP3 resource wording | `[OWNER-DECIDED]` 2026-10-05: memory figures in the plan are a preliminary estimate only; the actual peak RSS is authoritative and recorded in the evidence |
-| CP3 authorization | CP3 authorizes only the Pha B plan (`ck plan`). It authorizes neither the Pha B run, training, AUC or OOF, calibration, a threshold, the threshold DEC, the frozen contract nor any Holdout access |
+| CP3 authorization | CP3 authorizes only the Pha B plan (planning only). It authorizes neither the Pha B run, training, AUC or OOF, calibration, a threshold, the threshold DEC, the frozen contract nor any Holdout access |
 | Pha B approval | `[OWNER-DECIDED]` 2026-10-05, recorded at CP4: the Pha B plan approved and Pha B authorized to run; T4 (c) approved with D5 read at boundary-list (file-name) level only; the STEP 1.8 L1.4 delta read with the validator's printed-path truncation (option (a)). Runtime conditions are observations, recorded in §L |
 | CP4 trigger | `[OWNER-DECIDED]` 2026-10-09, reference `CP4-2026-10-09/leakage-warning-trigger`: an investigation is triggered when `mean_5fold_development_roc_auc >= 0.90`, the mean ROC-AUC over the five existing Stratified CV folds on Development. An activated trigger means investigation required, not leakage confirmed; a value below 0.90 does not establish that leakage is absent. It applies only to the Development five-fold protocol; no Holdout data, prediction, metric or sealed content sets, validates, adjusts or justifies it. It is not a model-selection criterion, operational cutoff, tuning objective or PASS/FAIL performance gate, and it is not changed after model results are inspected. 0.90 is an Owner-selected internal governance rule, not established by the project evidence as empirically optimal or externally mandated. The baseline (mean 0.777282, pooled OOF 0.777279, fold SD 0.001356 with `ddof=1`) is an observation, not a PHASE 3 floor or selection requirement, and gives the trigger no statistical validity. No DEC at CP4 |
 | CP4 superseded proposals | `[OWNER-DECIDED]` 2026-10-09: "CV AUC above 0.82 read as leakage" and "Holdout AUC of at least 0.75 as a minimum PASS gate" (`docs/khao-sat-chi-so-credit-scoring.md` §5.3 and §8 item 2) are superseded by the CP4 trigger; the proposal document is left unchanged and the supersession is recorded here and in `threshold/evidence.json` |
@@ -524,7 +539,15 @@ Subjects carry no phase labels; the Owner pushes.
 | CP5 manifest test | `[OWNER-DECIDED]` 2026-10-09: the approved governance edits make `tests/test_regression.py::test_real_manifest_covers_the_full_immutable_set` fail, because the PHASE 1 manifest pins both governance documents; option 2 (a snapshot-aware check: exactly no discrepancy at 59 · 11 · 8, exactly the three governance discrepancies in their returned order at 60 · 12 · 7, any other snapshot fails) and M2 (commit 2b with the test, this contract and the plan, before commit 3); commit 3 stays the two governance documents; the manifest and historical evidence are not changed |
 | CP5 manifest test diff | `[OWNER-DECIDED]` 2026-10-09: the reviewed test diff and the contract and plan wording for commit 2b approved for implementation |
 | CP5 state-A validation | `[OWNER-DECIDED]` 2026-10-09: the full suite is run with the two governance documents temporarily set to their `HEAD` content, from a verified backup outside the repository, and restored and verified at once |
-| Open | commit 2 (Owner approval of the staged paths); DEC-060 and dated-update text (C5); reconciliation and R4; commit 4; review and closure |
+| CP5 commit 2 | `[OWNER-DECIDED]` 2026-10-09: commit 2 created with the staged paths of §R; C4 verification |
+| CP5 DEC-060 text | `[OWNER-DECIDED]` 2026-10-09: the DEC-060 and dated-update text approved verbatim and written to the two governance documents |
+| CP5 commit 2b | `[OWNER-DECIDED]` 2026-10-09: commit 2b created with the reviewed test diff, this contract and the plan |
+| CP5 commit 3 | `[OWNER-DECIDED]` 2026-10-09: commit 3 with the two governance documents only; message `docs: record leakage-warning threshold decision` |
+| CP5 C6 | `[OWNER-DECIDED]` 2026-10-09: C6 reconciliation (refresh, validate, R4, validate, finalize, validate) authorized, commit 4 excluded; R4 only on AC power |
+| CP5 commit 4 | `[OWNER-DECIDED]` 2026-10-10: message `chore: reconcile leakage audit evidence with the governance update`; the plan §11.3 wording deferred to commit 5; six staged paths; commit 4 created |
+| D1 test fix | `[OWNER-DECIDED]` 2026-10-10, before commit 4b and documented in the closure record: after the review found one failing test at commit 4, a narrow §P exception for that test and its helper only — a deterministic governance snapshot (59 · 11 · 8 refreshed to 60 · 12 · 7), the frozen contract copied into the temporary root and the copied package state set to `PARTIAL`; assertions unchanged; commit 4b |
+| Closure decisions | `[OWNER-DECIDED]` 2026-10-10: L1 kept as the historical Pha A note; L2 and L3 carried forward (§O); the referenced proposal document stays Owner-untracked; tool-neutral wording; report named by the existing convention; approval times from the session message log, separate from Git commit times; no `CLOSED` status in this contract or the plan |
+| Open | None for STEP 2.8 before the closure commit; carry-forward in §O |
 
 ### S.1 Approval provenance
 
@@ -537,21 +560,34 @@ group of messages, the group is given; the row-by-row mapping inside a group is 
 | OD28-01 to OD28-13; B1, B2, B3; 4a–4e; governance-history principle | 2026-10-05 17:09, 17:15 and 17:21; confirmed 17:26 | this contract, commit `a2a1dcb` (2026-10-05 20:22) |
 | CP1; authorization to cook | 2026-10-05 17:31; Pha A ordered 17:36 | commit `a2a1dcb` |
 | CP2 rows (eligibility, R04 split, S1–S3, C1–C6, CF-THRESHOLD, authorization) | 2026-10-05 18:35; commit 1 and the journal in it approved 19:44 | commit `a2a1dcb` |
-| CP3 B4; CP3 authorization | 2026-10-05 20:28 (B4 refinement) and 20:36 (final approval) | working tree; proposed for commit 2 |
-| CP3 ddof; frozen-contract lifecycle; resource wording | 2026-10-05 20:45 (plan review), restated 23:10 | working tree; proposed for commit 2 |
-| CP3 T4; "Chưa chốt" bookkeeping; manifest observation | 2026-10-05 23:10 | working tree; proposed for commit 2 |
-| CP3 F1, F2, F3 | 2026-10-05 23:22 | working tree; proposed for commit 2 |
-| Pha B approval (plan, T4 (c), D5 boundary-list level) | 2026-10-05 23:32 | working tree; proposed for commit 2 |
-| Pha B approval (L1.4 truncation-aware delta, option (a)) | 2026-10-05 23:37, the Owner's answer choosing the recommended option | working tree; proposed for commit 2 |
-| No baseline run on battery | 2026-10-05 23:51 | working tree; proposed for commit 2 |
-| CP4 trigger; CP4 superseded proposals | 2026-10-09 15:07 | `threshold/evidence.json` and this contract, working tree; proposed for commit 2 |
-| CP4 review | 2026-10-09 15:54 | working tree; proposed for commit 2 |
-| CP5 planning decisions | 2026-10-09 16:05 | working tree; proposed for commit 2 |
-| CP5 K1–K7 | 2026-10-09 16:18 | working tree; proposed for commit 2 |
-| CP5 U1–U5 | 2026-10-09 16:30 | working tree; proposed for commit 2 |
-| CP5 execution (C0–C3) | 2026-10-09 16:37; AC power confirmed by the Owner 16:41 | working tree; proposed for commit 2 |
-| CP5 battery | 2026-10-09 18:23 | working tree; proposed for commit 2 |
-| CP5 Option A (after the read-only audit requested 19:15) | 2026-10-09 19:18 | working tree; proposed for commit 2 |
-| CP5 Option A run (AC power confirmed by the Owner); records reconciliation | 2026-10-09 20:24; 21:34 | working tree; proposed for commit 2 |
-| CP5 manifest test (failure found after the governance edits approved 23:21) | 2026-10-09 23:31; 23:35 | working tree; proposed for commit 2b |
-| CP5 manifest test diff; CP5 state-A validation | 2026-10-09 23:38; 23:40 and 23:44 | working tree; proposed for commit 2b |
+| CP3 B4; CP3 authorization | 2026-10-05 20:28 (B4 refinement) and 20:36 (final approval) | commit `a302301` |
+| CP3 ddof; frozen-contract lifecycle; resource wording | 2026-10-05 20:45 (plan review), restated 23:10 | commit `a302301` |
+| CP3 T4; "Chưa chốt" bookkeeping; manifest observation | 2026-10-05 23:10 | commit `a302301` |
+| CP3 F1, F2, F3 | 2026-10-05 23:22 | commit `a302301` |
+| Pha B approval (plan, T4 (c), D5 boundary-list level) | 2026-10-05 23:32 | commit `a302301` |
+| Pha B approval (L1.4 truncation-aware delta, option (a)) | 2026-10-05 23:37, the Owner's answer choosing the recommended option | commit `a302301` |
+| No baseline run on battery | 2026-10-05 23:51 | commit `a302301` |
+| CP4 trigger; CP4 superseded proposals | 2026-10-09 15:07 | `threshold/evidence.json` and this contract, commit `a302301` |
+| CP4 review | 2026-10-09 15:54 | commit `a302301` |
+| CP5 planning decisions | 2026-10-09 16:05 | commit `a302301` |
+| CP5 K1–K7 | 2026-10-09 16:18 | commit `a302301` |
+| CP5 U1–U5 | 2026-10-09 16:30 | commit `a302301` |
+| CP5 execution (C0–C3) | 2026-10-09 16:37; AC power confirmed by the Owner 16:41 | commit `a302301` |
+| CP5 battery | 2026-10-09 18:23 | commit `a302301` |
+| CP5 Option A (after the read-only audit requested 19:15) | 2026-10-09 19:18 | commit `a302301` |
+| CP5 Option A run (AC power confirmed by the Owner); records reconciliation | 2026-10-09 20:24; 21:34 | commit `a302301` |
+| CP5 manifest test (failure found after the governance edits approved 23:21) | 2026-10-09 23:31; 23:35 | commit `d3043fc` |
+| CP5 manifest test diff; CP5 state-A validation | 2026-10-09 23:38; 23:40 and 23:44 | commit `d3043fc` |
+| CP5 commit 2 | 2026-10-09 23:07 (read-only provenance audit requested 23:05) | intended for this contract in closure commit 5 |
+| CP5 DEC-060 text | 2026-10-09 23:11 (draft requested); 23:21 (text approved) | text: commit `cb9d98d`; approval: intended for this contract in closure commit 5 |
+| CP5 commit 2b | 2026-10-09 23:51 | intended for this contract in closure commit 5 |
+| CP5 commit 3 | 2026-10-09 23:54; message 23:56 | intended for this contract in closure commit 5 |
+| CP5 C6 | 2026-10-09 23:58; continued with AC power confirmed 2026-10-10 00:02 | intended for this contract in closure commit 5 |
+| CP5 commit 4 | 2026-10-10 16:39 (message, §11.3 deferral, stage only); 16:52 (commit) | intended for this contract in closure commit 5 |
+| D1 test fix | 2026-10-10 17:22 (fix and §P exception); 17:31 (fixture completed) | intended for this contract in closure commit 5 |
+| CP5 commit 4b | 2026-10-10 about 17:36 | intended for this contract in closure commit 5 |
+| Closure decisions | 2026-10-10 17:53, 18:03 and 18:10 | intended for this contract in closure commit 5 |
+
+Git commit times are recorded in the journal and are not approval times.
+"Intended for this contract in closure commit 5" names the repository record planned for the approved closure
+commit; it is not evidence that commit 5 exists.

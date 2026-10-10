@@ -1655,3 +1655,205 @@ and the 3 identical-column groups are carried to PHASE 3 (C5). Evidence 06 and 0
 
 **Outside the scope.** `docs/khao-sat-chi-so-credit-scoring.md`, `docs/tieu-chi-danh-gia-du-an.md` and the two STEP 2.4
 review reports stay untracked and untouched. Nothing is committed or pushed; commit 1 waits for the Owner.
+
+### 2026-10-09 — STEP 2.8 — Pha B, CP4 decision and CP5 execution
+
+**Approval provenance.** Every STEP 2.8 approval was given by the Owner in a message of the working session; none
+existed as a repository artifact at the moment it was given. Times are the message times in +07, to the minute;
+contract §S.1 maps them to the §S rows.
+
+| Approval | Owner message (+07) | Source type | First repository record |
+|---|---|---|---|
+| OD28-01 to OD28-13, B1–B3, 4a–4e, governance-history principle | 2026-10-05 17:09, 17:15, 17:21 (confirmed 17:26) | conversation only | contract §S, commit `a2a1dcb` (2026-10-05 20:22) |
+| CP1 with conditions; Pha A ordered | 2026-10-05 17:31; 17:36 | conversation only | commit `a2a1dcb` |
+| CP2 decisions | 2026-10-05 18:35 | conversation only | commit `a2a1dcb` |
+| Commit 1 with the journal | 2026-10-05 19:44 | conversation only | commit `a2a1dcb` itself |
+| CP3 B4 refinement; CP3 final approval | 2026-10-05 20:28; 20:36 | conversation only | working tree; proposed for commit 2 |
+| Plan review (ddof, lifecycle, resource wording) | 2026-10-05 20:45 | conversation only | working tree; proposed for commit 2 |
+| T4 option (c), "Chưa chốt" bookkeeping, manifest observation | 2026-10-05 23:10 | conversation only | working tree; proposed for commit 2 |
+| F1, F2, F3 | 2026-10-05 23:22 | conversation only | working tree; proposed for commit 2 |
+| Pha B plan approved, Pha B authorized, T4 (c) with D5 at boundary-list level | 2026-10-05 23:32 | conversation only | working tree; proposed for commit 2 |
+| L1.4 truncation-aware delta, option (a) | 2026-10-05 23:37 | conversation only (answer choosing the recommended option) | working tree; proposed for commit 2 |
+| No baseline run on battery | 2026-10-05 23:51 | conversation only | working tree; proposed for commit 2 |
+| CP4 leakage-warning trigger and superseded proposals | 2026-10-09 15:07 | conversation only | `threshold/evidence.json` and contract, working tree; proposed for commit 2 |
+| CP4 validation review, G17 not rerun at CP4 | 2026-10-09 15:54 | conversation only | working tree; proposed for commit 2 |
+| CP5 planning decisions; K1–K7; U1–U5 | 2026-10-09 16:05; 16:18; 16:30 | conversation only | working tree; proposed for commit 2 |
+| C0–C3 authorized; AC power confirmed | 2026-10-09 16:37; 16:41 | conversation only | working tree; proposed for commit 2 |
+
+**Runtime observations.** Recorded as observations, not decisions.
+
+| When (+07) | Observation | Method |
+|---|---|---|
+| 2026-10-05 23:48:45–23:48:58 | The first Pha B threshold build started on battery and was stopped about ten seconds later; nothing was written | `pmset`; process stopped |
+| 2026-10-05 from 23:51:30 | Pha B build, determinism and regression ran on AC power | `pmset` before each run |
+| Pha B threshold build | 84.6 s wall, 9.23 GB maximum resident set size | `/usr/bin/time -l` |
+| Pha B threshold build | 69.7 s wall, 8.59 GB peak, stored in `threshold/evidence.json` (`resources`) | `time.perf_counter`, `getrusage(RUSAGE_SELF)` in the process |
+| 2026-10-09 CP4 validate | 23 s wall, 4.34 GB maximum resident set size; AC power | `/usr/bin/time -l` |
+| 2026-10-09 CP4 regression (G19) | 1981 s wall, 10.65 GB maximum resident set size | `/usr/bin/time -l` |
+| 2026-10-09 CP4 regression (G19) | 8.90 GB peak of the largest Python process; swap 0; AC power throughout | `ps` and `pmset` sampled every 15 s |
+| 2026-10-09 16:37 | C0 found the machine on battery and stopped before any edit; C0 was repeated on AC power after 16:41 | `pmset` |
+
+Each pair measures a different thing and is kept as measured.
+
+**Approval provenance (continued).** 2026-10-09 18:23, conversation only: C3 resumes at final R1 on battery power,
+the AC condition waived for this run; the temporary folder of the interrupted R1 is kept unopened. First repository
+record: contract §S and §S.1, working tree; proposed for commit 2.
+
+**Runtime observations (continued).**
+
+| When (+07) | Observation | Method |
+|---|---|---|
+| 2026-10-09 17:09:34 | The first final-R1 attempt, on AC power until then, found the machine on battery after about 16 minutes; it was stopped and recorded nothing; its temporary folder (17 MB, created 17:07:05) stays unopened | power sampler; task stopped |
+| 2026-10-09 18:24–18:59 | Final R1, validate and G17 ran on battery, 86 % to 65 % | `pmset`; power sampler |
+| Final R1 | 1901.5 s wall, 10.62 GB maximum resident set size | `/usr/bin/time -l` |
+| Final R1 | 8.89 GB peak of the largest Python process; swap 0 | `ps` every 15 s |
+| C3 validate | 22.6 s wall, 4.31 GB maximum resident set size | `/usr/bin/time -l` |
+| G17, two temporary builds | 169.3 s wall, 9.68 GB maximum resident set size | `/usr/bin/time -l` |
+| G17, two temporary builds | 8.88 GB peak of the largest Python process; swap 0 | `ps` every 15 s |
+
+**C0–C3 results.** C2: 486 tests passed; hygiene test passed; `src/pipeline/regression.py` and
+`src/pipeline/leakage_baseline.py` unchanged. C3: `record-threshold` and `freeze-contract` without fitting (frozen
+contract `0f9e26a1f659bd957b32c75e9407832e22f52090c990ef1ed191102d87c5aeb4`); final R1 G19 PASS, tally 0 · 6 · 8 · 5 · 0,
+the 53 STEP 1.8 gates and 110 dependency files identical to the checkpoint used for the R4 expectation, code
+fingerprints recorded; `validate` PASS 24 · FAIL 0 (G1–G16, G20–G26); G17 PASS over six files with two temporary
+builds; Holdout not read, `unlock_count` 0. Commit 2 waits for the Owner.
+
+### 2026-10-09 — STEP 2.8 — Option A and the final C3 run
+
+**Approval provenance.** Owner messages in the working session, conversation only: 19:15 read-only audit of the C3
+results; 19:18 Option A (the threshold part's `inputs.eligibility.sha256` must name the current quality part, G23 checks
+it; one R1, one validation and two G17 builds on AC power); 20:24 AC power confirmed, run resumed; 21:34 records
+reconciliation. First repository record: contract §S and §S.1, working tree; proposed for commit 2.
+
+**Audit finding behind Option A.** The C3 report counted "PASS 24" as G1–G16 and G20–G26; the 24th line is the
+evidence-verdict check. `inputs.eligibility.sha256` had one writer (the threshold build) and no reader, and its
+documented meaning (plan §4.14) does not mark it as a historical snapshot; `refresh-governance` would have left it
+pointing at the pre-refresh quality part.
+
+**Code.** `refresh-governance` now writes the quality part, then the threshold part with `inputs.eligibility.sha256` set
+to the new quality-part SHA-256, then the package index. G23 adds `eligibility_input_problems`. Two tests added. The
+change was proven by hash: reverting the four hunks gives back the earlier freeze `464d2be2…`, removing the two tests
+gives back `8e86e343…`. New freeze: `scripts/audit_features.py`
+`f21bec43932044c8d0b361a0925fb7c4aba8ad4c28ef5e3543aa9c038846290d`, `tests/test_audit_features.py`
+`6617f96b3d731f9990932baba54eb27d4cb2f14e42e3b12baa479fe9bb1a20a1`; `src/pipeline/regression.py` `0f8178ec…` and
+`src/pipeline/leakage_baseline.py` `e186bbf5…` unchanged. 488 tests passed (19:20, a light run on battery power).
+
+**Run on the frozen code, AC power throughout.**
+
+| Step (+07) | Observed result |
+|---|---|
+| Final R1, 20:25–20:59 | G19 PASS, tally 0 · 6 · 8 · 5 · 0 (expected 0 · 6 · 8 · 5 · 0); checkpoint written and read back: governance 59 · 11 · 8, implementation regressions 0, provenance `a2a1dcb`, `worktree_clean` false; code fingerprints equal the frozen files (masked hash of the audit script `f293c947…`); the 53 STEP 1.8 gates and the 110-file dependency state equal the reference used for the R4 expectation |
+| Validate, 20:59 | `PASS 24 · FAIL 0`, exit 0: G1–G16, G20–G26 and the verdict check, each line kept in full |
+| G17, 21:00–21:03 | two temporary builds (`PYTHONHASHSEED` 0 and 1), one baseline run each, both `verdict: PASS`; quality part, package index, quality report, threshold evidence, threshold report and frozen contract byte-identical across both builds and the main tree; main-tree files unchanged |
+
+**Runtime observations.**
+
+| Run | Method | Measurement |
+|---|---|---|
+| Final R1 | `/usr/bin/time -l` | 2026.3 s wall, 10.39 GB maximum resident set size |
+| Final R1 | `ps` every 15 s | 9.61 GB peak of the largest Python process; swap 0; 135 AC samples, 0 battery |
+| Validate | `/usr/bin/time -l` | 22.2 s wall, 4.34 GB maximum resident set size |
+| G17 | `/usr/bin/time -l` | 167.7 s wall, 9.41 GB maximum resident set size |
+| G17 | `ps` every 15 s | 8.76 GB peak; swap 0; 12 AC samples, 0 battery |
+
+These results replace the 18:24–18:59 run as the evidence of record; the earlier measurements stay as measured.
+
+**State before commit 2.** Eligibility input equals the current quality part `fb38542a…`; the package index matches
+both part hashes and pins the frozen contract `0f9e26a1…`; state PARTIAL. `unlock_count` 0; the Holdout was not read;
+the temporary folder of the interrupted R1 stays unopened. Nothing staged or committed.
+
+**Limitations.** The individual gate lines of the second validation of the earlier C3 run were not kept, only its summary
+line; that run is superseded by the run above, whose output is kept in full.
+
+### 2026-10-10 — STEP 2.8 — CP5 completion and closure record
+
+**Commits.** Verified against Git; commit times are not approval times.
+
+| Commit | SHA | Parent | Git time (+07) | Message | Files |
+|---|---|---|---|---|---|
+| 1 | `a2a1dcb` | `2c9f0a1` | 2026-10-05 20:22:17 | feat: audit feature quality and leakage eligibility | 9, with the CP2 journal checkpoint |
+| 2 | `a302301` | `a2a1dcb` | 2026-10-09 23:09:06 | feat: record leakage-warning trigger and freeze feature contract | 10 |
+| 2b | `d3043fc` | `a302301` | 2026-10-09 23:51:46 | test: accept the approved governance snapshot in the manifest test | 3: `tests/test_regression.py`, contract, plan |
+| 3 | `cb9d98d` | `d3043fc` | 2026-10-09 23:56:57 | docs: record leakage-warning threshold decision | 2: `docs/00-pham-vi-du-an.md`, `docs/quyet-dinh-da-chot.md` |
+| 4 | `22481c6` | `cb9d98d` | 2026-10-10 16:52:40 | chore: reconcile leakage audit evidence with the governance update | 6: both reports 15, three evidence 15 files, `scripts/audit_features.py` |
+| 4b | `694b7be` | `22481c6` | 2026-10-10 17:36:12 | test: decouple the refresh test from the live governance snapshot | 1: `tests/test_audit_features.py` |
+
+Records written earlier in this journal as "proposed for commit 2" are in `a302301`; those for commit 2b in `d3043fc`.
+
+**Approval provenance.** Owner messages in the working session, +07, to the minute, taken from the session message log;
+conversation only, not proven by Git. Contract §S.1 maps them to the §S rows.
+
+| Approval | Owner message (+07) | Git commit time (+07) |
+|---|---|---|
+| Commit 2, then C4 | 2026-10-09 23:07 (read-only provenance audit requested 23:05) | 23:09:06 |
+| DEC-060 draft; DEC-060 and dated-update text | 23:11; 23:21 | — |
+| Commit 2b | 23:51 | 23:51:46 |
+| Commit 3; its message | 23:54; 23:56 | 23:56:57 |
+| C6 without commit 4; continued with AC power confirmed | 23:58; 2026-10-10 00:02 | — |
+| Commit 4 message, plan §11.3 wording deferred, stage only; commit 4 | 16:39; 16:52 | 16:52:40 |
+| Review before commit 5 | 17:09 | — |
+| D1 fix with a narrow §P exception; fixture completed | 17:22; 17:31 | — |
+| Commit 4b | about 17:36 | 17:36:12 |
+| Read-only independent review in a fresh context | 17:37 | — |
+| Closure decisions; closure records | 17:53, 18:03; 18:10 | — |
+| Final diff review of the closure records | 18:15 | — |
+| Report corrections: authorship, review timing; contract §S.1 wording for the intended closure commit | 18:24 | — |
+| Report name kept (`1812`: first created about 18:12, edited at 18:24, not renamed); final diff | 18:26 | — |
+| This provenance addition | 18:38 | — |
+
+**C6 — reconciliation.** From the run logs, kept outside the repository; times are those of the logs.
+
+| Step | Result |
+|---|---|
+| `EXPECTED_GOVERNANCE` | set to (60, 12, 7); the only line changed in `scripts/audit_features.py` |
+| `refresh-governance`, 23:59 | governance refreshed to (60, 12, 7); 1.27 s |
+| `validate`, 23:59 | PASS 23 · FAIL 0 · PENDING 1 — G26: R4 not recorded |
+| R4, 00:02:58–00:27:58 | G19 PASS; implementation regressions 0; tally 0 · 11 · 8 · 1 · 36 at 60 · 12 · 7, equal to the expectation; provenance `cb9d98d`, `worktree_clean` false (the `EXPECTED_GOVERNANCE` line not yet committed) |
+| `validate`, 00:28 | PASS 24 · FAIL 0 |
+| `finalize-package`, 00:29 | PASS 24 · FAIL 0, package state `FINAL` |
+| `validate`, 00:29 | PASS 24 · FAIL 0 |
+| `validate` after commit 4, 16:53 | PASS 24 · FAIL 0 |
+
+**Runtime observations (R4).** Recorded as observations, not decisions; from the run logs outside the repository, so
+not independently verifiable from it.
+
+| Run | Method | Measurement |
+|---|---|---|
+| R4 | `/usr/bin/time -l` on the whole command | 1499.16 s wall; 9.37 GB maximum resident set size (9,372,631,040 bytes / 10⁹); 0 swaps |
+| R4 | `ps` every 15 s, largest Python process | 7.34 GiB peak (KiB / 2²⁰, at 00:11:16); swap 0; 100 samples, all AC power |
+
+The two memory figures differ in definition and unit and are not equivalent. The power state of the steps before R4
+was not recorded.
+
+**D1 — process error and fix.** Plan §5 requires the full suite before every commit; before commit 4 only `validate`
+and the evidence checks ran. The review at 17:10 found 1 failed, 500 passed at commit 4:
+`test_refresh_points_the_threshold_part_at_the_rewritten_quality_part` copied the live evidence, so after C6 its starting
+governance already equalled the target and its copied package state was `FINAL` without the frozen contract. The
+failing test was a contract §Q stop condition that went undetected before commit 4. Under the exception approved by
+the Owner before commit 4b, limited to that test and its helper `_set_governance`, commit 4b sets the starting state in
+the test — governance 59 · 11 · 8 refreshed to 60 · 12 · 7 (both keys of `EXPECTED_TALLIES`), the frozen contract copied
+into the temporary root, the package state `PARTIAL` — with every assertion unchanged. Before commit 4b: the test
+passed, the full suite 501 passed, `tests/test_code_hygiene.py` 21 passed, `git diff --check` clean.
+
+**Verification status.**
+- Rerun at `694b7be` by the read-only independent review in a fresh context: the commit chain and file lists; the full
+  suite (501 passed), `tests/test_code_hygiene.py` (21 passed) and `git diff --check` (clean); governance 60 · 12 · 7 in
+  the registry, both parts and the package index; the R4 record; G26; the eligibility input; the package-index and
+  frozen-contract hashes; `unlock_count` 0.
+- From external logs only: the C6 `validate` results and the R4 runtime figures.
+- Not verified independently: `validate` G1–G26 at `694b7be`; it reads `data/` and was not rerun by the review.
+
+**Known limitations and carry-forward.**
+- `docs/15-quality-leakage-audit.md` line 5 keeps the Pha A note ("This package is PARTIAL…") under a `FINAL` header; it
+  is `notes.partial`, kept as the historical Pha A note (U2), unchanged.
+- `validate` prints `PENDINGG26` for a pending gate; cosmetic; changing that line changes the masked fingerprint checked
+  by G26. Later maintenance checkpoint; exact STEP to be assigned by the Owner.
+- `test_freeze_and_refresh_write_evidence_without_fitting` refreshes from the repository snapshot, now equal to the
+  target, so its governance assertion no longer separates before and after. Later maintenance checkpoint; exact STEP to
+  be assigned by the Owner.
+- The threshold evidence, `docs/15-leakage-threshold.md`, contract §S and DEC-060 refer to
+  `docs/khao-sat-chi-so-credit-scoring.md`, which stays an Owner file, untracked and untouched.
+
+**State before the closure commit.** Frozen contract `0f9e26a1…` and PHASE 1 manifest `f07884b3…` unchanged;
+`unlock_count` 0; the Holdout was not read; the temporary folder of the interrupted R1 stays unopened; the four Owner
+files untracked; nothing pushed; the Owner pushes.

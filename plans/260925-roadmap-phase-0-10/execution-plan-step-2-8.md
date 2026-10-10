@@ -1,6 +1,6 @@
 # STEP 2.8 Execution Plan — data-quality validation, leakage audit, leakage threshold and frozen contract
 
-**Status:** `[CP5 PLAN APPROVED 2026-10-09 — C0–C3 AUTHORIZED; COMMIT 2 AND LATER NOT YET AUTHORIZED]`.
+**Status:** `[CP5 COMPLETE — commits a2a1dcb, a302301, d3043fc, cb9d98d, 22481c6, 694b7be; closure recorded in the journal]`.
 **Contract:** [`execution-contract-step-2-8.md`](execution-contract-step-2-8.md). This plan implements the contract and
 adds no rule of its own. Section letters refer to the contract.
 
@@ -378,14 +378,14 @@ As contract §R. Exact paths only; the four Owner files are never staged; no `gi
 | Point | Status |
 |---|---|
 | CP1 | Approved with conditions 2026-10-05 (contract §S); Pha A starts on the Owner's next order |
-| CP2 — eligibility of each group | After Pha A |
+| CP2 — eligibility of each group | Owner-decided 2026-10-05 (contract §S, CP2 rows) |
 | CP3 — B4 | Approved 2026-10-05 (contract §H, §S) |
 | Pha B plan | Approved 2026-10-05; Pha B ran to CP4 (contract §S, row Pha B approval) |
 | Standard deviation of the fold AUC | Owner-decided 2026-10-05: `ddof=1` |
 | T4 | Owner-decided 2026-10-05: option (c), historical checkpoint preservation (§4.13); implemented and tested before CP5 is acted on |
 | CP4 — threshold rule and value | Owner-decided 2026-10-09: `mean_5fold_development_roc_auc >= 0.90`, an investigation trigger only (contract §S, row CP4 trigger); recorded in `threshold/evidence.json`, checked by G24 |
-| CP5 — threshold DEC and governance commit content | Plan approved 2026-10-09 (§11); C0–C3 authorized; the DEC-060 and dated-update text is approved only at C5, before commit 3; item 1 is handled consistently in §13 of `docs/00-pham-vi-du-an.md` and in the "Chưa chốt" table of `docs/quyet-dinh-da-chot.md`; no DEC for this bookkeeping |
-| Frozen contract | Created after CP5, proposed for freeze, effective only after the final validation; never effective before CP5. The change from "after CP4" to "after CP5" in contract §F is an Owner-approved lifecycle clarification, not a new DEC |
+| CP5 — threshold DEC and governance commit content | Done: DEC-060 text approved 2026-10-09 and written in commit 3 (`cb9d98d`); item 1 removed from §13 of `docs/00-pham-vi-du-an.md` and from the "Chưa chốt" table of `docs/quyet-dinh-da-chot.md`; no DEC for this bookkeeping; reconciliation, R4 and the `FINAL` package state recorded in commit 4 (`22481c6`) (§11.6) |
+| Frozen contract | Frozen at `0f9e26a1…` in commit 2 (`a302301`); effective after the final validation of C6 (package `FINAL`, commit `22481c6`). The change from "after CP4" to "after CP5" in contract §F is an Owner-approved lifecycle clarification, not a new DEC |
 
 ## 11. CP5 — execution plan
 
@@ -405,7 +405,8 @@ Owner approval. Paths are authoritative: `scripts/audit_features.py`, `src/pipel
 | C4b | `tests/test_regression.py` made snapshot-aware (contract §P exception); full suite with the governance edits (state B) and with the two governance documents temporarily at `HEAD` from a verified backup (state A); commit 2b with the test, the contract and this plan | `tests/test_regression.py`, contract, plan | full suite and hygiene in both states; restored hashes `84b499b6…` / `bcc8ae4b…` | **Owner approval before commit 2b** |
 | C5 | DEC-060 and the dated updates written after the Owner approves the exact text; commit 3 with the two governance files only; full suite | governance files | `governance_counts()` = 60 · 12 · 7; the text requirements of contract §M.1 | **Owner approval of the text** |
 | C6 | `EXPECTED_GOVERNANCE` line → `refresh-governance` → `validate` (G26 PENDING) → `regression --record-r4` → `validate` → `finalize-package` → `validate` | `scripts/audit_features.py` (one line), both parts, package index, both reports 15 | R4 = 0 · 11 · 8 · 1 · 36; G1–G26 PASS | **Owner review before commit 4** |
-| C7 | Independent review, report under `plans/reports/`, commit 5 with the journal, the report and the status lines | journal, report, contract, plan | no Critical, High or Medium finding | **Owner approval before commit 5**; the Owner pushes |
+| C6b | Commit 4 had one failing test: `test_refresh_points_the_threshold_part_at_the_rewritten_quality_part` depended on the repository's governance snapshot and package state; the test and its helper changed under the narrow contract §P exception; commit 4b changes `tests/test_audit_features.py` only | `tests/test_audit_features.py` | after the fix: the test, the full suite, `tests/test_code_hygiene.py` and `git diff --check` pass | **Owner approval of the exception, the diff and commit 4b** |
+| C7 | Read-only independent review in a fresh context, report under `plans/reports/`, commit 5 with the journal, the report and the status lines | journal, report, contract, plan | no Critical, High or Medium finding | **Owner approval before commit 5**; the Owner pushes |
 
 ### 11.2 Code changes (C2)
 
@@ -438,9 +439,9 @@ Owner approval. Paths are authoritative: `scripts/audit_features.py`, `src/pipel
 
 | File | Commit 2 | Commit 3 | Commit 4 |
 |---|---|---|---|
-| `docs/evidence/15-quality-leakage-audit/threshold/evidence.json` | DEC reference, final R1 | — | governance, verdict, R4 |
-| `docs/evidence/15-quality-leakage-audit/quality-leakage/evidence.json` | unchanged | — | governance and verdict |
-| `docs/evidence/15-quality-leakage-audit/evidence.json` | changes | — | `FINAL` |
+| `docs/evidence/15-quality-leakage-audit/threshold/evidence.json` | DEC reference, final R1 | — | governance, eligibility input (Option A), R4; verdict unchanged (PASS) |
+| `docs/evidence/15-quality-leakage-audit/quality-leakage/evidence.json` | unchanged | — | governance; verdict unchanged (PASS) |
+| `docs/evidence/15-quality-leakage-audit/evidence.json` | changes | — | governance, part SHA-256, `FINAL` |
 | `docs/15-leakage-threshold.md` | changes | — | changes |
 | `docs/15-quality-leakage-audit.md` | unchanged | — | changes |
 | `docs/evidence/15-quality-leakage-audit/feature_contract.json` | new | — | unchanged |
@@ -451,7 +452,7 @@ Owner approval. Paths are authoritative: `scripts/audit_features.py`, `src/pipel
 | Journal | — | — | — (commit 5) |
 
 Commit 2b changes `tests/test_regression.py`, the contract and this plan only; no evidence, manifest or governance
-document.
+document. Commit 4b changes `tests/test_audit_features.py` only; no code, evidence, contract, plan or journal.
 
 `data/`, `artifacts/`, evidence 01–14, STEP 2.1–2.7, the Holdout seal (`unlock_count` 0) and the four Owner files never
 change. Any other hash change stops the work.
@@ -474,3 +475,23 @@ paths; C5 and later are not started.
 Commit 2 `a30230145893e5236742264d22e75bf270241938` was created and verified by C4 on 2026-10-09. The approved
 governance edits then made the manifest test fail (one failure in the full suite); C4b makes that test snapshot-aware.
 Commit 2b waits for the Owner's approval of the staged paths; commit 3 stays the two governance documents.
+
+### 11.6 Final status
+
+Commits (Git times, +07; each parent is the previous commit): 2 `a302301` 2026-10-09 23:09:06, "feat: record
+leakage-warning trigger and freeze feature contract"; 2b `d3043fc` 23:51:46, "test: accept the approved governance
+snapshot in the manifest test"; 3 `cb9d98d` 23:56:57, "docs: record leakage-warning threshold decision" (DEC-060,
+counts 60 · 12 · 7); 4 `22481c6` 2026-10-10 16:52:40, "chore: reconcile leakage audit evidence with the governance
+update"; 4b `694b7be` 17:36:12, "test: decouple the refresh test from the live governance snapshot".
+
+From the run logs, kept outside the repository: `refresh-governance`; `validate` PASS 23 · FAIL 0 · PENDING 1 (G26, R4
+not recorded); R4 G19 PASS, implementation regressions 0, tally 0 · 11 · 8 · 1 · 36 at 60 · 12 · 7 as expected;
+`validate` PASS 24 · FAIL 0; `finalize-package` → `FINAL` (PASS 24 · FAIL 0); `validate` PASS 24 · FAIL 0, and again
+after commit 4. The repository holds what these runs wrote (the R4 record and the package state `FINAL`), not their
+gate lines.
+
+Process error: the full suite was not run before commit 4, against §5; the review found 1 failed, 500 passed at commit
+4; commit 4b fixed the test. At `694b7be` the read-only independent review in a fresh context reran the full suite
+(501 passed), `tests/test_code_hygiene.py` (21 passed) and `git diff --check` (clean); it did not rerun `validate`
+G1–G26, which reads `data/`. Frozen contract `0f9e26a1…` and PHASE 1 manifest `f07884b3…` unchanged; `unlock_count`
+0; the Holdout was not read.
