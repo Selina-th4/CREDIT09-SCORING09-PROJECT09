@@ -1052,15 +1052,32 @@ def test_g23_rejects_an_eligibility_input_that_is_not_the_current_quality_part(t
     assert AF.eligibility_input_problems({}, tmp_path) != []
 
 
+def _set_governance(root, counts):
+    # Puts both copied parts at a chosen snapshot, keeping the eligibility input on the copied quality part.
+    governance = {"dec": counts[0], "dec_049_plus": counts[1], "chua_chot": counts[2], "provenance": ev.NEW}
+    part = ev.read_json(root / AF.PART_REL)
+    ev.write_json(root / AF.PART_REL, {**part, "governance": governance})
+    t = ev.read_json(root / AF.THRESHOLD_REL)
+    t["governance"] = governance
+    t["inputs"]["eligibility"]["sha256"] = ev.sha256_bytes((root / AF.PART_REL).read_bytes())
+    ev.write_json(root / AF.THRESHOLD_REL, t)
+
+
 def test_refresh_points_the_threshold_part_at_the_rewritten_quality_part(tmp_path, monkeypatch):
+    start, target = (59, 11, 8), (60, 12, 7)
+    assert start in AF.EXPECTED_TALLIES and target in AF.EXPECTED_TALLIES and start != target
     _copy_package(tmp_path)
+    # A frozen but not yet finalized package, whatever state the real package is in.
+    (tmp_path / AF.FROZEN_CONTRACT_REL).write_bytes((PROJECT_ROOT / AF.FROZEN_CONTRACT_REL).read_bytes())
+    ev.write_json(tmp_path / AF.PACKAGE_REL, {**ev.read_json(tmp_path / AF.PACKAGE_REL), "state": "PARTIAL"})
+    _set_governance(tmp_path, start)
     monkeypatch.setattr(AF, "PROJECT_ROOT", tmp_path)
     monkeypatch.setattr(AF.lb, "run_baseline", _no_fit)
     monkeypatch.setattr(AF, "build_threshold_part", _no_fit)
     before = ev.sha256_bytes((tmp_path / AF.PART_REL).read_bytes())
     assert AF.eligibility_input_problems(ev.read_json(tmp_path / AF.THRESHOLD_REL), tmp_path) == []
-    monkeypatch.setattr(AF, "EXPECTED_GOVERNANCE", (60, 12, 7))
-    monkeypatch.setattr(AF, "governance_counts", lambda: (60, 12, 7))
+    monkeypatch.setattr(AF, "EXPECTED_GOVERNANCE", target)
+    monkeypatch.setattr(AF, "governance_counts", lambda: target)
     assert AF.refresh_governance() == 0
     after = ev.sha256_bytes((tmp_path / AF.PART_REL).read_bytes())
     t = ev.read_json(tmp_path / AF.THRESHOLD_REL)
