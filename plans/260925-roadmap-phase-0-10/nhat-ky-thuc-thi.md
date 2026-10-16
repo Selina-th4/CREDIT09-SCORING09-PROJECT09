@@ -2051,3 +2051,51 @@ creates and pushes the tag `phase2-closed` (contract §N). PHASE 2 is closed onl
 limits: a pin of the content of the three regression tests and the known risks of plan §7 (F-L1 to F-L5, F-04).
 
 No DEC is created. Nothing is pushed.
+
+### 2026-10-17 — STEP 2.9: closure verification run (`validate --final`) at commit `c74264f`
+
+**Authorization and state at the start.** Run once under D-83, after closure commit 2. Branch `main`, HEAD
+`c74264fa7645c3d507bd265c067ab41d150f0331` (parent `a506e23`); the local ref `origin/main` at `64da99c`, no fetch and
+nothing pushed; nothing staged and no tracked change. Among the caller's Git and Python variables only `GIT_EDITOR`
+and `PYTHONDONTWRITEBYTECODE` were set.
+
+**Command.** `PYTHONDONTWRITEBYTECODE=1 $PY -B scripts/phase2_handoff.py validate --final`, `$PY` being the interpreter
+of the V1 entry. Started at 00:42:01 and ended at 00:42:48 local time, 47 s; exit 0. The console output was kept as a
+working file outside the repository (SHA-256 `06a79fcb8b8ed62a335c245f051126f3a220f6c01e4d61e03f1a1e043b9fbe5e`); the
+results below are copied from it.
+
+**Part 3 of C8 (determinism).** Two builds in temporary folders with `PYTHONHASHSEED` 0 and 1. No problem was
+printed; C8 is PASS only when both builds exit 0, every output exists and the outputs of both builds equal the
+canonical evidence 16 and `docs/16` byte for byte (D-81).
+
+**C9 part 1, in the isolated copy.** The copy held 206 files, manifest SHA-256
+`b7b56e38b012e3e81718df8d4ac9e089051a1385dbcab80f1aef6deefe0bef05`, equal to the repository before the runs; one file
+more than at V1, the review R report, tracked since commit 2. The root probe and the Git visibility check raised no
+problem. Full suite: exit 0, "822 passed, 3 deselected in 37.45s" (37.9 s, 822 tests in its JUnit report). Hygiene
+run: exit 0, "21 passed in 0.95s" (1.2 s, 21 tests in its JUnit report).
+
+**C9 part 2, in the repository at HEAD `c74264f`.** Exit 0, "3 passed in 1.32s" (1.7 s). Passed:
+`tests/test_regression.py::test_real_manifest_covers_the_full_immutable_set`,
+`tests/test_regression.py::test_a_changed_non_governance_file_breaks_the_real_manifest_check` and
+`tests/test_regression.py::test_ignoring_the_governance_files_keeps_every_other_baseline_check`. HEAD, the tracked
+files and the hashes of the two test files did not change during the run.
+
+**Gates printed by the script.** C1 to C11 PASS; verdict "PASS 11 · FAIL 0 · BLOCKED 0 · PENDING 0 (exit 0; final
+run)". C8 is printed with the note "satisfied under the Owner-approved interpretation of 2026-10-12; the original
+wording is not demonstrated for the whole pipeline". The run verifies the tree of closure commit 2, with every tracked
+file equal to HEAD.
+
+**Reading.** These are technical results. The Owner acceptance of C8, C10 and C11 is the one given at AG-4 within the
+limits of D-83; this run adds no acceptance and closes nothing. Under D-83 this record is appended after the run and
+needs no new run; commit 3 holds this record only.
+
+**Limits.** The PHASE 2 pipeline was not rebuilt from raw data (§E.3 part 4), no scan was rerun and no model was fit.
+The run read the same files under `data/` as V1: `data/raw/CHECKSUMS.txt`, three `.gitkeep` files and
+`data/processed/feature_table.parquet` for its SHA-256. `data/sealed/` was not accessed to verify that nothing under it
+was read, and `unlock_count = 0` is not evidence that no read took place. The temporary folders were removed and the
+repository was not changed by the run.
+
+**Open.** The Owner pushes the commits and decides AG-6, including the commit that carries the tag `phase2-closed`
+(D-83); PHASE 2 is closed only after the push (contract §N). AG-1b stays NOT GRANTED.
+
+No DEC is created. Nothing is pushed.
