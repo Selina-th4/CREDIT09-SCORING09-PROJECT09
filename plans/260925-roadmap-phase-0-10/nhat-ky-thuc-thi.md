@@ -1857,3 +1857,33 @@ passed, the full suite 501 passed, `tests/test_code_hygiene.py` 21 passed, `git 
 **State before the closure commit.** Frozen contract `0f9e26a1…` and PHASE 1 manifest `f07884b3…` unchanged;
 `unlock_count` 0; the Holdout was not read; the temporary folder of the interrupted R1 stays unopened; the four Owner
 files untracked; nothing pushed; the Owner pushes.
+
+### 2026-10-16 — STEP 2.7 reconciliation and a sealed-folder metadata access record
+
+**STEP 2.7 record (Owner decision of 2026-10-16).** `80a57190081420dca6258208037ddc79fb5a84d6` is the STEP 2.7
+implementation commit and `2c9f0a1d530073d17dd8a7a43b00cb17134a150d` its closure commit. The Pha 3 review report
+committed with the closure (`plans/reports/code-review-261005-0930-step-2-7-independent-review-report.md`) is accepted
+as a historical record in RECONSTRUCTED state, not as the original report: the original wording, its file and line
+references and its R-table are not recoverable. No second reconstruction is made, no closed STEP 2.7 artifact is
+changed and no new STEP 2.7 commit is made. This decision does not confirm that the content of the original report has
+been fully recovered.
+
+**Sealed-folder metadata access on 2026-10-05.** Source: the STEP 2.7 pre-commit recheck report of 2026-10-05, made
+before the code commit `80a5719`. Reported actions on `data/sealed/`:
+
+- `stat` of the sealed files through `splits.sealed_file_stats`, and `stat -f` of `holdout_pos.parquet` and
+  `holdout_card.parquet` (size, modification time, inode);
+- `lsof +D data/sealed` (processes holding files in the folder).
+
+According to that report, no sealed file content was read. The STEP 2.7 closure entry above does not mention these
+actions; it is left unchanged.
+
+**Limits of the evidence.** The actions are recorded as reported. They are not independently verified: this record was
+written without accessing `data/sealed/` in any way. `unlock_count = 0` shows only that no unlock event was recorded; it
+is not evidence that no read of any kind took place. Separately, the STEP 2.7 build, validate and determinism runs read
+the sealed blocks inside `splits.assemble_sealed`, as authorized by DEC-055(c) and STEP 2.7 contract §E.
+
+**Remote.** `origin/main` was compared only as the local ref (`c6a793e`, equal to HEAD); no fetch was made, and the
+state of the remote is not verified.
+
+No DEC is created. Nothing is staged, committed or pushed.
