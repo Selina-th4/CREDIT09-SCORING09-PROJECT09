@@ -1887,3 +1887,167 @@ the sealed blocks inside `splits.assemble_sealed`, as authorized by DEC-055(c) a
 state of the remote is not verified.
 
 No DEC is created. Nothing is staged, committed or pushed.
+
+### 2026-10-16 — STEP 2.9: A2 result (D-69) and two safety records (D-70)
+
+**A2 result (D-69).** Source: the CP-3e report of 2026-10-16, about 00:40 local time. Reported: the fifteen tests of
+D-66 A2 ran inside the isolated copy of D-65 to D-67 through `run_tests` of `scripts/phase2_handoff.py`; 17 items were
+collected (one test has three parameters) and the run ended with "17 passed in 1.65s", exit 0; the copy held 205
+files, manifest SHA-256 `f76851efba0e70dc2b0a5f855287946c9e4bfc4b753113e730ed76a5b55d73d0`; the copy of evidence 06
+was equal to its source and to the evidence 07 pin; no temporary folder was left. Only the exit code, the last summary
+line and the duration were kept. This is recorded as reported at CP-3e and is not independently re-verified here. It
+is not C9, does not make C9 pass and does not open H6.
+
+**Holdout metadata through test fixtures (D-70 (1)).** Source-code evidence, read at HEAD `64da99c`: seven test
+modules define an autouse fixture `real_seal_untouched` that stats, before and after each test, the paths returned by
+`splits.artifact_paths()`, among them the Holdout ids file. Six of them (`tests/test_application.py`,
+`tests/test_assemble.py`, `tests/test_bureau.py`, `tests/test_installments.py`, `tests/test_pos_card.py`,
+`tests/test_previous.py`) also call `splits.sealed_file_stats(PROJECT_ROOT)`, which calls `exists()` and `stat()`
+(size, modification time, inode) on the Holdout ids file and on every sealed block; the seventh is
+`tests/test_holdout_seal.py`. These calls read metadata only: no Holdout file is opened and no content is read.
+Historical reports: this journal records full-suite runs from STEP 2.3 to STEP 2.8; before D-65 no run in an isolated
+copy existed, so a run that collected one of these modules in the repository checked the metadata of the sealed
+files. Not independently verified: where each run took place and which modules it collected. Since D-65, C9 runs the
+suite in an isolated copy, where these paths do not exist. No test of a closed STEP is changed.
+
+**`.venv` read in a separate working session (D-70 (2)).** Source: the record of a separate working session on this
+repository, read on 2026-10-16 at the Owner's request; that session was archived the same day. According to that
+record, at 16:22 local time on 2026-10-16 a command of that session named the `.venv` folder in two string parts and
+read the `entry_points.txt` files of the installed packages to list pytest plugins. It read files only and changed
+nothing. Naming the folder in parts kept the command text clear of the project guard that refuses commands naming
+`.venv`, so the guard did not stop it. This is recorded from that session's account; the command was not re-run and
+`.venv` was not accessed to verify it.
+
+No DEC is created. Nothing is staged, committed or pushed.
+
+### 2026-10-16 — STEP 2.9: V1 (`validate --final`) at HEAD `64da99c`
+
+**Authorization and state at the start.** Run once under the Owner directive of 2026-10-16 that authorized V1, after
+H6 (`build`, exit 0), H7 (`validate`, exit 2: PASS 9 · PENDING 2), the CP-3af review of CP-3ae and the CP-3ag static
+safety analysis. Branch `main`, HEAD `64da99c6329dc014d317451b23bd79c89163e1d8`, equal to the local ref `origin/main`
+(no fetch); nothing staged and no tracked change. Among the caller's Git and Python variables only `GIT_EDITOR` and
+`PYTHONDONTWRITEBYTECODE` were set; the Git commands of the run open no editor and the pytest runs drop `GIT_*`.
+SHA-256 of the untracked STEP 2.9 files, the same before and after the run:
+
+| File | SHA-256 |
+|---|---|
+| `scripts/phase2_handoff.py` | `b96566f487cf8c64fade3c11b204d3f34953f7776123c3d92e66fec6619cc743` |
+| `tests/test_phase2_handoff.py` | `fab930de81632fde500e0979975ff54a392dab4b8d13110d9b36dba49c314726` |
+| `docs/evidence/16-phase-2-handoff/evidence.json` | `0391a44459578e5fb08c22f124d48cfc5d7c072abc322fba0846a6b9e038ce39` |
+| `docs/16-phase-2-handoff.md` | `46aec99ce02ccd7a8cc64fc129f33b9f6b1075e8734e1619151d7ea7ebcab6f7` |
+| `plans/260925-roadmap-phase-0-10/execution-contract-step-2-9.md` | `eb741daf909e8021984a93f3febcbb390848e7816b2579f68ae954f35a1a068a` |
+| `plans/260925-roadmap-phase-0-10/execution-plan-step-2-9.md` | `869b67f819c2f8f8eb7789efcb9f377747b558c199b99b3e830ce144099982bf` |
+| `plans/reports/owner-decisions-261015-1514-step-2-9-ag-3-decision-packet-report.md` | `155cc395371499c70e042ac6abffa534ec0ddc5f5941802f91d1384e4bbe4b87` |
+
+**Command.** `PYTHONDONTWRITEBYTECODE=1 $PY -B scripts/phase2_handoff.py validate --final`, `$PY` being the Python
+3.12.4 interpreter of D-61, outside the repository. Started at 23:52:11 and ended at 23:52:57 local time, 46 s; exit 0.
+The console output was kept as a working file outside the repository (SHA-256
+`65021b536218f362b3239814321880c969b4ac51266b87ca4d87e582e1b3dc18`); the results below are copied from it.
+
+**Part 3 of C8 (determinism).** Two builds in temporary folders with `PYTHONHASHSEED` 0 and 1. The script prints no
+separate line for this part and printed no problem; C8 is PASS only when both builds exit 0, every output exists and
+the outputs of both builds equal the canonical evidence 16 and `docs/16` byte for byte (D-81).
+
+**C9 part 1, in the isolated copy (D-65 to D-67, D-73).** The copy held 205 files, manifest SHA-256
+`08f9448166c4f38729bd49502e51e8ba48e87e477a01fcb37246d7b9d65a11f4`, equal to the repository before the runs; the root
+probe and the Git visibility check raised no problem. Full suite: exit 0, "822 passed, 3 deselected in 37.39s"
+(37.8 s, 822 tests in its JUnit report). Hygiene run: exit 0, "21 passed in 0.93s" (1.2 s, 21 tests in its JUnit
+report).
+
+**C9 part 2, in the repository at HEAD `64da99c` (R1; D-68, D-72).** Exit 0, "3 passed in 1.26s" (1.6 s). Passed:
+`tests/test_regression.py::test_real_manifest_covers_the_full_immutable_set`,
+`tests/test_regression.py::test_a_changed_non_governance_file_breaks_the_real_manifest_check` and
+`tests/test_regression.py::test_ignoring_the_governance_files_keeps_every_other_baseline_check`. HEAD, the tracked
+files and the hashes of the two test files did not change during the run.
+
+**Gates printed by the script.** C1 to C11 PASS; verdict "PASS 11 · FAIL 0 · BLOCKED 0 · PENDING 0 (exit 0; final
+run)". C8 is printed with the note "satisfied under the Owner-approved interpretation of 2026-10-12; the original
+wording is not demonstrated for the whole pipeline". Evidence 16 keeps C8 and C9 as PENDING by design, because the
+result would change the files it describes; this entry is the record of exit code, count and duration that C9
+requires.
+
+**Technical result and Owner acceptance.** These are the technical results printed by `validate --final`. They grant
+no Owner acceptance, authorize no commit and close nothing: C8 stays BLOCKED under contract §D until the Owner accepts
+its evidence at AG-4 (D-80, D-81); C10 and C11 await Owner confirmation; closing STEP 2.9 and PHASE 2 needs AG-4, AG-5,
+AG-6 and the conditions of contract §N. The results hold for the file hashes listed above; a later change to one of
+these files needs a new run.
+
+**Limits.** The PHASE 2 pipeline was not rebuilt from raw data (§E.3 part 4), no scan was rerun and no model was fit.
+By the CP-3ag static analysis the copy holds no `data/` and the three repository tests read only files listed in the
+evidence 11 manifest, none under `data/sealed/`; within the run, the root probe found that the copied code resolved
+the project root to the copy. `data/sealed/` was not accessed to verify this, and `unlock_count = 0` is not evidence
+that no read took place. Files read under `data/`, accepted by the Owner for V1: `data/raw/CHECKSUMS.txt`, three
+`.gitkeep` files and `data/processed/feature_table.parquet` for its SHA-256. The temporary folders were removed and the
+repository was not changed by the run.
+
+No DEC is created. Nothing is staged, committed or pushed.
+
+### 2026-10-17 — STEP 2.9 — closure record (AG-4 and AG-5 granted on 2026-10-17)
+
+**Owner decisions (D-82).** Recorded in contract §S on 2026-10-17: H6, H7 and V1, each authorized separately on
+2026-10-16, and review R, made on 2026-10-17 in a separate read-only session; the answers to the review conditions;
+AG-4 and AG-5 granted on 2026-10-17. AG-4 is the Owner acceptance of the V1 verification results and of the review R
+findings, and under contract §D and §E.3 the Owner acceptance of the C8 evidence. The push, AG-6 and the tag are not
+decided here; AG-1b stays NOT GRANTED.
+
+**Owner decisions (D-83).** The AG-4 acceptance is given within limits: C8 within the evidence held and the limits
+of D-60, D-77, D-78, D-79 and the related decisions, with no claim that the whole pipeline was rebuilt and the
+technical gate status kept apart from the Owner acceptance; C10 for the classification and the handoff, the 58
+SEMANTICALLY UNRESOLVED components staying open; C11 within the technical evidence recorded. No order meets both
+contract §M (the suite before every commit, on the final tree) and C9 (one unchanged tree, the tracked files equal
+to HEAD), so for this closure only: commit 2 is the closure documentation package; `validate --final` then runs
+once on a clean tracked tree at commit 2; commit 3 appends the record of that run to this journal and holds nothing
+else; that append needs no new run. The Owner pushes and decides AG-6 and the tag.
+
+**Commits.** Commit 1 `a506e23b49643c13ba1eea9b8d462713d4958d21` (AG-4) holds `scripts/phase2_handoff.py`,
+`tests/test_phase2_handoff.py`, evidence 16, `docs/16-phase-2-handoff.md`, the STEP 2.9 contract and plan and the P12
+decision record, each equal to its hash in the V1 entry above; the P12 record joins commit 1 because the test copy of
+C9 needs it (review finding F-02). The tree of commit 1 is the tree that V1 tested, so V1 stands as the full-suite and
+hygiene run of contract §M before commit 1. The closure commit (AG-5) holds this entry and the two entries above it,
+the review R report, the contract and plan status after D-82 and D-83 and the refreshed P12 record. The run of
+`validate --final` after it and its record form commit 3 (D-83).
+
+**C8.** PASS at V1 is the technical result under the Owner-approved interpretation of 2026-10-12 (contract §E.3,
+D-61): the two handoff-package builds, with `PYTHONHASHSEED` 0 and 1, equal the canonical evidence 16 and `docs/16`
+byte for byte. Its stated limitation stands: "the PHASE 2 pipeline was not rebuilt end to end from raw data to the final
+feature table in STEP 2.9, and that no such rebuild has been demonstrated". Hash chain: 313 edges, 310 EQUAL,
+0 DIFFERENT, 3 NOT RECORDED. C2-310 to C2-312 are accepted individually by D-60 with its limitation: the consumer
+holds no direct hash pin of the producer file, and the matching hashes are supporting evidence only; under D-81 the
+acceptance holds only while the consumer records no hash and the committed producer file has one. Any other NOT
+RECORDED edge would need its own Owner decision. The Owner accepted this evidence at AG-4
+within the limits of D-83 (review findings F-03, F-05).
+
+**C9, C10, C11.** PASS at V1 (entry above) and accepted at AG-4 within the limits of D-83. C9 passed both parts on
+one unchanged tree at HEAD `64da99c`. C10 is a classification, not a resolution: the 58 SEMANTICALLY UNRESOLVED
+components stay open and are carried forward with their destinations.
+
+**Incident record (contract §H.2; review finding F-06).** Reported in the implementing agent's own STEP 2.9
+brainstorm report of 2026-10-10: a directory listing that included `data/sealed/` was run and displayed the file names
+in it; the same report states that no file content, statistic or sample was read and that `unlock_count` was 0.
+Evidence: the committed unlock log reads `unlock_count` 0 with no event. Limit of that evidence: the unlock log records
+unlock events, not directory listings or reads, so it neither confirms nor refutes what was displayed. Not verified:
+that no file content was inspected rests on that report alone. Not claimed: the incident is not a Holdout opening, an
+unlock, a model evaluation or an analytical use. Rule breached: listing `data/sealed/` breaches the rule that it is
+not enumerated (contract 2.8, CP2 C4). No evidence, gate or decision changes because of it.
+
+**Other safety records.** The sealed-folder metadata access of 2026-10-05 is recorded in the entry "2026-10-16 —
+STEP 2.7 reconciliation and a sealed-folder metadata access record", and the two D-70 records in the entry
+"2026-10-16 — STEP 2.9: A2 result (D-69) and two safety records (D-70)", both above. For the STEP 2.9 runs H6, H7 and
+V1, the CP-3ag static analysis found no path to `data/sealed/`, and at V1 the root probe found that the copied code
+resolved the project root to the copy; `data/sealed/` was not accessed to verify this, and `unlock_count = 0` is not
+evidence that no read took place.
+
+**Review R.** Report `plans/reports/code-review-261017-0005-step-2-9-independent-review-report.md`, stored with one
+wording change in its header approved by the Owner. Verdict ACCEPT WITH CONDITIONS; no Critical, High or Medium
+finding open (contract §N). F-01: status synced in the closure commit (D-82). F-02: P12 in commit 1. F-03, F-05 and
+F-06: answered in this entry. F-04: a known risk in plan §7, with no code change. I-01 to I-05: no action.
+
+**Schedule.** The STEP 2.9 target was about 2026-10-16 (plan §7); the closure commit follows on 2026-10-17. Cause:
+the review and correction cycles CP-3b to CP-3af behind D-66 to D-81.
+
+**Open.** One `validate --final` run after the closure commit and its record in commit 3 (D-83); then the Owner
+pushes the commits and decides AG-6: the Owner checks that remote `main` equals the commit named for the tag and
+creates and pushes the tag `phase2-closed` (contract §N). PHASE 2 is closed only after that push. Deferred
+limits: a pin of the content of the three regression tests and the known risks of plan §7 (F-L1 to F-L5, F-04).
+
+No DEC is created. Nothing is pushed.
