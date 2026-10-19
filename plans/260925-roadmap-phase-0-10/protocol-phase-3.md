@@ -1,0 +1,1285 @@
+# PHASE 3 Registered Protocol — Model training and tuning
+
+## Document control
+
+| Item | Value |
+|---|---|
+| Document | `plans/260925-roadmap-phase-0-10/protocol-phase-3.md`, the registered protocol of PHASE 3, a separate file (DQ1, OD-P3-13) |
+| Version | 1 |
+| Written | 2026-10-19, STEP 3.0 Pha 3 |
+| Approval and commit | not recorded in this file (STEP 3.0 contract, C3): the approval is the AG-4 record, which carries the SHA-256 of this file (C2); the commit, the SHA-256 of this file in that commit and the `OD-P3-n` row that created the version are in the version register, `execution-plan-phase-3.md` §17 (OD-P3-55, OD-P3-56) |
+| Authority | the DECs; the decision record of `execution-plan-phase-3.md` §16; this protocol for the details the decision record delegates to it |
+| Data | no file under `data/` was read to write this protocol, and it contains no Development or Holdout data value. During STEP 3.0 Pha 3 a Development figure was exposed while the DEC-060 key was read (`OD-P3-77`); it is not used in or reproduced by this protocol |
+| Provenance and approval status | content transcribed from other documents, with its verification status, is listed in §27.1; implementation details and their approval status in §27.2 |
+| Language | English |
+
+---
+
+## 1. Status, version and change rule
+
+1. This file carries no status line. Its state is given by the version register (§17 of the PHASE 3 plan) and the AG-4
+   record; the file is not edited after its commit. [OWNER-DECIDED] (C3, OD-P3-55)
+2. A change is a new protocol version: new content at the same path, a higher version number in the document control,
+   an `OD-P3-n` row that records the amendment and its reason, the Owner's approval, the Owner's commit and a
+   version-register row with the commit id, the SHA-256 of the file in that commit and that `OD-P3-n` row.
+   [OWNER-DECIDED] (C3, OD-P3-55, OD-P3-56)
+3. Every STEP preflight recomputes the SHA-256 of the version in force and is BLOCKED on a mismatch with the version
+   register. [OWNER-DECIDED] (plan §3 rule 7)
+4. Version 1 is committed before any STEP 3.3 fold-job; a STEP 3.3 fit before that commit is a FAIL of T5.
+   [OWNER-DECIDED] (OD-P3-55, STEP 3.0 contract T5)
+5. Every run records the protocol version and its SHA-256 in its manifest. Results produced under different versions
+   are never mixed silently: each result is reported with its version, and no comparison, ranking or summary combines
+   results of different versions unless the `OD-P3-n` row of the amendment states how. Whether a run affected by an
+   amendment is re-run is decided in that row. [OWNER-DECIDED: principle, OD-P3-86] [PROTOCOL: wording, UD-66]
+6. N_max, the patience r, the search spaces, the booster learning rate and the DEC-060 rule are never changed after a
+   tuning or model-performance result has been seen: N_max and r (OD-P3-26, OD-P3-28); the search spaces and the
+   booster learning rate (OD-P3-14 and the DQ5 conditions recorded in the revision-19 step draft §5.6, §27.1); the
+   DEC-060 rule (DEC-060).
+
+## 2. Labels
+
+| Label | Meaning |
+|---|---|
+| [LOCKED] | set by a DEC |
+| [OWNER-DECIDED] | set by the `OD-P3-n` row cited; a part the row marks as proposed, blocked or unverified keeps that mark |
+| [PROTOCOL] | an implementation detail proposed in this protocol where a decided row delegates the detail to protocol version 1; the label is not an approval: each such detail is listed in §27.2 with its approval status and is approved or amended by name at AG-4 (UD-66) |
+| [EVIDENCE] | a reading of the pinned library sources, interpreter or frozen contract recorded in the revision-19 analysis drafts (§27.1), not repeated in STEP 3.0; it describes an interface, and behaviour is established only by the STEP 3.2 tests |
+| [OWNER DECISION REQUIRED] | a choice that no authoritative source settles; open with a `UD-nn` code (§25); nothing that depends on it is built or run before the Owner decides |
+| [DERIVED] | follows from the stated definitions |
+| [AWAITING EVIDENCE], [PENDING OWNER], [UNVERIFIED] | open; each carries a `UD-nn` code and is listed in §25 |
+
+Pinned versions: scikit-learn 1.9.0, xgboost 3.4.1, lightgbm 4.7.0, optuna 5.0.0, pandas 2.2.3, numpy 2.5.3 [EVIDENCE].
+
+## 3. Scope and governing rules
+
+[LOCKED] unless marked otherwise.
+
+- PHASE 3 trains, tunes and compares five model families on Development five-fold CV: LR + WOE scorecard, LR, Random
+  Forest, XGBoost, LightGBM, on the same split, seed and protocol (DEC-020). No final model is chosen in PHASE 3
+  (DEC-023); all five go to PHASE 4 as candidates.
+- The Holdout is opened exactly once, in PHASE 4 (DEC-028, DEC-056); in PHASE 3 `unlock_count` stays 0 (DEC-056).
+  How and when a STEP checks it is set by that STEP's contract through the authorized contract process; this protocol
+  adds no check of its own (OD-P3-89). Every tuning, leakage investigation, ablation, configuration choice and
+  comparison uses Development CV only.
+- Preprocessing is fitted inside each fold-train (DEC-029); resampling only on training rows. No calibrator in PHASE 3
+  (DEC-031). Seed 42 (DEC-045). DEC-027 configurations on the same model, split and seed. Optuna on configuration D
+  only, A, B and C reusing D's parameters (DEC-044); objective the mean five-fold Development ROC-AUC, maximised
+  (DEC-046); DEC-042's 50 trials per model is an upper bound, not the plan (OD-P3-68).
+- No new model, ensemble or dependency; `src/scoring/` stays pure with no I/O.
+- The runner implements the requirements of the PHASE 3 plan §11 (UD-57, approved with AG-2, OD-P3-73).
+
+## 4. Data and folds
+
+- Inputs: the Development rows only, loaded through `splits.load_development` only, never a seal function
+  (plan §11 item 2); the pinned five-fold Stratified CV assignment of Development in `artifacts/splits.json`, folds
+  k = 0 … 4, the same for every model and configuration; the Development part of `data/processed/feature_table.parquet`;
+  the frozen predictor contract with its ablation tags; the label `TARGET` (1 = default, 0 = no default). STEP 3.1
+  confirms these inputs before any use. [OWNER-DECIDED] (STEP 3.1 card, OD-P3-12)
+- F denotes the outer fold-train of fold k (the four other folds) and V the outer validation fold k. Every Development
+  row receives exactly one out-of-fold (OOF) prediction per configuration, from the fold model that did not see it.
+  [DERIVED]
+- No repeated cross-validation and no other fold partition. [OWNER-DECIDED] (OD-P3-67)
+- No absolute Development row count is published (§22). [LOCKED] (directive D9)
+
+## 5. Feature sets, configurations and the experiment matrix
+
+### 5.1 Feature sets
+
+| Set | Definition | Source |
+|---|---|---|
+| A | 4 tables | DEC-027 [LOCKED] |
+| B | 4 tables + `bureau_balance` | DEC-027 [LOCKED] |
+| C | 4 tables + `POS_CASH` + `credit_card` | DEC-027 [LOCKED] |
+| D | 7 tables | DEC-027 [LOCKED] |
+| X | D without `EXT_SOURCE_1`, `EXT_SOURCE_2` and `EXT_SOURCE_3` | OD-P3-16, OD-P3-64, OD-P3-81 [OWNER-DECIDED] |
+
+Each set is the eligible predictor set the frozen contract tags for it; the 15 string predictors belong to every set
+[EVIDENCE: frozen-contract ablation tags]. X depends on the read-only lineage verification of STEP 3.1: the drop list is
+exactly the three raw columns and no eligible predictor derives from them; evidence that differs, is incomplete or
+cannot be verified stops the work with the evidence and options for the Owner, the feature set is never changed
+silently, and STEP 3.6 is BLOCKED until the verification succeeds (OD-P3-64). The roadmap's PHASE 3 content names the
+4 → 7 table ablation and no EXT_SOURCE ablation; X is kept on the Owner's bases (directives A6 and D3, OD-P3-16,
+OD-P3-64, the approved matrix) and no claim is made that DEC-003 is resolved by it (OD-P3-81).
+
+### 5.2 Configurations
+
+| Code | Configuration | Parameters | Weighting, sampling |
+|---|---|---|---|
+| U | untuned baseline on D | the parameters registered for tuning (§10.6) at the library defaults of the pinned versions, LR + WOE at B = 10, K = all, C = 1.0; every fixed setting of §10.1 to §10.5 as registered, RF `n_estimators=500` and LR `max_iter=2000` included; one exception, the booster `learning_rate` at the library default; the boosters' F1 early stopping as registered | none |
+| T | tuned main run = D | the best complete trial of the model's study (§11) | none |
+| CW | D, class weighting 1:4 | T's parameters, no retuning | `sample_weight` (§8) |
+| OS | D, oversampling 1:4 (XGBoost, LightGBM) | T's parameters | §8 |
+| US | D, undersampling 1:4 (XGBoost, LightGBM) | T's parameters | §8 |
+| X | set X | T's parameters | none |
+| A, B, C | sets A, B, C | T's parameters | none |
+
+U against T [OWNER-DECIDED] (OD-P3-21, OD-P3-87, OD-P3-92). Only the parameters registered for tuning differ between U
+and T, with one exception already approved and kept, the booster learning rate:
+
+| Model | Set differently in U | Same in U as in T |
+|---|---|---|
+| LR | `C` at the library default | every fixed setting of §10.1, `max_iter=2000` included |
+| LR + WOE | C = 1.0, B = 10, K = all | α = 1 and §7; the LR step with the settings of §10.1 |
+| Random Forest | `max_features`, `min_samples_leaf` and `max_samples` at the library defaults of the estimator parameters | every fixed setting of §10.3, `n_estimators=500` included |
+| XGBoost | `max_depth`, `min_child_weight`, `subsample` and `colsample_bytree` at the library defaults; `learning_rate` at the library default (the exception) | every other fixed setting of §10.4, `n_estimators` = N_max and the F1 early stopping included |
+| LightGBM | `num_leaves`, `min_child_samples` (the estimator parameter's library default, not a share), `colsample_bytree` and `subsample` at the library defaults; `learning_rate` at the library default (the exception) | every other fixed setting of §10.5, `subsample_freq=1`, `n_estimators` = N_max and the F1 early stopping included |
+
+Sources: the tuned parameters at the library defaults, OD-P3-21; LR + WOE at B = 10, OD-P3-21, with K = all and C = 1.0
+from the U definition recorded as an Owner decision of 2026-10-17 in the revision-19 step draft §5.9 (OD-P3-87); the
+fixed settings as registered, OD-P3-92; the learning-rate exception, plan §10 (CMP-04 and CMP-05 include the
+learning-rate change) and the DQ5 conditions (step draft §5.6); the early stopping of the U boosters is part of U's
+approved definition, plan §5 (STEP 3.3, early stopping on the inner split in the timing run) and plan §8 (two estimator
+fit calls per booster fold-job, U jobs included). No tuning is applied to U. U is not described as using a library
+default where this protocol registers a value. The library default values U uses are read from the fitted estimators
+and recorded in the run manifest; the drafts state the booster default learning rates as 0.3 for XGBoost and 0.1 for
+LightGBM, not checked in STEP 3.0.
+
+Other configurations [OWNER-DECIDED]: T, CW, OS, US OD-P3-11, OD-P3-13 (DQ3); X, A, B, C OD-P3-11, DEC-044.
+
+Limits disclosed (DQ3): CW, OS and US at T's parameters answer what the mechanism changes at T's parameters, not what
+each mechanism reaches when tuned for it; weighting shifts the effective strength of reused parameters. Ablation
+differences are associations, never causal conclusions (DEC-044). Parameters tuned on D favour D.
+
+### 5.3 Experiment matrix [OWNER-DECIDED] (plan §7)
+
+| Model | U | T (= D) | CW 1:4 | OS 1:4 | US 1:4 | X | A | B | C |
+|---|---|---|---|---|---|---|---|---|---|
+| LR + WOE | ✓ | ✓ | ✓ | – | – | ✓ | ✓ | ✓ | ✓ |
+| LR | ✓ | ✓ | ✓ | – | – | ✓ | ✓ | ✓ | ✓ |
+| Random Forest | ✓ | ✓ | ✓ | – | – | ✓ | ✓ | ✓ | ✓ |
+| XGBoost | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| LightGBM | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+
+No configuration is dropped or added; every registered configuration is run on the pinned folds and reported.
+
+## 6. Preprocessing per branch
+
+[OWNER-DECIDED] (OD-P3-19, DQ11) unless marked otherwise. Every preprocessing step is fitted on F only; nothing is
+learned from V. Implementation is confirmed only by the STEP 3.2 tests (§6.7).
+
+### 6.1 Normaliser for the 15 string predictors
+
+Fit on F, for each string predictor j:
+
+1. A raw value of F equal to a reserved token (`__MISSING__`, `__RARE__`, `__UNKNOWN__`) raises an error: BLOCKED; a
+   token is never renamed.
+2. Count each category in F; R_j = the categories of F with a count below `c_min` (slot S3, UD-15).
+3. V_j = sorted({categories of F not in R_j} ∪ {`__RARE__` if R_j is not empty} ∪ {`__MISSING__` if F has a missing
+   value of j}).
+
+Transform of a value x of j:
+
+| x | Output |
+|---|---|
+| missing, and `__MISSING__` ∈ V_j | `__MISSING__` |
+| missing, and `__MISSING__` ∉ V_j | `__UNKNOWN__` |
+| a category of F in R_j | `__RARE__` |
+| a category of F not in R_j | x |
+| a value never seen in F | `__UNKNOWN__`, never `__RARE__`; validation counts are never used |
+| a raw value equal to a reserved token | error, BLOCKED |
+
+Invariant asserted at transform: every output lies in V_j ∪ {`__UNKNOWN__`}.
+
+### 6.2 One-hot branch (LR, RF, XGBoost, LightGBM): encoder option E-1
+
+One encoder per string predictor j, 15 in all, each receiving exactly one column through its own `ColumnTransformer`
+entry:
+`OneHotEncoder(categories=[V_j + ['__UNKNOWN__']], drop=['__UNKNOWN__'], handle_unknown='error', sparse_output=False,
+dtype=np.float64)`. `__UNKNOWN__` is declared and dropped, so it is encoded as all zeros; no real category is dropped; a
+value outside the vocabulary that did not pass through the normaliser raises.
+
+`ColumnTransformer`: explicit column lists, `remainder='drop'`, `sparse_threshold=0`, `verbose_feature_names_out=True`.
+Numeric columns for LR [OWNER-DECIDED: principle, OD-P3-86]: continuous numeric predictors are imputed with the median
+of F and standardised; binary 0/1 columns are never standardised: the missing indicators, the one-hot columns and the
+binary 0/1 predictors. Estimator settings [PROTOCOL; UD-66]: continuous predictors through
+`SimpleImputer(strategy='median', keep_empty_features=True)` then `StandardScaler()`; missing indicators from
+`MissingIndicator(features='missing-only', error_on_new=False)`, so that a predictor missing in V but not in F gets no
+indicator, as §6.4 requires; binary 0/1 predictors through the same median imputer, without scaling. Every step is
+fitted on F only. Binary 0/1 predictors [OWNER-DECIDED] (OD-P3-93): those the
+frozen contract identifies explicitly and reliably as binary, as recorded at STEP 3.1; if it does not, the fallback: a
+predictor is binary in fold k when its non-missing values in F are exclusively 0 and 1, decided from F only, never from
+V or the Holdout; the STEP 3.2 contract states which rule applies. Limitation of the fallback: a predictor can be binary
+in one fold and not in another, and is then scaled in some folds only; the classification is recorded per fold.
+Neither rule uses validation or Holdout rows to decide a predictor's type or its treatment. The median of F is used as
+registered, so an imputed value of a binary predictor can be 0.5 when F splits evenly [DERIVED]. For RF, XGBoost and
+LightGBM, numeric columns are passed through with NaN. XGBoost `enable_categorical=False`; LightGBM
+`categorical_feature=[]`. Output dense.
+
+Three cases remain undecided, whichever of the two rules applies, and no treatment is assumed for any of them
+[OWNER DECISION REQUIRED] (UD-63):
+
+| Case | Definition, on F only | Owner decision |
+|---|---|---|
+| 1. all 0 | a numeric predictor whose non-missing values in F are all 0 | required |
+| 2. all 1 | a numeric predictor whose non-missing values in F are all 1 | required |
+| 3. entirely missing | a numeric predictor with no non-missing value in F | required; the §6.4 row for a predictor entirely missing in F is not changed, and whether it settles this case is part of the decision |
+
+For each case the Owner decides how the predictor is classified and treated in the LR branch; each decision is recorded
+by a protocol amendment and its `OD-P3-n` row. Until all three are decided and recorded, the STEP 3.2 contract is
+BLOCKED.
+
+### 6.3 WOE branch (LR + WOE)
+
+The same normaliser; one WOE value per element of V_j and `__UNKNOWN__` → WOE 0; a numeric missing value → the
+missing-bin WOE when F has missing values of j, otherwise WOE 0 (§7).
+
+### 6.4 Missing and categorical values
+
+| Case | LR | LR + WOE | RF, XGBoost, LightGBM |
+|---|---|---|---|
+| Numeric missing, seen in F | median of F plus an indicator | missing-bin WOE | NaN passed natively |
+| Numeric missing, not seen in F | median, no indicator column (recorded) | WOE 0 | NaN passed natively |
+| Numeric predictor entirely missing in F | kept, imputed under `keep_empty_features=True` (verified in STEP 3.2) | missing bin only | NaN |
+| Categorical missing, seen in F | `__MISSING__` column | `__MISSING__` WOE | `__MISSING__` column |
+| Categorical missing, not seen in F | `__UNKNOWN__` → all zeros | WOE 0 | all zeros |
+| Rare category of F | `__RARE__` column | `__RARE__` WOE | `__RARE__` column |
+| Category never seen in F | `__UNKNOWN__` → all zeros | WOE 0 | all zeros |
+| Raw value equal to a reserved token | error, BLOCKED | same | same |
+| Value outside every rule | error | error | error |
+
+RF keeps NaN by design; a failed RF test is BLOCKED, never replaced by median imputation. No ordinal codes for nominal
+predictors; no `TargetEncoder`.
+
+### 6.5 Memory
+
+Dense output is a design requirement. Estimate for the one-hot matrix of about 640 columns: about 256 MB per 100 000
+rows in float32 and about 512 MB per 100 000 rows in float64, the dtype of the E-1 encoder output; method: rows ×
+columns × bytes per value, excluding copies the libraries make (XGBoost and LightGBM build their own binned data), so the
+actual peak is higher [DERIVED; an estimate, not evidence]. Peak resident memory is measured per fold-job in STEP 3.2
+(synthetic) and STEP 3.3 (timing run). Fold-jobs run one at a time with 8 threads. No change of dtype, encoder or
+configuration to save memory without an Owner decision.
+
+### 6.6 Native-categorical fallback (contingency only)
+
+The one-hot design stays in force. A native-categorical configuration (XGBoost `enable_categorical=True`; LightGBM
+`categorical_feature` = the 15 columns; category dtypes built from V_j with the same normaliser, `__UNKNOWN__` mapped to
+missing) may be proposed only from STEP 3.2 test results or STEP 3.3 resource evidence. The review points are the
+STEP 3.2 closure and the STEP 3.3 stage-1 gate; they grant no right to switch; a change needs a protocol amendment
+approved by the Owner before any performance metric; a failed synthetic test or a material resource issue stops the
+affected work and goes to the Owner with the evidence and options. Never automatic. [OWNER-DECIDED] (OD-P3-33)
+
+### 6.7 Tests D-T1 to D-T12 (STEP 3.2, synthetic data)
+
+| Test | PASS when |
+|---|---|
+| D-T1 fold isolation | the normaliser, encoder, imputer and WOE mapping are fitted from F only (spy: no V row seen) |
+| D-T2 missing | missing seen in F → `__MISSING__`; missing not seen in F → `__UNKNOWN__` → all zeros |
+| D-T3 rare versus unseen | a rare category of F → `__RARE__`; a value never seen in F → `__UNKNOWN__`, even when frequent in V |
+| D-T4 V_j | correct for the four combinations of rare and missing presence in F |
+| D-T5 invariant | no normaliser output outside V_j ∪ {`__UNKNOWN__`} |
+| D-T6 encoder | `__UNKNOWN__` rows all zeros; each real category has its own column; a value injected after the normaliser and outside the vocabulary raises; each encoder's `drop` length equals its input columns, and a misaligned configuration raises |
+| D-T7 token collision | a raw token in F or in V raises |
+| D-T8 output | dense; per-fold schema recorded |
+| D-T9 imputer | indicators and `keep_empty_features=True` behave as specified |
+| D-T10 RF | NaN accepted with dense input; sparse input with NaN raises (guard) |
+| D-T11 boosters | `enable_categorical=False` and `categorical_feature=[]` respected; no automatic categorical detection |
+| D-T12 WOE branch | the same normaliser mapping; W-T8 and W-T9 pass |
+
+Any failure → BLOCKED; no pipeline enters STEP 3.3 until all pass.
+
+## 7. WOE (LR + WOE)
+
+[OWNER-DECIDED] (OD-P3-20, OD-P3-36, OD-P3-71) unless marked otherwise.
+
+Notation for one predictor j and one training partition F (at the STEP 3.8 refit, F = full Development): good =
+`TARGET` 0, bad = `TARGET` 1; N_g and N_b the good and bad row counts of F; π = N_b / (N_g + N_b), from F only; bins
+b = 1 … m_j of the fitted mapping (quantile bins of the non-missing values of a continuous predictor; one bin per
+element of V_j for a string predictor; plus a missing bin when F contains missing values of j); g_b and d_b the good and
+bad counts of F in bin b.
+
+| Element | Definition |
+|---|---|
+| Pseudo-counts | a_g = α·(1 − π) to the good class and a_b = α·π to the bad class of every bin; α = 1, not tuned |
+| Smoothed distributions | p_g(b) = (g_b + a_g) / (N_g + m_j·a_g); p_b(b) = (d_b + a_b) / (N_b + m_j·a_b); each sums to 1 over the m_j bins |
+| WOE | WOE_b = ln( p_g(b) / p_b(b) ) |
+| Sign | positive: the bin holds relatively more good rows than F (lower risk); negative: more bad rows (higher risk) |
+| Neutral value | when d_b / g_b = N_b / N_g, including an empty bin (g_b = d_b = 0), WOE = 0 [DERIVED], tested within 1e-12 |
+| Single-class bins | g_b > 0, d_b = 0 → a finite positive WOE; g_b = 0, d_b > 0 → a finite negative WOE |
+| Information value | IV_j = Σ_b (p_g(b) − p_b(b))·WOE_b on the smoothed distributions, for the top-K selection |
+| Degenerate F | N_g = 0 or N_b = 0 raises an error (BLOCKED) |
+
+Values without fold-train support (W0): a category unseen in F → WOE 0; a missing value of j when F had no missing
+value of j → WOE 0; a missing value when F had missing values → the fitted missing-bin WOE; an empty bin → WOE 0; any
+value without a rule → an explicit error. Each case is counted per fold and reported. WOE 0 means the value's evidence
+equals F's population odds.
+
+Binning and selection: `KBinsDiscretizer(subsample=None)` with quantile bins; B ∈ {5, 10, 20}, baseline 10; K ∈ {50,
+100, 200, all}, baseline all; no correlation filter, no monotonic merge, no bin merging by project code, no unregistered
+selection or merging step; the actual number of bins is recorded when repeated quantile edges give fewer than B. For
+configurations A, B, C and X, which reuse D's parameters, K selects the top K of the current configuration's eligible
+predictors by fold-train-only IV, never with validation-fold information. The weights of CW enter only the LR step; the
+WOE tables use unweighted fold-train counts (§8). The LR step uses the registered LR settings of §10.1
+[OWNER-DECIDED] (OD-P3-95); its `C` is tuned (§10.6).
+
+Tests W-T1 to W-T12 (STEP 3.2; exact references computed independently by hand-written arithmetic in the test):
+
+| Test | Input | PASS when |
+|---|---|---|
+| W-T1 empty bin | a bin with g = d = 0 | WOE = 0 within 1e-12 |
+| W-T2 good-only bin | g > 0, d = 0 | finite, positive, equal to the reference within 1e-12 |
+| W-T3 bad-only bin | g = 0, d > 0 | finite, negative, equal to the reference within 1e-12 |
+| W-T4 very small bin | g = 1, d = 0 and g = 0, d = 1 | equal to the reference; closer to 0 than the unsmoothed log ratio where that is finite |
+| W-T5 population-rate bin | d / g = N_b / N_g | WOE = 0 within 1e-12 |
+| W-T6 sign | bins above and below the population bad rate | negative and positive respectively |
+| W-T7 normalisation | any mapping | Σ p_g = 1 and Σ p_b = 1 within 1e-12 |
+| W-T8 missing seen / unseen | F with and without missing values of j | fitted missing-bin WOE / 0, counter incremented |
+| W-T9 unseen category | a validation category absent from F | 0, counter incremented |
+| W-T10 leakage | validation rows changed | mapping, edges, IV ranks and selection unchanged |
+| W-T11 no rule | a value outside every rule | explicit error |
+| W-T12 degenerate F | F without bad rows | explicit error |
+
+Any failure → BLOCKED; no WOE pipeline enters STEP 3.3 until all pass.
+
+## 8. Class weighting and sampling
+
+[OWNER-DECIDED] (OD-P3-2, OD-P3-11, OD-P3-13, OD-P3-35, OD-P3-82) unless marked otherwise.
+
+- **CW 1:4:** `sample_weight` with w_neg = 1 and w_pos = n_neg / (4·n_pos), the counts from the rows of the training
+  partition of the fit (the outer fold-train for fold-jobs and the F1 refit; full Development for the STEP 3.8 refit);
+  weighted positive mass : negative mass = 1 : 4; not `balanced`. One mechanism for every model, explicit
+  `sample_weight`; never a silent switch to `scale_pos_weight` or `class_weight`; the mechanisms are not claimed fully
+  equivalent. The roadmap's PHASE 3 content names `scale_pos_weight`; the design applies `sample_weight` to all five
+  models (OD-P3-82). For LR + WOE only the LR step receives the weights; the early-stopping AUC on the inner validation is
+  unweighted. Unsupported or inconsistent `sample_weight` → BLOCKED, never another mechanism.
+- **OS 1:4 (XGBoost, LightGBM):** keeps every row and adds ⌈n_neg / 4⌉ − n_pos positives drawn with replacement.
+- **US 1:4 (XGBoost, LightGBM):** keeps every positive and draws min(n_neg, 4·n_pos) negatives without replacement.
+- OS and US use a random generator seeded with 42, are never tuned, and are applied only to training rows. Size factors
+  for planning: OS ≈ 1.15, US ≈ 0.40.
+- **Order for the boosters (F1):** outer fold-train → inner split → resample the inner-fit part (OS, US) → inner fit with
+  early stopping on the untouched inner validation → rounds → resample the whole outer fold-train by the same rule →
+  refit with those rounds → OOF predictions on V. LR, LR + WOE and RF fit once on the whole outer fold-train. The STEP 3.8
+  refit resamples full Development by the same rule.
+- **STEP 3.2 checks:** per estimator, the weights reach the fitted step (predictions change when the weights change); for
+  LR, integer weights match duplicated rows within the S8 tolerance; for XGBoost and LightGBM with both shares at 1 the
+  comparison with duplicated rows is diagnostic; for LR + WOE the WOE tables are identical with and without weights.
+  RF `max_samples` with weights: a float `max_samples` draws `max_samples × sample_weight.sum()` weighted samples
+  [EVIDENCE: scikit-learn 1.9 source], so CW changes both the bootstrap and the split criterion; STEP 3.2 checks the
+  drawn samples through `estimators_samples_`. A failed check → BLOCKED.
+
+## 9. Early stopping, the F1 fold procedure and refits
+
+[OWNER-DECIDED] (OD-P3-25 to OD-P3-28, OD-P3-32, OD-P3-34) unless marked otherwise.
+
+### 9.1 Inner split and F1
+
+- Inner split: `StratifiedShuffleSplit(n_splits=1, test_size=0.1, random_state=42)` on the rows of F; exactly one split
+  per fold, shared by every booster and configuration of that fold; the outer validation fold V is never used for early
+  stopping or round selection.
+- F1: the booster stops early on the inner split, then is refit on the whole of F with the rounds found — XGBoost
+  `best_iteration + 1`, LightGBM `best_iteration_` — with no scaling and no inferred round count; the same parameters,
+  weight rule and sampling rule; the OOF predictions come from the refit; the inner-split signal is discarded. Each
+  booster fold-job makes two estimator fit calls. The rounds are chosen on about 90 % of F and applied to all of F: a
+  controlled risk (R22) covered by F1-T1 to F1-T11.
+- Round conventions under the pinned versions [EVIDENCE: xgboost 3.4.1 and lightgbm 4.7.0 sources]: XGBoost
+  `best_iteration` is 0-based and the scikit-learn wrapper keeps every trained round (`save_best=False`), so the chosen
+  count is `best_iteration + 1`; LightGBM sets `best_iteration = best_iter + 1` whether or not the stop fired, so
+  `best_iteration_` (1-based) is the chosen count; neither attribute alone shows that the stop fired.
+
+### 9.2 N_max, patience and the stopping metric
+
+- **N_max = 5 000**, a hard upper bound on boosting rounds, not a default count or a target; early stopping may stop
+  before it; never raised by the implementer; a change is a protocol amendment, runs affected by the old value are
+  re-run under the new version. The cap is not evidence that 5 000 rounds suffice on every fold.
+- **Patience r = 100**, `min_delta=0.0`.
+- **AUC on the inner validation is the only early-stopping metric** of both boosters: an internal stopping signal, never
+  recorded or reported as performance; no early-stopping score enters a log, a prediction output, an artifact or a
+  comparison output.
+
+| Library | Metric passed | Early stopping |
+|---|---|---|
+| XGBoost 3.4.1 | `eval_metric='auc'` on the estimator | the recording `EarlyStopping(rounds=r, metric_name='auc', data_name='validation_0', maximize=True, save_best=False, min_delta=0.0)` in `callbacks`; `eval_set` = the inner validation only; no `early_stopping_rounds` |
+| LightGBM 4.7.0 | `metric='auc'` on the estimator; no `eval_metric` in `fit` | the recording wrapper of `early_stopping(stopping_rounds=r, first_metric_only=True, verbose=False, min_delta=0.0)` in `callbacks`; `eval_set` = the inner validation only, `eval_names=['inner_valid']`; no `early_stopping_round` parameter |
+
+`first_metric_only=True` is a guard only, not sufficient evidence by itself: what decides is the evaluated metric list,
+which must be exactly `['auc']` (K5, F1-T11).
+
+### 9.3 Stop confirmation
+
+Round counts alone never prove a stop. Terms: n_best, the best round count by the convention of §9.1; n_run, the rounds
+actually run (XGBoost `get_booster().num_boosted_rounds()`, LightGBM `booster_.current_iteration()`); r, the patience;
+s, the 0-based iteration of the stop record. Evidence comes from the libraries' own early-stopping logic observed by a
+recorder, never reimplemented: for XGBoost a subclass of `xgboost.callback.EarlyStopping` whose `after_iteration`
+records s when the parent returns the stop signal; for LightGBM a wrapper around the object returned by
+`lightgbm.early_stopping(...)`, keeping its `order`, which records s and the best iteration of each
+`EarlyStopException` it re-raises. A record holds iterations, the metric name and the data-set name, never a score.
+
+| Check | Requirement |
+|---|---|
+| K1 | exactly one stop record, produced by the stop condition of the library's callback |
+| K2 | n_run = s + 1 and n_run ≤ N_max |
+| K3 | n_best equals the library attribute and the callback's best iteration at the record (+1 for both libraries' 0-based internal index) |
+| K4 | n_run − n_best = r exactly |
+| K5 | the record names `auc` and the inner-validation set; the evaluated metric names equal `['auc']` |
+| K6 | exactly one early-stopping callback, enabled; no `early_stopping_rounds` (XGBoost) or `early_stopping_round` (LightGBM) parameter beside it |
+| K7 | the refit uses `n_estimators` = n_best |
+
+No stop record and n_run = N_max → "N_max reached without a confirmed stop". A stop record with any of K2 to K7
+failing, or no stop record with n_run < N_max → "inconsistent stop record". Both: the fold-job is BLOCKED, no refit,
+scope as in §9.4. Nothing turns BLOCKED into PASS.
+
+**Rule L-b (a stop on round N_max):** XGBoost: accepted when the stop record shows that the parent returned the stop
+signal on iteration N_max − 1 and K1 to K7 pass. LightGBM 4.7.0: on the last iteration the callback raises the same
+exception whether or not its stop condition held, and the public interface gives no separate signal; when LightGBM
+reaches exactly N_max the fold-job is BLOCKED; a genuine stop is never inferred from round arithmetic or from the
+order of branches in the library source.
+
+### 9.4 Scope when N_max is reached without a confirmed stop
+
+No refit with rounds that early stopping did not confirm.
+
+| Where | Scope | Consequence |
+|---|---|---|
+| timing run (U, pilot or re-run job) | the fold-job is BLOCKED | the timing run halts at this first BLOCKED; Owner decision |
+| Optuna trial | the fold-job is BLOCKED; the trial is "incomplete (N_max)" and never T | the study continues within its window; every event reported |
+| fixed configuration (T, CW, OS, US, X, A, B, C) | the configuration has no complete OOF and is BLOCKED; its comparisons are BLOCKED | Owner decision |
+| STEP 3.8 refit | rounds = median of the five fold n_best; mean, min, max and SD reported as description; the Holdout never used to choose or change it; a BLOCKED fold blocks the refit | Owner decision |
+
+### 9.5 Tests F1-T1 to F1-T11 (STEP 3.2)
+
+| Test | PASS when |
+|---|---|
+| F1-T1 XGBoost, early stop triggered | a stop record exists and K1 to K7 pass; refit rounds = n_best = `best_iteration + 1`; the refit booster has exactly that many rounds |
+| F1-T2 LightGBM, early stop triggered | a stop record exists and K1 to K7 pass; refit rounds = n_best = `best_iteration_`; the refit model has exactly that many iterations |
+| F1-T3 N_max reached without a stop record | training runs to N_max with no stop record, including LightGBM's 'did not meet early stopping' raise and an XGBoost run whose callback never returned the stop signal; status 'N_max reached without a confirmed stop'; no refit; scope recorded as in §9.4; never confirmed from n_run − n_best alone |
+| F1-T4 no scaling | refit rounds equal the chosen rounds exactly |
+| F1-T5 split isolation | inner split ⊂ outer fold-train; inner validation ∩ outer validation = ∅; the outer validation fold is never an evaluation set |
+| F1-T6 refit data | whole outer fold-train; CW weights from outer fold-train counts; OS and US resampling of the whole fold-train with seed 42; row counts as specified |
+| F1-T7 OOF source | the OOF predictions equal the refit model's predictions on V |
+| F1-T8 stopping score | absent from outputs, logs, artifacts and comparison outputs |
+| F1-T9 stop on round N_max | XGBoost: a stop record on iteration N_max − 1 and K1 to K7 pass → confirmed; LightGBM: a raise on round N_max is not confirmed → BLOCKED (rule L-b) |
+| F1-T10 inconsistent record | each of: n_run ≠ s + 1; n_best different from the callback's best iteration; n_run − n_best ≠ r; two stop records or two early-stopping callbacks; a disabled callback; no stop record with n_run < N_max; refit `n_estimators` ≠ n_best → BLOCKED, no refit |
+| F1-T11 AUC decides alone | for both libraries the evaluated metric names on the inner validation equal `['auc']` (read in memory, never written); the stop record names `auc` and the inner-validation set; the stop iteration equals the one recomputed from the in-memory AUC curve with patience r; negative control: LightGBM with only `eval_metric='auc'` lists `binary_logloss` and is rejected |
+
+The STEP 3.2 tests use their own synthetic N_max. Any failure → BLOCKED.
+
+### 9.6 Seeds
+
+Seed 42 for every seeded component: the estimator `random_state` of RF, XGBoost and LightGBM; the inner split; OS and
+US resampling; refit resampling (F1 and STEP 3.8); the sampler of each Optuna study. No model or configuration
+identifier, no derived formula and no Python `hash()` enters any seed. The only other value is seed 43 = 42 + 1, used
+only in S8 check 5 (§17.2). LR with `lbfgs` and `KBinsDiscretizer(subsample=None)` take no random draws (to be confirmed
+in STEP 3.2). A shared seed does not by itself make training deterministic; only the S8 checks establish that.
+[OWNER-DECIDED] (OD-P3-39, OD-P3-43)
+
+## 10. Search spaces and fixed settings
+
+[OWNER-DECIDED] (OD-P3-14, OD-P3-23, OD-P3-37, OD-P3-69, OD-P3-71) unless marked otherwise. Ranges are design choices,
+not validated optima; none is widened and no dimension is added.
+
+### 10.1 LR
+
+Fixed: `penalty` unset, `l1_ratio=0.0` (L2); `solver='lbfgs'`; `max_iter=2000`; `tol=1e-4`; `fit_intercept=True`;
+`class_weight=None`; non-convergence recorded. L2 under these settings [EVIDENCE: scikit-learn 1.9 source; passing
+`penalty` raises a `FutureWarning`], checked at fit in STEP 3.2.
+
+### 10.2 LR + WOE
+
+Tuned: C, B, K (§10.6). Fixed: α = 1 and the settings of §7. The LR step: the fixed settings of §10.1 (`penalty` unset,
+`l1_ratio=0.0`, `solver='lbfgs'`, `max_iter=2000`, `tol=1e-4`, `fit_intercept=True`, `class_weight=None`) [OWNER-DECIDED]
+(OD-P3-95); no other solver, regularisation, tolerance, intercept or iteration limit without an Owner approval.
+
+### 10.3 Random Forest
+
+Fixed: `bootstrap=True`, `n_estimators=500`, `criterion='gini'`, `max_depth=None`, `min_samples_split=2`,
+`min_weight_fraction_leaf=0.0`, `max_leaf_nodes=None`, `ccp_alpha=0.0`, `class_weight=None`, `oob_score=False`,
+`warm_start=False`, `random_state=42`, `n_jobs=8`.
+
+### 10.4 XGBoost
+
+Fixed: `learning_rate=0.05` (S5); `n_estimators` = N_max = 5 000; `eval_metric='auc'`; early stopping as in §9.2,
+through the recording callback, no `early_stopping_rounds`; `objective='binary:logistic'`; `booster='gbtree'`;
+`tree_method='hist'`; `device='cpu'`; `max_bin=256`; `reg_lambda=1.0`; `reg_alpha=0.0`; `gamma=0.0`; `missing=np.nan`;
+`enable_categorical=False`; `random_state=42`; `n_jobs=8`; `fit(verbose=False)`.
+
+### 10.5 LightGBM
+
+Fixed: `subsample_freq=1`; `learning_rate=0.05` (S5); `n_estimators` = N_max; `metric='auc'`; early stopping as in
+§9.2 through the recording wrapper; no `eval_metric`; no `log_evaluation`; `objective='binary'`; `boosting_type='gbdt'`;
+`max_depth=-1`; `reg_lambda=0.0`; `reg_alpha=0.0`; `min_child_weight=1e-3`; `min_split_gain=0.0`; `max_bin=255`;
+`use_missing=True`; `zero_as_missing=False`; `categorical_feature=[]`; `random_state=42`; `n_jobs=8`;
+`deterministic=True` with `force_col_wise=True` (a pre-registered implementation and resource choice, not a claim that
+it is faster or more accurate; never switched after a model-performance result; OD-P3-37); `verbosity=-1`.
+
+### 10.6 Per-parameter table
+
+Optuna parameter names, and the order of the suggestion calls, which is the order of the rows for each model:
+[PROTOCOL; UD-66], fixed so that a study can be repeated exactly. The "Search space" column names the Optuna distribution
+of the search space (log-uniform: `FloatDistribution(log=True)`; uniform: `FloatDistribution`; integer:
+`IntDistribution`, with `log=True` where marked log-uniform; categorical: `CategoricalDistribution`); it does not
+describe how TPE samples. Library behaviour of the log and integer suggestions, of the float shares and of the
+conversions: UNVERIFIED until the STEP 3.2 checks (UD-60); a behaviour that differs is BLOCKED and presented to the
+Owner, the specification never changed by the implementer.
+
+| Model | Optuna name | Estimator parameter | Reason | Type | Search space | Range | Dependencies and constraints | Basis |
+|---|---|---|---|---|---|---|---|---|
+| LR | `C` | `C` | inverse L2 strength, the only LR capacity control | float | log-uniform | [1e-4, 1e2] | — | DQ5 |
+| LR + WOE | `C` | `C` of the LR step | as LR | float | log-uniform | [1e-4, 1e2] | — | DQ5 |
+| LR + WOE | `woe_bins` | B | binning resolution of continuous predictors | categorical | categorical | {5, 10, 20} | actual bins recorded when fewer than B (repeated quantile edges) | DQ5, OD-P3-71 |
+| LR + WOE | `woe_top_k` | K | predictor count by fold-train IV | categorical | categorical | {50, 100, 200, all} | the top K of the current configuration's eligible predictors, from F only | DQ5, OD-P3-71 |
+| RF | `max_features` | `max_features` | decorrelation of the trees | float share | log-uniform | [0.02, 0.5] | — | DQ5, OD-P3-71 |
+| RF | `min_samples_leaf_share` | `min_samples_leaf` (float share) | leaf size | float share | log-uniform | [5e-5, 5e-3] | passed as the registered float share; its interaction with `bootstrap=True` and `max_samples` is documented, no exact multiplier or equivalence claimed | DQ5, OD-P3-71 |
+| RF | `max_samples` | `max_samples` | bootstrap sample share | float share | uniform | [0.2, 1.0] | needs `bootstrap=True`; with CW see §8 | DQ5, OD-P3-71 |
+| XGBoost | `max_depth` | `max_depth` | tree depth | integer | uniform | [3, 10] | — | DQ5, OD-P3-71 |
+| XGBoost | `min_child_weight` | `min_child_weight` | minimum hessian sum per child | float | log-uniform | [1, 200] | — | DQ5 |
+| XGBoost | `subsample` | `subsample` | row subsampling per tree | float share | uniform | [0.5, 1.0] | — | DQ5, OD-P3-71 |
+| XGBoost | `colsample_bytree` | `colsample_bytree` | column subsampling per tree | float share | uniform | [0.3, 1.0] | — | DQ5, OD-P3-71 |
+| LightGBM | `num_leaves` | `num_leaves` | tree size | integer | log-uniform | [15, 255] | — | DQ5 |
+| LightGBM | `min_child_samples_share` | `min_child_samples` | leaf size | float share | log-uniform | [5e-5, 5e-3] | converted as `ceil(share × n_fit_rows)` separately for the inner fit, the F1 refit and the STEP 3.8 refit, n_fit_rows the rows actually supplied to that fit, after OS or US resampling where it applies; does not necessarily make the LightGBM and scikit-learn leaf constraints equivalent under bagging | DQ5, OD-P3-71, OD-P3-87 |
+| LightGBM | `colsample_bytree` | `colsample_bytree` | column subsampling per tree | float share | uniform | [0.3, 1.0] | — | DQ5, OD-P3-71 |
+| LightGBM | `subsample` | `subsample` | row subsampling | float share | uniform | [0.5, 1.0] | with `subsample_freq=1` | DQ5, OD-P3-71 |
+
+### 10.7 Conditions
+
+The booster learning rate 0.05 is not a validated optimum and is not reopened on any pilot result. CMP-04 and CMP-05
+measure the joint effect of the learning-rate change (U keeps the library default) and the tuning of the other
+parameters, never tuning alone. No fifth dimension. The trial budget follows S1 within the preliminary limit of 20 trials
+per model. 20 trials cover the 12 (B, K) pairs of LR + WOE thinly, and with `n_startup_trials=10` half of a 20-trial study
+is random start-up sampling; the budget is not raised without an Owner decision.
+
+## 11. Optuna study (STEP 3.4)
+
+[OWNER-DECIDED] (OD-P3-22, OD-P3-38, OD-P3-68, DEC-046) unless marked otherwise.
+
+- One sequential study per model on configuration D, no state shared between studies:
+  `optuna.create_study(direction='maximize', sampler=TPESampler(seed=42, n_startup_trials=10, n_ei_candidates=24,
+  multivariate=True, group=False, constant_liar=True), pruner=optuna.pruners.NopPruner())`. The sampler arguments equal
+  the optuna 5.0.0 single-objective defaults and are written out so that a change of library default cannot alter the
+  study [EVIDENCE: optuna 5.0.0 source].
+- Objective: the mean of the five per-fold ROC-AUC values of a trial on Development (DEC-046); the per-fold values are
+  recorded in the trial log.
+- `study.optimize(objective, n_trials=n_m, timeout=W_m, n_jobs=1, catch=(IncompleteTrial,), callbacks=[stop_at_n_m])`
+  [PROTOCOL; UD-66]: n_m is the trial count of S1, at most 20 (UD-13); W_m is the S1 window in seconds, preliminary 3 600;
+  `IncompleteTrial` is a project exception raised by the objective when a fold-job of the trial times out, errors or is
+  BLOCKED (N_max or an inconsistent stop record), after the trial's status is written to the trial log; any other
+  exception stops the study and is BLOCKED and reported; `stop_at_n_m` stops the study once n_m trials have started,
+  counting every state, so that at most n_m trials start whatever Optuna counts toward `n_trials`. Whether an exception
+  outside `catch` stops the study, whether a failed trial counts toward `n_trials` and `n_startup_trials`, whether
+  `timeout` is checked only before a new trial starts and how a callback stops the study are UNVERIFIED against the
+  pinned optuna 5.0.0 (UD-50); the STEP 3.2 source reading or test settles them and a protocol amendment states the
+  mapping before any Optuna run.
+- Window: W_m is the point after which no new trial is opened; it is not a hard timeout for a running trial, which
+  continues its remaining fold-jobs, each bounded by the 2-hour fold-job timeout; the overrun and the number of completed
+  trials are recorded. The implementer neither extends a window nor kills a running trial.
+- Trial statuses in the trial log: complete, incomplete (timeout), incomplete (error), incomplete (N_max), incomplete
+  (stop record). Only a trial whose five fold-jobs all completed is eligible as T.
+- T = the best complete trial by the objective. Its status in the T record is FINAL, or HELD (DEC-060) when that trial
+  is flagged (§18.3); a HELD T is not used until the Owner's decision after the investigation. A study ended by its
+  window with fewer complete trials than n_m is labelled "budget-limited". No complete trial → BLOCKED and presented to
+  the Owner.
+- The tuned main run T = D runs the T parameters on the five folds; its predictions are compared with the best trial's
+  OOF (§17.6).
+- Outputs: the trial log, the T record, `best_params.json` (§21.6) and the run manifest.
+- Not done: per-configuration tuning; pruning; raising the budget; the Holdout.
+
+## 12. U and the pilot corner (STEP 3.3)
+
+[OWNER-DECIDED] (OD-P3-21, OD-P3-22, OD-P3-31)
+
+| Model | U | Pilot corner (booster learning rate 0.05) |
+|---|---|---|
+| LR | library default of C; fixed settings of §10.1 (§5.2) | C = 1e2 |
+| LR + WOE | B = 10, K = all, C = 1.0; LR step as §10.1 | C = 1e2, B = 20, K = all |
+| Random Forest | library defaults of the tuned parameters; fixed settings of §10.3, `n_estimators=500` | `max_features` = 0.5, `max_samples` = 1.0, leaf share 5e-5 |
+| XGBoost | library defaults of the tuned parameters and of `learning_rate`; other fixed settings of §10.4; F1 early stopping | `max_depth` = 10, `min_child_weight` = 1, `subsample` = 1.0, `colsample_bytree` = 1.0 |
+| LightGBM | library defaults of the tuned parameters and of `learning_rate`; other fixed settings of §10.5; F1 early stopping | `num_leaves` = 255, leaf share 5e-5, `subsample` = 1.0, `colsample_bytree` = 1.0 |
+
+U is a matrix configuration: its OOF predictions are the reference of CMP-01 to CMP-05, persisted and scored only through
+the U scoring run (§19.10). The pilot corner is the costliest corner of each search space: it gives the pessimistic
+fold-job time of the budget formula, N_max behaviour and peak memory at the largest configuration; it measures runtime,
+resources, rounds and determinism only, and is never persisted, scored, ranked or used to choose a model.
+
+## 13. Metrics
+
+[OWNER-DECIDED] (OD-P3-15, OD-P3-11, OD-P3-18)
+
+| Metric | Use | Source |
+|---|---|---|
+| ROC-AUC per outer fold | primary | OD-P3-15 |
+| mean of the five per-fold ROC-AUC values | the Optuna objective and the DEC-060 statistic | DEC-046, DEC-060 |
+| Δₖ, Δ̄, SD_B, SD_A | comparison statistics computed from the per-fold ROC-AUC | OD-P3-1 |
+| Brier score and log loss of the uncalibrated OOF probabilities | descriptive only, computed per outer fold and reported as the five values and their mean; never used to claim probability quality or to select a model | OD-P3-11 (R-B), OD-P3-94 |
+
+The Brier score and the log loss are computed separately on each of the five outer folds, from that fold's OOF
+probabilities (OD-P3-94). No other metric is computed in PHASE 3 (OD-P3-86): the ROC-AUC of
+the pooled OOF vector, which the design draft lists as descriptive under a proposed status (§27.1), is not computed or
+reported, no approved decision requiring it; another metric needs a protocol amendment. Metrics are computed by the scorer, or for STEP 3.4 trials by
+the objective, only within the scope the gates of the run allow; the timing run and the pilot compute none (§19).
+Unrounded values decide; reports may show four decimal places.
+
+## 14. Comparisons and the DEC-026 rule
+
+[OWNER-DECIDED] (OD-P3-1, OD-P3-16)
+
+DEC-026 verbatim: "Tính khoảng tin cậy cho AUC và so sánh cặp giữa các model trên cùng fold. Chênh lệch nhỏ hơn độ
+lệch chuẩn CV không được gọi là cải thiện."
+
+For a comparison of a new configuration against a reference on the pinned folds k = 0 … 4: Δₖ = AUC(new)ₖ −
+AUC(reference)ₖ; Δ̄ the mean of the five Δₖ; SD_B the sample SD (n − 1) of the five Δₖ, the decision rule; SD_A the
+sample SD (n − 1) of the reference's five fold AUCs, always reported. Reading: Δ̄ > SD_B (strict) → "improvement" (TUNE,
+IMB, XMOD) or "contribution observed" (EXT, TAB); Δ̄ < −SD_B → "lower"; otherwise "no difference shown". Identical
+predictions give Δ̄ = 0 and "no difference shown". An empirical interpretation rule, not a statistical test: no
+p-value and no significance wording. Reported for every comparison: the five Δₖ, Δ̄, SD_B, SD_A and the reading.
+
+| ID | Purpose | Model | New | Reference |
+|---|---|---|---|---|
+| CMP-01 | TUNE | LR + WOE | T | U |
+| CMP-02 | TUNE | LR | T | U |
+| CMP-03 | TUNE | RF | T | U |
+| CMP-04 | TUNE | XGBoost | T | U (learning rate also differs) |
+| CMP-05 | TUNE | LightGBM | T | U (learning rate also differs) |
+| CMP-06 | IMB (R-B) | LR + WOE | CW | T |
+| CMP-07 | IMB (R-B) | LR | CW | T |
+| CMP-08 | IMB (R-B) | RF | CW | T |
+| CMP-09 | IMB (R-B) | XGBoost | CW | T |
+| CMP-10 | IMB (R-B) | XGBoost | OS | T |
+| CMP-11 | IMB (R-B) | XGBoost | US | T |
+| CMP-12 | IMB (R-B) | LightGBM | CW | T |
+| CMP-13 | IMB (R-B) | LightGBM | OS | T |
+| CMP-14 | IMB (R-B) | LightGBM | US | T |
+| CMP-15 | EXT | LR + WOE | D (= T) | X |
+| CMP-16 | EXT | LR | D | X |
+| CMP-17 | EXT | RF | D | X |
+| CMP-18 | EXT | XGBoost | D | X |
+| CMP-19 | EXT | LightGBM | D | X |
+| CMP-20 | TAB | LR + WOE | B | A |
+| CMP-21 | TAB | LR + WOE | C | A |
+| CMP-22 | TAB | LR + WOE | D | A |
+| CMP-23 | TAB | LR | B | A |
+| CMP-24 | TAB | LR | C | A |
+| CMP-25 | TAB | LR | D | A |
+| CMP-26 | TAB | RF | B | A |
+| CMP-27 | TAB | RF | C | A |
+| CMP-28 | TAB | RF | D | A |
+| CMP-29 | TAB | XGBoost | B | A |
+| CMP-30 | TAB | XGBoost | C | A |
+| CMP-31 | TAB | XGBoost | D | A |
+| CMP-32 | TAB | LightGBM | B | A |
+| CMP-33 | TAB | LightGBM | C | A |
+| CMP-34 | TAB | LightGBM | D | A |
+| CMP-35 | XMOD | LR vs LR + WOE | LR, T | LR + WOE, T |
+| CMP-36 | XMOD | RF vs LR + WOE | RF, T | LR + WOE, T |
+| CMP-37 | XMOD | XGBoost vs LR + WOE | XGBoost, T | LR + WOE, T |
+| CMP-38 | XMOD | LightGBM vs LR + WOE | LightGBM, T | LR + WOE, T |
+
+Counts: TUNE 5, IMB 9, EXT 5, TAB 15, XMOD 4 = 38. The 9 IMB comparisons feed R-B; the other 29 are descriptive and never
+select a final model. A comparison whose configuration is BLOCKED is BLOCKED (§9.4).
+
+## 15. R-B and TB1
+
+[OWNER-DECIDED] (OD-P3-11, OD-P3-17)
+
+R-B verbatim (revision 3): "Chọn R-B: * Giữ baseline. * Tối đa một cấu hình thay thế cho mỗi model nếu đạt tiêu chí
+DEC-026 theo metric chính đã đăng ký. * Các cấu hình khác vẫn phải được lưu kết quả và báo cáo trung thực, không xóa vì
+kết quả kém. * Brier/log loss trước calibration chỉ là thông tin mô tả, không dùng để khẳng định chất lượng xác suất cuối.
+* Không lựa chọn bằng Holdout." Revision 4: "Giữ R-B: baseline và tối đa một cấu hình thay thế cho mỗi model nếu đáp ứng
+tiêu chí đã đăng ký trước. Vẫn báo cáo đầy đủ các cấu hình đã chạy, kể cả cấu hình không được giữ."
+
+TB1, an addition to R-B for each model: (1) baseline T; (2) CW, OS and US compared with T on per-fold ROC-AUC and paired
+differences on the same folds (CMP-06 to CMP-14); (3) a variant qualifies when Δ̄ > SD_B; (4) none qualifies → keep T;
+(5) several qualify → the largest Δ̄; (6) a true tie → CW, then OS, then US. Unrounded values decide. A heuristic for a
+choice on Development CV, not a hypothesis test and not a guarantee of generalisation; choosing the largest of up to
+three values makes the carried difference optimistic. R-B's text and the DECs are unchanged.
+
+## 16. Primary reports and the S7 scope
+
+[OWNER-DECIDED] (OD-P3-9, OD-P3-18, OD-P3-23, OD-P3-74)
+
+1. Primary reports in PHASE 3 are per-fold AUC and paired differences only: per comparison the five Δₖ, Δ̄, SD_B, SD_A
+   and the reading of §14.
+2. No interval, test, p-value or significance wording is produced in PHASE 3; nothing is called a confidence interval.
+   DeLong on pooled OOF is not assumed valid for the CV design. The options of the UD-12 methodology note (b) DeLong on
+   pooled OOF, (c) DeLong per fold, (d) a corrected resampled interval, which needs the repeated CV that OD-P3-67
+   excludes, and (e) a case bootstrap of pooled OOF are NOT USED IN PHASE 3.
+3. The multiplicity illustration below is printed beside the comparison table with its assumption stated.
+4. The PHASE 4 inference method, including whether DeLong on the Holdout for the locked model is used, and the confidence
+   interval and comparison method DEC-026 asks for, are registered in the PHASE 4 protocol before the Holdout opening
+   (UD-24); this protocol does not choose them.
+
+Multiplicity illustration, not a measured error rate. Assume, contrary to fact, that the five Δₖ of a comparison are
+independent normal draws with mean zero. Then Δ̄ / (SD_B / √5) has a t distribution with 4 degrees of freedom and the
+reading "improvement" happens when t₄ > √5.
+
+| Quantity, under that assumption | Value |
+|---|---|
+| P(one null comparison reads "improvement") = P(t₄ > √5) | ≈ 0.0445 |
+| P(it reads "improvement" or "lower") | ≈ 0.089 |
+| Expected "improvement" readings among the 38 comparisons | ≈ 1.7 |
+| Expected "improvement" readings among the 9 R-B comparisons | ≈ 0.4 |
+| P(at least one of 38 independent null comparisons reads "improvement") | ≈ 0.82 |
+| P(at least one of the 9 R-B comparisons reads "improvement"), if independent | ≈ 0.34 |
+| Upper bound for that probability without independence (9 × 0.0445) | ≈ 0.40 |
+
+The fold differences are not independent (the fold-train sets overlap), the comparisons share references (T for the 9
+IMB comparisons, A for the 15 TAB comparisons) and the Δₖ need not be normal; the true rates can be higher or lower.
+
+## 17. Determinism and slot S8
+
+[OWNER-DECIDED] (OD-P3-7, OD-P3-24, OD-P3-43, OD-P3-47, OD-P3-50, OD-P3-51, OD-P3-84) unless marked otherwise. No
+byte-identical promise; a prediction difference between runs → BLOCKED, investigated, evidence kept; a tolerance never
+turns a non-reproducing run into PASS by itself.
+
+### 17.1 Exact match
+
+Split IDs and fold assignments; schema; experiment configuration; vocabularies and encoding rules; fitted preprocessing
+values (medians, scaler moments, bin edges, WOE tables, selected predictors); metrics from the same prediction file by
+the same procedure.
+
+### 17.2 Synthetic study (STEP 3.2, before any real result)
+
+| Check | Expected outcome | Use |
+|---|---|---|
+| 1. same process, same configuration, twice | identical | determines the tolerance |
+| 2. two processes, same environment and 8 threads | identical | determines the tolerance |
+| 3. 1 thread against 8 threads | not assumed identical | diagnostic only; the main configuration stays at 8 |
+| 4a. rows passed to prediction permuted | predictions by row identical | must hold |
+| 4b. training rows permuted | may differ for models with sampling | diagnostic; training order is pinned by `splits.json` |
+| 5. seed changed | only the estimator `random_state` changes, from 42 to 43, the same for all five models; the inner split and resampling keep 42; a difference expected for RF and for boosters with `subsample` or `colsample_bytree` below 1; none expected for LR, LR + WOE or boosters with both shares at 1 | positive control; seed 43 used only here |
+| 6. preprocessing changed (for example B or `c_min`) | differs | positive control |
+
+For LightGBM, whether its seed also drives the row sample used to build histogram bins when the training rows exceed
+`bin_construct_sample_cnt` is UNVERIFIED (UD-17); STEP 3.2 settles it before the check-5 expectation for LightGBM is
+used. If check 5 does not behave as expected, the result is recorded, the expectation is not edited afterwards, S8 stays
+AWAITING EVIDENCE (UD-17) and no STEP 3.3 contract is made until the Owner has reviewed it.
+
+### 17.3 Tolerance (UD-17)
+
+Exact repeats in checks 1 and 2 → tolerance 0; differences no larger than 1e-9 → the smallest power of ten covering the
+largest observed difference, never above 1e-9; a difference above 1e-9 or without an explanation → BLOCKED, no
+widening. The Owner approves the final tolerance before the STEP 3.3 contract is locked; without enough evidence S8 stays
+AWAITING EVIDENCE (UD-17) and no STEP 3.3 contract is made. No tolerance is chosen to make a test pass.
+
+### 17.4 Model artifacts
+
+Byte-identical files are not required; fitted content is compared (LR coefficients and intercept, XGBoost tree dumps,
+LightGBM model text without header metadata, RF tree arrays), together with the predictions. A fitted-model hash
+difference is recorded separately and never read as proof that two models are identical or different.
+
+### 17.5 Evaluation
+
+An exact-match output that differs → BLOCKED; predictions beyond the approved tolerance → BLOCKED; predictions within it →
+evaluated under this protocol, not BLOCKED because a hash differs; on real data an unexplained difference → BLOCKED and
+investigated. This rule governs comparisons in which both prediction vectors are available. The comparison of the U
+scoring run with the timing run has hashes only and follows §19.10.
+
+### 17.6 Registered re-runs and comparisons
+
+| Comparison | STEP | Rule |
+|---|---|---|
+| U job against U re-run job, fold 0, five models | 3.3 (timing run) | hashes (§19.9) for exact equality; when they differ, the largest absolute difference computed in memory by the orchestrating parent, never written as predictions; judged under §17.5 |
+| tuned main run T against the best trial's OOF | 3.4 | both vectors available; §17.5; a difference beyond the tolerance → BLOCKED |
+| one OS and one US re-run, both on LightGBM, on the fold fixed in the STEP 3.5 contract | 3.5 | §17.5; a STEP 3.5 design choice, not a conclusion about the five model families (OD-P3-47) |
+| each STEP 3.8 refit re-run once against its reference refit | 3.8 | with both prediction vectors, the tolerance registered before the run applies (UD-47, open); within it → PASS on the prediction criterion, a fitted-model hash difference recorded separately; beyond it → BLOCKED, evidence kept, tolerance unchanged; hashes only → exact equality, else BLOCKED; a missing prediction or evidence → BLOCKED; similar predictions never establish identical models (OD-P3-51) |
+
+STEP 3.8 re-run prediction set and evidence (UD-48, option (a), OD-P3-84): for each refit and its re-run, the predictions
+on the Development rows in `splits.json` order are held in memory by the orchestrating parent only and never written as
+a file or artifact; evidence per refit: configuration hash, seed values, rounds, the SHA-256 of the fitted content of both
+runs (§17.4), the hashes of both prediction vectors (§19.9), the largest absolute prediction difference and the status.
+No in-sample metric is computed; this never bypasses or changes UD-59 (OD-P3-72). Until UD-47 is decided, a refit
+comparison cannot be made and is BLOCKED.
+
+## 18. DEC-060 handling
+
+[OWNER-DECIDED] (OD-P3-54, OD-P3-79, OD-P3-80; C5 of the STEP 3.0 contract) unless marked otherwise.
+
+### 18.1 Source and retrieval
+
+The rule is taken only from `docs/evidence/15-quality-leakage-audit/threshold/evidence.json`, key `threshold`, the
+source DEC-060 names; no other file of that folder. Retrieval at STEP 3.0 Pha 3 on 2026-10-19, after the three C1 checks
+passed (tracked; no status output; equal to its committed version); SHA-256 of the file
+`e447e87ed46ce8e10078c5e700f8d739ca1d6bf7754a3a5165233c96d650062c`. A missing or unreadable file, a missing key or
+invalid content → BLOCKED, never replaced by 0.90 or any other value.
+
+| Field | As read |
+|---|---|
+| `dec` | DEC-060 |
+| `decided` | 2026-10-09 |
+| `kind` | project-specific investigation trigger |
+| `reference` | CP4-2026-10-09/leakage-warning-trigger |
+| `rule` | `mean_5fold_development_roc_auc >= 0.90` |
+| `statistic` | mean ROC-AUC over the five existing Stratified CV folds on Development |
+| `operator` | `>=` |
+| `value` | 0.9 |
+
+Semantics recorded from the key: an activated trigger requires an investigation and does not confirm leakage; a value
+below 0.90 does not establish that leakage is absent; the trigger applies only to the mean ROC-AUC of the existing
+Development five-fold protocol; it is not a model-selection criterion, decision cutoff, tuning objective or PASS/FAIL
+gate; it is not changed after model results are inspected. The key also holds a field with a Development figure and a
+list of superseded proposals; neither is copied into this protocol or any other output (C5).
+
+### 18.2 Results covered
+
+The trigger applies to every final five-fold Development ROC-AUC result that is reported, compared or used in a
+decision, for the registered configurations U, T, CW, OS, US, X, A, B and C within each configuration's model scope: U
+after the U scoring run (STEP 3.3); each complete Optuna trial and the tuned main run T (STEP 3.4); CW, OS and US
+(STEP 3.5); X, A, B and C (STEP 3.6). It is not applied to the timing run, the pilot or a refit without a metric.
+
+### 18.3 Optuna trials
+
+A trial whose result hits the trigger is flagged for investigation in the trial log; the value passed to the sampler is
+unchanged; no trial or model is excluded permanently because of the trigger; a flagged result is not used to recognise
+success or to finalise a selection until the trigger is handled; after the investigation, its further use follows this
+protocol and the Owner's decision under §18.5.
+
+Held state [OWNER-DECIDED] (OD-P3-90, OD-P3-96): when the best complete trial of a study is flagged, the T of that
+model is HELD (DEC-060) in the T record and in `best_params.json` (§21.6); a HELD T is not used to recognise success, to
+finalise the selection or as the parameters of a STEP 3.5 or STEP 3.6 run. Machine-readable status [PROTOCOL; UD-66]:
+every result the trigger covers carries `dec060_status` in its record (the trial log for a trial, the run manifest for a
+configuration): `not-flagged`; `held`, from the flag until the Owner's decision; `cleared`, after an investigation that
+finds no leakage and no recorded defect, by the Owner's decision, the result then considered again under the registered
+selection rule (§18.5); `finding`, when a leakage or defect finding is recorded, the result handled according to the
+evidence and the approved scope. The T record and `best_params.json` carry `t_status` `HELD-DEC060` while the selected
+trial is `held`. While any T is `HELD-DEC060`, any triggered result is BLOCKED for recognition of success (§18.4), or a
+decision that a STEP 3.5 or STEP 3.6 run needs is open or BLOCKED, STEP 3.5 and STEP 3.6 do not start. A flagged CW, OS or US result is not used by
+TB1 until it is handled, and the R-B outcome of that model is HELD until then [DERIVED: OD-P3-79]. A HELD or BLOCKED
+status ends only by the Owner's decision after the investigation report (§18.5).
+
+### 18.4 Investigation
+
+Scope: (1) feature and target leakage; (2) preprocessing, and its fit within the fold-train only; (3) table joins, labels
+and data timing; (4) the fold split, duplicates and dependence between rows; (5) metric correctness and result
+provenance; (6) recorded deviations directly related to the result. Rules: existing evidence first; a triggered result
+is BLOCKED for recognition of success until an investigation report and an Owner decision exist; no refit, tuning, model
+change, data change or Holdout opening by the implementer; any work that runs code or produces a new result needs its
+own permission. A trigger not hit does not exclude leakage.
+
+### 18.5 Outcome
+
+The trigger starts an investigation; it is not a criterion for selecting or excluding a model and not a performance
+PASS/FAIL gate. If the investigation finds no leakage and no recorded defect, the result is considered again under the
+registered selection rule. If it finds one, the result is handled according to the evidence and the approved scope;
+nothing is excluded automatically for exceeding the threshold. DEC-054 and DEC-060 are not edited.
+
+## 19. Slot S1: timing run, budget and the U scoring run
+
+[OWNER-DECIDED] (OD-P3-6, OD-P3-22, OD-P3-30, OD-P3-40, OD-P3-41, OD-P3-46, OD-P3-68, OD-P3-85) unless marked
+otherwise.
+
+### 19.1 Option B and storage controls
+
+Boosters stop early on the inner split as in every later fold-job; the inner-split AUC is an internal stopping signal,
+never used to choose a model, rank a configuration or set the budget, and never stored. The outer validation fold is
+never the early-stopping set. Logging and storage controls, each verified by a STEP 3.2 test: XGBoost `fit(verbose=False)`;
+LightGBM `early_stopping(..., verbose=False)`, no `log_evaluation`, `verbosity=-1`. Both libraries keep the inner-split
+scores inside the fitted object [EVIDENCE: pinned sources], so the timing run persists no model object; a runner test
+checks that outputs, logs, artifacts and comparison outputs contain no early-stopping score.
+
+### 19.2 Workload units
+
+| Unit | Meaning |
+|---|---|
+| fold-job | one subprocess that processes one configuration on one outer fold: preprocessing fit and transform, the model's fit path, OOF prediction, timing record |
+| estimator fit call | one call of the final estimator's `fit`; fits of the normaliser, encoder, imputer, scaler, binning and WOE mapping are preprocessing fits |
+| trial | one parameter set evaluated on the five outer folds, five fold-jobs; eligible as T only when all five complete |
+| U job, pilot job, U re-run job | a fold-job of U; of the pilot corner, outside any study; of U repeated on fold 0 |
+| study | one Optuna optimisation for one model on configuration D |
+| U scoring job | a U fold-job of the U scoring run, after S1 and the Owner's explicit approval; it persists predictions for scoring |
+| refit job | STEP 3.8: one fit of a carried configuration on full Development with the median rounds; one estimator fit call; not a fold-job; the re-run of a refit is also a refit job |
+
+### 19.3 Fit path and estimator fit calls per fold-job
+
+| Model | Path | Estimator fit calls |
+|---|---|---|
+| LR | normaliser, one-hot encoder, imputer with indicators and scaler fitted on F → LR fit on F → predict V | 1 |
+| LR + WOE | normaliser and WOE mapping (bins, WOE, IV, top-K) fitted on F → LR fit on F → predict V | 1 |
+| RF | normaliser and dense one-hot fitted on F, numeric NaN kept → RF fit on F → predict V | 1 |
+| XGBoost, LightGBM | normaliser and dense one-hot fitted on F, numeric NaN kept → inner split of F → (OS/US: resample the inner-fit part) → inner fit with early stopping on the inner validation → rounds → (OS/US: resample the whole of F) → refit on the whole of F with those rounds (F1) → predict V with the refit model | 2 |
+
+The booster preprocessing has no label-dependent fitted step, so fitting it once on all of F carries no label
+information into the stopping signal [DERIVED]; the inner validation never contains rows of V.
+
+### 19.4 Timing-run workload: 55 fold-jobs
+
+| Item | Models | Folds | Configuration | Fold-jobs | Expected estimator fit calls |
+|---|---|---|---|---|---|
+| U jobs | 5 | 0–4 | D, U, unweighted | 25 | 35 |
+| Pilot jobs | 5 | 0–4 | D, pilot corner | 25 | 35 |
+| U re-run jobs | 5 | 0 | D, U | 5 | 7 |
+| Total | | | | 55 | 77 |
+
+The 77 calls are expected, not measured: a booster fold-job that reaches N_max without a confirmed stop makes no refit,
+and a failing fold-job may stop earlier; each timing record reports the actual count. The U scoring run is separate: 25
+fold-jobs, 35 estimator fit calls expected. The PHASE 3 workload ceilings are those of the PHASE 3 plan §8.
+
+### 19.5 Stages and gate G-a
+
+Stage 1: the 15 fold-jobs on fold 0 (per model: U job, U re-run job, pilot job). Gate G-a: after stage 1 the run stops,
+whatever the results, and the gate report goes to the Owner. Stage 2: the 40 remaining U and pilot jobs on folds 1 to 4,
+only on the Owner's explicit permission. A BLOCKED fold-job stops the run earlier. The implementer drops no fold-job,
+adds none, never runs past the gate and sets no total budget.
+
+Gate report: per model and stage-1 fold-job, the timed stages, peak memory, rounds run and N_max flags, the U versus U
+re-run comparison (§17.6), status codes, and the stage-2 projection Σ_m 4 × (t_U,0,m + t_P,0,m) with its assumption
+stated. No AUC appears in the pilot reports or enters any budget.
+
+### 19.6 Measurement
+
+`time.perf_counter` points per fold-job: start-up (from the parent's spawn to the child's ready signal, imports and data
+load included); preprocessing fit; preprocessing transform; inner split, inner fit and refit (boosters); main fit (LR,
+LR + WOE, RF); predict; output write; fold-job total (spawn to exit). Peak resident memory of the child, reported at exit
+and cross-checked from the parent's child-resource usage. One fold-job at a time; 8 threads fixed through the estimator
+arguments and the BLAS/OpenMP variables; a 2-hour timeout per fold-job subprocess, enforced by terminating it. Outputs
+per fold-job: timing record, status code, estimator fit calls, rounds run (boosters), N_max flag, peak memory,
+prediction hash.
+
+### 19.7 Storage rule
+
+The timing run writes no prediction file and no temporary prediction file for any job within the paths the runner
+creates or controls, persists no model object, and performs no scoring, ranking or model-comparison output; the S8
+repeat-equality diagnostic of U against the U re-run is the only comparison it records. The prediction hash is part of
+its registered output, grants no scoring right and is never used to infer a metric. Pilot-job predictions are never
+persisted, scored, ranked or used to choose a model. How a child passes its predictions to the parent without a file is
+fixed in the STEP 3.2 contract before any timing run; storage the operating system manages outside the runner's paths
+(swap, named shared memory) is outside what the runner's check can show.
+
+### 19.8 Timing run against tuning budget
+
+The timing run is a measurement; its duration is not charged to any tuning window. Its limits are the 2-hour fold-job
+timeout and gate G-a; the first stop or BLOCKED condition halts it. The tuning budget (S1 values) applies only to the
+Optuna studies of STEP 3.4.
+
+### 19.9 Prediction hash
+
+[OWNER-DECIDED: principle and safeguards, OD-P3-86, OD-P3-96] [PROTOCOL: exact definition, UD-66]. Used for every prediction vector compared by
+hash in PHASE 3: timing-run fold-jobs, U scoring jobs, registered re-runs and the STEP 3.8 evidence. The same definition
+in every run; a change is a protocol amendment.
+
+| Step | Definition |
+|---|---|
+| 1. Values | the predicted probability of class 1 for each row of the predicted set (V for a fold-job; full Development for a refit), as returned by the fitted pipeline's `predict_proba(...)[:, 1]` |
+| 2. Keys | the row position of each row in the `splits.json` Development order, as int64 |
+| 3. Checks | a NaN or infinite value, or a repeated key → the fold-job is BLOCKED and nothing is hashed |
+| 4. Dtype | values cast to IEEE 754 float64 when the returned dtype differs (a float32 value converts exactly) [DERIVED]; the cast recorded |
+| 5. Signed zero | every `-0.0` replaced by `0.0` |
+| 6. Order | rows sorted ascending by key |
+| 7. Serialisation | the keys as 8-byte little-endian integers in that order, followed by the values as 8-byte little-endian IEEE 754 doubles in the same order; no header, separator or padding |
+| 8. Hash | SHA-256 of that byte string, recorded as 64 lowercase hexadecimal characters; recorded beside it: the row count and the key hash, the SHA-256 of the key bytes alone |
+| 9. Comparison | two vectors are compared only when their row counts and their key hashes are equal; otherwise the comparison is BLOCKED as a row-identity mismatch and is never read as a prediction difference; with equal keys, equal hashes → EQUAL, different hashes → a prediction difference, handled by §17.5 or §19.10 item 5 |
+
+### 19.10 U scoring run and the approval record
+
+[OWNER-DECIDED] (OD-P3-41, OD-P3-46, OD-P3-85, OD-P3-90) for the rules; [PROTOCOL; UD-66] for the tokens and the
+check routine.
+
+1. The U scoring run (25 fold-jobs) starts only after S1 is complete and the Owner has approved it explicitly. It creates
+   and persists the U-job predictions (§21.2); only the scorer computes metrics on them, the registered ones (§13).
+2. Approval record: an `OD-P3-n` row of the decision record, `execution-plan-phase-3.md` §16, committed before the run,
+   whose decision cell contains exactly one token, either
+   `[U-SCORING APPROVAL: OWNER-APPROVED; RUN: NEXT; PROTOCOL-SHA256: <h>]`, which approves the next U scoring run under
+   the protocol version whose file has SHA-256 `<h>`, or
+   `[U-SCORING APPROVAL: OWNER-APPROVED; RUN: <run_id>; PROTOCOL-SHA256: <h>]`, which approves scoring the kept
+   predictions of that run after a BLOCKED comparison (item 5); `<h>` is 64 lowercase hexadecimal characters. A
+   revocation is a later committed row that contains `[U-SCORING APPROVAL REVOKED: <code of the approval row>]`. A token
+   is recognised only when it matches this form exactly, inside the decision cell of a §16 row whose ID cell is the
+   code; any other text, the word APPROVED included, is ignored. A row without such a token is not an approval.
+3. S1 record: the committed `OD-P3-n` row that fills S1 contains the token `[SLOT FILLED: S1]`, and the protocol version
+   it creates is registered in §17 of the same file.
+4. Approval check: one routine, run by the U scoring launcher before its first fold-job and by the scorer before any
+   metric. It fails closed: any failed or undecidable step → BLOCKED, and nothing is fitted or scored.
+   1. The code of the approval row is passed as an argument.
+   2. Committed state: `git diff --quiet HEAD -- plans/260925-roadmap-phase-0-10/execution-plan-phase-3.md` and
+      `git diff --quiet HEAD -- plans/260925-roadmap-phase-0-10/protocol-phase-3.md` exit 0, and both files are read with
+      `git show HEAD:<that path>`, in the cleaned environment of plan §11 item 3 and on those exact paths only.
+   3. Missing: the code is not the ID of a §16 row, or that row has no approval token.
+   4. Ambiguous: the code is the ID of more than one row; the row has more than one approval token or a malformed one;
+      for `RUN: NEXT`, §16 holds another `RUN: NEXT` approval that no run has consumed.
+   5. Revoked: a row of §16 contains a revocation token for that code.
+   6. Stale: the token's `PROTOCOL-SHA256` differs from the SHA-256 of the protocol file at `HEAD`, or that file is not
+      the latest version registered in §17.
+   7. S1 open: no row with `[SLOT FILLED: S1]` creates a version registered in §17.
+   8. Consumed or mismatched run: for `RUN: NEXT`, an earlier U scoring-run manifest records the same approval code;
+      for `RUN: <run_id>`, the named run does not exist or its manifest does not record `hash_comparison: BLOCKED`.
+   9. When every step passes: the approval code, the commit id and the SHA-256 of the plan and protocol files at that
+      commit are written to the run manifest or the scorer output.
+5. Hash comparison: the U scoring-run hashes (§19.9) are compared with the timing-run hashes for exact equality only
+   (the timing run kept no predictions); the run manifest records `hash_comparison: EQUAL` or
+   `hash_comparison: BLOCKED` with both hashes. A difference is not concluded to be an error: it is BLOCKED before the
+   scorer starts, the predictions stay persisted and unscored, both hashes are reported, nothing is re-run, no model
+   changes and the Owner decides. The scorer scores a run only when its manifest records `EQUAL` under a `RUN: NEXT`
+   approval, or under a `RUN: <run_id>` approval that names that run, made after the BLOCKED comparison; a BLOCKED
+   comparison ends the authority of the `RUN: NEXT` approval for that run (OD-P3-85).
+6. After scoring, the scorer runs the DEC-060 check of §18 on U.
+
+### 19.11 Window rule
+
+The 60-minute tuning window of STEP 3.4 stops new trials only (§11); only a trial with five complete fold-jobs is
+eligible as T.
+
+### 19.12 Preliminary limits and budget formula
+
+Preliminary limits: at most 20 trials and a 60-minute window per model, at most 8 threads, sequential fits, a 2-hour
+timeout per fold-job subprocess; never raised by the implementer; DEC-042's ceiling of 50 is not used in the formula and
+stays the upper bound. For model m with window W_m: T_m(n) = o_s,m + n × (5 × t_f,m + o_t,m), where t_f,m is the
+fold-job wall time (start-up, preprocessing, inner fit and refit for boosters, main fit for the others, prediction),
+o_t,m the per-trial overhead and o_s,m the per-study setup. Proposed trial count
+n_m = min(20, ⌊(W_m − o_s,m) / (5 × t̂_f,m + o_t,m)⌋), with t̂_f,m the pilot-job maximum; the count with the U-job median
+is shown beside it. A shortfall below 20 is reported; n_m = 0 → BLOCKED; the Owner decides. Fold-jobs outside the
+studies are estimated as count × t_f,m × size factor (OS ≈ 1.15, US ≈ 0.40). No AUC enters the formula. The budget is
+locked only after the STEP 3.3 measurements and the Owner's review.
+
+### 19.13 Stop and BLOCKED in the timing run
+
+A fold-job error; N_max reached without a confirmed stop or an inconsistent stop record; the 2-hour timeout reached; a
+memory error; a re-run difference beyond S8; any outer-fold metric or stored score before S1 is filled (an integrity
+FAIL); stage 2 started without the Owner's permission. After a stop: record, BLOCKED, Owner decision; no reduction of
+rounds and no change of model, dtype, encoder or configuration by the implementer.
+
+### 19.14 Order
+
+(1) protocol version 1 committed before any STEP 3.3 fold-job; (2) the timing run: stage 1, gate G-a, stage 2 on the
+Owner's permission; (3) budget proposal from time and resources only; (4) Owner decision; (5) amendment with reason,
+version and SHA-256, its row carrying `[SLOT FILLED: S1]`; (6) Owner approval and commit; (7) the Owner's explicit
+approval of the U scoring run, a committed row with the token of §19.10 item 2; (8) the U scoring launcher runs the
+approval check of §19.10 item 4, then the U scoring run persists the U-job predictions; (9) the hash comparison with the
+timing run, a difference BLOCKED before scoring; (10) the scorer runs the same approval check, scores only as §19.10
+item 5 allows and computes the registered metrics, then the DEC-060 check.
+
+## 20. STEP 3.7 analyses
+
+- Registered: rankings by this protocol, per-fold AUCs, Δₖ, Δ̄, SD_B, SD_A and the readings of §14, fold stability. No
+  "highest AUC wins"; no final model; nothing called a confirmatory interval or test.
+- **UD-58 feature-importance rank stability of T and X:** the analysis of OD-P3-65 is deferred from this version
+  (OD-P3-76). The deadline is for a decision, not a commitment to run it: the Owner decides before the STEP 3.7
+  contract whether the analysis is registered by a protocol amendment; until then no UD-58 analysis is run or reported.
+  The artifacts A1 and A2 (§21.5) are still written by the T and X fold-jobs, with no added fit (plan §11 item 7,
+  OD-P3-75); no model is fitted or re-run only to create an artifact, and the artifacts are never used to select, rank or
+  carry a model. The deferral rests on the roadmap and DEC-003 scope not being fully resolved; DEC-003 is not claimed to
+  forbid the analysis permanently.
+- Not in PHASE 3: the train–validation AUC-gap analysis of U and T (UD-59, BLOCKED, OD-P3-72); learning curves
+  (OD-P3-66); repeated CV (OD-P3-67); SHAP (PHASE 5, DEC-032); any extra fit for an analysis.
+
+## 21. Artifacts and manifest
+
+[OWNER-DECIDED] (OD-P3-12, plan §4) unless marked otherwise.
+
+### 21.1 Locations
+
+Run artifacts under `artifacts/phase3/<step>/<run_id>/`, untracked; the manifest and SHA-256 values in the STEP evidence
+(OD-P3-12). Per fold-job artifacts under `artifacts/phase3/<step>/<run_id>/fold-<k>/<model>/`: approved at AG-3 for the
+UD-58 artifacts (OD-P3-75); its use for the other per-fold artifacts, and `<step>` written as `step-3-3` to `step-3-8`,
+are [PROTOCOL; UD-66].
+
+### 21.2 OOF predictions
+
+Parquet, one row per Development row of the run: fold, row position in the `splits.json` Development order, label,
+`output_kind`, the raw margin when the model has one (none invented for RF), probability. Not written by the timing run or
+the pilot.
+
+### 21.3 Per-fold records
+
+Fitted preprocessing and model, coefficients, bin edges and WOE tables, weights or sampling records, best iterations and
+stop records (§9.3), estimator fit calls. Not written by the timing run, which persists no model object.
+
+### 21.4 Run manifest and logs
+
+The run manifest lists the SHA-256 of every artifact tied to the code commit, the configuration hash, seed values (42
+for every seeded component; 43 only in S8 check 5), library versions, the pinned Development inputs, the protocol
+version and its SHA-256, the library default values that U uses (§5.2), the `dec060_status` of each covered result
+(§18.3) and, for a U scoring run, the approval code and `hash_comparison` (§19.10). The trial log holds, per trial: model, trial
+number, parameters, status (§11), per-fold ROC-AUC and the objective for a complete trial, `dec060_status` (§18.3), fold-job
+statuses and times (plan §5, STEP 3.4: every trial logged with its status). It lies in the study's run directory
+(OD-P3-12); its file, `artifacts/phase3/step-3-4/<run_id>/<model>/trial-log.jsonl`, one JSON object per trial in the
+order the trials start, each line in the canonical JSON of §21.6, is [PROTOCOL; UD-66]. The timing record holds the
+items of §19.6. No early-stopping score enters any of them.
+
+### 21.5 UD-58 artifacts A1 and A2 (T and X runs only)
+
+[OWNER-DECIDED] (OD-P3-75, approved at AG-3 within the scope of the specification). Written by every fold-job of the
+already-planned T run (STEP 3.4) and X run (STEP 3.6), all five models and five folds, from the objects those fold-jobs
+already fit; not written by the timing run, the pilot, the U scoring run, CW, OS, US or the A, B and C runs. Each file is
+listed with its SHA-256 in the run manifest.
+
+A1 `column-map.parquet` (five models), one row per column of the transformed matrix the final estimator of the fold-job
+was fitted on (for boosters, the F1 refit):
+
+| Column | Type | Content |
+|---|---|---|
+| `position` | int | 0-based index of the column in the transformed matrix |
+| `transformed_column` | str | the column name the fitted preprocessing reports for that position |
+| `source_predictor` | str | the predictor of the frozen contract the column derives from |
+| `kind` | str | one of `numeric`, `missing_indicator`, `one_hot`, `woe` |
+| `category` | str or null | the category token for `one_hot` (including the registered rare and unknown tokens), null otherwise |
+
+Constraints, each checked by a STEP 3.2 test on synthetic data: (1) `position` runs 0 … p − 1 without gap, p the width of
+the transformed matrix; (2) every row has exactly one `source_predictor`, an eligible predictor of the run's
+configuration; (3) no `source_predictor` is `EXT_SOURCE_1`, `EXT_SOURCE_2` or `EXT_SOURCE_3` in the X run; (4) the map is
+derived from the fitted preprocessing of that fold only. How the column names are read from the fitted preprocessing is
+UNVERIFIED against the pinned versions (UD-58); STEP 3.2 checks it with the importance APIs.
+
+A2 (LR + WOE only): `woe-table.parquet`, one row per bin of every predictor that entered the WOE fit of the fold, with
+`source_predictor` (str), `bin_id` (int, 0-based within the predictor), `bin_kind` (`interval`, `category` or
+`missing`), `lower` and `upper` (float or null, interval edges), `category` (str or null), `good_count` (int, fold-train
+rows with `TARGET` 0 in the bin), `bad_count` (int, fold-train rows with `TARGET` 1 in the bin), `woe` (float, §7); and
+`woe-selection.parquet`, one row per predictor, with `source_predictor`, `iv` (float, §7), `iv_rank` (int, 1 = highest IV
+in the fold), `selected` (bool, in the top K of the fold), `bins_requested` (int, B) and `bins_actual` (int). Constraints,
+each checked by a STEP 3.2 test on synthetic data: (1) per predictor, the `good_count` and `bad_count` sums equal the
+fold-train class counts; (2) recomputing WOE and IV from the counts with α = 1 reproduces `woe` and `iv` within 1e-12;
+(3) the number of `selected` rows equals K, or the number of eligible predictors when K = all; (4) `bins_actual` ≤
+`bins_requested` for every continuous predictor; (5) the `woe` columns of A1 for LR + WOE are exactly the predictors
+marked `selected` in A2, one column each.
+
+Confidentiality: `good_count`, `bad_count` and any fold-train class count are absolute Development counts; they stay in
+the untracked run artifacts and are never published, quoted or copied into STEP evidence, reports, logs, console output or
+comparison outputs; the run manifest lists only their SHA-256.
+
+Missing or invalid artifacts: a required file missing for a model and fold, or fewer than five valid folds → that model's
+analysis NOT AVAILABLE, with the reason; a SHA-256 that differs from the run manifest, or a failed constraint → BLOCKED
+for that model's analysis only; WOE tables or counts missing for LR + WOE → its IV and top-K frequency parts NOT
+AVAILABLE. Never a refit, a re-run, a reconstruction from another run or configuration, or an imputed value. None of
+these results blocks STEP 3.7 while the model results remain valid; each is reported to the Owner.
+
+### 21.6 `best_params.json` (STEP 3.4)
+
+A required output of STEP 3.4 [OWNER-DECIDED] (OD-P3-83), created only by the STEP 3.4 run from the study records of
+that run; it never replaces the trial log, the T record or the run manifest, and it carries no unnecessary sensitive
+Development figure. It records a status for a T held pending a DEC-060 investigation [OWNER-DECIDED: principle,
+OD-P3-86]. The location, the schema below and the canonical form are [PROTOCOL; UD-66]: one file per tuning run at
+`artifacts/phase3/step-3-4/<run_id>/best_params.json`, listed with its SHA-256 in the run manifest; the STEP 3.4
+contract decides whether a copy enters the STEP evidence.
+
+| Field | Content |
+|---|---|
+| `schema_version` | `"1"` |
+| `protocol_version`, `protocol_sha256` | the protocol version in force and its SHA-256 |
+| `step`, `run_id`, `code_commit` | `"3.4"`, the run identifier, the code commit of the run |
+| `configuration` | `"D"` |
+| `models` | five entries, one per model |
+| `models[].model` | one of `lr_woe`, `lr`, `rf`, `xgboost`, `lightgbm` |
+| `models[].study_name`, `models[].trial_number` | the study and the Optuna number of the trial selected as T |
+| `models[].trial_log_sha256` | SHA-256 of the trial log file of that study |
+| `models[].params` | the tuned parameters of T under the Optuna names of §10.6, as sampled |
+| `models[].config_hash` | SHA-256 of the canonical JSON of the full preprocessing and estimator configuration of T, fixed settings included |
+| `models[].seed` | 42 |
+| `models[].study_status` | `complete`, `budget-limited` or `BLOCKED` (§11); for `BLOCKED`, `params` is null |
+| `models[].t_status` | `FINAL`, or `HELD-DEC060` when the trial selected as T is flagged under DEC-060 (§18.3); a `HELD-DEC060` entry is not used by STEP 3.5 or STEP 3.6 |
+| `models[].dec060_status` | the `dec060_status` of the trial selected as T (§18.3) |
+| `models[].n_trials_started`, `models[].n_trials_complete` | trial counts of the study |
+
+It carries no ROC-AUC or other metric value, no row count and no class count. Canonical JSON: UTF-8, keys sorted,
+separators `,` and `:` without spaces, floats in their shortest round-trip form, a final newline; the SHA-256 is computed
+over the file bytes. A new schema version is a protocol amendment.
+
+### 21.7 Never written
+
+Early-stopping scores; model objects and prediction files of the timing run; pilot predictions; the STEP 3.8 re-run
+prediction vectors (§17.6); in-sample metrics.
+
+## 22. Publication rule
+
+[LOCKED] (directive D9) and [OWNER-DECIDED] (plan §3 rule 8, OD-P3-75). Only aggregate figures that cannot reveal the
+Holdout size are published: no absolute Development row count, class count or WOE bin count; per-fold AUC values,
+differences, SDs, ranks, rank correlations, overlaps, frequencies and shares may be published. The DEC-060 key field
+holding a Development figure is never published (C5). No early-stopping score is published.
+
+## 23. Slots S1 to S8
+
+| Slot | Question | Status | Evidence allowed | Deadline | BLOCKED while open |
+|---|---|---|---|---|---|
+| S1 | budget values within the preliminary limits | option B decided; values [AWAITING EVIDENCE] (UD-13) | the registered timing run: time and resources only | before STEP 3.3 scoring and the STEP 3.4 contract | no scoring; no STEP 3.4 contract |
+| S2 | handling of the value 365243 | [AWAITING EVIDENCE] (UD-14) | STEP 3.1 A.6 | before the STEP 3.2 contract | no STEP 3.2 contract |
+| S3 | `c_min` | [AWAITING EVIDENCE] (UD-15) | STEP 3.1 A.7 | before the STEP 3.2 contract | no STEP 3.2 contract; no WOE or rare-group pipeline |
+| S4 | CF-H-6.r4 handling | [AWAITING EVIDENCE] (UD-16) | STEP 3.1 A.4 | before the STEP 3.2 contract | no STEP 3.2 contract |
+| S5 | booster learning rate | decided: 0.05 for both boosters (OD-P3-23) | — | protocol version 1 | — |
+| S6 | R-B tie rule | decided: TB1 (OD-P3-17) | — | protocol version 1 | — |
+| S7 | inference scope | decided: PHASE 3 descriptive; the PHASE 4 method registered in the PHASE 4 protocol before the opening (OD-P3-23) | — | protocol version 1 | the opening, if the PHASE 4 protocol lacks the method it uses |
+| S8 | final numeric tolerance | procedure decided (OD-P3-24); value [AWAITING EVIDENCE] (UD-17) | the STEP 3.2 synthetic study only | approved before the STEP 3.3 contract is locked | no STEP 3.3 contract |
+
+Collecting evidence decides nothing: a slot is filled only by an Owner decision recorded as an `OD-P3-n` row and a
+committed protocol amendment.
+
+## 24. Workload reference
+
+Trials, fold-jobs, refit jobs and estimator fit calls, their conditional design ceilings and the conditions under which
+they hold are those of the PHASE 3 plan §8; actual counts are measured, never taken from that table.
+
+## 25. Open items
+
+Every open item of this protocol, with its deadline, the evidence allowed to resolve it and the BLOCKED condition.
+
+| UD | Item | Status | Deadline | Evidence allowed | BLOCKED while open |
+|---|---|---|---|---|---|
+| UD-13 | S1 values (trial counts n_m, windows W_m) | [AWAITING EVIDENCE] | after the STEP 3.3 timing run, before STEP 3.3 scoring and the STEP 3.4 contract | STEP 3.3 timing report (time and resources only); Owner decision; amendment | STEP 3.3 scoring; STEP 3.4 contract |
+| UD-14 | S2 handling of 365243 | [AWAITING EVIDENCE] | before the STEP 3.2 contract | STEP 3.1 A.6 evidence; Owner decision | STEP 3.2 contract |
+| UD-15 | S3 `c_min` | [AWAITING EVIDENCE] | before the STEP 3.2 contract | STEP 3.1 A.7 evidence; Owner decision | STEP 3.2 contract; any WOE or rare-group pipeline |
+| UD-16 | S4 CF-H-6.r4 handling | [AWAITING EVIDENCE] | before the STEP 3.2 contract | STEP 3.1 A.4 evidence; Owner decision | STEP 3.2 contract |
+| UD-17 | registered question (plan §15): the S8 final tolerance; added scope (OD-P3-88; source: revision-19 step draft §4.2): whether the LightGBM seed also drives the row sample used to build histogram bins (S8 check 5) | [AWAITING EVIDENCE]; the added question [UNVERIFIED] | STEP 3.2 study, before the STEP 3.3 contract | STEP 3.2 synthetic study; Owner approval | STEP 3.3 contract |
+| UD-47 | tolerance for the STEP 3.8 refit re-runs | [PENDING OWNER] | before the STEP 3.8 contract | Owner decision, registered before any refit run | the STEP 3.8 refit comparison |
+| UD-50 | registered question (plan §15): Optuna's handling of failed trials, `catch` and counting toward `n_trials` and `n_startup_trials`; added scope (OD-P3-88; source: §11 of this protocol): the `timeout` semantics and stopping a study by a callback | [AWAITING EVIDENCE]; [UNVERIFIED] | before any Optuna run | STEP 3.2 source reading or test; then a protocol amendment states the mapping | any Optuna run |
+| UD-62 | U: fixed settings that are not tuned parameters (§5.2) | decided, option (b): OD-P3-92 | — | — | — |
+| UD-63 | binary 0/1 predictors of the LR branch (§6.2) | the rule decided, option (b) with the fallback (a): OD-P3-93; open [OWNER DECISION REQUIRED], whichever rule applies: the treatment of (1) a numeric predictor whose non-missing values in F are all 0, (2) one whose non-missing values in F are all 1, (3) one with no non-missing value in F | before the STEP 3.2 contract | Owner decision on each case, recorded by a protocol amendment and its `OD-P3-n` row; STEP 3.1 evidence on the frozen contract; never validation or Holdout rows | the STEP 3.2 contract, until all three cases are decided and recorded |
+| UD-64 | unit of the descriptive Brier score and log loss (§13) | decided, option (a), per fold: OD-P3-94 | — | — | — |
+| UD-65 | fixed settings of the LR step of LR + WOE (§7, §10.2) | decided, option (a): OD-P3-95 | — | — | — |
+| UD-66 | approval of the exact text of each implementation detail of §27.2 | items 3, 4 and 7 approved, item 2 conditionally approved (OD-P3-92 to OD-P3-96); items 1, 5, 6 and 8 to 13 [PENDING OWNER] | AG-4 | the Owner's decision in the AG-4 record, item by item | AG-4 and the protocol commit proposal; an item not approved is amended before the commit |
+
+Other open items referenced in this protocol, each owned by its STEP or PHASE:
+
+| UD | Item | Status | Deadline | BLOCKED while open |
+|---|---|---|---|---|
+| UD-58 | registration of the deferred UD-58 analysis (§20); the importance APIs and the column names of A1 | decision [PENDING OWNER]; APIs and names [UNVERIFIED] | the decision before the STEP 3.7 contract; the APIs and names in the STEP 3.2 checks | no UD-58 analysis run or reported; an A1 constraint failure is BLOCKED for that model's analysis only |
+| UD-60 | library behaviour behind the completions of OD-P3-71 (§10.6) | [UNVERIFIED] | STEP 3.2 checks | a differing behaviour is BLOCKED and goes to the Owner |
+| UD-24 | PHASE 4 inference method | [PENDING OWNER] | the PHASE 4 protocol, before the opening | the opening |
+| UD-23 | `src/models/` file list | [PROPOSED] | STEP 3.2 contract | STEP 3.2 contract |
+| UD-25 | RF reason-code role | [PENDING OWNER] | PHASE 4/5 | — in PHASE 3 |
+| UD-28 | PHASE 4 calibrator note (pooled OOF applied to a refit) | [PROPOSED] | PHASE 4 protocol | — in PHASE 3 |
+| UD-61 | learning curves, deferred | [PENDING OWNER] | after the STEP 3.3 timing report | none enter the matrix |
+| UD-67 | closure conditions of the C5 event (`OD-P3-77`); evidence: the Pha 4 independent review within its permitted sources | [PENDING OWNER] | AG-5 | closing the C5 event |
+| UD-68 | closure conditions of P3-D3 (`OD-P3-78`) and whether it is a material finding at Pha 4; evidence: the Pha 4 independent review, and any Owner-authorized seal check, never alone (OD-P3-89) | [PENDING OWNER] | AG-5 | closing P3-D3; T8 while P3-D3 is a material finding |
+
+## 26. Deviation log
+
+No deviation from this protocol has occurred; it is not in force before its commit. Deviations of STEP 3.0 itself
+(P0-D1, P0-D2, P3-D1 to P3-D3) are recorded in the decision record (`OD-P3-63`, `OD-P3-77`, `OD-P3-78`) and in the
+STEP 3.0 records, not here. A deviation from this protocol is entered here only through a new protocol version.
+
+## 27. Provenance and approval status
+
+### 27.1 Content transcribed from other documents
+
+The identity of each source was checked by SHA-256 on 2026-10-19: the revision-19 analysis drafts against
+`execution-plan-step-3-0.md` §8; the Desktop copy of the decision record against OD-P3-45; the AG-3 documents against
+OD-P3-74 and OD-P3-75; the Pha 3 stop report against OD-P3-77. Each entry is transcribed, not re-derived; its
+faithfulness to the source is verified by the Pha 4 independent review (OD-P3-91). Until then it is NOT VERIFIED
+against its source by an independent reader.
+
+| Protocol location | Content | Source |
+|---|---|---|
+| §2, §5.1, §8, §9.1, §10.1, §11 (`[EVIDENCE]`) | pinned versions; frozen-contract tags; library-source readings | revision-19 step draft §2, §5.10, §9.1, §9.3; design draft §1 |
+| §4 | the path of `splits.json`; the Development loader | design draft §1 |
+| §5.1 | sets A, B, C, D | DEC-027 in the Desktop copy of the decision record |
+| §5.2 | U: K = all and C = 1.0; the booster default learning rates | step draft §5.9 and §4.1 |
+| §6 | normaliser, V_j, E-1, missing table, memory estimate, fallback, D-T1 to D-T12 | step draft §5.7 |
+| §7 | WOE formula, W0, binning, W-T1 to W-T12 | step draft §5.2; design draft §9 |
+| §8 | CW, OS and US definitions, order, checks | design draft §7; step draft §9, §9.2, §9.3 |
+| §9 | inner split, F1, N_max, r, AUC-only configuration, K1 to K7, rule L-b, scope table, F1-T1 to F1-T11, seeds | step draft §9, §9.1, §9.4 |
+| §10.1 to §10.5, §10.7 | fixed settings; conditions | step draft §5.1 to §5.6, §11 |
+| §10.6 | DQ5 ranges and distributions | step draft §5.1 to §5.5; OD-P3-71 |
+| §11 | sampler arguments; window rule | step draft §5.10, §4.1 |
+| §12 | pilot corner | step draft §5.9 |
+| §13 | the pooled-OOF ROC-AUC listed as descriptive under a proposed status, not adopted | design draft §4 |
+| §14 | DEC-026 verbatim; the 38 comparisons | design draft §5; step draft §6 |
+| §15 | R-B verbatim; TB1 | step draft §7 |
+| §16 | options and multiplicity figures | AG-3 methodology note §4 to §6 |
+| §17.1 to §17.5 | S8 exact match, synthetic checks, tolerance rule, artifacts, evaluation | step draft §4.2 |
+| §18.1 | DEC-060 rule fields and file SHA-256 | Pha 3 stop report §1 and §2 |
+| §19.1 to §19.8, §19.11 to §19.13 | S1 design | step draft §4.1 |
+| §21.5 | A1, A2, confidentiality, handling | AG-3 artifact specification §1 to §5 |
+
+### 27.2 Implementation details and their approval status
+
+No detail below is approved by its `[PROTOCOL]` label. Each is approved or amended by name at AG-4 (UD-66), or stays
+OWNER DECISION REQUIRED under its own code.
+
+| # | Detail | Section | Source and provenance | Kind | Changes results or execution | Status |
+|---|---|---|---|---|---|---|
+| 1 | no silent mixing of protocol versions; re-runs decided in the amendment row | §1 item 5 | plan §3 rule 7; OD-P3-55, OD-P3-56; principle OD-P3-86 | Owner principle; wording proposed | execution: no pooling across versions; re-runs set by the amendment | principle APPROVED; exact text OWNER DECISION REQUIRED at AG-4 (UD-66) |
+| 2 | LR preprocessing: continuous predictors imputed and standardised, 0/1 columns unscaled; estimator settings | §6.2 | OD-P3-19; OD-P3-86; OD-P3-93 | Owner decisions; estimator settings proposed | results: the LR coefficients and the L2 penalty of each predictor | CONDITIONALLY APPROVED: the rule approved (OD-P3-86, OD-P3-93); estimator settings OWNER DECISION REQUIRED at AG-4 (UD-66); the three cases of §6.2 undecided and the STEP 3.2 contract BLOCKED (UD-63) |
+| 3 | LR step of LR + WOE with the §10.1 settings | §7, §10.2 | OD-P3-95 | Owner decision | results: the LR + WOE fit | APPROVED |
+| 4 | U settings: only tuned parameters differ, the booster learning rate the one exception | §5.2, §12 | OD-P3-21, OD-P3-87, OD-P3-92; plan §10 | Owner decision | results: the U references of CMP-01 to CMP-05 | APPROVED |
+| 5 | Optuna parameter names and the order of the suggestion calls | §10.6 | none | proposal | execution: fixed so that a study can be repeated exactly | OWNER DECISION REQUIRED at AG-4 (UD-66) |
+| 6 | `study.optimize` arguments, `IncompleteTrial`, `stop_at_n_m`; window and trial behaviour | §11 | Pha 3 card; OD-P3-22, OD-P3-38 | proposal | execution: which trials run and which are eligible as T | OWNER DECISION REQUIRED at AG-4 (UD-66); library behaviour NOT VERIFIED (UD-50, STEP 3.2) |
+| 7 | approved metrics only; Brier and log loss per fold; no pooled-OOF ROC-AUC | §13 | OD-P3-11, OD-P3-15, OD-P3-86, OD-P3-94 | Owner decisions | reporting only; no selection | APPROVED |
+| 8 | prediction-hash canonicalisation, serialisation, comparison and mismatch rule | §19.9 | Pha 3 card; OD-P3-86; OD-P3-96 | proposal under an approved principle and safeguards | execution: EQUAL, BLOCKED or a prediction difference | principle and safeguards APPROVED; exact definition OWNER DECISION REQUIRED at AG-4 (UD-66) |
+| 9 | approval and S1 tokens; the fail-closed approval check of the launcher and the scorer | §19.10, §19.14 | OD-P3-41, OD-P3-46, OD-P3-85, OD-P3-90, OD-P3-96 | proposal under approved rules and safeguards | execution: whether U is fitted and scored | rules and safeguards APPROVED; tokens and routine OWNER DECISION REQUIRED at AG-4 (UD-66) |
+| 10 | per fold-job folder for every per-fold artifact; `<step>` names | §21.1 | OD-P3-12; OD-P3-75 | partly approved; extension proposed | none | the UD-58 folder APPROVED (OD-P3-75); extension and names OWNER DECISION REQUIRED at AG-4 (UD-66) |
+| 11 | trial-log file name, JSON Lines format and `dec060_status` | §21.4, §18.3 | plan §5 (STEP 3.4); OD-P3-12; OD-P3-96 | location approved; file and format proposed | execution only | location APPROVED (OD-P3-12); file, format and status values OWNER DECISION REQUIRED at AG-4 (UD-66) |
+| 12 | `best_params.json` location, schema, `t_status` with `HELD-DEC060`, canonical JSON | §21.6 | OD-P3-83, OD-P3-86 | requirement and held status approved; schema proposed | execution: a `HELD-DEC060` entry stops downstream use | requirement and held status APPROVED; schema OWNER DECISION REQUIRED at AG-4 (UD-66) |
+| 13 | deadlines and BLOCKED conditions of UD-62 to UD-68 | §25 | — | proposal | execution: when work stops | UD-62, UD-64, UD-65 closed; for UD-63 (residual), UD-66, UD-67 and UD-68 OWNER DECISION REQUIRED at AG-4 (UD-66) |
