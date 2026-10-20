@@ -5,9 +5,10 @@
 | Item | Value |
 |---|---|
 | Document | `plans/260925-roadmap-phase-0-10/protocol-phase-3.md`, the registered protocol of PHASE 3, a separate file (DQ1, OD-P3-13) |
-| Version | 1 |
-| Written | 2026-10-19, STEP 3.0 Pha 3 |
-| Approval and commit | not recorded in this file (STEP 3.0 contract, C3): the approval is the AG-4 record, which carries the SHA-256 of this file (C2); the commit, the SHA-256 of this file in that commit and the `OD-P3-n` row that created the version are in the version register, `execution-plan-phase-3.md` §17 (OD-P3-55, OD-P3-56) |
+| Version | 4 |
+| Written | version 1 on 2026-10-19 (STEP 3.0 Pha 3); version 2 on 2026-10-19 (STEP 3.0 Pha 4), after the independent review of version 1 (`plans/reports/code-review-20261019-step-3-0-protocol-v1-report.md`); version 3 on 2026-10-19 (STEP 3.0 Pha 4), after the re-check of version 2 recorded in the same report; version 4 on 2026-10-19 (STEP 3.0 Pha 4), after the second re-check recorded in the same report; versions 2 and 3 were never approved, committed or in force |
+| Changes from version 1 | §28; the amendment rows are OD-P3-98 (version 2), OD-P3-101 (version 3) and OD-P3-103 (version 4) |
+| Approval and commit | not recorded in this file (STEP 3.0 contract, C3): the approval of version 1 is the AG-4 record, and that of a later version its approval row in the decision record, each carrying the SHA-256 of the approved file (C2); the commit, the SHA-256 of this file in that commit and the `OD-P3-n` row that created the version are in the version register, `execution-plan-phase-3.md` §17 (OD-P3-55, OD-P3-56) |
 | Authority | the DECs; the decision record of `execution-plan-phase-3.md` §16; this protocol for the details the decision record delegates to it |
 | Data | no file under `data/` was read to write this protocol, and it contains no Development or Holdout data value. During STEP 3.0 Pha 3 a Development figure was exposed while the DEC-060 key was read (`OD-P3-77`); it is not used in or reproduced by this protocol |
 | Provenance and approval status | content transcribed from other documents, with its verification status, is listed in §27.1; implementation details and their approval status in §27.2 |
@@ -220,8 +221,9 @@ BLOCKED.
 
 ### 6.3 WOE branch (LR + WOE)
 
-The same normaliser; one WOE value per element of V_j and `__UNKNOWN__` → WOE 0; a numeric missing value → the
-missing-bin WOE when F has missing values of j, otherwise WOE 0 (§7).
+The same normaliser; one WOE value per element of V_j, the element `__MISSING__` included when F has missing values
+of j, and `__UNKNOWN__` → WOE 0; a numeric missing value → the missing-bin WOE when F has missing values of j,
+otherwise WOE 0 (§7).
 
 ### 6.4 Missing and categorical values
 
@@ -283,9 +285,10 @@ Any failure → BLOCKED; no pipeline enters STEP 3.3 until all pass.
 
 Notation for one predictor j and one training partition F (at the STEP 3.8 refit, F = full Development): good =
 `TARGET` 0, bad = `TARGET` 1; N_g and N_b the good and bad row counts of F; π = N_b / (N_g + N_b), from F only; bins
-b = 1 … m_j of the fitted mapping (quantile bins of the non-missing values of a continuous predictor; one bin per
-element of V_j for a string predictor; plus a missing bin when F contains missing values of j); g_b and d_b the good and
-bad counts of F in bin b.
+b = 1 … m_j of the fitted mapping: for a continuous predictor, the quantile bins of its non-missing values plus a
+missing bin when F contains missing values of j; for a string predictor, one bin per element of V_j, so that its missing
+bin is the element `__MISSING__` of V_j, present only when F contains missing values of j and counted once (m_j equals
+the number of elements of V_j); g_b and d_b the good and bad counts of F in bin b.
 
 | Element | Definition |
 |---|---|
@@ -311,7 +314,7 @@ predictors by fold-train-only IV, never with validation-fold information. The we
 WOE tables use unweighted fold-train counts (§8). The LR step uses the registered LR settings of §10.1
 [OWNER-DECIDED] (OD-P3-95); its `C` is tuned (§10.6).
 
-Tests W-T1 to W-T12 (STEP 3.2; exact references computed independently by hand-written arithmetic in the test):
+Tests W-T1 to W-T13 (STEP 3.2; exact references computed independently by hand-written arithmetic in the test):
 
 | Test | Input | PASS when |
 |---|---|---|
@@ -327,8 +330,10 @@ Tests W-T1 to W-T12 (STEP 3.2; exact references computed independently by hand-w
 | W-T10 leakage | validation rows changed | mapping, edges, IV ranks and selection unchanged |
 | W-T11 no rule | a value outside every rule | explicit error |
 | W-T12 degenerate F | F without bad rows | explicit error |
+| W-T13 string missing bin | a string predictor with missing values in F | m_j equals the number of elements of V_j, `__MISSING__` counted once; WOE and IV equal the reference within 1e-12 |
 
-Any failure → BLOCKED; no WOE pipeline enters STEP 3.3 until all pass.
+W-T13 is added after version 1 (§28) [PROTOCOL; UD-72]. Any failure → BLOCKED; no WOE pipeline enters STEP 3.3 until
+all pass.
 
 ## 8. Class weighting and sampling
 
@@ -432,7 +437,10 @@ No refit with rounds that early stopping did not confirm.
 | timing run (U, pilot or re-run job) | the fold-job is BLOCKED | the timing run halts at this first BLOCKED; Owner decision |
 | Optuna trial | the fold-job is BLOCKED; the trial is "incomplete (N_max)" and never T | the study continues within its window; every event reported |
 | fixed configuration (T, CW, OS, US, X, A, B, C) | the configuration has no complete OOF and is BLOCKED; its comparisons are BLOCKED | Owner decision |
+| U scoring run (a U scoring job) | the U scoring job is BLOCKED; the hash comparison of the run is BLOCKED (§19.10 item 5) and the run is not scored | Owner decision |
 | STEP 3.8 refit | rounds = median of the five fold n_best; mean, min, max and SD reported as description; the Holdout never used to choose or change it; a BLOCKED fold blocks the refit | Owner decision |
+
+The U scoring row is added after version 1 (§28) [PROTOCOL; UD-72].
 
 ### 9.5 Tests F1-T1 to F1-T11 (STEP 3.2)
 
@@ -664,6 +672,11 @@ p-value and no significance wording. Reported for every comparison: the five Δ�
 Counts: TUNE 5, IMB 9, EXT 5, TAB 15, XMOD 4 = 38. The 9 IMB comparisons feed R-B; the other 29 are descriptive and never
 select a final model. A comparison whose configuration is BLOCKED is BLOCKED (§9.4).
 
+Optimism of the readings [PROTOCOL; UD-72] (sources: plan §14, risk "tuned-CV optimism" with descriptive wording;
+design draft §4, "tuned CV, optimistic"): T is the best of the trials evaluated on the same five folds, so a TUNE
+comparison (CMP-01 to CMP-05) reads T optimistically; the EXT and TAB comparisons reuse T's parameters, selected on D,
+which favours D (§5.2). Every reading is reported as a tuned-CV reading, optimistic, and descriptive.
+
 ## 15. R-B and TB1
 
 [OWNER-DECIDED] (OD-P3-11, OD-P3-17)
@@ -688,8 +701,9 @@ three values makes the carried difference optimistic. R-B's text and the DECs ar
    and the reading of §14.
 2. No interval, test, p-value or significance wording is produced in PHASE 3; nothing is called a confidence interval.
    DeLong on pooled OOF is not assumed valid for the CV design. The options of the UD-12 methodology note (b) DeLong on
-   pooled OOF, (c) DeLong per fold, (d) a corrected resampled interval, which needs the repeated CV that OD-P3-67
-   excludes, and (e) a case bootstrap of pooled OOF are NOT USED IN PHASE 3.
+   pooled OOF, (c) DeLong per fold, (d) a corrected resampled interval, which needs repeated resampling of Development
+   [UNVERIFIED: the exact scheme is in the full text; UD-73] that OD-P3-67 excludes, and (e) a case bootstrap of pooled
+   OOF are NOT USED IN PHASE 3.
 3. The multiplicity illustration below is printed beside the comparison table with its assumption stated.
 4. The PHASE 4 inference method, including whether DeLong on the Holdout for the locked model is used, and the confidence
    interval and comparison method DEC-026 asks for, are registered in the PHASE 4 protocol before the Holdout opening
@@ -781,13 +795,14 @@ comparison cannot be made and is BLOCKED.
 
 [OWNER-DECIDED] (OD-P3-54, OD-P3-79, OD-P3-80; C5 of the STEP 3.0 contract) unless marked otherwise.
 
-### 18.1 Source and retrieval
+### 18.1 Source, retrieval and run-time use
 
-The rule is taken only from `docs/evidence/15-quality-leakage-audit/threshold/evidence.json`, key `threshold`, the
-source DEC-060 names; no other file of that folder. Retrieval at STEP 3.0 Pha 3 on 2026-10-19, after the three C1 checks
-passed (tracked; no status output; equal to its committed version); SHA-256 of the file
-`e447e87ed46ce8e10078c5e700f8d739ca1d6bf7754a3a5165233c96d650062c`. A missing or unreadable file, a missing key or
-invalid content → BLOCKED, never replaced by 0.90 or any other value.
+Retrieval and registration, once, at STEP 3.0 Pha 3: the rule was taken only from
+`docs/evidence/15-quality-leakage-audit/threshold/evidence.json`, key `threshold`, the source DEC-060 names; no other
+file of that folder. Retrieval on 2026-10-19, after the three C1 checks passed (tracked; no status output; equal to its
+committed version); SHA-256 of the file `e447e87ed46ce8e10078c5e700f8d739ca1d6bf7754a3a5165233c96d650062c`. At
+retrieval, a missing or unreadable file, a missing key or invalid content would have been BLOCKED and never replaced by
+0.90 or any other value (OD-P3-54); the retrieval succeeded and registered the fields below.
 
 | Field | As read |
 |---|---|
@@ -805,6 +820,14 @@ below 0.90 does not establish that leakage is absent; the trigger applies only t
 Development five-fold protocol; it is not a model-selection criterion, decision cutoff, tuning objective or PASS/FAIL
 gate; it is not changed after model results are inspected. The key also holds a field with a Development figure and a
 list of superseded proposals; neither is copied into this protocol or any other output (C5).
+
+Run-time use [OWNER-DECIDED] (OD-P3-98): every DEC-060 check of PHASE 3 applies the rule registered above, as written in
+this protocol: the mean ROC-AUC over the five Development folds, operator `>=`, threshold 0.90. No runner, scorer or test,
+and no step of the implementer, opens, parses, reads or searches `evidence.json` or its key `threshold` to obtain or
+confirm the rule; applying the registered value is not a replacement of it. Where a STEP contract requires the source to
+be shown unchanged, the only permitted check is the SHA-256 of the file's bytes compared with the value above, run as
+that contract allows, without parsing, printing or searching the content; a mismatch is BLOCKED and goes to the Owner,
+and the rule is never re-read.
 
 ### 18.2 Results covered
 
@@ -907,6 +930,11 @@ whatever the results, and the gate report goes to the Owner. Stage 2: the 40 rem
 only on the Owner's explicit permission. A BLOCKED fold-job stops the run earlier. The implementer drops no fold-job,
 adds none, never runs past the gate and sets no total budget.
 
+Stage 2 is required [OWNER-DECIDED] (OD-P3-98; step draft §4.1: "the budget proposal therefore waits for stage 2"): the
+budget proposal of §19.12, the S1 amendment and the U scoring approval of §19.10 are made only after all 40 stage-2
+fold-jobs have completed, each with its status and timing record. If stage 2 is not permitted, stops or is incomplete,
+S1 stays open, no U scoring approval is granted and the U scoring run does not start; the Owner decides.
+
 Gate report: per model and stage-1 fold-job, the timed stages, peak memory, rounds run and N_max flags, the U versus U
 re-run comparison (§17.6), status codes, and the stage-2 projection Σ_m 4 × (t_U,0,m + t_P,0,m) with its assumption
 stated. No AUC appears in the pilot reports or enters any budget.
@@ -958,19 +986,23 @@ in every run; a change is a protocol amendment.
 ### 19.10 U scoring run and the approval record
 
 [OWNER-DECIDED] (OD-P3-41, OD-P3-46, OD-P3-85, OD-P3-90) for the rules; [PROTOCOL; UD-66] for the tokens and the
-check routine.
+check routine; [OWNER-DECIDED] (OD-P3-98) for the stage-2 requirement and the fail-closed comparison; [OWNER-DECIDED]
+(OD-P3-100, OD-P3-102) for the scope of a `RUN: <run_id>` approval; [PROTOCOL; UD-72] for the reason codes, the
+definition of an earlier run, the stage-2 evidence, the per-job outcomes and the cross-version rule.
 
-1. The U scoring run (25 fold-jobs) starts only after S1 is complete and the Owner has approved it explicitly. It creates
+1. The U scoring run (25 fold-jobs) starts only after stage 2 of the timing run is complete (§19.5), S1 is complete and
+   the Owner has approved it explicitly. It creates
    and persists the U-job predictions (§21.2); only the scorer computes metrics on them, the registered ones (§13).
 2. Approval record: an `OD-P3-n` row of the decision record, `execution-plan-phase-3.md` §16, committed before the run,
    whose decision cell contains exactly one token, either
    `[U-SCORING APPROVAL: OWNER-APPROVED; RUN: NEXT; PROTOCOL-SHA256: <h>]`, which approves the next U scoring run under
    the protocol version whose file has SHA-256 `<h>`, or
    `[U-SCORING APPROVAL: OWNER-APPROVED; RUN: <run_id>; PROTOCOL-SHA256: <h>]`, which approves scoring the kept
-   predictions of that run after a BLOCKED comparison (item 5); `<h>` is 64 lowercase hexadecimal characters. A
-   revocation is a later committed row that contains `[U-SCORING APPROVAL REVOKED: <code of the approval row>]`. A token
-   is recognised only when it matches this form exactly, inside the decision cell of a §16 row whose ID cell is the
-   code; any other text, the word APPROVED included, is ignored. A row without such a token is not an approval.
+   predictions of that run after a BLOCKED comparison, within the scope of item 5; `<h>` is 64 lowercase hexadecimal
+   characters. A revocation is a later committed row that contains `[U-SCORING APPROVAL REVOKED: <code of the approval
+   row>]`. A token is recognised only when it matches this form exactly, inside the decision cell of a §16 row whose ID
+   cell is the code; any other text, the word APPROVED included, is ignored. A row without such a token is not an
+   approval.
 3. S1 record: the committed `OD-P3-n` row that fills S1 contains the token `[SLOT FILLED: S1]`, and the protocol version
    it creates is registered in §17 of the same file.
 4. Approval check: one routine, run by the U scoring launcher before its first fold-job and by the scorer before any
@@ -986,18 +1018,43 @@ check routine.
    6. Stale: the token's `PROTOCOL-SHA256` differs from the SHA-256 of the protocol file at `HEAD`, or that file is not
       the latest version registered in §17.
    7. S1 open: no row with `[SLOT FILLED: S1]` creates a version registered in §17.
-   8. Consumed or mismatched run: for `RUN: NEXT`, an earlier U scoring-run manifest records the same approval code;
-      for `RUN: <run_id>`, the named run does not exist or its manifest does not record `hash_comparison: BLOCKED`.
-   9. When every step passes: the approval code, the commit id and the SHA-256 of the plan and protocol files at that
-      commit are written to the run manifest or the scorer output.
-5. Hash comparison: the U scoring-run hashes (§19.9) are compared with the timing-run hashes for exact equality only
-   (the timing run kept no predictions); the run manifest records `hash_comparison: EQUAL` or
-   `hash_comparison: BLOCKED` with both hashes. A difference is not concluded to be an error: it is BLOCKED before the
-   scorer starts, the predictions stay persisted and unscored, both hashes are reported, nothing is re-run, no model
-   changes and the Owner decides. The scorer scores a run only when its manifest records `EQUAL` under a `RUN: NEXT`
-   approval, or under a `RUN: <run_id>` approval that names that run, made after the BLOCKED comparison; a BLOCKED
-   comparison ends the authority of the `RUN: NEXT` approval for that run (OD-P3-85).
-6. After scoring, the scorer runs the DEC-060 check of §18 on U.
+   8. Timing evidence missing: the timing-run record lacks, for any of the 40 stage-2 fold-jobs, a status recording its
+      completion or its timing record (§19.5), or lacks the prediction hash, the row count or the key hash of any of the
+      25 U jobs (five models, folds 0 to 4).
+   9. Consumed or mismatched run: for `RUN: NEXT`, the manifest of an earlier U scoring run, that is a run with a
+      different `run_id`, records the same approval code; the run under check is never an earlier run, even when its own
+      manifest already records the code. For `RUN: <run_id>`, any of these: the caller is the U scoring launcher (such
+      an approval authorizes scoring only, never a launch); the named run does not exist or is not the run under check;
+      its manifest does not record `hash_comparison: BLOCKED`; the manifest lacks an outcome for any of the 25 U jobs; a
+      recorded reason is not overridable (item 5); or the check cannot establish that the approval row was committed
+      after the BLOCKED comparison was recorded, by the means the STEP 3.3 contract fixes with the routine's tests.
+   10. When every step passes: the approval code, the commit id and the SHA-256 of the plan and protocol files at that
+       commit are written to the run manifest or the scorer output.
+5. Hash comparison: per U job, the U scoring-run hash (§19.9) is compared with the timing-run hash of the same model and
+   fold for exact equality only (the timing run kept no predictions), after the row counts and key hashes (§19.9 step
+   9). The run manifest records an outcome for each of the 25 U jobs: `EQUAL`, or every reason that applies to that job,
+   a job carrying several reasons when several apply. The reason codes are these five and no others:
+   `missing-timing-hash`, `missing-scoring-hash` (a U scoring job BLOCKED under §9.4 included), `row-identity-mismatch`
+   and `hash-differs`, from this item, and `cross-version-change`, from item 6, which is recorded beside any other
+   reason, never instead of one. `hash-differs` and `cross-version-change` are the overridable reasons; the other three
+   are never overridden. The manifest records `hash_comparison: EQUAL` only when all 25 pairs exist and are equal and
+   item 6 records no `cross-version-change`; otherwise `hash_comparison: BLOCKED`, with the outcome of each job and both
+   hashes where they exist. A subset of the jobs is never compared on its own and never yields EQUAL. A difference is
+   not concluded to be an error: it is BLOCKED before the scorer starts, the predictions stay persisted and unscored,
+   both hashes are reported, nothing is re-run, no model changes and the Owner decides. The scorer scores a run only
+   when its manifest records `EQUAL` under a `RUN: NEXT` approval, or under a `RUN: <run_id>` approval that names that
+   run, made after the BLOCKED comparison, when the manifest holds an outcome for each of the 25 jobs and every reason
+   recorded is overridable (OD-P3-100, OD-P3-102). A run with a non-overridable reason for any job, alone or beside
+   `cross-version-change`, is never scored, and any later scoring is a new run with a new `run_id` under a new approval.
+   A BLOCKED comparison ends the authority of the `RUN: NEXT` approval for that run (OD-P3-85).
+6. Cross-version comparison (§1 item 5): the U scoring run runs under the version that fills S1, while the timing-run
+   hashes come from an earlier version. The `OD-P3-n` row of the S1 amendment states this comparison and lists the
+   sections each version since the timing run changed; the comparison is valid only when none of those changes affects
+   what enters a U job: the data and folds, the preprocessing of §6, the WOE branch of §7, the U settings of §5.2, the
+   early-stopping rules of §9 (inner split, N_max, patience, stop confirmation), the seeds, the fit path of §19.3, the
+   prediction and the hash definition of §19.9. Otherwise `cross-version-change` is recorded for every job, beside any
+   reason of item 5, the manifest records `hash_comparison: BLOCKED`, and the Owner decides.
+7. After scoring, the scorer runs the DEC-060 check of §18 on U.
 
 ### 19.11 Window rule
 
@@ -1014,7 +1071,8 @@ o_t,m the per-trial overhead and o_s,m the per-study setup. Proposed trial count
 n_m = min(20, ⌊(W_m − o_s,m) / (5 × t̂_f,m + o_t,m)⌋), with t̂_f,m the pilot-job maximum; the count with the U-job median
 is shown beside it. A shortfall below 20 is reported; n_m = 0 → BLOCKED; the Owner decides. Fold-jobs outside the
 studies are estimated as count × t_f,m × size factor (OS ≈ 1.15, US ≈ 0.40). No AUC enters the formula. The budget is
-locked only after the STEP 3.3 measurements and the Owner's review.
+proposed only after stage 2 is complete (§19.5), from the measurements of all 55 fold-jobs, t̂_f,m being the pilot-job
+maximum over the five folds, and locked only after the Owner's review.
 
 ### 19.13 Stop and BLOCKED in the timing run
 
@@ -1026,8 +1084,10 @@ rounds and no change of model, dtype, encoder or configuration by the implemente
 ### 19.14 Order
 
 (1) protocol version 1 committed before any STEP 3.3 fold-job; (2) the timing run: stage 1, gate G-a, stage 2 on the
-Owner's permission; (3) budget proposal from time and resources only; (4) Owner decision; (5) amendment with reason,
-version and SHA-256, its row carrying `[SLOT FILLED: S1]`; (6) Owner approval and commit; (7) the Owner's explicit
+Owner's permission, required before step 3 (§19.5); (3) budget proposal from time and resources only, after stage 2;
+(4) Owner decision; (5) amendment with reason, version and SHA-256, its row carrying `[SLOT FILLED: S1]` and the
+cross-version statement of §19.10 item 6; (6) Owner approval and commit, then the T5 check of that version and its
+version-register row (§17); (7) the Owner's explicit
 approval of the U scoring run, a committed row with the token of §19.10 item 2; (8) the U scoring launcher runs the
 approval check of §19.10 item 4, then the U scoring run persists the U-job predictions; (9) the hash comparison with the
 timing run, a difference BLOCKED before scoring; (10) the scorer runs the same approval check, scores only as §19.10
@@ -1067,7 +1127,9 @@ the pilot.
 ### 21.3 Per-fold records
 
 Fitted preprocessing and model, coefficients, bin edges and WOE tables, weights or sampling records, best iterations and
-stop records (§9.3), estimator fit calls. Not written by the timing run, which persists no model object.
+stop records (§9.3), estimator fit calls. For the boosters only the F1 refit model is persisted; the inner-fit object,
+which keeps the inner-split scores, is never persisted, written or logged (OD-P3-27, §9.2) [PROTOCOL; UD-72]. Not
+written by the timing run, which persists no model object.
 
 ### 21.4 Run manifest and logs
 
@@ -1160,7 +1222,7 @@ over the file bytes. A new schema version is a protocol amendment.
 
 ### 21.7 Never written
 
-Early-stopping scores; model objects and prediction files of the timing run; pilot predictions; the STEP 3.8 re-run
+Early-stopping scores; the inner-fit booster objects; model objects and prediction files of the timing run; pilot predictions; the STEP 3.8 re-run
 prediction vectors (§17.6); in-sample metrics.
 
 ## 22. Publication rule
@@ -1209,6 +1271,11 @@ Every open item of this protocol, with its deadline, the evidence allowed to res
 | UD-64 | unit of the descriptive Brier score and log loss (§13) | decided, option (a), per fold: OD-P3-94 | — | — | — |
 | UD-65 | fixed settings of the LR step of LR + WOE (§7, §10.2) | decided, option (a): OD-P3-95 | — | — | — |
 | UD-66 | approval of the exact text of each implementation detail of §27.2 | items 3, 4 and 7 approved, item 2 conditionally approved (OD-P3-92 to OD-P3-96); items 1, 5, 6 and 8 to 13 [PENDING OWNER] | AG-4 | the Owner's decision in the AG-4 record, item by item | AG-4 and the protocol commit proposal; an item not approved is amended before the commit |
+| UD-69 | handling of a DEC-060-flagged result of U, X, A, B or C in the comparisons CMP-01 to CMP-05 and CMP-15 to CMP-34: held, reported, or BLOCKED (review item N-09) | [PENDING OWNER] | before the STEP 3.3 contract | Owner decision | the reporting of those comparisons when such a result is flagged |
+| UD-70 | publication class of peak memory, fold-job times and rounds (§22; review item N-10) | [PENDING OWNER] | before the STEP 3.3 gate report is committed | Owner decision | the publication of those quantities |
+| UD-71 | the read path of the Development part of the feature table, and a runner test that the loaded identifier set equals the pinned Development set, to be fixed in the STEP 3.1 and STEP 3.2 contracts (review item N-11); no fit is authorized by this item | [PROPOSED] | the STEP 3.2 contract; verified before any fit | the Owner's decisions in those contracts | any fit |
+| UD-72 | approval of version 4 and of its implementation details (§27.2 items 14 to 24); versions 2 and 3 superseded before approval (OD-P3-100, OD-P3-102) | [PENDING OWNER] | before version 4 is committed | a targeted independent re-check of the changes from version 3; the Owner's approval row with the SHA-256 of the file | the commit of version 4 and AG-5 |
+| UD-73 | the exact resampling scheme behind option (d) of §16 item 2 (Nadeau and Bengio, 2003; full text not read; review items N-07 (i), R-04) | [UNVERIFIED] | only if option (d) is ever proposed; option (d) is NOT USED IN PHASE 3 (OD-P3-67, OD-P3-74) | the full text of Nadeau and Bengio (2003), read and recorded | nothing in PHASE 3 |
 
 Other open items referenced in this protocol, each owned by its STEP or PHASE:
 
@@ -1262,11 +1329,15 @@ against its source by an independent reader.
 | §18.1 | DEC-060 rule fields and file SHA-256 | Pha 3 stop report §1 and §2 |
 | §19.1 to §19.8, §19.11 to §19.13 | S1 design | step draft §4.1 |
 | §21.5 | A1, A2, confidentiality, handling | AG-3 artifact specification §1 to §5 |
+| §14 (added after version 1) | the optimism of the tuned-CV readings | design draft §4; plan §14 |
+| §16 item 2 (added after version 1) | the `[UNVERIFIED]` label of option (d), restored verbatim, with UD-73 added | AG-3 methodology note §4, row (d) |
+| §19.5, §19.12 (added after version 1) | the budget proposal waits for stage 2, restored | step draft §4.1 |
 
 ### 27.2 Implementation details and their approval status
 
-No detail below is approved by its `[PROTOCOL]` label. Each is approved or amended by name at AG-4 (UD-66), or stays
-OWNER DECISION REQUIRED under its own code.
+No detail below is approved by its `[PROTOCOL]` label. Items 1 to 13 are approved or amended by name at AG-4 (UD-66),
+items 14 onward with the approval of the version that carries them (UD-72); otherwise a detail stays OWNER DECISION
+REQUIRED under its own code.
 
 | # | Detail | Section | Source and provenance | Kind | Changes results or execution | Status |
 |---|---|---|---|---|---|---|
@@ -1283,3 +1354,44 @@ OWNER DECISION REQUIRED under its own code.
 | 11 | trial-log file name, JSON Lines format and `dec060_status` | §21.4, §18.3 | plan §5 (STEP 3.4); OD-P3-12; OD-P3-96 | location approved; file and format proposed | execution only | location APPROVED (OD-P3-12); file, format and status values OWNER DECISION REQUIRED at AG-4 (UD-66) |
 | 12 | `best_params.json` location, schema, `t_status` with `HELD-DEC060`, canonical JSON | §21.6 | OD-P3-83, OD-P3-86 | requirement and held status approved; schema proposed | execution: a `HELD-DEC060` entry stops downstream use | requirement and held status APPROVED; schema OWNER DECISION REQUIRED at AG-4 (UD-66) |
 | 13 | deadlines and BLOCKED conditions of UD-62 to UD-68 | §25 | — | proposal | execution: when work stops | UD-62, UD-64, UD-65 closed; for UD-63 (residual), UD-66, UD-67 and UD-68 OWNER DECISION REQUIRED at AG-4 (UD-66) |
+| 14 | string missing bin counted once; test W-T13 | §6.3, §7 | review N-01; OD-P3-20 | proposal | results: removes a possible double count of the missing bin of a string predictor | pending approval of version 4 (UD-72) |
+| 15 | U scoring job in the N_max scope table | §9.4 | review N-04; OD-P3-26 | proposal | execution | pending approval of version 4 (UD-72) |
+| 16 | stage 2 required before the budget proposal, S1 and the U scoring approval; fail-closed comparison over all 25 U jobs | §19.5, §19.10, §19.12, §19.14 | QD-A (OD-P3-98); step draft §4.1; re-check R-06 | Owner decision | execution: when S1 and U scoring can proceed | APPROVED (OD-P3-98); wording pending approval of version 4 (UD-72) |
+| 17 | reason codes of a BLOCKED comparison; definition of an earlier run; the register-row step | §19.10 items 4 and 5, §19.14 | review F-01, N-03 | proposal | execution | pending approval of version 4 (UD-72) |
+| 18 | cross-version comparison for the S1 version | §19.10 item 6, §19.14 | review N-12; re-check R-07; principle OD-P3-86 | proposal | execution: when the U comparison is valid | pending approval of version 4 (UD-72) |
+| 19 | run-time DEC-060 rule from §18.1; the evidence file never opened; SHA-256 only where a contract allows | §18.1 | QD-B (OD-P3-98) | Owner decision | execution: no re-read of the key | APPROVED (OD-P3-98); wording pending approval of version 4 (UD-72) |
+| 20 | only the booster refit persisted; the inner-fit objects never | §21.3, §21.7 | review N-06; OD-P3-27 | proposal | execution | pending approval of version 4 (UD-72) |
+| 21 | a `RUN: <run_id>` approval overrides only `hash-differs` or `cross-version-change`; the reason `cross-version-change` | §19.10 items 2, 4, 5, 6 | re-check R-01; OD-P3-100 | Owner decision; the reason code proposed | execution: whether a run with a BLOCKED comparison can be scored | APPROVED (OD-P3-100); wording pending approval of version 4 (UD-72) |
+| 22 | the optimism of the tuned-CV readings | §14 | review N-08; re-check R-05; plan §14; design draft §4 | proposal | reporting wording only | pending approval of version 4 (UD-72) |
+| 23 | the `[UNVERIFIED]` label of option (d), verbatim, and the open item UD-73 | §16 item 2, §25 | review N-07 (i); re-check R-04; AG-3 methodology note §4 | proposal | none | pending approval of version 4 (UD-72) |
+| 24 | an outcome for each of the 25 U jobs, several reasons per job, one list of five reason codes, `cross-version-change` beside other reasons; the positive check of a `RUN: <run_id>` approval: never a launch, the run under check, all 25 outcomes, overridable reasons only, committed after the BLOCKED comparison | §19.10 items 4, 5, 6 | re-check S-01; OD-P3-102 | Owner decision (a non-overridable reason is never overridden, item 6 or not); the rest proposed | execution: whether a run with a BLOCKED comparison can be scored | the S-01 reading APPROVED (OD-P3-102); wording pending approval of version 4 (UD-72) |
+
+## 28. Changes from version 1
+
+Version 2 (amendment row OD-P3-98) follows the independent review of version 1
+(`plans/reports/code-review-20261019-step-3-0-protocol-v1-report.md`). Version 3 (amendment row OD-P3-101) follows the
+targeted re-check of version 2, recorded as an addendum to that report (OD-P3-100), and replaces version 2. Version 4
+(amendment row OD-P3-103) follows the second re-check, recorded as a second addendum (OD-P3-102), and replaces
+version 3. Versions 2 and 3 were never approved, committed or in force. The table lists the changes from version 1 to
+version 4; "Review item" names a finding of the review (F-, N-), of the first re-check (R-) or of the second
+re-check (S-).
+
+| Change | Sections | Review item | Basis |
+|---|---|---|---|
+| stage 2 required before the budget proposal, the S1 amendment and the U scoring approval, with its evidence named; the U comparison EQUAL only over all 25 U jobs, otherwise BLOCKED with a reason | §19.5, §19.10, §19.12, §19.14 | F-01, R-06 | QD-A (OD-P3-98); step draft §4.1; OD-P3-101 |
+| a `RUN: <run_id>` approval overrides only `hash-differs` or `cross-version-change`; any other reason is never overridden, beside `cross-version-change` or not; an outcome for each of the 25 jobs, several reasons per job, one list of reason codes; a positive approval check | §19.10 items 2, 4, 5, 6 | R-01, S-01 | OD-P3-100 to OD-P3-103 |
+| run-time DEC-060 checks apply the rule registered in §18.1; the evidence file is never opened, parsed, read or searched; SHA-256 only where a contract allows | §18.1 | F-02 | QD-B (OD-P3-98) |
+| the missing bin of a string predictor counted once; test W-T13 | §6.3, §7 | N-01 | OD-P3-98 |
+| an earlier U scoring run defined; the register-row step listed | §19.10, §19.14 | N-03 | OD-P3-98 |
+| U scoring jobs in the N_max scope table | §9.4 | N-04 | OD-P3-98 |
+| only the booster refit persisted | §21.3, §21.7 | N-06 | OD-P3-98 |
+| the `[UNVERIFIED]` label of option (d) restored verbatim from the methodology note, with the open item UD-73 | §16, §25 | N-07 (i), R-04 | OD-P3-74, OD-P3-98, OD-P3-101 |
+| the optimism of tuned-CV readings stated, labelled [PROTOCOL; UD-72] | §14 | N-08, R-05 | plan §14, OD-P3-98, OD-P3-101 |
+| the cross-version comparison for the S1 version; §7 and §9 among what enters a U job; the reason `cross-version-change` | §19.10, §19.14 | N-12, R-07 | OD-P3-98, OD-P3-101 |
+| open items UD-69 to UD-73, UD-73 in the first table of §25 | §25 | N-09, N-10, N-11, R-04, S-03 | OD-P3-98, OD-P3-101, OD-P3-103 |
+| document control (the commit id removed from "Written"), provenance and implementation-detail rows; the Owner decision labels written QD-A to QD-D; "added after version 1" in the text, one label style in §27.1 and the §27.2 introduction | document control, §7, §9.4, §27.1, §27.2 | R-05, R-08, S-03 | OD-P3-98, OD-P3-101, OD-P3-103 |
+
+Not changed: F-03 (recorded in the decision record, OD-P3-99); N-02 (the UD-63 amendment); N-05 (the STEP 3.4
+contract); N-07 (ii) (the registration of the UD-58 analysis); N-13 (informational); R-02 and R-03 (settled in the
+decision record, OD-P3-101); S-02 (the approval row cites the report by line count and SHA-256, OD-P3-102). No other
+section changed.
