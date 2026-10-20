@@ -1,12 +1,45 @@
 # STEP 3.0 Execution Plan — PHASE 3 protocol, governance and runner specification
 
-**Status:** `[PLAN VERSION 1 — STEP 3.0 PHA 1 OUTPUT]`. The draft of this plan (revision 19) was approved by the Owner
-at AG-0 on 2026-10-18 with conditions C1–C5. Version 1 restates that draft with the AG-0 conditions and the Pha 0
-record; this wording was proposed on 2026-10-18 under AG-1, granted that day for the Pha 1 planning process. It is
-written into the repository only after the Owner approves the Pha 1 implementation plan, and committed only after
-AG-2 and the Owner's approval of that commit. Pha 0 complete (2026-10-18); Pha 2 to Pha 4 not started; the events of Pha 1 are recorded in
-§3. Contract: `execution-contract-step-3-0.md`. Documents only: no code, no data read, no fit. Gate codes `AG-n` are
-local to the STEP 3.0 contract.
+**Status:** `[PLAN VERSION 1 — STEP 3.0 CLOSED; AG-5 GRANTED 2026-10-20]`. The draft of this plan (revision 19) was
+approved by the Owner at AG-0 on 2026-10-18 with conditions C1–C5. Version 1 restates that draft with the AG-0
+conditions and the Pha 0 record; this wording was proposed on 2026-10-18 under AG-1, granted that day for the Pha 1
+planning process.
+
+- **Pha 0 (2026-10-18):** complete.
+- **Pha 1 (2026-10-18 unless stated otherwise):** the wording of the AG-2 status record r2 (SHA-256
+  `fa61840a00b924428835233d35d1af4f5ff2f7c1dbdccb137dd45a44dbbfd6ab`), unchanged:
+  - the implementation plan approved with the SHA-256 of the three files, and the files written;
+  - T2a, T3 and T9 PASS;
+  - T2b PASS (Owner-attested `84b499…44e8`);
+  - AG-2 granted for the PHASE 3 plan (`f9177ebd…a18a57`), including UD-55 to UD-57, on four conditions;
+  - the hygiene test run by the Owner (Owner-attested: 21 passed);
+  - commit `d801aab`.
+- **Pha 2 (2026-10-19):** the UD-12 methodology note and the UD-58 artifact specification written outside the
+  repository; AG-3 granted for their exact files (OD-P3-74, OD-P3-75).
+- **Pha 3 (2026-10-19):**
+  - the C1 checks passed;
+  - Pha 3 stopped under C5 (P3-D1, P3-D2; OD-P3-77) and resumed on the Owner's decision;
+  - deviation P3-D3 (OD-P3-78);
+  - protocol version 1 written and revised before AG-4 under the Owner's decisions (OD-P3-86 to OD-P3-96);
+  - T2b PASS (Owner-attested `84b499…44e8`);
+  - AG-4 granted for the protocol SHA-256 `f72eb4d8…775d` (OD-P3-97);
+  - the Owner committed the protocol and the decision rows as `5837e7858062669133359dd9b5db04c257b7a137`; the
+    hygiene-test run before that commit is NOT VERIFIED (deviation P4-D1).
+- **Pha 4 (2026-10-19 and 2026-10-20):**
+  - T5 PASS for version 1.
+  - Independent review `plans/reports/code-review-20261019-step-3-0-protocol-v1-report.md`: PASS WITH CONDITIONS,
+    with MATERIAL findings F-01, F-02 and F-03.
+  - Protocol versions 2 and 3 written and re-checked, never committed (OD-P3-98 to OD-P3-103).
+  - Version 4 approved (OD-P3-104) and committed by the Owner as `42b080e39ebba114bed1104bac413bcdab994fd9` after
+    the hygiene test (21 passed); T5 PASS for version 4; version-register rows for versions 1 and 4.
+  - C5 closed on conditions (OD-P3-105).
+  - P3-D3 closed with an accepted residual risk (OD-P3-106); T7 FAIL kept.
+  - T8 PASS on that disposition; T2b PASS (Owner-attested `84b499…44e8`); T6 PASS.
+  - Deviation P4-D2 recorded.
+  - AG-5 granted 2026-10-20.
+
+Contract: `execution-contract-step-3-0.md`. Documents only: no code, no data read, no fit. Gate codes `AG-n` are local
+to the STEP 3.0 contract.
 
 ## 1. Preconditions
 

@@ -1,6 +1,6 @@
 # STEP 3.0 — PHASE 3 protocol, governance and runner specification: execution contract
 
-**Status:** `[CONTRACT VERSION 1 — STEP 3.0 PHA 1 OUTPUT]`. The draft of this contract (revision 19) was approved by the
+**Status:** `[CONTRACT VERSION 1 — STEP 3.0 CLOSED AT AG-5 2026-10-20]`. The draft of this contract (revision 19) was approved by the
 Owner at AG-0 on 2026-10-18 with conditions C1–C5. Version 1 restates that draft with the AG-0 conditions (§T) and the
 decisions taken with AG-0; this wording was proposed on 2026-10-18 under AG-1, granted that day for the Pha 1 planning
 process. It is written into the repository only after the Owner approves the Pha 1 implementation plan, and committed
@@ -50,8 +50,9 @@ fall under the conduct rule of §F (OD-P3-49). State at Pha 0 (2026-10-18): met,
 | AG-4 | the protocol is approved | a commit proposal for the protocol; Pha 4 |
 | AG-5 | the closure of STEP 3.0 is approved | a commit proposal for the closure files |
 
-No gate is a commit approval; each commit is approved separately (§R). Granted so far: AG-0 and AG-1, both on
-2026-10-18 (AG-1 for the Pha 1 planning process). The Owner's approval of the Pha 1 implementation plan and each commit approval are separate
+No gate is a commit approval; each commit is approved separately (§R). Granted: AG-0 and AG-1 on
+2026-10-18 (AG-1 for the Pha 1 planning process); AG-2 on 2026-10-18; AG-3 and AG-4 on 2026-10-19; AG-5 on
+2026-10-20. The Owner's approval of the Pha 1 implementation plan and each commit approval are separate
 Owner events, none of them a gate; they and the writing of the Pha 1 files are recorded in the status lines of
 `execution-plan-step-3-0.md` as they occur.
 

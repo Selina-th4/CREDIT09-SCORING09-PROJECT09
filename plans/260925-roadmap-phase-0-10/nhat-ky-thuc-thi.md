@@ -2099,3 +2099,40 @@ repository was not changed by the run.
 (D-83); PHASE 2 is closed only after the push (contract §N). AG-1b stays NOT GRANTED.
 
 No DEC is created. Nothing is pushed.
+
+### 2026-10-20 — STEP 3.0 — closure record (AG-5 granted on 2026-10-20)
+
+**Scope.** Documents only: no code, no test run by the implementer, no fit, no data read by an implementer command,
+and the Holdout not opened.
+
+**Outputs.** The PHASE 3 plan and this STEP's contract and plan (commit `d801aab`). Protocol version 1 with decision
+rows OD-P3-73 to OD-P3-97 (commit `5837e7858062669133359dd9b5db04c257b7a137`). Protocol version 4 with decision rows
+OD-P3-98 to OD-P3-104 (commit `42b080e39ebba114bed1104bac413bcdab994fd9`, protocol SHA-256
+`d7fdef97a8d26084ae0fd760481760ecb81e08b14d4c4ace28ef43d8bc0d96e4`); versions 2 and 3 were never committed. The
+version register with versions 1 and 4, decision rows OD-P3-105 and OD-P3-106, and the review report
+`plans/reports/code-review-20261019-step-3-0-protocol-v1-report.md` (604 lines), which holds the independent review
+and three re-checks.
+
+**Gates.** AG-0 and AG-1 on 2026-10-18; AG-2 on 2026-10-18; AG-3 and AG-4 on 2026-10-19; AG-5 on 2026-10-20.
+
+**Checks.** T1, T2a, T3, T4, T6 and T9 PASS. T2b PASS at Pha 1, Pha 3 and Pha 4, as declared by the Owner. T5 PASS for
+versions 1 and 4. T8 PASS on the Owner's disposition of F-03 (OD-P3-106). T7 FAIL.
+
+**Deviations.** P0-D1 and P0-D2 (OD-P3-63). P3-D1 and P3-D2, the C5 event, closed on conditions (OD-P3-105); the
+figure is never repeated. P3-D3, closed with an accepted residual risk (OD-P3-106). P4-D1: the hygiene test before
+`5837e78` is NOT VERIFIED. P4-D2: two read-only git commands on exact allowed paths outside their listed points.
+
+**Schedule.** The planning window of STEP 3.0 was 1 to 1.5 working days from 2026-10-17 (PHASE 3 plan §18); the
+closure is on 2026-10-20. Cause: the C5 and P3-D3 stops at Pha 3 and the review cycle of protocol versions 1 to 4.
+
+**Limits.** The directories traversed by the command of P3-D3 are unknown, and the seal status for that traversal is
+NOT VERIFIED (OD-P3-89). The transcription from the drafts is verified only as far as the review and its re-checks
+report. C5 and P3-D3 are to be stated in the PHASE 3 report and in the limitations of the thesis.
+
+**Open.** UD-13 to UD-17, UD-47, UD-50, UD-58 (analysis decision), UD-60, UD-69 to UD-71 and UD-73. The three UD-63
+cases: the STEP 3.2 contract is BLOCKED until they are decided, and the same amendment corrects the wording of T-01 and
+T-04 (OD-P3-104). The STEP 3.1 contract is re-aligned with OD-P3-30 to OD-P3-106 before its AG-0 and includes the
+DEC-056 seal check through its own contract process (OD-P3-89). The STEP 3.3 contract carries the approval-check items
+of OD-P3-104.
+
+No DEC is created. Nothing is pushed.
