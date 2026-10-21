@@ -2136,3 +2136,25 @@ DEC-056 seal check through its own contract process (OD-P3-89). The STEP 3.3 con
 of OD-P3-104.
 
 No DEC is created. Nothing is pushed.
+
+### 2026-10-22 — Git commands with directory pathspecs before the STEP 3.1 contract (SC-2)
+
+**Record.** During the review work of 2026-10-20, after the closure of STEP 3.0 and with no STEP contract in force,
+the implementer ran read-only git commands with directory pathspecs: `git ls-files docs`, `git ls-files plans`,
+`git ls-files --others -- docs plans` with the four protected Owner files excluded by name, and
+`git diff --name-only HEAD -- .` with exclusions. Source: the implementer's own record
+(`step31-draft-r16/unresolved-and-deferred-r16.md`, row SC-2), confirmed by the Owner on 2026-10-22.
+
+**Rules concerned.** OD-P3-49 (no directory pathspec covers the four Owner files); OD-P3-106 (git commands only from
+the contract table of each STEP, on exact paths); OD-P3-44 for the STEP 3.0 table.
+
+**Classification.** MATERIAL deviation with an accepted residual risk (Owner decision of 2026-10-22). The pathspec `.`
+covers the whole repository, `data/` included, and which directories the commands traversed cannot be established.
+No claim is made that git read any file under `data/` or of the Holdout, and no claim is made that it did not.
+The residual risk is stated in the PHASE 3 report and in the limitations of the thesis, as for P3-D3 (OD-P3-106).
+
+**Remediation in force.** While no STEP contract is in force, git commands only as the Owner grants them per use, on
+exact file paths (GIT-SCOPE); from AG-0, only the git table of the STEP 3.1 contract §F.
+
+**Status.** OPEN until this entry is committed; from that commit, closed as a MATERIAL deviation with an accepted
+residual risk. No earlier record is changed.
