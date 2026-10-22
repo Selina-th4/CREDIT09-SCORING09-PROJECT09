@@ -1,6 +1,6 @@
-# STEP 3.1 Execution Plan — Handoff intake and evidence (CANDIDATE r23)
+# STEP 3.1 Execution Plan — Handoff intake and evidence (APPROVED AT AG-0 on 2026-10-23)
 
-**Status:** `[DRAFT — NOT APPROVED — NOT AUTHORIZED FOR EXECUTION]`; candidate r23, the candidate for AG-0, written outside the repository on 2026-10-23 with
+**Status:** `[APPROVED AT AG-0 — 2026-10-23, 01:38 +07; Pha 0 and Pha 1 allowed; no Development read before AG-1]`; approved at AG-0 as candidate r23 (SHA-256 `a37990d2c8788feb3290de976bb8c9c43d45aa0ee33865b7e440d326af0e0724`), with only this status line changed at AG-0; candidate r23, the candidate for AG-0, written outside the repository on 2026-10-23 with
 `execution-contract-candidate-r23.md`, under the Owner's decision D3 of 2026-10-23 under OD-P3-111 item (2)(a) as extended by
 OD-P3-112, after the second re-check of S-a (SA-30 and SA-31 applied; closures and the end of the stop recorded). Derived from
 `step31-draft-r22/execution-plan-candidate-r22.md` (SHA-256 `62a0f8625120d21a1905dd4c3fd0eeecaa33232a29525675811f8a94b6a843e1`,
