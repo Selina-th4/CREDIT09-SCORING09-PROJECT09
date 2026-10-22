@@ -2229,3 +2229,57 @@ SA-6, only after this entry is committed and after the Owner's written decision 
 no finding, grants no permission and allows no step of STEP 3.1. No earlier record is changed.
 
 **Status.** Recorded when the Owner has appended and committed this entry (OD-P3-108).
+
+### 2026-10-23 — Re-check order for review subject S-a: the STEP 3.1 execution contract and STEP plan, candidate r22 (second and last ordinary re-check)
+
+**Order.** The Owner orders the second, and last, ordinary targeted re-check of review subject S-a under OD-P3-107
+item (1), on candidate r22, held in a fresh session and limited to the findings SA-5 and SA-27 (rule-4 findings) and
+SA-28 and SA-29 (OBSERVATIONs) of the first re-check, held on 2026-10-23. The re-check is held only after this entry
+is committed and after the Owner's written decision under OD-P3-111 item (2)(c), as extended by OD-P3-112.
+
+**Reason.** At the first re-check of S-a (report SHA-256
+`605bb9a8c41aac74024a5db7ac54330b5b9b61a96e17547699155222cae2a52e`), SA-1, SA-2, SA-3, SA-4 and SA-6 were reported
+resolved, and the Owner closed them on 2026-10-23 (00:21 +07) under OD-P3-107 item (4); SA-5 was reported not
+resolved (gaps G-a and G-b); SA-27 (MATERIAL, rule-4), SA-28 and SA-29 (OBSERVATIONs) were raised. Candidate r22,
+drafted under the Owner's decision of 2026-10-23 (00:28 +07) under OD-P3-111 item (2)(a) as extended by OD-P3-112
+(commit `2427ac8c0a919af40c03d26bfda07d86bb6f76fa`), writes in the Owner's decisions P8 to P12 of 2026-10-23 for
+those findings. Under OD-P3-107 item (4), a finding is resolved only when the reviewer reports so at a re-check, and
+no other step on S-a runs until the Owner closes it. If a MATERIAL or rule-4 finding is still open after this
+re-check, OD-P3-107 item (2) applies.
+
+**Files of the re-check, with their SHA-256 values; outside the repository unless stated.**
+`step31-draft-r22/execution-contract-candidate-r22.md`
+`ea43491add732f1dd9f6f8fa2030d88aeaed6e1e53557e1f05c0f2ecdd09b558`;
+`step31-draft-r22/execution-plan-candidate-r22.md`
+`62a0f8625120d21a1905dd4c3fd0eeecaa33232a29525675811f8a94b6a843e1`;
+`step31-draft-r22/sa-findings-to-changes-r22.md`
+`0e8cddd7f015211f084199b4342a803461a35e66dbd6a2b52f9829aeccca7ca4`;
+the text reviewed at the first re-check, for comparison only: `step31-draft-r21/execution-contract-candidate-r21.md`
+`3b46f51ccfc77c340f5c210572fe7bcbe83a2bb983efd82f7bbc13165805d2f6` and
+`step31-draft-r21/execution-plan-candidate-r21.md`
+`6f22e9fbc0401d3452bfaca358127a6ff2eb077bdf2c659fd9c544423ea68424`;
+the first re-check report `step31-draft-r21/review-s-a/recheck-1-report.md`
+`605bb9a8c41aac74024a5db7ac54330b5b9b61a96e17547699155222cae2a52e`;
+the initial review report `step31-draft-r19/review-s-a/initial-review-report.md`
+`0285046cb7c4029b552bddefd894e248e5c443af82055a0481ddedcfb4b78587`;
+in the repository, `plans/260925-roadmap-phase-0-10/execution-plan-phase-3.md`
+`94bc15e07e2015ff63ab6583fef0c7214522722a14de351486d0edb89b9141a6`, rows OD-P3-107 to OD-P3-112 (lines 583 to 588)
+only, and `plans/260925-roadmap-phase-0-10/protocol-phase-3.md`
+`d7fdef97a8d26084ae0fd760481760ecb81e08b14d4c4ace28ef43d8bc0d96e4`. The reviewer reads nothing else: nothing under
+`data/` or `artifacts/`, no Holdout, evidence 09 or decision-record copy; and runs no code, test, pipeline or git
+command. The report is written outside the repository.
+
+**Decisions stated for the reviewer.** P5 stands: A.10 item (6) is unchanged, and element (a) of the initial
+report's SA-5 remedy is not applied. The Owner's decisions P8 to P12 of 2026-10-23, as the contract §0 states them,
+are taken as given; the reviewer checks that r22 applies them consistently and that SA-5 and SA-27 are resolved on
+that basis, and remains free to report either unresolved.
+
+**Rules concerned.** OD-P3-107 items (1), (2), (4), (5) and (6); OD-P3-108; OD-P3-111 items (2)(b) and (2)(c);
+OD-P3-112.
+
+**Effect.** This entry orders a re-check only. It lifts no stop under OD-P3-107 item (3), closes, downgrades or
+unmarks no finding, grants no permission and allows no step of STEP 3.1. The reviewer reports, for each of SA-5 and
+SA-27, whether it is resolved, and for SA-28 and SA-29 whether the observation still applies; the Owner closes a
+finding only after that report.
+
+**Status.** Recorded when the Owner has appended and committed this entry (OD-P3-108).
