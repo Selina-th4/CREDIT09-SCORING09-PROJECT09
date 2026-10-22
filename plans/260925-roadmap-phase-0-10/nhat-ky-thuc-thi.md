@@ -2283,3 +2283,133 @@ SA-27, whether it is resolved, and for SA-28 and SA-29 whether the observation s
 finding only after that report.
 
 **Status.** Recorded when the Owner has appended and committed this entry (OD-P3-108).
+
+### 2026-10-23 — Review subject S-a: closure of the findings and end of the stop
+
+**Record.** Subject S-a (the STEP 3.1 execution contract and STEP plan, with the plan rows they rely on) received its
+initial independent review (candidate r19, 2026-10-22, report SHA-256
+`0285046cb7c4029b552bddefd894e248e5c443af82055a0481ddedcfb4b78587`) and two ordinary targeted re-checks under
+OD-P3-107 item (1): re-check 1 (candidate r21, 2026-10-23, report SHA-256
+`605bb9a8c41aac74024a5db7ac54330b5b9b61a96e17547699155222cae2a52e`) and re-check 2 (candidate r22, 2026-10-23,
+report SHA-256 `d16ac36f428c4946765e53c67f67d6a570c0cbf4e1daf9bf7dfc4cf62ae12bc8`). No ordinary round remains.
+
+**Closures (OD-P3-107 item (4)).** On the re-check 1 report, which reported them resolved, the Owner closed SA-1,
+SA-2, SA-3, SA-4 and SA-6 on 2026-10-23 at 00:21. On the re-check 2 report, which reported them resolved, the Owner
+closed SA-5 and SA-27 on 2026-10-23 at 01:08. The classifications (MATERIAL) and the rule-4 marks (SA-1 to SA-5 and
+SA-27) are unchanged by the closures. SA-28, SA-29, SA-30 and SA-31 are OBSERVATIONs, recorded in the review reports
+only (item (7)). The NON-MATERIAL findings SA-7 to SA-15 are recorded in a separate entry.
+
+**The Owner's reading of item (2).** Item (2) applies to a MATERIAL or rule-4 finding "still open after the second
+re-check". The Owner reads it as a finding that the reviewer did not report resolved at that re-check; SA-5 and SA-27
+were reported resolved at re-check 2 and closed on that report. The Owner's decision below is written so that it holds
+under the other reading as well.
+
+**End of the stop (item (3)).** The stop of OD-P3-107 item (3) on subject S-a, applied by the Owner from 02:52 on
+2026-10-22 on the findings SA-2 and SA-4 of the initial review, ends by the Owner's decision of 2026-10-23 at 01:17:
+every MATERIAL and rule-4 finding of S-a is closed; no rule-4 finding is open; the conditions for continuing, rule 4
+and item (6) included, are met. Should item (2) be read to have applied to S-a after re-check 2, the same decision
+resumes the stopped work under that item, on the same conditions. OD-P3-111 and OD-P3-112 have reached the end of
+their scope by their own terms.
+
+**Effect.** This entry records closures and the end of the stop. It grants no permission, approves no candidate and
+does not grant AG-0, which follows the STEP 3.1 contract §C. The deviations recorded during the stop are in entry SC-3.
+
+**Status.** Recorded when the Owner has appended and committed this entry (OD-P3-108).
+
+### 2026-10-23 — Activities in the repository during the stop on subject S-a (SC-3)
+
+**Record.** While the stop of OD-P3-107 item (3) applied to subject S-a (from 02:52:25, the initial review report of
+candidate r19), the following activities were carried out in the repository (items 1 to 9) or, for item 10, outside it
+but outside the command list of a re-check order. Each was outside a permission in force
+at the time, except where an Owner decision under OD-P3-111 item (2) is named; none is approved or validated by this
+entry.
+1. 02:55:36, the implementer: a read of lines 583 and 584 of the PHASE 3 plan (OD-P3-107 and OD-P3-108).
+2. 03:10:09, the implementer: one `find` command over the repository (file names only).
+3. 15:47:40, 16:07:31 and 16:08:09, the Owner: read-only commands whose output was pasted into the chat (the plan
+   lines 583 and 584; the journal lines 2139 to 2160; SHA-256 values).
+4. 22:18 to 22:38, the Owner, under the Owner's exception decision of 22:18, declared in advance as a deviation: a
+   read of `tests/test_code_hygiene.py` (SHA-256 8c2167b7a2f794252afb11dae92981af32dc7f41d72153ef14479dbd45714da0);
+   read-only checks of the PHASE 3 plan; the insertion of the row OD-P3-111; one run of `tests/test_code_hygiene.py`
+   (narrowed command: no plugin autoload, no conftest, no cache, no bytecode); `git diff -U0` and `git diff --numstat`
+   of that file; its staging; `git diff --cached --name-only`; and commit 48ca568 (`--no-verify`).
+5. About 23:05 to 23:10 and about 23:17, the Owner: two reads of `tests/test_code_hygiene.py` (`shasum -a 256`,
+   `cat -n`) with no decision under OD-P3-111 item (2)(d); and at 23:21:50 a further paste into the chat, showing the
+   command and its output in a terminal window opened after 23:10:32, which the record does not distinguish from a
+   second paste of the run of 23:21:10 (the Owner does not recall; by the conservative count it is recorded as a
+   separate read, also with no decision). The reading under item (2)(d) was held at 23:21:10, after the Owner's decision of 23:20:38,
+   and its finding was recorded at 23:26:15.
+6. About 23:35 to 23:39, the Owner: the insertion of the re-check order of S-a into the journal, one run of
+   `tests/test_code_hygiene.py` (narrowed command), `git diff -U0` and `git diff --numstat`, staging,
+   `git diff --cached --name-only` and commit 91e1b6e067adfcde6fc3041b67e787501fabce8e, with no decision under
+   OD-P3-111 items (2)(b) and (2)(e) made before the activity. The order was recorded under item (2)(b) at
+   commit 417bd317d1606dc2a885ef4029a32ae3a6b2e309 (23:49:02), under the Owner's decisions of 23:47:17.
+7. About 23:50 to 23:54, a second Claude Code session ("Journal entry verification and merge"), which the Owner had
+   given the terminal output of item 6 by mistake: `git rev-parse HEAD`, `git show 417bd31`,
+   `git status --porcelain` with the exact path of the journal, `git hash-object` and `shasum`, all read-only; it
+   changed, staged and committed nothing. The Owner stopped the session at 23:56.
+8. 22:27 and about 23:05, the Owner: `cd` into the repository folder, with no read.
+9. 2026-10-23, 00:23 to 00:25, the Owner, under the Owner's exception decision No. 2 of 00:23, declared in advance
+   as a deviation: read-only checks of the PHASE 3 plan; the insertion of the row OD-P3-112 after OD-P3-111; one run
+   of `tests/test_code_hygiene.py` (narrowed command); `git diff -U0` and `git diff --numstat` of that file; its
+   staging; `git diff --cached --name-only`; and commit 2427ac8c0a919af40c03d26bfda07d86bb6f76fa (`--no-verify`).
+   OD-P3-111 item (3) forbids recording a plan row under any decision under its item (2), and item (4) of OD-P3-112
+   excludes its own recording; no rule permitted it.
+10. 2026-10-23, during re-check 2 of S-a (held under the Owner's decision of 00:40 under OD-P3-111 item (2)(c) as
+   extended by OD-P3-112), the reviewer session: one `ls -la` on the folder ~/CREDIT09-local-drafts/step31-draft-r22/,
+   outside the repository, after every check of the re-check was complete, to confirm that the folder review-s-a/ did
+   not exist. `ls` is not in the command list of the re-check prompt. Its output showed the names, sizes and modes of
+   four files, among them the prompt file review-s-a-recheck-2-prompt-r22.md, whose content was not read (re-check 2
+   report, §1 item 2). No file was opened; nothing under data/ or artifacts/, no Holdout, evidence 09 or decision-record
+   copy was involved. The Owner's determination (D2, 2026-10-23): not an event under OD-P3-107 item (3) and not a stop
+   event under the re-check order; recorded here as a deviation from that order's command list.
+Sources: the chat transcript of the drafting session (timestamps); the Owner's terminal output pasted into it; the
+transcript of the second session, read by the drafting session; the Owner's exception decisions of 2026-10-22 (22:18)
+and 2026-10-23 (00:23); the re-check 2 report of S-a (SHA-256 d16ac36f428c4946765e53c67f67d6a570c0cbf4e1daf9bf7dfc4cf62ae12bc8); `deviation-record-repository-reads-during-stop-
+draft-01.md` for items 1 to 3.
+
+**Rules concerned.** OD-P3-107 item (3), as the Owner reads it: every read, write or run in the repository, git
+included, is stopped; OD-P3-111 item (2) (one activity, one written decision made before it starts) and item (6) (the
+row does not apply to its own recording); OD-P3-108 (an entry counts as recorded only when appended and committed by
+the Owner).
+
+**Classification.** MATERIAL deviation (governance) with an accepted residual risk (Owner decision of 2026-10-23). No claim is made that any activity read anything under `data/` or `artifacts/`, the
+Holdout, evidence 09 or the decision record, and the commands' text and output show none; what
+`tests/test_code_hygiene.py` reads when run is known only as far as its text shows (finding of 23:26:15). The records
+produced by items 4, 6 and 9 (commits 48ca568, 91e1b6e and 2427ac8c) stand as the Owner's committed records; the
+decisions of 23:47:17 and commit 417bd317 record the first re-check order under OD-P3-111 item (2)(b), and the
+decisions of 2026-10-23 (00:37) and commit 592620ef record the second. Nothing here lifts
+the stop, closes a finding or grants a permission.
+
+**Remediation in force.** From this entry: every activity on subject S-a is carried out only under a written decision
+of the Owner under OD-P3-111 item (2), sent in the chat before the activity starts; the implementer gives the text of a
+command only after the Owner's approval sentence, and marks it "run only after the approval has been sent"; no other
+session is given repository output or asked to verify a commit while the stop applies.
+
+**Status.** OPEN until this entry is committed; from that commit, closed as a deviation with the classification above.
+No earlier record is changed; the items are stated in the PHASE 3 report and, with P3-D3 and SC-2, in the limitations
+of the thesis.
+
+### 2026-10-23 — Review subject S-a: NON-MATERIAL findings SA-7 to SA-15 (OD-P3-107 item (7))
+
+**Record.** The initial review of S-a (candidate r19, 2026-10-22, report SHA-256
+`0285046cb7c4029b552bddefd894e248e5c443af82055a0481ddedcfb4b78587`) classified SA-7 to SA-15 NON-MATERIAL, none
+marked rule-4. Candidates r20 to r22 addressed the MATERIAL findings only. Under OD-P3-107 item (7), each is recorded
+here with its ID, the Owner's reading where it affects interpretation, and its destination. Recording settles none of
+them: it resolves or closes nothing, allows no dependent step and waives no remedy.
+
+| ID | Finding, in short | The Owner's reading | Destination |
+|---|---|---|---|
+| SA-7 | The code-unused check for `OD31-` is placed at AG-0 in the contract and at Pha 0 in the plan, and the reads it needs (the journal, the STEP 3.0 contract and plan, the review reports) are not among the allowed reads | The `OD31-n` rows are drafted and approved at AG-0; the code-unused check is made at Pha 0, before the contract with its rows is committed, as a prefix search for `OD31-` only, over the plan, the protocol, the STEP 3.0 contract and plan, the review reports and the journal, each read for that prefix only; the read is granted for that purpose at AG-0 | The STEP 3.1 contract: an `OD31-n` row at AG-0 recording this reading and the grant |
+| SA-8 | Three residual divergences in the publication standard: (a) I12-b still offers a published branch while the UD-18 row says nothing is published in STEP 3.1; (b) a latent conflict between OD-P3-109 (I12-a PASS only when nothing is published) and OD-P3-110 item (1); (c) A.10 item (6) names evidence 17 but not `docs/17` for the statement | (a) the published branch of I12-b is not available in STEP 3.1; (b) not triggered in STEP 3.1, where nothing is published; (c) the statement is held by evidence 17 and rendered in `docs/17` (I10), as I12-b requires | (a) an `OD31-n` row at AG-0; (b) and (c) the next required protocol amendment, before the STEP 3.2 contract |
+| SA-9 | Protocol §23 and §25 cite STEP 3.1 A.6, A.7 and A.4 for the slots S2, S3 and S4, which the contract holds at A.9, A.10 and A.11 | The mapping is: protocol A.6 = contract A.9 (S2), A.7 = A.10 (S3), A.4 = A.11 (S4) | The next required protocol amendment; the mapping noted in the `OD31-n` row of the slots at AG-0 |
+| SA-10 | R-C6 calls a module a D-70 module; journal record D-70 does not list it | The basis of the R-C6 read method is: not in the run scope (U-20) and never imported | The STEP 3.1 contract: the `OD31-n` row recording the §F.1 grants at AG-0 |
+| SA-11 | The §E checklist item "tracked tree and file list unchanged after the run" cannot be executed under the git table | The implementer checks the exact STEP files after each test run with the git table's status command, added to the table at that point; the whole-tree state is the Owner's to confirm, Owner-attested (OD-P3-48, OD-P3-59) | The STEP 3.1 contract: an `OD31-n` row at AG-0 |
+| SA-12 | §H.1 omits "markings again" and the timing exception of OD-P3-108 | §H.1 "Records" follows OD-P3-108's list and timing verbatim: a marking again takes effect when it is made, and its entry is committed afterwards as a trail only | The STEP 3.1 contract: an `OD31-n` row at AG-0 |
+| SA-13 | The U-13 date label differs from OD-P3-109's source | The W10 label applies to U-13: confirmed on 2026-10-22, the date of the first decision not recorded | The STEP 3.1 contract: the `OD31-n` row of the §0 decisions at AG-0 |
+| SA-14 | A.10 item (2) writes the fold index as k = 1 to 5; protocol §4 and `splits.json` use k = 0 to 4 | The fold labels are those of `splits.json`, k = 0 to 4, and A.10 item (2) is read accordingly; the generator uses the labels as loaded | The STEP 3.1 contract: an `OD31-n` row at AG-0 |
+| SA-15 | The git-table negative sentence can be read as allowing `git ls-files`, `git grep` or `git log` with an exact path | Only the commands listed in the git table, at the points listed, are allowed; any other git command, with or without a path, is outside the table | The STEP 3.1 contract: an `OD31-n` row at AG-0 |
+
+**Effect.** None of SA-7 to SA-15 blocks AG-0. Each `OD31-n` row named above is drafted by the implementer and approved
+by the Owner at AG-0 (U-8); each protocol amendment is prepared when due.
+
+**Status.** Recorded when the Owner has appended and committed this entry (OD-P3-108).
