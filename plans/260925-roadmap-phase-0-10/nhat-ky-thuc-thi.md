@@ -2158,3 +2158,55 @@ exact file paths (GIT-SCOPE); from AG-0, only the git table of the STEP 3.1 cont
 
 **Status.** OPEN until this entry is committed; from that commit, closed as a MATERIAL deviation with an accepted
 residual risk. No earlier record is changed.
+
+### 2026-10-22 — Re-check order for review subject S-a: the STEP 3.1 execution contract and STEP plan, candidate r21
+
+**Order.** The Owner orders one ordinary targeted re-check of review subject S-a under OD-P3-107 item (1), the first
+of at most two, on candidate r21, held in a fresh session and limited to the findings SA-1 to SA-6 of the initial
+review of S-a held on 2026-10-22. The re-check is held only after this entry is committed and after the Owner's
+written decision under OD-P3-111 item (2)(c).
+
+**Reason.** The initial review of candidate r19 concluded PASS WITH CONDITIONS, with SA-1 to SA-6 open (SA-1 to SA-5
+rule-4 findings; SA-6 MATERIAL). Candidate r20, drafted under the Owner's decision of 2026-10-22 (22:39 +07) under
+OD-P3-111 item (2)(a), addressed them; candidate r21, drafted under the Owner's decision of 2026-10-22 (23:26 +07)
+under the same item, writes in the Owner's decisions P1 to P7 of 2026-10-22 on the points that r20 left open. Under
+OD-P3-107 item (4), a finding is resolved only when the reviewer reports so at a re-check, and no other step on S-a
+runs until the Owner closes it.
+
+**Files of the re-check, with their SHA-256 values; outside the repository unless stated.**
+`step31-draft-r21/execution-contract-candidate-r21.md`
+`3b46f51ccfc77c340f5c210572fe7bcbe83a2bb983efd82f7bbc13165805d2f6`;
+`step31-draft-r21/execution-plan-candidate-r21.md`
+`6f22e9fbc0401d3452bfaca358127a6ff2eb077bdf2c659fd9c544423ea68424`;
+`step31-draft-r21/sa-findings-to-changes-r21.md`
+`20c83d8a6e877f40ea3abda992d2ba61210888c284e940ee9f2e65c69a1b1b69`;
+`step31-draft-r20/sa-findings-to-changes-r20.md`
+`5b4d89770c376be476e30d9567f1e9116673629a1c188556fc8784b8b94292fc`;
+the reviewed text, for comparison only: `step31-draft-r19/execution-contract-candidate-r19.md`
+`48202ec9a82973878f3035dd2a8b3b0a036548bd8b37bf6165ca6e820752b723` and
+`step31-draft-r19/execution-plan-candidate-r19.md`
+`a41cf9be6b98fd76389d01c41daba015e0f3e78cab35ee4fa5d4e591194491a9`;
+the initial review report `step31-draft-r19/review-s-a/initial-review-report.md`
+`0285046cb7c4029b552bddefd894e248e5c443af82055a0481ddedcfb4b78587`;
+in the repository, `plans/260925-roadmap-phase-0-10/execution-plan-phase-3.md`
+`0885bf6ff763c92fe0582e666dd2b37abd984817700c31fb503e67e02d648c82`, rows OD-P3-107 to OD-P3-111 (lines 583 to 587)
+only, and `plans/260925-roadmap-phase-0-10/protocol-phase-3.md`
+`d7fdef97a8d26084ae0fd760481760ecb81e08b14d4c4ace28ef43d8bc0d96e4`. The reviewer reads nothing else: nothing under
+`data/` or `artifacts/`, no Holdout, evidence 09 or decision-record copy; and runs no code, test, pipeline or git
+command. The report is written outside the repository.
+
+**Decision P5, stated for the reviewer.** Element (a) of the remedy that the initial review report proposes for SA-5
+(fixed structured result fields in evidence 17) is not applied in r20 or r21: it would change A.10 item (6), whose
+wording the Owner approved on 2026-10-22 (W-3) and on which OD-P3-110 item (2) relies. The Owner decided on
+2026-10-22 (P5) to leave A.10 item (6) unchanged; r21 applies elements (b) and (c). The reviewer reports on SA-5 on
+that basis and remains free to report it unresolved.
+
+**Rules concerned.** OD-P3-107 items (1), (4), (5) and (6); OD-P3-108; OD-P3-111 items (2)(b) and (2)(c). OD-P3-111
+was recorded at commit `48ca568` under the Owner's exception decision of 2026-10-22 (22:18 +07), which is to be
+recorded separately as a deviation.
+
+**Effect.** This entry orders a re-check only. It lifts no stop under OD-P3-107 item (3), closes, downgrades or
+unmarks no finding, grants no permission and allows no step of STEP 3.1. The reviewer reports, for each of SA-1 to
+SA-6, whether it is resolved; the Owner closes a finding only after that report.
+
+**Status.** Recorded when the Owner has appended and committed this entry (OD-P3-108).
