@@ -2210,3 +2210,22 @@ unmarks no finding, grants no permission and allows no step of STEP 3.1. The rev
 SA-6, whether it is resolved; the Owner closes a finding only after that report.
 
 **Status.** Recorded when the Owner has appended and committed this entry (OD-P3-108).
+
+### 2026-10-22 — Re-check order for review subject S-a, candidate r21: recording under OD-P3-111 item (2)(b)
+
+**Record.** The entry "2026-10-22 — Re-check order for review subject S-a: the STEP 3.1 execution contract and STEP
+plan, candidate r21" (lines 2162 to 2212; commit `91e1b6e067adfcde6fc3041b67e787501fabce8e`) was appended and
+committed by the Owner on 2026-10-22 without a written decision of the Owner under OD-P3-111 items (2)(b) and (2)(e)
+made before that activity. Its text is correct and is not changed. That recording is a deviation from the stop of
+OD-P3-107 item (3), to be recorded in the deviation entry together with the other deviations of 2026-10-22.
+
+**Order.** Under the Owner's written decision of 2026-10-22 under OD-P3-111 item (2)(b), the Owner records the
+re-check order of S-a stated in that entry, with its reason, its files and their SHA-256 values and its statement of
+decision P5, all as written there and unchanged: one ordinary targeted re-check of review subject S-a under OD-P3-107
+item (1), the first of at most two, on candidate r21, held in a fresh session and limited to the findings SA-1 to
+SA-6, only after this entry is committed and after the Owner's written decision under OD-P3-111 item (2)(c).
+
+**Effect.** As stated in that entry: this order lifts no stop under OD-P3-107 item (3), closes, downgrades or unmarks
+no finding, grants no permission and allows no step of STEP 3.1. No earlier record is changed.
+
+**Status.** Recorded when the Owner has appended and committed this entry (OD-P3-108).
