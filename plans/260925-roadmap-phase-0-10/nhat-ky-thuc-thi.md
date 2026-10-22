@@ -2413,3 +2413,76 @@ them: it resolves or closes nothing, allows no dependent step and waives no reme
 by the Owner at AG-0 (U-8); each protocol amendment is prepared when due.
 
 **Status.** Recorded when the Owner has appended and committed this entry (OD-P3-108).
+
+### 2026-10-23 — STEP 3.1 Pha 1: code reads, decisions and the static scan before AG-1
+
+**Record.** Under AG-0 (2026-10-23, 01:38), the implementer wrote `scripts/phase3_intake.py` and
+`tests/test_phase3_intake.py` in the working tree, not committed, and checked them statically. No test, no intake
+script run and no Development read has taken place. The reads, checks and results are kept in the implementer's
+execution record outside the repository (`~/CREDIT09-local-drafts/step31-execution/pha1-reads-record.md`, SHA-256
+`042e5d8649aab9d8ea44c3c01da99cac045eeb1e3f5c28f197a65e65a775c9b7` when this entry was drafted).
+
+**Owner decisions of 2026-10-23.**
+- About 03:48: R-C9 granted, the module-level statements of `src/pipeline/splits.py`, `src/config.py`,
+  `src/pipeline/evidence.py` and `src/pipeline/staging.py`, never a function body.
+- 03:51: R-C9 extended to `src/loading.py`, `src/__init__.py`, `src/pipeline/__init__.py` and `src/paths.py`, with
+  absolute row counts added to the never-output list.
+- About 04:08: the remaining code read with a revised mask, after a self-test on six synthetic strings, including the
+  body of `scan_source` and the constants it uses directly.
+- 04:21: R-D8 for `data/processed/feature_table.parquet` not confirmed, so that file is not hashed and I1 is not
+  evaluated; I6 unchanged; D-D, the purpose of R-D5 extended to A.9, A.10, A.11 and A.14 for Pha 1 and Pha 2; D-A (the
+  interpreter `~/venvs/credit09-py312`), D-B, D-F (the modes `run` and `validate`), D-G (the order of evaluation) and
+  D-H (the CF-H-8.D5 columns pending until the STEP 3.2 contract) issued within the scope presented; a Pha 1 work
+  package; the 03:52 incident to enter the official record; no backup push.
+- About 04:26: the direct call of `access_scan` approved with its exact command.
+- About 04:33: D-B updated with the official description of `TARGET`; I6 accepted with the official descriptions
+  supplied; an `OD31-n` proposal for R-D8 to be drafted outside the repository; the grants of 02:19 to be verified,
+  not reconstructed; this entry to be drafted.
+
+**Official column descriptions.** At about 04:28 the Owner supplied, from `HomeCredit_columns_description.csv` read
+with the Owner's own means, the verbatim rows of the 12 `DAYS_` source columns of the numeric predictors and of
+`TARGET`. They are quoted in the script with their index, table, column and special field. No meaning beyond the
+quoted text is asserted: class 1 of `TARGET` is "client with payment difficulties" and class 0 "all other cases", in
+the words of that description.
+
+**Code read results.** The module-level statements of the import closure of `src.pipeline.splits` (`src/__init__.py`,
+`src/pipeline/__init__.py`, `src/config.py`, `src/pipeline/evidence.py`, `src/pipeline/staging.py`, `src/loading.py`,
+`src/paths.py`, `src/pipeline/splits.py`) open, read, list or hash no file and read no environment variable.
+`scan_source` parses the source text it receives with `ast` and opens no file.
+
+**Static scan (C-3).** At 04:26:15 the implementer ran the approved command: `access_scan` reported 0 violations in the
+two new files, and the repository was unchanged afterwards.
+
+**Open.** R-D8 for the feature table (I1 not evaluated; the run cannot start); the wording of the grants of 02:19
+(R-C8, `OD31-16`); AG-1.
+
+**Effect.** This entry records reads, decisions and a scan result. It grants no permission and does not grant AG-1.
+
+**Status.** Recorded when the Owner has appended and committed this entry (OD-P3-108).
+
+### 2026-10-23 — STEP 3.1 Pha 1: deviations
+
+**1. Output-control deviation, about 03:52 (R-C9 extension read of `src/loading.py`).** The implementer's masked `grep`
+of the top-level lines of `src/loading.py` printed, in the implementer's tool output, a module-level constant holding
+the class counts of `TARGET` in `application_train`. The mask caught digit runs of five or more but not Python integer
+literals written with `_` separators. These counts are a never-output item of the R-C9 extension. They were not copied
+into any file, record, report or message; no data file was opened; no Development count, Holdout value, ID or hash and
+no sealed path appeared. The read stopped at once and the finding went to the Owner. The remaining code was read later
+with a revised mask, self-tested and used under the Owner's decision of about 04:08; no sensitive value appeared in
+that read. Cause: an incomplete mask written by the implementer. Classification: output-control deviation during a
+code read; not a data access.
+
+**2. Purpose deviation, 02:43 (R-D5 read).** A read of
+`docs/evidence/15-quality-leakage-audit/feature_contract.json` under R-D5, whose purpose was then A.2 to A.4, also
+listed the predictors whose lineage names `DAYS_EMPLOYED`, `DAYS_CREDIT_UPDATE` or `DAYS_CREDIT_ENDDATE`, for the
+design of A.9 and A.11 (§F.2 item 10: an approval covers its named purpose). It printed feature names only, within the
+approved keys. The extension of the purpose at 04:21 does not apply to that read. Classification: purpose deviation of
+a granted read.
+
+**3. Record gaps.** The read made under R-C8 after 02:19, and the implementer's first read of the evidence 16 extract,
+before 03:12, which brought the 58 component names into the triage table, are not in the implementer's read record;
+their commands and outputs were not kept. The wording of the grants of 02:19 is not in the implementer's records.
+Whether these reads fall within those grants is for the Owner to confirm. Classification: pending the Owner.
+
+**Status.** Recorded when the Owner has appended and committed this entry (OD-P3-108); item 3 stays open until the
+Owner confirms the grants of 02:19 or classifies the reads.
