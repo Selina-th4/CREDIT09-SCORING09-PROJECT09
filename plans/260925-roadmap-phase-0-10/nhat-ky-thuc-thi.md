@@ -2635,3 +2635,56 @@ states. `OD31-15` and `OD31-16` are recorded as unverified. No test had run when
 result of I11. It amends no clause and grants no permission.
 
 **Status.** Recorded when the Owner has appended and committed this entry.
+
+### 2026-10-23 — STEP 3.1 Pha 2: the Development run, a FOLDER-PATH incident and I10
+
+**Calls refused before the run.**
+- About 18:39 +07: the run command was typed with the literal placeholder of the Owner-only folder; zsh reported a
+  parse error and executed nothing on that line.
+- Between about 18:45 and 18:54 +07: the run command named a path that was not an existing folder; the script printed
+  `invalid arguments: folder: not an existing folder` and exited 3. In `main`, the folder check returns before `run`
+  is called, so no scan, hash, data read or write took place (read of `main` in the implementer's Pha 1 copy of the
+  script at about 19:14 +07, under the Owner's decision of 19:12). Afterwards evidence 17 and `docs/17` were absent and
+  the Owner's S-1 printed exit 0.
+- The shell variable holding the folder first held the repository root; the commands then only counted names at the
+  root.
+- Owner decision of 19:23 +07, given after the run (a sequence deviation): these calls were not the single Development
+  run of `OD31-23`.
+
+**FOLDER-PATH incident (about 19:06 +07).** The error message of an `rm` command proposed by the implementer printed
+the full path of the Owner-only folder, and the Owner pasted it into the session chat, so the path reached the
+implementer and the session transcript (P6). No data file was opened and nothing was deleted; the folder held no
+Owner-only record. Owner decision of 19:12 +07: recorded as a FOLDER-PATH incident; a new Owner-only folder is used and
+the former one is not used again. From then on the path reached the shell only through a variable set by dragging the
+folder into the terminal, every command naming it was a `test` or suppressed its error output, and no line showing the
+path was pasted. The implementer has not repeated, recorded or used the path. Record outside the repository, without
+the path: `~/CREDIT09-local-drafts/step31-execution/incident-2026-10-23-folder-path-draft-01.md`.
+
+**The single Development run (between about 19:15 and 19:20 +07; no exact time stated).**
+- Launched by the Owner in the macOS Terminal application, history saving off, with the new Owner-only folder given
+  only through the shell variable (P6).
+- Before the run, from the Owner's pasted output: the folder outside the repository and the drafts folder, existing,
+  with 0 entries and neither Owner-only record; S-1 exit 0; neither data file a symlink.
+- Output: `A.10: recorded in the Owner-only record`; `A.14: recorded in the Owner-only record`; the three recomputed
+  values written to evidence 17; I1, I2, I4, I5, I6, I8, I12-a, I12-b and I12 PASS; I3, I7, I9, I10 and I11 PENDING;
+  exit 0.
+- After the run, Owner-attested at 19:23 +07 without pasted output: S-1 exit 0; both Owner-only records exist under
+  their approved names (checked with `test -e`, not opened); evidence 17 and `docs/17` new; the variable unset, the
+  scrollback cleared and the window closed.
+
+**I10 (about 19:24 +07).** The implementer's validate run printed `I10 PASS`, exit 0. `git status --porcelain --` on
+the four STEP files showed four untracked new files; `git diff --quiet HEAD --` on the protocol and
+`docs/00-pham-vi-du-an.md` exited 0.
+
+**Note on I11.** Evidence 17 records I11 as PENDING because the run has no access to the test result. I11 is PASS,
+recorded in the journal entry of this day before the run (commit `9b0390d21045928810c5c716de6ed4fd4e7c3a1e`).
+Evidence 17 is not edited: P8 is the only case in which a recorded result is replaced. The point is for the Owner at
+AG-2 and for the review of S-b.
+
+**Still open.** I3 part (b), the Owner's J-2 comparison; I7, the F-01 record at the AG-2 review; I9, its part at
+closure; the Owner's attestation of the A.10 record for AG-2 (P8); the review of S-b at Pha 3.
+
+**Effect.** This entry records the refused calls, the incident, the Development run and I10. It grants no permission
+and does not grant AG-2.
+
+**Status.** Recorded when the Owner has appended and committed this entry.
