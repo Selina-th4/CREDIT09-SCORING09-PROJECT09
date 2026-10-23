@@ -2892,3 +2892,88 @@ resolves or closes no finding, changes no classification and no recorded gate re
 and no permission, and is not a commit approval.
 
 **Status.** Recorded when the Owner has appended and committed this entry.
+
+### 2026-10-24 — STEP 3.1: closure record
+
+**Seal check at closure (§G.1; the closure part of I9).** Owner-attested at 01:24 +07, in the Owner's own terminal
+(the macOS Terminal application), with the commands of §G.1 printed from the contract: S-1 exit 0; S-2 only the commit
+that created the log in STEP 2.2 (one commit ID, no later commit); S-3 `unlock_count = 0 | events = 0`. No output was
+pasted into the implementer's session.
+
+**Final results of the gates (§D), with their sources.** The gate table and notes of evidence 17 and `docs/17` are the
+run-time snapshot; the results below are the final ones (reading of `OD31-24`; SB-2, commit `e7d3a38`).
+
+| Gate or part | Result | Source |
+|---|---|---|
+| I1, I4, I5, I6, I8, I12-b, I12 | PASS | the Development run of 2026-10-23, 19:18:43 to 19:18:50 +07 (`docs/17`); `OD31-24` |
+| I2 | PASS | the run, with the positive-class fact under `OD31-19`; SB-1 closed by the Owner at 00:42 +07 (commit `e7d3a38`) |
+| I3 | PASS | part (a) the run; part (b) the Owner's J-2 comparison of 21:45 +07, three MATCH (commit `d93bba0`) |
+| I7 | PASS | the Owner's F-01 record at the four levels, 22:28 +07 (`OD31-24`) |
+| I9 | PASS | the Owner's seal checks at Pha 0, immediately before and after the run, and at closure (01:24 +07); the controls of §G.2, as stated below |
+| I10 | PASS | the validate re-render of about 19:24 +07 (commit `84b0570`) |
+| I11 | PASS | 80 node IDs, recorded before the run (commit `9b0390d`) |
+| I12-a | PASS | the run; the Owner's attestation of 21:57 +07 (P8; `OD31-24`) |
+
+**Access statement (§G.2).** "Within controls C-1 to C-6 (C-7 not applied, D4), no access to `data/sealed/` or the
+Holdout by this STEP's code or commands is recorded." The statement does not say that no access is possible.
+
+**Command record of C-5 (SB-4; reading R1 of the Owner's decision of 00:50).** The implementer's records referenced
+from the journal, in `~/CREDIT09-local-drafts/step31-execution/`, each with its final SHA-256:
+
+| Record | Content | SHA-256 |
+|---|---|---|
+| `pha0-record.md` | Pha 0 | `0585f27cb2e795da0634795dc08b962239900f74316972e9e612e5f2c2e0001a` |
+| `pha1-reads-record.md` | Pha 1 reads, the static scan and the interpreter search of 02:45 (the Pha 1 entry gave `042e5d86…` when it was drafted; the record was appended later) | `0ab6470d67ba350d411a75cc2a816e08c3cfc2525af20b8598d06c4e5c51d028` |
+| `pha1-safety-proofs-and-ag1-package.md` | the §E proofs and the test commands | `de1b3a6da2c0374a5d57427c10673854c3efde9f6756f28af70af64ff4aeef29` |
+| `pha2-runbook-draft-02.md` | the run command, with the placeholder `<OWNER_FOLDER>` | `5a68044b5119dc4df9a906393d81f4102e5aa97dfd5c4a6e62d5f34151bc2492` |
+| `pha2-run-record.md` | the test run, the Development run and I10 | `e0dabd564ee2a64334f45cddf3788a90cdca1f83dd1bdc7b92d9265c6277c029` |
+| `incident-2026-10-23-folder-path-draft-01.md` | the FOLDER-PATH incident, without the path | `6e74857f7fc385369951b3a7c7416df99eb2c0848856514b7c0d373027428dd9` |
+| `closure-command-record-2026-10-24-draft-01.md` | the implementer's commands from 2026-10-23, about 23:46, to the drafting of this entry | `24161ad2607fff68fd04cdc4a6b0f7a7d3286a44cb0c109a6f2653d1c8b58373` |
+
+Gaps of that record:
+1. The commands and outputs of two Pha 1 reads (the read under R-C8 of `_ids_text` and `_folds_text`, and the first
+   read of the evidence 16 extract, before 03:12) were not kept; the Owner classified the reads at 16:29 as "reads
+   without a verifiable grant in the record".
+2. The implementer's commands from after the validate re-render of about 19:24 +07 to about 23:45 +07 on 2026-10-23
+   are in no record outside the session, except those stated in journal entries. They include drafting reads, the
+   backup of the drafts and its checks, and the hash comparison commands that the Owner ran at about 22:06 +07.
+3. The last commands of the drafting (the hash of the closure command record and the writes of this entry's draft, of
+   the AG-4 package and of the closure script, all outside the repository) are listed in the AG-4 package only.
+
+**Residual risks for the PHASE 3 report.** C5 (closed on conditions, OD-P3-105), P3-D3 (closed as a MATERIAL deviation
+with an accepted residual risk, OD-P3-106) and SC-2 (closed from commit `2ba5d8f16a04b1e99c97596c3aa87e0a93c69926` as a
+MATERIAL deviation with an accepted residual risk) are stated in the PHASE 3 report and in the limitations of the
+thesis. Nothing in STEP 3.1 changes, closes or softens them.
+
+**Recorded destinations carried to the PHASE 3 report and the thesis.**
+- SB-1: the event, in the PHASE 3 report and the limitations of the thesis, in addition to its resolution (commit
+  `a511281`).
+- SB-2: this entry and the AG-4 row (commit `e7d3a38`).
+- SB-3: a thesis limitation stating the recorded process deviations of STEP 3.1 with their classifications, as the
+  journal entries of STEP 3.1 of 2026-10-23 and 2026-10-24 record them; among them the output-control deviation of
+  03:52, the purpose deviation of 02:43, the reads without a verifiable grant (16:29), the hygiene test run after a
+  commit (16:29), the R-D5 read of 04:23, the decision on the refused calls given after the run (19:23), the
+  FOLDER-PATH incident (19:06) and the J-2 minor deviation (21:45).
+- SB-4: a thesis limitation stating that the access statement above rests on command records kept outside the
+  repository, with the gaps named above.
+- The OBSERVATIONs SB-5 to SB-11 stay in the review reports
+  (`plans/reports/code-review-261023-2247-step-3-1-s-b-initial-review-report.md`,
+  `plans/reports/code-review-261024-0006-step-3-1-s-b-recheck-1-report.md`).
+
+**Hygiene test before the commits of this closure stage.** Verified from the Owner's pasted output: `21 passed` before
+`a511281`, `e7d3a38` and `6e78c60`. Not verified: before `4bd5b9f` and `490e566`, for which no output was pasted; the
+four files of `4bd5b9f` had the SHA-256 accepted at AG-1 when they were hashed before that commit, and `490e566` holds
+only two Markdown files under `plans/reports/`, outside the scope of the test. Owner's statement (01:43 +07): "The
+hygiene test was not run before these two commits. Classification: a sequence deviation; the four files of 4bd5b9f
+were unchanged since the run before 6e78c60, and 490e566 holds only files outside the scope of the test. A run after
+the two commits, at about 01:40 +07, printed 21 passed."
+
+**Commits after AG-3.** `6e78c60` (AG-3, `OD31-25`); `4bd5b9f` (the script, the tests, evidence 17 and `docs/17`);
+`490e566` (the two review reports).
+
+**Effect.** This entry is the closure record of STEP 3.1, with the status lines and the row `OD31-26` (§C AG-4). It
+changes no recorded gate result and no rule. AG-4 is granted only by the Owner, in writing, and is recorded as
+`OD31-26`.
+
+**Status.** Recorded when the Owner has appended and committed this entry, with the status lines and `OD31-26`, after
+AG-4.
