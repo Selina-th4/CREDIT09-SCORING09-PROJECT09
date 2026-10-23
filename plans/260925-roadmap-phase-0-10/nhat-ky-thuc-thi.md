@@ -2754,3 +2754,70 @@ the full report outside the repository.
 AG-2. It grants no permission beyond AG-2 as `OD31-24` states it.
 
 **Status.** Recorded when the Owner has appended and committed this entry.
+
+### 2026-10-23 — STEP 3.1: the initial review of S-b and the Owner's determinations
+
+**Initial review of S-b.** Held in a fresh session from about 22:47 +07, under the review prompt approved by the Owner
+at 22:45 +07 (`~/CREDIT09-local-drafts/step31-execution/sb-review-prompt-draft-01.md`) and, for the path-label scan,
+the Owner's direction of 23:24 +07; HEAD `618bcf3c7925bd294c8314bc9b83acc8df003adb` at the start and at the end. The
+reviewer wrote none of the files reviewed. Verdict: **PASS WITH CONDITIONS**. Findings: SB-1 MATERIAL, rule-4 (false
+PASS); SB-2, SB-3 and SB-4 NON-MATERIAL; SB-5 to SB-8 OBSERVATION. No finding of the kind of OD-P3-107 item (3) was
+raised and the review was not stopped. The SHA-256 of the script and of the test equal the values accepted at AG-1;
+evidence 17 (`d72595f89ec7f2edb4da19a8cdd7781a967bac79c984c142de3b28ceb3ca1c87`) and `docs/17`
+(`dbdc2fda23aedc3bf0cf985bdfa91299b614d4d9fd04bcb1cb5efe8a7c7b8bc8`) are recorded for the first time.
+
+**Report files (option C).** Outside the repository, in `~/CREDIT09-local-drafts/step31-review-s-b/`: the full report
+`initial-review-report.md` (SHA-256 `28ff59f307cdb76781ba69c38c1a5a9dcddba3347b43f2075e6694b54bdf20f9`) and the
+official version `official-version-draft.md` (SHA-256
+`cba5f57f4aab3cc474912be23a946bb22157a880a63fb36ffc73dd5e47c43ea9`), which enters `plans/reports/` only after the Owner
+accepts it. The implementer recomputed both digests at about 23:46 +07 under item 6 of the Owner's message of 23:45
+(repeated at 23:47): EQUAL to the values the reviewer reported.
+
+**Owner decisions of 23:47 +07.** A message of 23:45 with the same items left the choice of item 2 open; the message
+of 23:47 gives it.
+
+1. *Result and deviations.* The Owner records the result above and the deviations from §4 of the review prompt that
+   the reviewer stated: six, all read-only, on files the prompt allows, nothing written in the repository. Among them,
+   the output of a key-line search of the evidence 16 extract showed the `inputs.pins` rows that name evidence 09, its
+   unlock log, the DEC-060 threshold evidence and the decision record; none of those files was opened, read, searched
+   or hashed. Deviations from §5 of the prompt: none.
+2. *SB-1: the Owner's determination* (direction A of the implementer's options; direction B, that "avoid" covers a
+   result foreseeable before the run, was not chosen).
+   - Reading. In `OD-P3-113` item (4) and in `OD31-22`, to "avoid the result of a gate" is to change a rule so that a
+     gate does not return a FAIL or BLOCKED that the evidence about what the gate checks (the data, the inputs) would
+     return.
+   - Application. The BLOCKED that was foreseeable under the original text for the positive-class fact of I2 came from
+     the wording of the contract itself: A.2 required a fact that no field of the frozen contract can hold. It was not
+     a conclusion about the data. `OD31-19` replaced a source that could not be used by a check on the data that can
+     FAIL, and kept every check of the frozen contract. On this reading, `OD31-19` did not avoid the result of I2.
+   - Acknowledged by the Owner. (a) The outcome under the original text was foreseeable before the amendment: I2
+     BLOCKED and the run stopped, as the Pha 1 records and option (2) of §4.3 of the AG-1 proposal show. (b) D-B (04:21
+     +07) was decided while D-K was read broadly, as "no rule change before an actual FAIL". (c) The finding recorded in
+     `OD31-19` did not address the word "avoid".
+   - Disclosure. The event is stated in the PHASE 3 report and in the limitations section of the thesis, in addition
+     to the resolution of SB-1 and not in place of it.
+3. *SB-3.* The R-D5 read of 04:23 +07, made under D-D before `OD31-18`, is a procedural deviation; it does not affect
+   data protection; `OD31-18` covers the later reads.
+4. *SB-8.* The reason of the line "I7: BLOCKED" of the Owner's message of 22:16: at that time level 2 (hash pins) had
+   not been checked by the Owner with the Owner's own means; the commands of 22:06 had been written by the
+   implementer. Completed before 22:28: the Owner's own check of about 22:25 (the SHA-256 computed by the Owner equals
+   the value of `OD31-13` and appears in the evidence 16 extract beside `13-pos-card-aggregation`). I7 stays PASS,
+   recorded once at 22:28 (`OD31-24`).
+5. *SB-2 and SB-4.* Carried to the Pha 4 closure record and to the PHASE 3 report, as the review recommends. SB-2:
+   those records state the final result of every gate and part with its source (the journal; `OD31-24`) and say that
+   the gate table and notes of evidence 17 and `docs/17` are the run-time snapshot; evidence 17 and `docs/17` are not
+   edited. SB-4: the closure record lists the implementer's records that hold the command record, each with its final
+   SHA-256, and names the known gaps beside the §G.2 statement.
+
+SB-5, SB-6 and SB-7 are OBSERVATIONs; they stay in the report, and this entry records no action on them.
+
+**Re-check 1 of S-b.** Ordered by the Owner (23:47 +07, item 6): the first of the two ordinary re-checks of OD-P3-107
+item (1), in a fresh session, limited to SB-1 and to the changes since the initial review. The re-check reports SB-1
+resolved or not resolved; only the Owner closes it. Until then, work on STEP 3.1 is limited to resolving SB-1
+(OD-P3-107 item (6)): AG-3 is not proposed and the STEP files are not committed.
+
+**Effect.** This entry records the initial review of S-b and the Owner's decisions of 23:47 +07. It changes no
+recorded gate result (I2 and I7 stay PASS as `OD31-24` records them), amends no rule of the contract or of the
+PHASE 3 plan, grants no gate and no permission, and is not a commit approval.
+
+**Status.** Recorded when the Owner has appended and committed this entry.
