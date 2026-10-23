@@ -2586,3 +2586,52 @@ outside the repository, to be issued only by the Owner and only after a failure
 clause of the STEP 3.1 contract, grants no permission and does not grant AG-1.
 
 **Status.** Recorded when the Owner has appended and committed this entry.
+
+### 2026-10-23 — STEP 3.1: amendments after AG-0, a correction, AG-1 and I11
+
+**Amendments under `OD-P3-113`.**
+- `OD-P3-113` (the procedure for amending the STEP 3.1 contract after its AG-0), text approved by the Owner at 18:04
+  +07, committed at `8afc39da56dc7bb5aee9fdae94315884301e6964`.
+- `OD31-17`, R-D8 for `data/processed/feature_table.parquet`, issued at 18:08 +07, committed at
+  `b8cda628acd7f0e54ec6a9a7e33d7a5bade60313`.
+- `OD31-18`, the purpose of R-D5 (D-D), issued at 18:22 +07, committed at
+  `031e28b4f179ca43df5d5b58464fc6960310f1bc`.
+- `OD31-19`, the positive class of `TARGET` (D-B), issued at 18:22 +07, committed at
+  `d6983d0a03b7a0ecf8b450596174b446fef4d9e3`. The Owner's finding under `OD-P3-113` item (4): the amendment is not
+  aimed at the result of I2, because no result exists, it adds a check on the data that can fail, and it removes no
+  check of the frozen contract.
+- Each commit was preceded by the Owner's hygiene test (21 passed, exit 0), with only the amended file staged.
+- Times: in the Owner's messages of 18:22 and 18:28 +07, the time fields of the issue, approval and grant were left
+  blank. The implementer filled them with the time at the head of each message (18:22, 18:28) and said so before each
+  commit; the Owner committed with those times.
+
+**Correction to `OD31-18`.** The row states that the read made under the Owner's decision of 04:21 "is recorded in the
+journal". The journal records that decision (commit `65dbf190b3cfdc9f4d876d6c3c91fd305681f39f`), not the read. The read,
+of `docs/evidence/15-quality-leakage-audit/feature_contract.json` under R-D5 at 04:23:03 +07 (key `entries` only;
+feature names only), is recorded in the implementer's read record named in that journal entry
+(`~/CREDIT09-local-drafts/step31-execution/pha1-reads-record.md`). Under `OD-P3-113` item (2) the row is not
+rewritten; this entry records the correction. The read stays recorded as made under an Owner decision outside any
+amendment procedure; its classification is the Owner's and is not yet stated.
+
+**AG-1 (2026-10-23, 18:28 +07).** Granted by the Owner and recorded in the STEP 3.1 contract as `OD31-23`, with the
+decisions of Pha 1 as `OD31-10` to `OD31-16` and `OD31-20` to `OD31-22` (commit
+`a4071d78c458f973a9470285d5df8e63215880e6`). Accepted: `scripts/phase3_intake.py` (SHA-256
+`e8bdc309a7c0268f19216f3c0377c5c3a388de76e6566f29fd4ec8cad017bbc2`) and `tests/test_phase3_intake.py` (SHA-256
+`f4777d43f7f59ad6730bb3fa9c124d90a77b4ed703f29b8373a3e45a34852550`); the §E proofs; the static results; the
+evidence-17 allow-list (I8); the synthetic tests of P9, P10 and I8. Allowed: Pha 2 in the order that `OD31-23`
+states. `OD31-15` and `OD31-16` are recorded as unverified. No test had run when AG-1 was granted.
+
+**I11 (2026-10-23, about 18:38 +07).**
+- Code check, before the tests: the SHA-256 of both files recomputed by the implementer, both EQUAL to `OD31-23`.
+- Command, run by the implementer from the repository root with the interpreter of D-A:
+  `env -i HOME="$HOME" PATH=/usr/bin:/bin PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 /Users/tranhien/venvs/credit09-py312/bin/python -I -B -m pytest -c /Users/tranhien/CREDIT09-local-drafts/step31-execution/pytest-step31-empty.ini --rootdir=/Users/tranhien/CREDIT09-SCORING09-PROJECT09 --noconftest -p no:cacheprovider --import-mode=importlib --basetemp=<a new folder in the session scratchpad> -v tests/test_phase3_intake.py`.
+- Summary line: `80 passed in 1.29s`; exit 0. 80 node IDs collected; none failed, skipped or not run. Every node ID
+  with its result is in the implementer's run record (`~/CREDIT09-local-drafts/step31-execution/pha2-run-record.md`).
+- After the run, `git status --porcelain --` on the four STEP files showed only the two untracked new files; evidence
+  17 and `docs/17` absent.
+- I11: PASS, by its definition in §D: every node ID of the scope ran after its accepted proof and passed.
+
+**Effect.** This entry records the amendments under `OD-P3-113`, a correction to `OD31-18`, the grant of AG-1 and the
+result of I11. It amends no clause and grants no permission.
+
+**Status.** Recorded when the Owner has appended and committed this entry.
