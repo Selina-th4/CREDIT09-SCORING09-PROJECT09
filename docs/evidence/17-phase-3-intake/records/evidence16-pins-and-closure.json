@@ -1,0 +1,2638 @@
+{
+  "closure_matrix": {
+    "counts": {
+      "component_state": {
+        "ACCEPTED LIMITATION": 2,
+        "DEFERRED TO LATER PHASE": 3,
+        "HANDLING RESOLVED": 6,
+        "RECORDED_RESULT": 1,
+        "RESOLVED": 2,
+        "SEMANTICALLY UNRESOLVED": 58
+      },
+      "components": 72,
+      "ids": 64,
+      "not_applicable": 5,
+      "provenance": "DERIVED",
+      "row_class": {
+        "CLASSIFIED": 64
+      },
+      "source": "closure matrix records",
+      "subitems": 34
+    },
+    "entry_and_review_items": [
+      {
+        "destination_recorded": "contract 2.7 §M: \"L4 to STEP 2.9\"; D-5, D-9: impact evaluation in PHASE 3",
+        "item": "L4 (STEP 2.5)",
+        "normalized": "DEFERRED TO LATER PHASE (explanatory mapping, D-9); original label kept",
+        "original_label": "\"L4 DEFERRED: one clause of the INST G24 (column names equal the requested list) is always true; not changed in STEP 2.5.\"",
+        "reason": "the original label already reads \"DEFERRED\"; the destination is the impact evaluation in PHASE 3. The recorded line \"L4 to STEP 2.9\" is a request that STEP 2.9 record a status; it does not state that L4 is resolved. STEP 2.5 code and artifacts are unchanged",
+        "source": "contract 2.5 §R, row \"Pha B review findings\"",
+        "tracking_reference": "D-5, D-9; R12-5"
+      },
+      {
+        "destination_recorded": "\"impact assessment before deciding PHASE 3 vs maintenance checkpoint\" (D-9; this destination and the DEFERRED TO LATER PHASE mapping of D-9 are kept); the initial impact assessment is assigned to PHASE 3 by D-55, with its cases in §J I; source: \"a separate, Owner-approved clean-up\"; contract 2.7: \"deferred to a separate Owner-approved clean-up, not absorbed\"",
+        "item": "F-01 (STEP 2.6)",
+        "normalized": "DEFERRED TO LATER PHASE (explanatory mapping, D-9); original label kept",
+        "original_label": "\"F-01, Low, DEFERRED: the whole-table M8 check `loan_customer_unique` does not reject a loan whose rows include a missing `SK_ID_CURR`. No effect on the data (`rows_null_key` 0 in both blocks). Not fixed in STEP 2.6; INST, POS, CARD and the shared validator are unchanged. It is left for a separate, Owner-approved clean-up.\"",
+        "reason": "the destination stays as the Owner wrote it in D-9 and no final destination is chosen: PHASE 3 or a maintenance checkpoint is decided after the impact assessment. On 2026-10-15 a new Owner decision (D-55), which neither modifies nor replaces D-9, assigns the initial impact assessment to PHASE 3 (§J I). The source records \"No effect on the data (`rows_null_key` 0 in both blocks)\"; that statement does not close F-01",
+        "source": "journal, entry \"2026-10-04 — STEP 2.6 — CLOSED (Owner-approved 2026-10-04)\"; contract 2.7 §M",
+        "tracking_reference": "D-5, D-9, D-55; R12-5"
+      },
+      {
+        "destination_recorded": "\"PHASE 3\"",
+        "item": "STEP 2.5 note",
+        "normalized": "DEFERRED TO LATER PHASE (D-9); original label kept",
+        "original_label": "\"the STEP 2.5 §K note (Holdout counts derivable by subtraction) stays a note for PHASE 3\"",
+        "reason": "contract 2.7 §M carries the note to PHASE 3; it holds an obligation for PHASE 3, a rule for publishing Development counts, so it is not `not applicable`. The constraint is kept in §J B. Source of the constraint, contract 2.5 §K: \"A Development row count of either table would expose the Holdout count by subtraction.\"",
+        "source": "contract 2.7 §M, text after the table",
+        "tracking_reference": "D-5, D-9; contract 2.7 §M"
+      },
+      {
+        "destination_recorded": "\"Later maintenance checkpoint; exact STEP to be assigned by the Owner\"",
+        "item": "L2 (STEP 2.8)",
+        "normalized": "DEFERRED TO LATER PHASE (explanatory mapping, D-9); original label kept",
+        "original_label": "\"`validate` prints `PENDINGG26` for a pending gate (status column narrower than \"PENDING\") in `scripts/audit_features.py`\"",
+        "reason": "the destination is a maintenance checkpoint, not a phase, and stays as recorded; no STEP is assigned. Changing the line changes the fingerprint checked by G26 (X5)",
+        "source": "contract 2.8 §O",
+        "tracking_reference": "D-5, D-9; contract 2.8 §O"
+      },
+      {
+        "destination_recorded": "\"Later maintenance checkpoint; exact STEP to be assigned by the Owner\"",
+        "item": "L3 (STEP 2.8)",
+        "normalized": "as L2",
+        "original_label": "\"The governance assertion of `test_freeze_and_refresh_write_evidence_without_fitting` no longer separates before and after, because it refreshes from the repository snapshot, now equal to the target\"",
+        "reason": "the destination stays as recorded; no STEP is assigned",
+        "source": "contract 2.8 §O",
+        "tracking_reference": "D-5, D-9; contract 2.8 §O"
+      }
+    ],
+    "items": [
+      {
+        "cf_id": "CF-M-3",
+        "components": [
+          {
+            "basis": {
+              "quote": "\"HANDLING RESOLVED + SEMANTIC CAUSE UNRESOLVED (37,422 `SK_ID_PREV`, loans; M-5 = 0)\"",
+              "source": "contract 2.7 §M table; journal 2026-10-05"
+            },
+            "decision_refs": "D-5, D-6, D-12, D-44, D-57; journal 2026-10-05 (M-A)",
+            "destination_recorded": "\"STEP 2.9 closure\"",
+            "name": "handling",
+            "state": "HANDLING RESOLVED"
+          },
+          {
+            "basis": {
+              "quote": "\"HANDLING RESOLVED + SEMANTIC CAUSE UNRESOLVED (37,422 `SK_ID_PREV`, loans; M-5 = 0)\"",
+              "source": "contract 2.7 §M table; journal 2026-10-05"
+            },
+            "decision_refs": "D-5, D-6, D-12, D-44, D-57; journal 2026-10-05 (M-A)",
+            "destination_recorded": "\"STEP 2.9 closure\"",
+            "name": "semantic cause",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "structural finding: M-3 is not zero"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-M-4",
+        "components": [
+          {
+            "basis": {
+              "quote": "\"HANDLING RESOLVED + SEMANTIC CAUSE UNRESOLVED (11,372 `SK_ID_PREV`, accounts; M-6 = 0)\"",
+              "source": "contract 2.7 §M table; journal 2026-10-05"
+            },
+            "decision_refs": "D-5, D-6, D-12, D-44, D-57; journal 2026-10-05 (M-A)",
+            "destination_recorded": "\"STEP 2.9 closure\"",
+            "name": "handling",
+            "state": "HANDLING RESOLVED"
+          },
+          {
+            "basis": {
+              "quote": "\"HANDLING RESOLVED + SEMANTIC CAUSE UNRESOLVED (11,372 `SK_ID_PREV`, accounts; M-6 = 0)\"",
+              "source": "contract 2.7 §M table; journal 2026-10-05"
+            },
+            "decision_refs": "D-5, D-6, D-12, D-44, D-57; journal 2026-10-05 (M-A)",
+            "destination_recorded": "\"STEP 2.9 closure\"",
+            "name": "semantic cause",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "structural finding: M-4 is not zero"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-365243",
+        "components": [
+          {
+            "basis": {
+              "quote": "\"DEFERRED TO PHASE 3 + SEMANTIC NOT ASSERTED\"",
+              "source": "contract 2.7 §M table"
+            },
+            "decision_refs": "D-5, D-6; journal 2026-10-05 (S-A)",
+            "destination_recorded": "\"PHASE 3\"",
+            "name": "whole item",
+            "state": "DEFERRED TO LATER PHASE"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "The value 365243 keeps the status [CHƯA XÁC ĐỊNH]"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-THRESHOLD",
+        "components": [
+          {
+            "basis": {
+              "quote": "\"DECISION LOCATION RESOLVED, VALUE DEFERRED TO STEP 2.8\"",
+              "source": "contract 2.7 §M table"
+            },
+            "decision_refs": "D-5, D-6; DEC-054, DEC-060",
+            "destination_recorded": "\"STEP 2.8\"",
+            "name": "whole item",
+            "state": "RESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "Leakage-threshold discrepancy between governance sources"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-N2",
+        "components": [
+          {
+            "basis": {
+              "quote": "\"RESOLVED (evidence 08, DEC-049)\"",
+              "source": "contract 2.7 §M table"
+            },
+            "decision_refs": "DEC-049, D-6",
+            "destination_recorded": "\"STEP 2.9 closure record\"",
+            "name": "whole item",
+            "state": "RESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "N2 - structural row comparison, PENDING / DEFERRED"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-SAME-PERSON",
+        "components": [
+          {
+            "basis": {
+              "quote": "\"ACCEPTED LIMITATION (DEC-050)\"",
+              "source": "contract 2.7 §M table"
+            },
+            "decision_refs": "DEC-050, D-6",
+            "destination_recorded": "\"Later governance and reporting (PHASE 4, 11)\"",
+            "name": "whole item",
+            "state": "ACCEPTED LIMITATION"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "Same person under several SK_ID_CURR - question for the split"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-DCL-2",
+        "components": [
+          {
+            "basis": {
+              "quote": "\"DEFERRED / NOT DEFINED IN STEP 2.7\"",
+              "source": "contract 2.7 §M table"
+            },
+            "decision_refs": "D-5, D-6; OD27-11: \"not defined in STEP 2.7; moved to STEP 2.9; no ranking, importance or selection\"",
+            "destination_recorded": "\"STEP 2.9, and PHASE 5 or 7 if needed\"",
+            "name": "whole item",
+            "state": "DEFERRED TO LATER PHASE"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "important business columns are not defined"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-7.r2",
+        "components": [
+          {
+            "basis": {
+              "quote": "`title` \"Chưa có cơ chế cưỡng chế niêm phong Holdout\"; `resolution_status` \"UNRESOLVED\"",
+              "source": "evidence 07 · `carry_forward.items`, `cf_id` \"CF-H-7.r2\""
+            },
+            "decision_refs": "D-5, D-6, D-63; contract 2.2 (\"receive their status in the STEP 2.9 closure matrix\")",
+            "destination_recorded": "`phase2_boundary`: \"an input to PHASE 2, not a decision; PHASE 2 records its own decision and evidence\"; accepted-limitation destination: PHASE 4 (D-63)",
+            "name": "whole item",
+            "state": "ACCEPTED LIMITATION"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "Chưa có cơ chế cưỡng chế niêm phong Holdout"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-10.U1",
+        "components": [
+          {
+            "basis": {
+              "quote": "U1 - DAYS_ sign convention not published; not inferred from MONTHS_BALANCE (P2)",
+              "source": "`docs/evidence/15-quality-leakage-audit/quality-leakage/evidence.json` · `carry_forward[].status` = \"UNRESOLVED — recorded, not inferred\""
+            },
+            "decision_refs": "D-6; evidence 15 (STEP 2.8)",
+            "destination_recorded": "\"carried beyond STEP 2.8\" (evidence 15); assigned to STEP 2.8 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "U1 - DAYS_ sign convention not published; not inferred from MONTHS_BALANCE (P2)"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-10.U2",
+        "components": [
+          {
+            "basis": {
+              "quote": "U2 - outcome window: X and Y of the outcome description not published",
+              "source": "`docs/evidence/15-quality-leakage-audit/quality-leakage/evidence.json` · `carry_forward[].status` = \"UNRESOLVED — recorded, not inferred\""
+            },
+            "decision_refs": "D-6; evidence 15 (STEP 2.8)",
+            "destination_recorded": "\"carried beyond STEP 2.8\" (evidence 15); assigned to STEP 2.8 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "U2 - outcome window: X and Y of the outcome description not published"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-10.U9",
+        "components": [
+          {
+            "basis": {
+              "quote": "U9 - STEP 1.6 discrepancies D1–D8, all UNRESOLVED",
+              "source": "`docs/evidence/15-quality-leakage-audit/quality-leakage/evidence.json` · `carry_forward[].status` = \"UNRESOLVED — recorded, not inferred\""
+            },
+            "decision_refs": "D-6; evidence 15 (STEP 2.8)",
+            "destination_recorded": "\"carried beyond STEP 2.8\" (evidence 15); assigned to STEP 2.8 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "U9 - STEP 1.6 discrepancies D1–D8, all UNRESOLVED"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-11.KEY_ROLE",
+        "components": [
+          {
+            "basis": {
+              "quote": "KEY_ROLE - An identifier or key role is not by itself a signal (A5); no permitted check assesses whether the coding carries outcome or timing information.",
+              "source": "`docs/evidence/15-quality-leakage-audit/quality-leakage/evidence.json` · `carry_forward[].status` = \"UNRESOLVED — recorded, not inferred\""
+            },
+            "decision_refs": "D-6; evidence 15 (STEP 2.8)",
+            "destination_recorded": "\"carried beyond STEP 2.8\" (evidence 15); assigned to STEP 2.8 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "KEY_ROLE - An identifier or key role is not by itself a signal (A5); no permitted check assesses whether the coding carries outcome or timing information."
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-11.NO_TIMING",
+        "components": [
+          {
+            "basis": {
+              "quote": "NO_TIMING - The description carries no timing wording; availability at the application is not established.",
+              "source": "`docs/evidence/15-quality-leakage-audit/quality-leakage/evidence.json` · `carry_forward[].status` = \"UNRESOLVED — recorded, not inferred\""
+            },
+            "decision_refs": "D-6; evidence 15 (STEP 2.8)",
+            "destination_recorded": "\"carried beyond STEP 2.8\" (evidence 15); assigned to STEP 2.8 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "NO_TIMING - The description carries no timing wording; availability at the application is not established."
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-11.OUTCOME_EVENTS",
+        "components": [
+          {
+            "basis": {
+              "quote": "OUTCOME_EVENTS - The published wording ties the column to default or payment-difficulty events and does not place them before the application; the outcome window of the current loan is unpublished (U2).",
+              "source": "`docs/evidence/15-quality-leakage-audit/quality-leakage/evidence.json` · `carry_forward[].status` = \"UNRESOLVED — recorded, not inferred\""
+            },
+            "decision_refs": "D-6; evidence 15 (STEP 2.8)",
+            "destination_recorded": "\"carried beyond STEP 2.8\" (evidence 15); assigned to STEP 2.8 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "OUTCOME_EVENTS - The published wording ties the column to default or payment-difficulty events and does not place them before the application; the outcome window of the current loan is unpublished (U2)."
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-11.OUTCOME_TIMING",
+        "components": [
+          {
+            "basis": {
+              "quote": "OUTCOME_TIMING - No permitted source establishes when this information is fixed relative to the outcome of the current loan; the outcome window is unpublished (U2) and the TARGET description is not used to infer timing (Q1).",
+              "source": "`docs/evidence/15-quality-leakage-audit/quality-leakage/evidence.json` · `carry_forward[].status` = \"UNRESOLVED — recorded, not inferred\""
+            },
+            "decision_refs": "D-6; evidence 15 (STEP 2.8)",
+            "destination_recorded": "\"carried beyond STEP 2.8\" (evidence 15); assigned to STEP 2.8 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "OUTCOME_TIMING - No permitted source establishes when this information is fixed relative to the outcome of the current loan; the outcome window is unpublished (U2) and the TARGET description is not used to infer timing (Q1)."
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-D6",
+        "components": [
+          {
+            "basis": {
+              "quote": "D6 - one reference point for every application_train DAYS_ column",
+              "source": "`docs/evidence/07-phase-1-handoff/evidence.json` · `phase2_boundary` = \"carried as unresolved; no decision is taken in STEP 1.8\"; also contract 2.3 (\"Carry-forward items stay unchanged\") and PHASE 2 plan §5 STEP 2.3 (quoted below the table)"
+            },
+            "decision_refs": "D-6, D-12; evidence 07",
+            "destination_recorded": "assigned to STEP 2.3 (PHASE 2 plan §5); no later destination recorded",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "D6 - one reference point for every application_train DAYS_ column"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-10.U5",
+        "components": [
+          {
+            "basis": {
+              "quote": "U5 - availability time and construction of EXT_SOURCE_1/2/3",
+              "source": "`docs/evidence/07-phase-1-handoff/evidence.json` · `phase2_boundary` = \"carried as unresolved; PHASE 2 does not infer an answer\"; also contract 2.3 (\"Carry-forward items stay unchanged\") and PHASE 2 plan §5 STEP 2.3 (quoted below the table)"
+            },
+            "decision_refs": "D-6, D-12; evidence 07",
+            "destination_recorded": "assigned to STEP 2.3 (PHASE 2 plan §5); no later destination recorded",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "U5 - availability time and construction of EXT_SOURCE_1/2/3"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-8.D7",
+        "components": [
+          {
+            "basis": {
+              "quote": "D7 - DAYS_BIRTH is published as an age but every value is negative (UNRESOLVED)",
+              "source": "`docs/evidence/07-phase-1-handoff/evidence.json` · `title` ends \"(UNRESOLVED)\" and `why_unresolved` = \"resolution_status UNRESOLVED in evidence 05\"; also contract 2.3 (\"Carry-forward items stay unchanged\") and PHASE 2 plan §5 STEP 2.3 (quoted below the table)"
+            },
+            "decision_refs": "D-6, D-12; evidence 07",
+            "destination_recorded": "assigned to STEP 2.3 (PHASE 2 plan §5); no later destination recorded",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "D7 - DAYS_BIRTH is published as an age but every value is negative (UNRESOLVED)"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-8.D8",
+        "components": [
+          {
+            "basis": {
+              "quote": "D8 - DAYS_EMPLOYED has a positive subset (UNRESOLVED)",
+              "source": "`docs/evidence/07-phase-1-handoff/evidence.json` · `title` ends \"(UNRESOLVED)\" and `why_unresolved` = \"resolution_status UNRESOLVED in evidence 05\"; also contract 2.3 (\"Carry-forward items stay unchanged\") and PHASE 2 plan §5 STEP 2.3 (quoted below the table)"
+            },
+            "decision_refs": "D-6, D-12; evidence 07",
+            "destination_recorded": "assigned to STEP 2.3 (PHASE 2 plan §5); no later destination recorded",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "D8 - DAYS_EMPLOYED has a positive subset (UNRESOLVED)"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-8.D4",
+        "components": [
+          {
+            "basis": {
+              "quote": "D4 - DAYS_ENTRY_PAYMENT reaches further back than DAYS_INSTALMENT (UNRESOLVED)",
+              "source": "contract 2.5 · \"The `DAYS_` sign convention (U1), the as-of reference, and D4 stay unresolved.\"; contract 2.5 §R OD-11"
+            },
+            "decision_refs": "D-6; contract 2.5 (OD-11)",
+            "destination_recorded": "assigned to STEP 2.5 (PHASE 2 plan §5); no later destination recorded",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "D4 - DAYS_ENTRY_PAYMENT reaches further back than DAYS_INSTALMENT (UNRESOLVED)"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-11.PER_TABLE_NO_POINT",
+        "components": [
+          {
+            "basis": {
+              "quote": "PER_TABLE_NO_POINT - The table's own description names only the freshest period, -1, not where the application point lies (A2, Q3).",
+              "source": "contract 2.6 · \"Kept unresolved: … CF-H-11.PER_TABLE_NO_POINT, U1, the as-of reference.\"; evidence 13 `temporal` (\"stay unresolved\")"
+            },
+            "decision_refs": "D-6; contract 2.6",
+            "destination_recorded": "assigned to STEP 2.6 (PHASE 2 plan §5); no later destination recorded",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "PER_TABLE_NO_POINT - The table's own description names only the freshest period, -1, not where the application point lies (A2, Q3)."
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-4.r3",
+        "components": [
+          {
+            "basis": {
+              "quote": "Ngữ nghĩa mode bằng 0 ở các cột được G1 sàng lọc",
+              "source": "contract 2.6 · \"Kept unresolved: … zero modes (CF-H-4.r3) …\""
+            },
+            "decision_refs": "D-22, D-26; contract 2.6",
+            "destination_recorded": "assigned to STEP 2.6 (PHASE 2 plan §5); no later destination recorded",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "Ngữ nghĩa mode bằng 0 ở các cột được G1 sàng lọc"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-4.r5",
+        "components": [
+          {
+            "basis": {
+              "quote": "Nguyên nhân các chuỗi tháng có lỗ hổng",
+              "source": "contract 2.6 · \"Kept unresolved: … month gaps (CF-H-4.r5) …\"; evidence 13 `temporal`: \"the cause of month gaps (CF-H-4.r5) stay unresolved\""
+            },
+            "decision_refs": "D-22, D-26; contract 2.6",
+            "destination_recorded": "assigned to STEP 2.6 (PHASE 2 plan §5); no later destination recorded",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "Nguyên nhân các chuỗi tháng có lỗ hổng"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-4.r6",
+        "components": [
+          {
+            "basis": {
+              "quote": "Nguyên nhân mức chồng lấn `SK_ID_PREV` giữa hai bảng",
+              "source": "contract 2.6 · \"Kept unresolved: … POS/CARD key overlap (CF-H-4.r6, observed 0) …\""
+            },
+            "decision_refs": "D-22, D-26; contract 2.6",
+            "destination_recorded": "assigned to STEP 2.6 (PHASE 2 plan §5); no later destination recorded",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "Nguyên nhân mức chồng lấn `SK_ID_PREV` giữa hai bảng"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-DCL-3",
+        "components": [
+          {
+            "basis": {
+              "quote": "orphan SK_ID_CURR in auxiliary tables; origin not investigated",
+              "source": "contract 2.1 · \"orphan `SK_ID_CURR` counts re-measured only; origin not inferred (PEC-C-10)\"; `docs/evidence/07-phase-1-handoff/evidence.json` · `resolution_status` \"UNRESOLVED\" and `phase2_boundary` \"their origin is not investigated; the excluded test file is not opened (DEC-005)\""
+            },
+            "decision_refs": "D-23, D-27; contract 2.1; evidence 07",
+            "destination_recorded": "assigned to STEP 2.1 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "orphan SK_ID_CURR in auxiliary tables; origin not investigated"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-D1",
+        "components": [
+          {
+            "basis": {
+              "quote": "D1 - MONTHS_BALANCE value 0 across the three tables",
+              "source": "`docs/evidence/07-phase-1-handoff/evidence.json` · `resolution_status` \"UNRESOLVED\" and `phase2_boundary` = \"carried as unresolved; no decision is taken in STEP 1.8\"; `source_records` H-10.U6, H-8.D1"
+            },
+            "decision_refs": "D-41; evidence 07",
+            "destination_recorded": "assigned to STEP 2.4 (PHASE 2 plan §5); no later destination recorded",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "D1 - MONTHS_BALANCE value 0 across the three tables"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-10.U4",
+        "components": [
+          {
+            "basis": {
+              "quote": "U4 - observation time of the 'Current' bureau columns",
+              "source": "`docs/evidence/07-phase-1-handoff/evidence.json` · `resolution_status` \"UNRESOLVED\" and `phase2_boundary` = \"carried as unresolved; PHASE 2 does not infer an answer\""
+            },
+            "decision_refs": "D-42; evidence 07",
+            "destination_recorded": "assigned to STEP 2.4 (PHASE 2 plan §5); no later destination recorded",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "U4 - observation time of the 'Current' bureau columns"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-8.D2",
+        "components": [
+          {
+            "basis": {
+              "quote": "D2 - DAYS_CREDIT_UPDATE has positive values (UNRESOLVED)",
+              "source": "`docs/evidence/07-phase-1-handoff/evidence.json` · `title` ends \"(UNRESOLVED)\" and `why_unresolved` = \"resolution_status UNRESOLVED in evidence 05\"; its `phase2_boundary` (\"no semantic transfer and no inference beyond the published statements (STEP 1.6 rules)\") is not a state"
+            },
+            "decision_refs": "D-43; evidence 07",
+            "destination_recorded": "assigned to STEP 2.4 (PHASE 2 plan §5); no later destination recorded",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "D2 - DAYS_CREDIT_UPDATE has positive values (UNRESOLVED)"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-8.D3",
+        "components": [
+          {
+            "basis": {
+              "quote": "D3 - DAYS_CREDIT_ENDDATE is published as a remaining duration (UNRESOLVED)",
+              "source": "`docs/evidence/07-phase-1-handoff/evidence.json` · `title` ends \"(UNRESOLVED)\" and `why_unresolved` = \"resolution_status UNRESOLVED in evidence 05\"; its `phase2_boundary` (\"no semantic transfer and no inference beyond the published statements (STEP 1.6 rules)\") is not a state"
+            },
+            "decision_refs": "D-43; evidence 07",
+            "destination_recorded": "assigned to STEP 2.4 (PHASE 2 plan §5); no later destination recorded",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "D3 - DAYS_CREDIT_ENDDATE is published as a remaining duration (UNRESOLVED)"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-8.D5",
+        "components": [
+          {
+            "basis": {
+              "quote": "D5 - Extreme lower bounds in bureau (UNRESOLVED)",
+              "source": "`docs/evidence/07-phase-1-handoff/evidence.json` · `title` ends \"(UNRESOLVED)\" and `why_unresolved` = \"resolution_status UNRESOLVED in evidence 05\"; its `phase2_boundary` (\"no semantic transfer and no inference beyond the published statements (STEP 1.6 rules)\") is not a state"
+            },
+            "decision_refs": "D-43; evidence 07",
+            "destination_recorded": "assigned to STEP 2.4 (PHASE 2 plan §5); no later destination recorded",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "D5 - Extreme lower bounds in bureau (UNRESOLVED)"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-1.r3",
+        "components": [
+          {
+            "basis": {
+              "quote": "Anomaly inventory kèm bằng chứng",
+              "source": "evidence 07 `phase2_boundary` \"an input to PHASE 2, not a decision; PHASE 2 records its own decision and evidence\"; contract 2.3 · \"Carry-forward items stay unchanged: … CF-H-1.r3/r4/r5/r7 …\" (a non-decision statement)"
+            },
+            "decision_refs": "D-45; D-8",
+            "destination_recorded": "assigned to STEP 2.3 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "Anomaly inventory kèm bằng chứng"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-2.r3",
+        "components": [
+          {
+            "basis": {
+              "quote": "Anomaly inventory kèm bằng chứng",
+              "source": "evidence 07 `phase2_boundary` \"an input to PHASE 2, not a decision; PHASE 2 records its own decision and evidence\"; no match for the full ID in contracts 2.1–2.8, the journal, docs 08–15 or evidence 08 and 10–15 (text search at review)"
+            },
+            "decision_refs": "D-45; D-8",
+            "destination_recorded": "assigned to STEP 2.4 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "Anomaly inventory kèm bằng chứng"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-3.r3",
+        "components": [
+          {
+            "basis": {
+              "quote": "Anomaly inventory kèm bằng chứng",
+              "source": "evidence 07 `phase2_boundary` \"an input to PHASE 2, not a decision; PHASE 2 records its own decision and evidence\"; no match for the full ID in contracts 2.1–2.8, the journal, docs 08–15 or evidence 08 and 10–15 (text search at review)"
+            },
+            "decision_refs": "D-45; D-8",
+            "destination_recorded": "assigned to STEP 2.5 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "Anomaly inventory kèm bằng chứng"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-4.r7",
+        "components": [
+          {
+            "basis": {
+              "quote": "Anomaly inventory kèm bằng chứng",
+              "source": "evidence 07 `phase2_boundary` \"an input to PHASE 2, not a decision; PHASE 2 records its own decision and evidence\"; no match for the full ID in contracts 2.1–2.8, the journal, docs 08–15 or evidence 08 and 10–15 (text search at review)"
+            },
+            "decision_refs": "D-45; D-8",
+            "destination_recorded": "assigned to STEP 2.6 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "Anomaly inventory kèm bằng chứng"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-1.r4",
+        "components": [
+          {
+            "basis": {
+              "quote": "Bảng missingness đầy đủ — đầu vào cho quyết định, không phải quyết định",
+              "source": "evidence 07 `phase2_boundary` \"an input to PHASE 2, not a decision; PHASE 2 records its own decision and evidence\"; contract 2.3 · \"Carry-forward items stay unchanged: … CF-H-1.r3/r4/r5/r7 …\" (a non-decision statement); contract 2.3 §I (\"Missing values are preserved exactly; no column is imputed, flagged or reinterpreted\"), which names this ID only in \"Carry-forward items stay unchanged\""
+            },
+            "decision_refs": "D-46; D-8",
+            "destination_recorded": "assigned to STEP 2.3 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "Bảng missingness đầy đủ — **đầu vào** cho quyết định, không phải quyết định"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-2.r5",
+        "components": [
+          {
+            "basis": {
+              "quote": "Bảng missingness — đầu vào cho quyết định, không phải quyết định",
+              "source": "evidence 07 `phase2_boundary` \"an input to PHASE 2, not a decision; PHASE 2 records its own decision and evidence\"; no match for the full ID in contracts 2.1–2.8, the journal, docs 08–15 or evidence 08 and 10–15 (text search at review); contract 2.4 §F (B2, `NO_SOURCE_ROWS` for aggregated features)"
+            },
+            "decision_refs": "D-46; D-8",
+            "destination_recorded": "assigned to STEP 2.4 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "Bảng missingness — **đầu vào** cho quyết định, không phải quyết định"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-3.r5",
+        "components": [
+          {
+            "basis": {
+              "quote": "Bảng missingness — đầu vào cho quyết định, không phải quyết định",
+              "source": "evidence 07 `phase2_boundary` \"an input to PHASE 2, not a decision; PHASE 2 records its own decision and evidence\"; no match for the full ID in contracts 2.1–2.8, the journal, docs 08–15 or evidence 08 and 10–15 (text search at review); contract 2.5 §H (M9 and ODR-B1, `NO_SOURCE_ROWS` for aggregated features)"
+            },
+            "decision_refs": "D-46; D-8",
+            "destination_recorded": "assigned to STEP 2.5 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "Bảng missingness — **đầu vào** cho quyết định, không phải quyết định"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-4.r8",
+        "components": [
+          {
+            "basis": {
+              "quote": "Bảng missingness — đầu vào cho quyết định, không phải quyết định",
+              "source": "evidence 07 `phase2_boundary` \"an input to PHASE 2, not a decision; PHASE 2 records its own decision and evidence\"; no match for the full ID in contracts 2.1–2.8, the journal, docs 08–15 or evidence 08 and 10–15 (text search at review); contract 2.6 §G (OD26-10)"
+            },
+            "decision_refs": "D-46; D-8",
+            "destination_recorded": "assigned to STEP 2.6 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "Bảng missingness — **đầu vào** cho quyết định, không phải quyết định"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-1.r5",
+        "components": [
+          {
+            "basis": {
+              "quote": "Thống kê phân phối",
+              "source": "evidence 07 `phase2_boundary` \"an input to PHASE 2, not a decision; PHASE 2 records its own decision and evidence\"; contract 2.3 · \"Carry-forward items stay unchanged: … CF-H-1.r3/r4/r5/r7 …\" (a non-decision statement); contract 2.4 §I (B10, OD-10); contract 2.5 §K; contract 2.8 §G"
+            },
+            "decision_refs": "D-47; D-8",
+            "destination_recorded": "assigned to STEP 2.3 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "Thống kê phân phối"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-2.r6",
+        "components": [
+          {
+            "basis": {
+              "quote": "Quan hệ hai tầng và cardinality K5a/K5b — đầu vào cho thiết kế tổng hợp",
+              "source": "evidence 07 `phase2_boundary` \"an input to PHASE 2, not a decision; PHASE 2 records its own decision and evidence\"; no match for the full ID in contracts 2.1–2.8, the journal, docs 08–15 or evidence 08 and 10–15 (text search at review); contract 2.4 §C and §D and PHASE 2 plan §STEP 2.4 (month → loan → customer)"
+            },
+            "decision_refs": "D-48; D-8",
+            "destination_recorded": "assigned to STEP 2.4 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "Quan hệ hai tầng và cardinality K5a/K5b — đầu vào cho thiết kế tổng hợp"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-3.r6",
+        "components": [
+          {
+            "basis": {
+              "quote": "Cardinality K5a/K5b — đầu vào cho thiết kế tổng hợp",
+              "source": "evidence 07 `phase2_boundary` \"an input to PHASE 2, not a decision; PHASE 2 records its own decision and evidence\"; no match for the full ID in contracts 2.1–2.8, the journal, docs 08–15 or evidence 08 and 10–15 (text search at review); contract 2.5 §B, §F and §G (rows → `SK_ID_PREV` → customer)"
+            },
+            "decision_refs": "D-48; D-8",
+            "destination_recorded": "assigned to STEP 2.5 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "Cardinality K5a/K5b — đầu vào cho thiết kế tổng hợp"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-2.r4",
+        "components": [
+          {
+            "basis": {
+              "quote": "Hạn chế phương pháp của G1 trên biến nhị phân và biến bị chặn",
+              "source": "evidence 07 `phase2_boundary` \"an input to PHASE 2, not a decision; PHASE 2 records its own decision and evidence\"; no match for the full ID in contracts 2.1–2.8, the journal, docs 08–15 or evidence 08 and 10–15 (text search at review)"
+            },
+            "decision_refs": "D-49; D-8",
+            "destination_recorded": "assigned to STEP 2.4 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "Hạn chế phương pháp của G1 trên biến nhị phân và biến bị chặn"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-3.r4",
+        "components": [
+          {
+            "basis": {
+              "quote": "Hạn chế phương pháp của G1 trên biến nhị phân và biến bị chặn",
+              "source": "evidence 07 `phase2_boundary` \"an input to PHASE 2, not a decision; PHASE 2 records its own decision and evidence\"; no match for the full ID in contracts 2.1–2.8, the journal, docs 08–15 or evidence 08 and 10–15 (text search at review)"
+            },
+            "decision_refs": "D-49; D-8",
+            "destination_recorded": "assigned to STEP 2.5 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "Hạn chế phương pháp của G1 trên biến nhị phân và biến bị chặn"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-2.r8",
+        "components": [
+          {
+            "basis": {
+              "quote": "Quan hệ cộng/trừ giữa các cột — cần đọc thủ công",
+              "source": "evidence 07 `phase2_boundary` \"an input to PHASE 2, not a decision; PHASE 2 records its own decision and evidence\"; no match for the full ID in contracts 2.1–2.8, the journal, docs 08–15 or evidence 08 and 10–15 (text search at review)"
+            },
+            "decision_refs": "D-49; D-8",
+            "destination_recorded": "assigned to STEP 2.4 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "Quan hệ cộng/trừ giữa các cột — cần đọc thủ công"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-3.r8",
+        "components": [
+          {
+            "basis": {
+              "quote": "Quan hệ cộng/trừ giữa các cột — cần đọc thủ công",
+              "source": "evidence 07 `phase2_boundary` \"an input to PHASE 2, not a decision; PHASE 2 records its own decision and evidence\"; no match for the full ID in contracts 2.1–2.8, the journal, docs 08–15 or evidence 08 and 10–15 (text search at review)"
+            },
+            "decision_refs": "D-49; D-8",
+            "destination_recorded": "assigned to STEP 2.5 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "Quan hệ cộng/trừ giữa các cột — cần đọc thủ công"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-1.r7",
+        "components": [
+          {
+            "basis": {
+              "quote": "Quan hệ cộng/trừ giữa các cột — cần đọc thủ công, từ điển không khai báo máy đọc được",
+              "source": "evidence 07 `phase2_boundary` \"an input to PHASE 2, not a decision; PHASE 2 records its own decision and evidence\"; contract 2.3 · \"Carry-forward items stay unchanged: … CF-H-1.r3/r4/r5/r7 …\" (a non-decision statement)"
+            },
+            "decision_refs": "D-49; D-8",
+            "destination_recorded": "assigned to STEP 2.3 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "Quan hệ cộng/trừ giữa các cột — cần đọc thủ công, từ điển không khai báo máy đọc được"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-11.AS_OF_UNANCHORED",
+        "components": [
+          {
+            "basis": {
+              "quote": "AS_OF_UNANCHORED - The word 'Current' names no reference instant; this is insufficient timing evidence, not a signal (Q2).",
+              "source": "short name AS_OF_UNANCHORED: evidence 11 `notes.unresolved` (bureau package): \"… AS_OF_UNANCHORED … stay unresolved\". Direct source scope: BUR, the item's only table"
+            },
+            "decision_refs": "D-50, D-54; D-8, D-17",
+            "destination_recorded": "assigned to STEP 2.4 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "AS_OF_UNANCHORED - The word 'Current' names no reference instant; this is insufficient timing evidence, not a signal (Q2)."
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-11.CONTRADICTED_DAYS",
+        "components": [
+          {
+            "basis": {
+              "quote": "CONTRADICTED_DAYS - The published timing statement is contradicted by the raw data; the contradicting values cannot be positioned because the DAYS_ sign convention is UNRESOLVED (U1).",
+              "source": "short name CONTRADICTED_DAYS: evidence 11 `notes.unresolved`: \"… CONTRADICTED_DAYS … stay unresolved\". Direct source scope: BUR, the item's only table"
+            },
+            "decision_refs": "D-50, D-54; D-8, D-17",
+            "destination_recorded": "assigned to STEP 2.4 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "CONTRADICTED_DAYS - The published timing statement is contradicted by the raw data; the contradicting values cannot be positioned because the DAYS_ sign convention is UNRESOLVED (U1)."
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-11.CONTRADICTED_MONTHS",
+        "components": [
+          {
+            "basis": {
+              "quote": "CONTRADICTED_MONTHS - Values at 0 lie beyond the period the description calls the freshest (D1); 0 is not read as the application month (C3).",
+              "source": "short name CONTRADICTED_MONTHS: evidence 11 `notes.unresolved`: \"… CONTRADICTED_MONTHS … stay unresolved\". Direct source scope: the bureau package, which holds BB, the item's only table"
+            },
+            "decision_refs": "D-50, D-54; D-8, D-17",
+            "destination_recorded": "assigned to STEP 2.4 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "CONTRADICTED_MONTHS - Values at 0 lie beyond the period the description calls the freshest (D1); 0 is not read as the application month (C3)."
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-11.EVENT_UNRESOLVED",
+        "components": [
+          {
+            "basis": {
+              "quote": "EVENT_UNRESOLVED - The description gives event timing relative to the current application but does not establish whether the event is scheduled or realized (Q5, C2).",
+              "source": "short name EVENT_UNRESOLVED: the item's table is PREV. No evidence note names it for PREV; the only evidence note (evidence 12 installments `notes.temporal`) concerns INST, which is not this item's table, and is not used as a source for PREV. Contract 2.5 §R OD-11 (`[OWNER-DECIDED]` 2026-10-03) names it by short name within STEP 2.5, which covers PREV"
+            },
+            "decision_refs": "D-50, D-54; D-8, D-17",
+            "destination_recorded": "assigned to STEP 2.5 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "EVENT_UNRESOLVED - The description gives event timing relative to the current application but does not establish whether the event is scheduled or realized (Q5, C2)."
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-11.REALIZED_ONE_SIDE",
+        "components": [
+          {
+            "basis": {
+              "quote": "REALIZED_ONE_SIDE - The event is published as realized, but every non-missing value lies on one side of zero and the DAYS_ sign convention is UNRESOLVED (U1), so its position relative to the application cannot be established.",
+              "source": "short name REALIZED_ONE_SIDE: evidence 12 installments `notes.temporal`: \"… REALIZED_ONE_SIDE … stay unresolved\"; contract 2.5 §R OD-11. Direct source scope: INST, the item's only table"
+            },
+            "decision_refs": "D-50, D-54; D-8, D-17",
+            "destination_recorded": "assigned to STEP 2.5 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "REALIZED_ONE_SIDE - The event is published as realized, but every non-missing value lies on one side of zero and the DAYS_ sign convention is UNRESOLVED (U1), so its position relative to the application cannot be established."
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-11.SCHEDULED_NO_AS_OF",
+        "components": [
+          {
+            "basis": {
+              "quote": "SCHEDULED_NO_AS_OF - Scheduled or expected wording without an as-of-application statement; availability is not inferred from it (A4), and a future position is not a signal (OD-F).",
+              "source": "short name SCHEDULED_NO_AS_OF: evidence 12 installments `notes.temporal`: \"… SCHEDULED_NO_AS_OF … stay unresolved\". Direct source scope: INST only. For PREV, the item's other table, no evidence note names it; contract 2.5 §R OD-11 names it by short name within STEP 2.5, which covers PREV"
+            },
+            "decision_refs": "D-50, D-54; D-8, D-17",
+            "destination_recorded": "assigned to STEP 2.5 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "SCHEDULED_NO_AS_OF - Scheduled or expected wording without an as-of-application statement; availability is not inferred from it (A4), and a future position is not a signal (OD-F)."
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-11.ZERO_NOT_DEFINED",
+        "components": [
+          {
+            "basis": {
+              "quote": "ZERO_NOT_DEFINED - The column's own description does not state what the value 0 denotes, so records at 0 are not read as the reference day (Q4, A1).",
+              "source": "short name ZERO_NOT_DEFINED: evidence 12 previous `notes.unresolved`: \"… ZERO_NOT_DEFINED … stay unresolved\". Direct source scope: PREV only. For BUR, the item's other table, no direct source is confirmed: evidence 11 does not name it, contract 2.5 §R OD-11 covers STEP 2.5 and not BUR, and the evidence 12 installments note concerns INST and is not used for BUR"
+            },
+            "decision_refs": "D-50, D-54; D-8, D-17",
+            "destination_recorded": "assigned to STEP 2.5 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "ZERO_NOT_DEFINED - The column's own description does not state what the value 0 denotes, so records at 0 are not read as the reference day (Q4, A1)."
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-DCL-4",
+        "components": [
+          {
+            "basis": {
+              "quote": "per-customer K5 counts include IDs outside application_train",
+              "source": "contract 2.1 · \"orphan `SK_ID_CURR` counts re-measured only; origin not inferred (PEC-C-10)\"; evidence 08 `orphan_note`; contract 2.6 §D; evidence 11, 12 and 13 `blocks.*.orphans` (bureau, bureau_balance, previous, installments, POS, card)"
+            },
+            "decision_refs": "D-51; D-8, D-23",
+            "destination_recorded": "assigned to STEP 2.1 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "HANDLING RESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "per-customer K5 counts include IDs outside application_train"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-11.SAME_PERSON",
+        "components": [
+          {
+            "basis": {
+              "quote": "SAME_PERSON - Same-person linkage across SK_ID_CURR is NOT_TESTABLE; no identity inference is made (OD-L).",
+              "source": "contract 2.2 · \"`[CHƯA CHỐT]` items stay as they are (OR-10), including CF-SAME-PERSON and CF-H-11.SAME_PERSON.\"; contract 2.8 §O · row \"CF-H-11.*\": \"Status recorded; nothing closed without an Owner decision\" (a wildcard, no state)"
+            },
+            "decision_refs": "D-51; D-8, D-23",
+            "destination_recorded": "assigned to STEP 2.2 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "SAME_PERSON - Same-person linkage across SK_ID_CURR is NOT_TESTABLE; no identity inference is made (OD-L)."
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-6.r4",
+        "components": [
+          {
+            "basis": {
+              "quote": "Decision on handling unexpected positive values and extreme lower bounds",
+              "source": "contract 2.3 · \"Carry-forward items stay unchanged: … CF-H-6.r4 …\"; contract 2.7 · OD27-10 clip policy statement: \"No clipping in PHASE 2. Any clipping parameter is fitted in fold-train or set by an Owner-approved domain rule in the phase that uses it\""
+            },
+            "decision_refs": "D-51, D-55; D-8, D-10, D-23",
+            "destination_recorded": "assigned to STEP 2.3 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "Decision on handling unexpected positive values and extreme lower bounds"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-3.r1",
+        "components": [
+          {
+            "basis": {
+              "quote": "Ý nghĩa nghiệp vụ của nhiều dòng cùng bộ ba khóa ứng viên — `[CHƯA XÁC ĐỊNH]`",
+              "source": "contract 2.5 · under \"Not decided here, kept as recorded\": \"Repeated key triples (CF-H-3.r1) are not deduplicated (M4).\"; PHASE 2 plan §5 STEP 2.5 · \"[UNRESOLVED] D4; meaning of repeated key triples (CF-H-3.r1)\" (a planning-time label); evidence 12 installments `notes.rows_kept` (\"The meaning of the repeated triples … stays unresolved\")"
+            },
+            "decision_refs": "D-51; D-8, D-14",
+            "destination_recorded": "assigned to STEP 2.5 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "Ý nghĩa nghiệp vụ của nhiều dòng cùng bộ ba khóa ứng viên — `[CHƯA XÁC ĐỊNH]`"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-QUESTIONS",
+        "components": [
+          {
+            "basis": {
+              "quote": "Questions handed to PHASE 2 by STEP 1.7",
+              "source": "`docs/evidence/15-quality-leakage-audit/quality-leakage/evidence.json` · `carry_forward[].status` = \"OPEN — not answerable from Development data; recorded per question\"; contract 2.8 · \"Status recorded, never inferred, for CF-NA, CF-SNE, each question of CF-QUESTIONS, …\""
+            },
+            "decision_refs": "D-51, D-54, D-55, D-56; D-7, D-12, D-17",
+            "destination_recorded": "assigned to STEP 2.8 (PHASE 2 plan §5)",
+            "name": "whole item",
+            "state": "SEMANTICALLY UNRESOLVED",
+            "subitems": [
+              {
+                "id": "H-12.CS-01.AVAILABILITY",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [
+                  "CP2-2026-10-05/E02"
+                ],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "What evidence, if any, can PHASE 2 obtain to assess CS-01 (AVAILABILITY), which STEP 1.7 could not assess with its permitted evidence?",
+                "scope": "APP",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-01.AVAILABILITY"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-01.AVAILABILITY"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "NOT_ASSESSABLE"
+                }
+              },
+              {
+                "id": "H-12.CS-01.OUTCOME",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [
+                  "CP2-2026-10-05/E02"
+                ],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "What evidence, if any, can PHASE 2 obtain to assess CS-01 (OUTCOME), which STEP 1.7 could not assess with its permitted evidence?",
+                "scope": "APP",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-01.OUTCOME"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-01.OUTCOME"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "NOT_ASSESSABLE"
+                }
+              },
+              {
+                "id": "H-12.CS-02.AVAILABILITY",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [
+                  "CP2-2026-10-05/E01"
+                ],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "What evidence, if any, can PHASE 2 obtain to assess CS-02 (AVAILABILITY), which STEP 1.7 could not assess with its permitted evidence?",
+                "scope": "APP",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-02.AVAILABILITY"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-02.AVAILABILITY"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "NOT_ASSESSABLE"
+                }
+              },
+              {
+                "id": "H-12.CS-02.OUTCOME",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [
+                  "CP2-2026-10-05/E01"
+                ],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "Which feature-level audit evidence in PHASE 2 would settle the signal that STEP 1.7 could not exclude for CS-02 (OUTCOME)?",
+                "scope": "APP",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-02.OUTCOME"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-02.OUTCOME"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "SIGNAL_NOT_EXCLUDED"
+                }
+              },
+              {
+                "id": "H-12.CS-03.AVAILABILITY",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [
+                  "CP2-2026-10-05/R01"
+                ],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54, D-55, D-56",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "STEP 1.7 recorded NO_SIGNAL_OBSERVED for all six constituents (CS-03.C1 to CS-03.C6); this historical status is kept as recorded. The question text states the same status and its limit (no signal observed within the scope of STEP 1.7 only), so text and status are consistent; the reason first recorded under D-54, which called them inconsistent, is corrected by D-56. The Owner keeps the question open because the status covers the scope of STEP 1.7 only: NO_SIGNAL_OBSERVED is not read as evidence that no leakage exists, and RESOLVED or `RECORDED_RESULT` is not assigned without a separate decision. Before the result is used for a feature-eligibility decision or a risk conclusion, PHASE 3 documents the scope that the status covers, what it can and cannot show, and the limits of its use; the Owner decides the interpretation (D-55, D-56, §J I). The CP2 decision of group R01 is not reopened by this (D-56)",
+                "question_text": "What does the PHASE 2 feature-level audit show for features built from CS-03 (AVAILABILITY), given that STEP 1.7 observed no signal within its own scope only?",
+                "scope": "APP",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-03.AVAILABILITY"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-03.AVAILABILITY"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "NO_SIGNAL_OBSERVED"
+                }
+              },
+              {
+                "id": "H-12.CS-03.OUTCOME",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [
+                  "CP2-2026-10-05/R01"
+                ],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "What evidence, if any, can PHASE 2 obtain to assess CS-03 (OUTCOME), which STEP 1.7 could not assess with its permitted evidence?",
+                "scope": "APP",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-03.OUTCOME"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-03.OUTCOME"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "NOT_ASSESSABLE"
+                }
+              },
+              {
+                "id": "H-12.CS-04.AVAILABILITY",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [
+                  "CP2-2026-10-05/E05"
+                ],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "Which feature-level audit evidence in PHASE 2 would settle the signal that STEP 1.7 could not exclude for CS-04 (AVAILABILITY)?",
+                "scope": "BUR",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-04.AVAILABILITY"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-04.AVAILABILITY"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "SIGNAL_NOT_EXCLUDED"
+                }
+              },
+              {
+                "id": "H-12.CS-04.OUTCOME",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [
+                  "CP2-2026-10-05/E05"
+                ],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "What evidence, if any, can PHASE 2 obtain to assess CS-04 (OUTCOME), which STEP 1.7 could not assess with its permitted evidence?",
+                "scope": "BUR",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-04.OUTCOME"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-04.OUTCOME"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "NOT_ASSESSABLE"
+                }
+              },
+              {
+                "id": "H-12.CS-05.AVAILABILITY",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [
+                  "CP2-2026-10-05/E04"
+                ],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "Which feature-level audit evidence in PHASE 2 would settle the signal that STEP 1.7 could not exclude for CS-05 (AVAILABILITY)?",
+                "scope": "BUR",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-05.AVAILABILITY"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-05.AVAILABILITY"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "SIGNAL_NOT_EXCLUDED"
+                }
+              },
+              {
+                "id": "H-12.CS-05.OUTCOME",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [
+                  "CP2-2026-10-05/E04"
+                ],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "What evidence, if any, can PHASE 2 obtain to assess CS-05 (OUTCOME), which STEP 1.7 could not assess with its permitted evidence?",
+                "scope": "BUR",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-05.OUTCOME"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-05.OUTCOME"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "NOT_ASSESSABLE"
+                }
+              },
+              {
+                "id": "H-12.CS-06.AVAILABILITY",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [
+                  "CP2-2026-10-05/E03",
+                  "CP2-2026-10-05/R03"
+                ],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "What evidence, if any, can PHASE 2 obtain to assess CS-06 (AVAILABILITY), which STEP 1.7 could not assess with its permitted evidence?",
+                "scope": "BUR",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-06.AVAILABILITY"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-06.AVAILABILITY"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "NOT_ASSESSABLE"
+                }
+              },
+              {
+                "id": "H-12.CS-06.OUTCOME",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [
+                  "CP2-2026-10-05/E03",
+                  "CP2-2026-10-05/R03"
+                ],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54, D-55, D-56",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "STEP 1.7 recorded mixed constituent statuses: NOT_ASSESSABLE for CS-06.C1, CS-06.C2, CS-06.C3 and CS-06.C5, and SIGNAL_NOT_EXCLUDED for CS-06.C4. They are kept as recorded, and none is chosen to represent the others. The question text states that the statuses differ; the difference is the subject of the question, not a conflict with its wording, and the reason first recorded under D-54 is corrected by D-56. The Owner keeps the question open. Before the result is used for a feature-eligibility decision or a risk conclusion, PHASE 3 documents the scope, interpretation and limits of each constituent status; the Owner decides the interpretation (D-55, D-56, §J I). The CP2 decisions of groups E03 and R03 are not reopened by this (D-56)",
+                "question_text": "How should the PHASE 2 feature-level audit examine the constituents of CS-06 (OUTCOME), whose STEP 1.7 statuses differ?",
+                "scope": "BUR",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-06.OUTCOME"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-06.OUTCOME"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "status_profile": {
+                    "NOT_ASSESSABLE": 4,
+                    "SIGNAL_NOT_EXCLUDED": 1
+                  }
+                }
+              },
+              {
+                "id": "H-12.CS-07.AVAILABILITY",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [
+                  "CP2-2026-10-05/E06"
+                ],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "Which feature-level audit evidence in PHASE 2 would settle the signal that STEP 1.7 could not exclude for CS-07 (AVAILABILITY)?",
+                "scope": "BB",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-07.AVAILABILITY"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-07.AVAILABILITY"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "SIGNAL_NOT_EXCLUDED"
+                }
+              },
+              {
+                "id": "H-12.CS-07.OUTCOME",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [
+                  "CP2-2026-10-05/E06"
+                ],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "What evidence, if any, can PHASE 2 obtain to assess CS-07 (OUTCOME), which STEP 1.7 could not assess with its permitted evidence?",
+                "scope": "BB",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-07.OUTCOME"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-07.OUTCOME"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "NOT_ASSESSABLE"
+                }
+              },
+              {
+                "id": "H-12.CS-08.AVAILABILITY",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [
+                  "CP2-2026-10-05/R03"
+                ],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "What evidence, if any, can PHASE 2 obtain to assess CS-08 (AVAILABILITY), which STEP 1.7 could not assess with its permitted evidence?",
+                "scope": "BUR",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-08.AVAILABILITY"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-08.AVAILABILITY"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "NOT_ASSESSABLE"
+                }
+              },
+              {
+                "id": "H-12.CS-08.OUTCOME",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [
+                  "CP2-2026-10-05/R03"
+                ],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "What evidence, if any, can PHASE 2 obtain to assess CS-08 (OUTCOME), which STEP 1.7 could not assess with its permitted evidence?",
+                "scope": "BUR",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-08.OUTCOME"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-08.OUTCOME"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "NOT_ASSESSABLE"
+                }
+              },
+              {
+                "id": "H-12.CS-09.AVAILABILITY",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [
+                  "CP2-2026-10-05/E08"
+                ],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "What evidence, if any, can PHASE 2 obtain to assess CS-09 (AVAILABILITY), which STEP 1.7 could not assess with its permitted evidence?",
+                "scope": "PREV",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-09.AVAILABILITY"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-09.AVAILABILITY"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "NOT_ASSESSABLE"
+                }
+              },
+              {
+                "id": "H-12.CS-09.OUTCOME",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [
+                  "CP2-2026-10-05/E08"
+                ],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "What evidence, if any, can PHASE 2 obtain to assess CS-09 (OUTCOME), which STEP 1.7 could not assess with its permitted evidence?",
+                "scope": "PREV",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-09.OUTCOME"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-09.OUTCOME"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "NOT_ASSESSABLE"
+                }
+              },
+              {
+                "id": "H-12.CS-10.AVAILABILITY",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. It is listed in no CP2 eligibility group, so its open status rests on the aggregate OPEN status of evidence 15 and on this decision. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "What evidence, if any, can PHASE 2 obtain to assess CS-10 (AVAILABILITY), which STEP 1.7 could not assess with its permitted evidence?",
+                "scope": "PREV",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-10.AVAILABILITY"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-10.AVAILABILITY"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "NOT_ASSESSABLE"
+                }
+              },
+              {
+                "id": "H-12.CS-10.OUTCOME",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. It is listed in no CP2 eligibility group, so its open status rests on the aggregate OPEN status of evidence 15 and on this decision. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "What evidence, if any, can PHASE 2 obtain to assess CS-10 (OUTCOME), which STEP 1.7 could not assess with its permitted evidence?",
+                "scope": "PREV",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-10.OUTCOME"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-10.OUTCOME"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "NOT_ASSESSABLE"
+                }
+              },
+              {
+                "id": "H-12.CS-11.AVAILABILITY",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [
+                  "CP2-2026-10-05/E08"
+                ],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "What evidence, if any, can PHASE 2 obtain to assess CS-11 (AVAILABILITY), which STEP 1.7 could not assess with its permitted evidence?",
+                "scope": "PREV",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-11.AVAILABILITY"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-11.AVAILABILITY"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "NOT_ASSESSABLE"
+                }
+              },
+              {
+                "id": "H-12.CS-11.OUTCOME",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [
+                  "CP2-2026-10-05/E08"
+                ],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "What evidence, if any, can PHASE 2 obtain to assess CS-11 (OUTCOME), which STEP 1.7 could not assess with its permitted evidence?",
+                "scope": "PREV",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-11.OUTCOME"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-11.OUTCOME"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "NOT_ASSESSABLE"
+                }
+              },
+              {
+                "id": "H-12.CS-12.AVAILABILITY",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [
+                  "CP2-2026-10-05/R07"
+                ],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "What evidence, if any, can PHASE 2 obtain to assess CS-12 (AVAILABILITY), which STEP 1.7 could not assess with its permitted evidence?",
+                "scope": "INST",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-12.AVAILABILITY"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-12.AVAILABILITY"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "NOT_ASSESSABLE"
+                }
+              },
+              {
+                "id": "H-12.CS-12.OUTCOME",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [
+                  "CP2-2026-10-05/R07"
+                ],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "What evidence, if any, can PHASE 2 obtain to assess CS-12 (OUTCOME), which STEP 1.7 could not assess with its permitted evidence?",
+                "scope": "INST",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-12.OUTCOME"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-12.OUTCOME"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "NOT_ASSESSABLE"
+                }
+              },
+              {
+                "id": "H-12.CS-13.AVAILABILITY",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54, D-55, D-56",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "STEP 1.7 recorded mixed constituent statuses: NOT_ASSESSABLE for CS-13.C2 and NO_SIGNAL_OBSERVED for CS-13.C1. They are kept as recorded, and none is chosen to represent the other. The question text states that the statuses differ; the difference is the subject of the question, not a conflict with its wording, and the reason first recorded under D-54 is corrected by D-56. The Owner keeps the question open; NO_SIGNAL_OBSERVED of CS-13.C1 is not read as evidence that no leakage exists. Before the result is used for a feature-eligibility decision or a risk conclusion, PHASE 3 documents the scope, interpretation and limits of each constituent status; the Owner decides the interpretation (D-55, D-56, §J I). The question is in no CP2 eligibility group",
+                "question_text": "How should the PHASE 2 feature-level audit examine the constituents of CS-13 (AVAILABILITY), whose STEP 1.7 statuses differ?",
+                "scope": "POS, CARD",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-13.AVAILABILITY"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-13.AVAILABILITY"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "status_profile": {
+                    "NOT_ASSESSABLE": 1,
+                    "NO_SIGNAL_OBSERVED": 1
+                  }
+                }
+              },
+              {
+                "id": "H-12.CS-13.OUTCOME",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. It is listed in no CP2 eligibility group, so its open status rests on the aggregate OPEN status of evidence 15 and on this decision. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "What evidence, if any, can PHASE 2 obtain to assess CS-13 (OUTCOME), which STEP 1.7 could not assess with its permitted evidence?",
+                "scope": "POS, CARD",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-13.OUTCOME"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-13.OUTCOME"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "NOT_ASSESSABLE"
+                }
+              },
+              {
+                "id": "H-12.CS-14.AVAILABILITY",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. It is listed in no CP2 eligibility group, so its open status rests on the aggregate OPEN status of evidence 15 and on this decision. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "What evidence, if any, can PHASE 2 obtain to assess CS-14 (AVAILABILITY), which STEP 1.7 could not assess with its permitted evidence?",
+                "scope": "APP",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-14.AVAILABILITY"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-14.AVAILABILITY"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "NOT_ASSESSABLE"
+                }
+              },
+              {
+                "id": "H-12.CS-14.OUTCOME",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. It is listed in no CP2 eligibility group, so its open status rests on the aggregate OPEN status of evidence 15 and on this decision. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "What evidence, if any, can PHASE 2 obtain to assess CS-14 (OUTCOME), which STEP 1.7 could not assess with its permitted evidence?",
+                "scope": "APP",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-14.OUTCOME"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-14.OUTCOME"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "NOT_ASSESSABLE"
+                }
+              },
+              {
+                "id": "H-12.CS-15.AVAILABILITY",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. It is listed in no CP2 eligibility group, so its open status rests on the aggregate OPEN status of evidence 15 and on this decision. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "What evidence, if any, can PHASE 2 obtain to assess CS-15 (AVAILABILITY), which STEP 1.7 could not assess with its permitted evidence?",
+                "scope": "APP",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-15.AVAILABILITY"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-15.AVAILABILITY"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "NOT_ASSESSABLE"
+                }
+              },
+              {
+                "id": "H-12.CS-15.OUTCOME",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. It is listed in no CP2 eligibility group, so its open status rests on the aggregate OPEN status of evidence 15 and on this decision. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "What evidence, if any, can PHASE 2 obtain to assess CS-15 (OUTCOME), which STEP 1.7 could not assess with its permitted evidence?",
+                "scope": "APP",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-15.OUTCOME"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-15.OUTCOME"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "NOT_ASSESSABLE"
+                }
+              },
+              {
+                "id": "H-12.CS-16.AVAILABILITY",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. It is listed in no CP2 eligibility group, so its open status rests on the aggregate OPEN status of evidence 15 and on this decision. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "What evidence, if any, can PHASE 2 obtain to assess CS-16 (AVAILABILITY), which STEP 1.7 could not assess with its permitted evidence?",
+                "scope": "APP, BUR, PREV",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-16.AVAILABILITY"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-16.AVAILABILITY"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "NOT_ASSESSABLE"
+                }
+              },
+              {
+                "id": "H-12.CS-16.OUTCOME",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. It is listed in no CP2 eligibility group, so its open status rests on the aggregate OPEN status of evidence 15 and on this decision. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "What evidence, if any, can PHASE 2 obtain to assess CS-16 (OUTCOME), which STEP 1.7 could not assess with its permitted evidence?",
+                "scope": "APP, BUR, PREV",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-16.OUTCOME"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-16.OUTCOME"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "NOT_ASSESSABLE"
+                }
+              },
+              {
+                "id": "H-12.CS-17.AVAILABILITY",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [
+                  "CP2-2026-10-05/R05"
+                ],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "What evidence, if any, can PHASE 2 obtain to assess CS-17 (AVAILABILITY), which STEP 1.7 could not assess with its permitted evidence?",
+                "scope": "PREV",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-17.AVAILABILITY"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-17.AVAILABILITY"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "NOT_ASSESSABLE"
+                }
+              },
+              {
+                "id": "H-12.CS-17.OUTCOME",
+                "limitations": "records the state of a question kept open; it does not answer the question, and no data analysis was run for it",
+                "open_questions_membership": [
+                  "CP2-2026-10-05/R05"
+                ],
+                "owner_decision": {
+                  "decision_refs": "D-51, D-54",
+                  "state": "SEMANTICALLY UNRESOLVED"
+                },
+                "owner_rationale": "No PHASE 2 source records an answer. The Owner keeps the question open (D-51); this is a decision, not a source confirmation that the question is unresolved. Limitation: the status \"not answerable from Development data\" means that answering it is outside PHASE 2",
+                "question_text": "What evidence, if any, can PHASE 2 obtain to assess CS-17 (OUTCOME), which STEP 1.7 could not assess with its permitted evidence?",
+                "scope": "PREV",
+                "source_reference": [
+                  {
+                    "file": "docs/evidence/06-leakage-evidence/evidence.json",
+                    "key": "candidate_summaries[].phase2_question",
+                    "record": "CS-17.OUTCOME"
+                  },
+                  {
+                    "file": "docs/evidence/07-phase-1-handoff/evidence.json",
+                    "key": "carry_forward.harvest_records[]",
+                    "record": "H-12.CS-17.OUTCOME"
+                  }
+                ],
+                "source_status": {
+                  "provenance": "REUSED",
+                  "source": "docs/evidence/06-leakage-evidence/evidence.json · candidate_summaries[]",
+                  "uniform_status": "NOT_ASSESSABLE"
+                }
+              }
+            ]
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "Questions handed to PHASE 2 by STEP 1.7"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-4.r1",
+        "components": [
+          {
+            "basis": {
+              "quote": "Ngữ nghĩa `NaN` ở mọi khối của cả hai bảng — `[CHƯA XÁC ĐỊNH]`",
+              "source": "contract 2.6 · \"Kept unresolved: NaN meaning (CF-H-4.r1)\"; contract 2.6 §G (OD26-10)"
+            },
+            "decision_refs": "D-6, D-7; OD26-10",
+            "destination_recorded": "assigned to STEP 2.6 (PHASE 2 plan §5)",
+            "name": "meaning of NaN",
+            "state": "SEMANTICALLY UNRESOLVED"
+          },
+          {
+            "basis": {
+              "quote": "Ngữ nghĩa `NaN` ở mọi khối của cả hai bảng — `[CHƯA XÁC ĐỊNH]`",
+              "source": "contract 2.6 · \"Kept unresolved: NaN meaning (CF-H-4.r1)\"; contract 2.6 §G (OD26-10)"
+            },
+            "decision_refs": "D-6, D-7; OD26-10",
+            "destination_recorded": "assigned to STEP 2.6 (PHASE 2 plan §5)",
+            "name": "handling",
+            "state": "HANDLING RESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "Ngữ nghĩa `NaN` ở mọi khối của cả hai bảng — `[CHƯA XÁC ĐỊNH]`"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-4.r2",
+        "components": [
+          {
+            "basis": {
+              "quote": "Ngữ nghĩa giá trị âm ở cột tiền `credit_card_balance` — `[CHƯA XÁC ĐỊNH]`",
+              "source": "contract 2.6 · \"Kept unresolved: … negative money values (CF-H-4.r2)\"; contract 2.6 (OD26-09)"
+            },
+            "decision_refs": "D-6, D-7; OD26-09",
+            "destination_recorded": "assigned to STEP 2.6 (PHASE 2 plan §5)",
+            "name": "meaning of negative values",
+            "state": "SEMANTICALLY UNRESOLVED"
+          },
+          {
+            "basis": {
+              "quote": "Ngữ nghĩa giá trị âm ở cột tiền `credit_card_balance` — `[CHƯA XÁC ĐỊNH]`",
+              "source": "contract 2.6 · \"Kept unresolved: … negative money values (CF-H-4.r2)\"; contract 2.6 (OD26-09)"
+            },
+            "decision_refs": "D-6, D-7; OD26-09",
+            "destination_recorded": "assigned to STEP 2.6 (PHASE 2 plan §5)",
+            "name": "handling",
+            "state": "HANDLING RESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "Ngữ nghĩa giá trị âm ở cột tiền `credit_card_balance` — `[CHƯA XÁC ĐỊNH]`"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-11.IDENTICAL_ROWS",
+        "components": [
+          {
+            "basis": {
+              "quote": "IDENTICAL_ROWS - Different outcomes cannot be compared without TARGET, and the structural row comparison is deferred (see the deferred item); the column set is one structural/key unit (R1).",
+              "source": "contract 2.1 · \"structural part answered by N2; the outcome comparison stays out of scope\"; evidence 08 `n2`; contract 2.7 §M · CF-N2 \"RESOLVED (evidence 08, DEC-049)\""
+            },
+            "coverage": {
+              "cf_id": "CF-H-11.IDENTICAL_ROWS",
+              "component": "structural row comparison",
+              "covered": true,
+              "covered_by": "CF-N2",
+              "decision_refs": "D-32, D-37, DEC-049",
+              "evidence": "docs/evidence/08-input-staging/evidence.json · n2",
+              "problems": [],
+              "scope": "the row comparison on application_train.csv only"
+            },
+            "decision_refs": "D-7, D-23, D-28, D-32",
+            "destination_recorded": "assigned to STEP 2.1 (PHASE 2 plan §5)",
+            "name": "structural row comparison",
+            "state": "RECORDED_RESULT"
+          },
+          {
+            "basis": {
+              "quote": "IDENTICAL_ROWS - Different outcomes cannot be compared without TARGET, and the structural row comparison is deferred (see the deferred item); the column set is one structural/key unit (R1).",
+              "source": "contract 2.1 · \"structural part answered by N2; the outcome comparison stays out of scope\"; evidence 08 `n2`; contract 2.7 §M · CF-N2 \"RESOLVED (evidence 08, DEC-049)\""
+            },
+            "decision_refs": "D-7, D-23, D-28, D-32",
+            "destination_recorded": "assigned to STEP 2.1 (PHASE 2 plan §5)",
+            "name": "outcome comparison",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "IDENTICAL_ROWS - Different outcomes cannot be compared without TARGET, and the structural row comparison is deferred (see the deferred item); the column set is one structural/key unit (R1)."
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-H-5.r4",
+        "components": [
+          {
+            "basis": {
+              "quote": "Làm sạch, impute, encoding, tổng hợp, feature engineering",
+              "source": "PHASE 2 plan §5 STEP 2.7 (assignment); DEC-029 (\"Pipeline tiền xử lý fit bên trong từng fold-train\"; PHASE/STEP: PHASE 3); OD27-09 (\"null in STEP 2.7; no vocabulary from all of Development or from the Holdout; fitted in PHASE 3 under DEC-029\")"
+            },
+            "decision_refs": "D-7, D-23, D-29, D-51",
+            "destination_recorded": "assigned to STEP 2.7 (PHASE 2 plan §5)",
+            "name": "aggregation and feature engineering in STEP 2.3 to 2.7",
+            "state": "SEMANTICALLY UNRESOLVED"
+          },
+          {
+            "basis": {
+              "quote": "Làm sạch, impute, encoding, tổng hợp, feature engineering",
+              "source": "PHASE 2 plan §5 STEP 2.7 (assignment); DEC-029 (\"Pipeline tiền xử lý fit bên trong từng fold-train\"; PHASE/STEP: PHASE 3); OD27-09 (\"null in STEP 2.7; no vocabulary from all of Development or from the Holdout; fitted in PHASE 3 under DEC-029\")"
+            },
+            "decision_refs": "D-7, D-23, D-29, D-51",
+            "destination_recorded": "assigned to STEP 2.7 (PHASE 2 plan §5)",
+            "name": "imputation and encoding",
+            "state": "DEFERRED TO LATER PHASE"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "Làm sạch, impute, encoding, tổng hợp, feature engineering"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-NA",
+        "components": [
+          {
+            "basis": {
+              "quote": "NOT_ASSESSABLE dimension assessments of STEP 1.7",
+              "source": "`docs/evidence/15-quality-leakage-audit/quality-leakage/evidence.json` · `carry_forward[].status` = \"OPEN — context for the eligibility decisions\"; the same file, `eligibility.groups[]`: 61 of the 65 source records appear in groups with a decision reference `CP2-2026-10-05/<group>`; the other four (`CS-14.C1` and `CS-16.C1`, AVAILABILITY and OUTCOME) are assessments of the key column `SK_ID_CURR` of `application_train.csv` and appear in no eligibility group"
+            },
+            "decision_refs": "D-7, D-23, D-51, D-55",
+            "destination_recorded": "\"STEP 2.8 CP2\" (evidence 15)",
+            "name": "open leakage question",
+            "state": "SEMANTICALLY UNRESOLVED"
+          },
+          {
+            "basis": {
+              "quote": "NOT_ASSESSABLE dimension assessments of STEP 1.7",
+              "source": "`docs/evidence/15-quality-leakage-audit/quality-leakage/evidence.json` · `carry_forward[].status` = \"OPEN — context for the eligibility decisions\"; the same file, `eligibility.groups[]`: 61 of the 65 source records appear in groups with a decision reference `CP2-2026-10-05/<group>`; the other four (`CS-14.C1` and `CS-16.C1`, AVAILABILITY and OUTCOME) are assessments of the key column `SK_ID_CURR` of `application_train.csv` and appear in no eligibility group"
+            },
+            "decision_refs": "D-7, D-23, D-51, D-55",
+            "destination_recorded": "\"STEP 2.8 CP2\" (evidence 15)",
+            "name": "eligibility handling at STEP 2.8 CP2",
+            "state": "SEMANTICALLY UNRESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "NOT_ASSESSABLE dimension assessments of STEP 1.7"
+        },
+        "row_class": "CLASSIFIED"
+      },
+      {
+        "cf_id": "CF-SNE",
+        "components": [
+          {
+            "basis": {
+              "quote": "SIGNAL_NOT_EXCLUDED dimension assessments of STEP 1.7",
+              "source": "`docs/evidence/15-quality-leakage-audit/quality-leakage/evidence.json` · `carry_forward[].status` = \"OPEN — context for the eligibility decisions\"; the same file, `eligibility.groups[]`: all 8 source records appear in groups with a decision reference (CS-02.C1–C4.OUTCOME in E01; CS-04.C1.AVAILABILITY in E05; CS-05.C1.AVAILABILITY in E04; CS-06.C4.OUTCOME in E03; CS-07.C1.AVAILABILITY in E06 and E07)"
+            },
+            "decision_refs": "D-7, D-23, D-51",
+            "destination_recorded": "\"STEP 2.8 CP2\" (evidence 15)",
+            "name": "open leakage question",
+            "state": "SEMANTICALLY UNRESOLVED"
+          },
+          {
+            "basis": {
+              "quote": "SIGNAL_NOT_EXCLUDED dimension assessments of STEP 1.7",
+              "source": "`docs/evidence/15-quality-leakage-audit/quality-leakage/evidence.json` · `carry_forward[].status` = \"OPEN — context for the eligibility decisions\"; the same file, `eligibility.groups[]`: all 8 source records appear in groups with a decision reference (CS-02.C1–C4.OUTCOME in E01; CS-04.C1.AVAILABILITY in E05; CS-05.C1.AVAILABILITY in E04; CS-06.C4.OUTCOME in E03; CS-07.C1.AVAILABILITY in E06 and E07)"
+            },
+            "decision_refs": "D-7, D-23, D-51",
+            "destination_recorded": "\"STEP 2.8 CP2\" (evidence 15)",
+            "name": "eligibility handling at STEP 2.8 CP2",
+            "state": "HANDLING RESOLVED"
+          }
+        ],
+        "original_label": {
+          "resolution_status": "UNRESOLVED",
+          "title": "SIGNAL_NOT_EXCLUDED dimension assessments of STEP 1.7"
+        },
+        "row_class": "CLASSIFIED"
+      }
+    ],
+    "not_applicable": [
+      {
+        "destination_recorded": "counts before and after each PHASE 2 STEP (the document's validation column)",
+        "item": "PEC-B-05",
+        "normalized": "not applicable (D-4)",
+        "original_label": "\"The eight [CHƯA CHỐT] groups stay open until decided at their PHASE (DEC-043).\"",
+        "reason": "reason: a governance obligation of the PHASE 2 Entry Contract, not a carry-forward item with a resolution state. Verification reference: the `[CHƯA CHỐT]` counts in the `governance` key of the evidence files that record counts (evidence 08 holds none), and gate C10",
+        "source": "`docs/07-phase-1-handoff.md` §9 B (\"PHASE 2 MUST PRESERVE\")",
+        "tracking_reference": "D-4, D-5, D-11, D-19, D-30, D-52; DEC-043; contract 2.2"
+      },
+      {
+        "destination_recorded": "\"STEP 2.9 closure matrix\" (contract 2.2)",
+        "item": "PEC-B-07",
+        "normalized": "not applicable (D-4)",
+        "original_label": "\"DEC-028: the Holdout is separated first in PHASE 2 and sealed before any target-conditioned operation; it is opened exactly once in PHASE 4.\"",
+        "reason": "reason: a governance obligation, as PEC-B-05. Verification reference: gates C5 and C6",
+        "source": "same, §9 B",
+        "tracking_reference": "D-4, D-5, D-11, D-19, D-30, D-52; DEC-028"
+      },
+      {
+        "destination_recorded": "\"STEP 2.9 closure matrix\" (contract 2.2)",
+        "item": "PEC-B-10",
+        "normalized": "not applicable (D-4)",
+        "original_label": "\"DEC-041 and DEC-045: 20/80 split, 5-fold stratified CV on Development, seed 42.\"",
+        "reason": "reason: a governance obligation, as PEC-B-05. Verification reference: gates C2 and C5 and the split parameters recorded in evidence 09 (the key that holds them is not verified here)",
+        "source": "same, §9 B",
+        "tracking_reference": "D-4, D-5, D-11, D-19, D-30, D-52; DEC-041, DEC-045"
+      },
+      {
+        "destination_recorded": "\"check the proportions, the folds and the seed\"",
+        "item": "PEC-D-06",
+        "normalized": "not applicable (D-4)",
+        "original_label": "\"Split integrity after the split is created.\"",
+        "reason": "reason: an obligation to revalidate, not a carry-forward state. Verification reference: gates C2 and C5",
+        "source": "same, §9 D (\"PHASE 2 MUST REVALIDATE\")",
+        "tracking_reference": "D-4, D-5, D-11, D-19, D-30, D-52; DEC-041"
+      },
+      {
+        "destination_recorded": "unchanged",
+        "item": "L1 (STEP 2.8)",
+        "normalized": "not applicable (D-4, D-9, D-10)",
+        "original_label": "\"This package is PARTIAL. It holds the STEP 2.8 Pha A part only; the threshold part and the frozen feature contract do not exist yet. The STEP 2.7 contract `artifacts/feature_contract.json` stays the historical draft and is not modified.\"",
+        "reason": "reason: a historical note kept unchanged by Owner direction. It is not among the 64 of evidence 07, it is in no carry-forward table (among the review findings L1 to L7, contract 2.8 §O lists only L2 and L3), and no action or decision is pending. Basis: journal 2026-10-10; STEP 2.8 review report, finding L1 (\"Kept as the historical note\"). Tracked by: contract 2.8 §S, row \"Closure decisions\" (\"L1 kept as the historical Pha A note\"). This entry is not used to skip an item that is open",
+        "source": "`docs/15-quality-leakage-audit.md` line 5; journal 2026-10-10",
+        "tracking_reference": "D-4, D-9, D-10, D-19, D-30, D-52; journal 2026-10-10"
+      }
+    ],
+    "problems": []
+  },
+  "inputs": {
+    "pins": [
+      {
+        "path": "artifacts/feature_contract.json",
+        "sha256": "7e323c5fe4a662b10032462ec59a3b3e1da6a82b4e1dc9d1047d3e237f5fe5be"
+      },
+      {
+        "path": "artifacts/splits.json",
+        "sha256": "524b713a924adbb40cec66338edd035ca099a889db7e08824f5340226ef57f6f"
+      },
+      {
+        "path": "data/processed/feature_table.parquet",
+        "sha256": "d6ed122aef481b5f4240e3f176a1cf21c80e0f0e66bc68de769eba604ac3e376"
+      },
+      {
+        "path": "data/raw/CHECKSUMS.txt",
+        "sha256": "10e22270babad71f7404203815ac1ee102b5e324c18c5ee103aca89907799fb0"
+      },
+      {
+        "path": "docs/00-pham-vi-du-an.md",
+        "sha256": "bcc8ae4b4b27cac34a6df99ab8b8e23f17b50cc011f1bea12aa2a2ff7e974278"
+      },
+      {
+        "path": "docs/evidence/06-leakage-evidence/evidence.json",
+        "sha256": "ecde38cc8b1578d894dc8b83a8c8e0e9fa5b2e9ba3ec50ca7ba58df18988be0d"
+      },
+      {
+        "path": "docs/evidence/07-phase-1-handoff/evidence.json",
+        "sha256": "bbf9a42cea7e13d2f3cf396135d8bc25bd4d51e5bcfbb060ec525a4a49da2b76"
+      },
+      {
+        "path": "docs/evidence/08-input-staging/evidence.json",
+        "sha256": "d8ce45e401931142080d2cbdfc9eb1e816a2ebce5e946c1a2a96a9fdf8d8668a"
+      },
+      {
+        "path": "docs/evidence/09-holdout-seal/evidence.json",
+        "sha256": "a08e2708d85a6d4fd1f81d7ab402eb8ee647c6eefa49441f1f79acd4d3973508"
+      },
+      {
+        "path": "docs/evidence/09-holdout-seal/unlock_log.json",
+        "sha256": "0c16a6e89b6a4a50443896430f0c2f19ce4602cbadb511d6bf4dc8dc0678beba"
+      },
+      {
+        "path": "docs/evidence/10-application-block/evidence.json",
+        "sha256": "fc949385e0d41797e7c7b8c7a8888cdbde3a1b305f005d5185d63e9232be2b83"
+      },
+      {
+        "path": "docs/evidence/11-bureau-aggregation/evidence.json",
+        "sha256": "c4b62e2cee4a0bce398a075dfb32f04ff083db877d1350f8f0b6cfcab2888bdb"
+      },
+      {
+        "path": "docs/evidence/11-bureau-aggregation/phase1-baseline-manifest.json",
+        "sha256": "f07884b314d80cdc2c4b367072e372931f25f75cfa6367a7c8eb3046ae72e29f"
+      },
+      {
+        "path": "docs/evidence/12-previous-installments-aggregation/evidence.json",
+        "sha256": "627d7200dd9a29f8830cbe1d112fd317649c1f16593354c9d82e6b73a9d75cc9"
+      },
+      {
+        "path": "docs/evidence/12-previous-installments-aggregation/installments/evidence.json",
+        "sha256": "a98da3d4a33a51d27744ce2ceb82d825dbd220104c9eec917f2e72e0a6a700e4"
+      },
+      {
+        "path": "docs/evidence/12-previous-installments-aggregation/previous/evidence.json",
+        "sha256": "156c4ec32650f6b833990587cd20a4866c47ce9932f472c38dbe45a0db1e8061"
+      },
+      {
+        "path": "docs/evidence/13-pos-card-aggregation/evidence.json",
+        "sha256": "e14bdc1e05abc7e816fc3904f2f893493cd594bacc0ea28075c142c1df4b610f"
+      },
+      {
+        "path": "docs/evidence/14-feature-assembly/evidence.json",
+        "sha256": "e683b818b5e126a0b82a14d39d154870848b2571a75e994373bfa2417dc0701f"
+      },
+      {
+        "path": "docs/evidence/15-quality-leakage-audit/evidence.json",
+        "sha256": "415aa70bd1aacc6076a2804e8f297a96af5154148098578224b799e3d33c4212"
+      },
+      {
+        "path": "docs/evidence/15-quality-leakage-audit/feature_contract.json",
+        "sha256": "0f9e26a1f659bd957b32c75e9407832e22f52090c990ef1ed191102d87c5aeb4"
+      },
+      {
+        "path": "docs/evidence/15-quality-leakage-audit/quality-leakage/evidence.json",
+        "sha256": "f3f7876515277f4650cd53cf1da473303a120835b67b8a3daff64ab7fa3d2459"
+      },
+      {
+        "path": "docs/evidence/15-quality-leakage-audit/threshold/evidence.json",
+        "sha256": "e447e87ed46ce8e10078c5e700f8d739ca1d6bf7754a3a5165233c96d650062c"
+      },
+      {
+        "path": "docs/quyet-dinh-da-chot.md",
+        "sha256": "84b499b695ad90fb0952798cce3894bc2f62310d68ca29214106661ec8b844e8"
+      }
+    ]
+  },
+  "source": {
+    "keys": [
+      "inputs.pins",
+      "closure_matrix"
+    ],
+    "path": "docs/evidence/16-phase-2-handoff/evidence.json",
+    "sha256": "0391a44459578e5fb08c22f124d48cfc5d7c072abc322fba0846a6b9e038ce39"
+  }
+}
