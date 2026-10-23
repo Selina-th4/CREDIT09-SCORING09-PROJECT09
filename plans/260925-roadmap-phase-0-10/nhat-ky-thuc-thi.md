@@ -2977,3 +2977,55 @@ changes no recorded gate result and no rule. AG-4 is granted only by the Owner, 
 
 **Status.** Recorded when the Owner has appended and committed this entry, with the status lines and `OD31-26`, after
 AG-4.
+
+### 2026-10-24 — Records brought into the repository, the two-repository rule and a post-closure note
+
+**Owner directive of 02:10 +07 (item 1), in English.** Approved and complete work is kept in the repository
+`CREDIT09-SCORING09-PROJECT09` and pushed to GitHub. The repository `credit09-drafts-backup` keeps only drafts in
+progress and backup copies, and is never the only place that holds an approved document. Only the project repository
+is submitted.
+
+**Files brought in (Owner decision of 02:19 +07).** Byte copies from `~/CREDIT09-local-drafts/`; each SHA-256 equals
+that of its source.
+
+| Repository path | Source | SHA-256 |
+|---|---|---|
+| `docs/evidence/17-phase-3-intake/records/pha0-record.md` | `step31-execution/` | `0585f27cb2e795da0634795dc08b962239900f74316972e9e612e5f2c2e0001a` |
+| `docs/evidence/17-phase-3-intake/records/pha1-reads-record.md` | `step31-execution/` | `0ab6470d67ba350d411a75cc2a816e08c3cfc2525af20b8598d06c4e5c51d028` |
+| `docs/evidence/17-phase-3-intake/records/pha1-safety-proofs-and-ag1-package.md` | `step31-execution/` | `de1b3a6da2c0374a5d57427c10673854c3efde9f6756f28af70af64ff4aeef29` |
+| `docs/evidence/17-phase-3-intake/records/pha2-runbook-draft-02.md` | `step31-execution/` | `5a68044b5119dc4df9a906393d81f4102e5aa97dfd5c4a6e62d5f34151bc2492` |
+| `docs/evidence/17-phase-3-intake/records/pha2-run-record.md` | `step31-execution/` | `e0dabd564ee2a64334f45cddf3788a90cdca1f83dd1bdc7b92d9265c6277c029` |
+| `docs/evidence/17-phase-3-intake/records/incident-2026-10-23-folder-path-draft-01.md` | `step31-execution/` | `6e74857f7fc385369951b3a7c7416df99eb2c0848856514b7c0d373027428dd9` |
+| `docs/evidence/17-phase-3-intake/records/closure-command-record-2026-10-24-draft-01.md` | `step31-execution/` | `24161ad2607fff68fd04cdc4a6b0f7a7d3286a44cb0c109a6f2653d1c8b58373` |
+| `docs/evidence/17-phase-3-intake/records/ag4-package-draft-02.md` | `step31-execution/` | `8bfec0f4244e2058d36d5f99fd22d2a1d40f4d10377b85e3aad97fe7100c4b13` |
+| `docs/evidence/17-phase-3-intake/records/evidence16-pins-and-closure.json` | `step31-execution/inputs/` | `5b28573e0f63924d404e964e47131ba564e6d81dd972584418ce872b36845664` |
+| `docs/evidence/17-phase-3-intake/records/pytest-step31-empty.ini` | `step31-execution/` | `8250d20f42b419af40706490ead78aabab9feba93eab09a3f626e3de5256e1f4` |
+| `plans/reports/code-review-261022-0252-step-3-1-s-a-initial-review-report.md` | `step31-draft-r19/review-s-a/initial-review-report.md` | `0285046cb7c4029b552bddefd894e248e5c443af82055a0481ddedcfb4b78587` |
+| `plans/reports/code-review-261023-0008-step-3-1-s-a-recheck-1-report.md` | `step31-draft-r21/review-s-a/recheck-1-report.md` | `605bb9a8c41aac74024a5db7ac54330b5b9b61a96e17547699155222cae2a52e` |
+| `plans/reports/code-review-261023-0050-step-3-1-s-a-recheck-2-report.md` | `step31-draft-r22/review-s-a/recheck-2-report.md` | `d16ac36f428c4946765e53c67f67d6a570c0cbf4e1daf9bf7dfc4cf62ae12bc8` |
+| `plans/reports/code-review-261023-2247-step-3-1-s-b-initial-review-full-report.md` | `step31-review-s-b/initial-review-report.md` | `28ff59f307cdb76781ba69c38c1a5a9dcddba3347b43f2075e6694b54bdf20f9` |
+| `plans/reports/code-review-261024-0006-step-3-1-s-b-recheck-1-full-report.md` | `step31-review-s-b/recheck-1-report.md` | `ee8b52198f2dc4517681d6f4d30c58deef71581228196bfc9b3df7bf8eaa9621` |
+
+- The ten records are the command record of C-5 listed in the closure entry, the AG-4 package that entry names, and
+  the two inputs of the STEP 3.1 run and of its test command (the evidence 16 extract pinned by `OD31-14`, and the
+  test configuration).
+- The S-a reports are the review of the STEP 3.1 contract before AG-0; the SHA-256 of re-checks 1 and 2 equal the
+  values cited in the contract status lines. In their file names the time is that at which each report file was last
+  written, because the header of the initial report gives the date only.
+- The two full S-b reports replace, for these two reports, option C of 2026-10-23 22:16; the official versions already
+  in `plans/reports/` stay.
+- A label-only scan before the copy (about 02:15 +07) found no Owner-only path, no Holdout value and no data count
+  other than four counts of `SK_ID_PREV` in the evidence 16 extract, which evidence 16 already holds; one path label
+  `home/Library` in the initial S-a report is kept as written (Owner decision of 02:19, item 2).
+
+**Post-closure note (about 01:58 +07).** After the closure commit `7c79cc5`, the Owner pasted into the implementer's
+session a terminal transcript that included the outputs of S-1 to S-3 of the seal check at closure. The outputs were
+the expected values stated in §G.1; no Holdout value, data count or Owner-only path was included. The sentence "No
+output was pasted into the implementer's session" of the closure entry was true when the entry was committed.
+Classification (Owner, 02:27 +07): a minor deviation in output handling after the closure; it does not affect data
+protection and changes no recorded result.
+
+**Effect.** STEP 3.1 stays closed; its closure entry is not changed. This entry grants no gate and no permission and
+changes no recorded result.
+
+**Status.** Recorded when the Owner has appended and committed this entry.
