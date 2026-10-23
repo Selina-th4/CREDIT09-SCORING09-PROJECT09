@@ -2486,3 +2486,103 @@ Whether these reads fall within those grants is for the Owner to confirm. Classi
 
 **Status.** Recorded when the Owner has appended and committed this entry (OD-P3-108); item 3 stays open until the
 Owner confirms the grants of 02:19 or classifies the reads.
+
+### 2026-10-23 — STEP 3.1 Pha 1: addendum before AG-1
+
+**D-K (Owner decision, about 04:02; scope stated by the Owner at 17:49 +07).** D-K applies only to the rules on the
+results of tests and gates: no rule is changed to change, replace or avoid a result, and none is changed before there
+is an actual result. If a test of the I11 scope fails, the failing result and its evidence are kept, the STEP stops and
+the Owner decides. D-K does not bar an amendment issued under an authorized procedure when that amendment is not aimed
+at the result of any gate (Owner decision of 2026-10-23, 17:49 +07). The decision of about 04:02 was written in the
+implementer's AG-1 package draft 02 (`~/CREDIT09-local-drafts/step31-execution/ag1-package-draft-02.md`, SHA-256
+`8dc9d9ed7de88bfe12e473276ac3321e15eb3d385d813009e01d7e69715113b2`) as "no rule change before an actual FAIL", without
+a scope, and was left out of the entry of this day on the Pha 1 reads and decisions (commit
+`65dbf190b3cfdc9f4d876d6c3c91fd305681f39f`), which stays as committed. A draft `OD31-n` row for a failing test is kept
+outside the repository, to be issued only by the Owner and only after a failure
+(`~/CREDIT09-local-drafts/step31-execution/d-k-od31-standby-draft-01.md`). No test of the I11 scope has run.
+
+**Owner decisions of 16:11.**
+- The correction appended to the implementer's Pha 0 record is accepted; the record keeps its original table and
+  evidence.
+- The governance-budget proposal (`~/CREDIT09-local-drafts/step31-execution/governance-budget-proposal-draft-01.md`)
+  is the basis for the STEPs after STEP 3.1 closes: records and review rounds scaled to risk, with no control on
+  Development data, the Holdout, leakage, access or stop conditions relaxed. No formal rule changes before a valid
+  decision and procedure.
+- The project counts 12 PHASEs, numbered PHASE 0 to PHASE 11, for new documents. README and other documents are not
+  changed in STEP 3.1; they go on the clean-up list after the STEP closes.
+
+**Owner decisions of 16:29.**
+- The review of S-b stays as planned: at Pha 3, on the outputs, after the Development run. No code review is added
+  before the run.
+- The grants of 02:19 (R-C8, `OD31-16`): no verbatim evidence of them was found in the sources the implementer may use;
+  the grants are therefore unverified in the record, and the reads that rely on them are classified as deviations (see
+  below). Nothing is reconstructed or inferred.
+- R-D8 for `data/processed/feature_table.parquet`: still not established; the file is not hashed.
+- Backup: preparation only; no push before a separate approval.
+
+**Hygiene test after commit `65dbf190b3cfdc9f4d876d6c3c91fd305681f39f`.**
+- Verified from the Owner's pasted terminal output: the command
+  `/Users/tranhien/venvs/credit09-py312/bin/python -B -m pytest -q -p no:cacheprovider tests/test_code_hygiene.py`,
+  run from the repository root, printed `21 passed in 0.99s` and `exit 0`.
+- Confirmed by the Owner: the run took place after the commit; the output was supplied at 16:29.
+- Not verified: the exact time of the run (the output shows no timestamp).
+- The test ran after the commit, not before it as OD-P3-53 and OD-P3-59 require. Proposed classification: a sequence
+  deviation; the commit changed one documentation file and the later run passed.
+
+**Reads without a verifiable grant in the record (deviations).**
+- Verified: the implementer's read record mentions the grants of 02:19 without their wording. The reads concerned are
+  (1) the read under R-C8 of the functions `_ids_text` and `_folds_text` of `src/pipeline/splits.py`, whose result is
+  the canonical-text rule used by the new code; (2) the implementer's first read of the evidence 16 extract, before
+  03:12, which brought the 58 component names into the triage table; (3) the read of the extract at 03:12:30, which
+  printed key names only and compared the 58 pairs. None opened a data file or touched the Holdout.
+- Not verified: the commands and outputs of reads (1) and (2), which were not kept.
+- Classification, by the Owner's decision of 16:29: deviations, "reads without a verifiable grant in the record".
+
+**R-D8 for `data/processed/feature_table.parquet` (about 17:10 to 17:49 +07, by the session clock).**
+- Verified by the implementer from the STEP 3.1 contract, read in full after 17:10 +07 (working tree, not compared
+  with HEAD): §F.1 row R-D8 names `artifacts/splits.json` and `data/processed/feature_table.parquet` under one
+  condition, "granted at AG-0 only with the Owner's written confirmation that DEC-055 (a) covers this read (P4, U-22)";
+  the confirmation on record (§U U-22) names `splits.json` only; §F.1 row R-D6 excludes the hash ("the byte-only
+  SHA-256 of the whole file is R-D8"); the contract may be modified in its status lines only (§F, "Modify"); no clause
+  for amending the contract after AG-0 was found.
+- About 17:10: the Owner paused option b of the implementer's draft (`r-d8-od31-proposal-draft-01.md`). Its wording
+  stated that the hash of the feature table "rests on R-D8 as granted at AG-0 (`OD31-7`)"; the record does not support
+  that statement. The draft was not issued and is not used.
+- About 17:18: R-D8 for the feature table kept BLOCKED; options b and c not carried out; recording an `OD31-n` row at
+  AG-1 is not by itself an authority to change a condition of the contract approved at AG-0; the two R-D8 drafts are
+  kept, neither used nor issued.
+- The Owner's reading of DEC-055 (a), given between about 17:32 and 17:41 +07 (the message states no time): DEC-055 (a)
+  concerns only the Holdout and sealed data before PHASE 4, and gives no basis for extending it to every data file and
+  artifact; it names hash, schema, row-count and ID-integrity checks and equivalent integrity checks; its scope is
+  Holdout access before PHASE 4, by the kinds of access of DEC-055 (a) to (c), and it is not extended to Development
+  data; it does not mention permitting the hash of `data/processed/feature_table.parquet`. DEC-055 (a) therefore gives
+  no sufficient basis for the Owner to confirm that this hash is permitted, and R-D8 for that file stays BLOCKED until
+  another valid basis and decision exist. The implementer did not read the decision record, and no text of it was
+  quoted.
+
+**Owner decisions of 17:49.**
+1. The scope of D-K, as stated at the top of this entry.
+2. Procedure, option 2-A: a new `OD-P3-n` row of the PHASE 3 plan, under a new heading §16.8, for the STEP 3.1 contract
+   only. A clause approved at AG-0 is amended only by a decision of the Owner, recorded as an `OD31-n` row of §V
+   together with a status line; the original text is not rewritten, and the new row takes the place of the part it
+   amends; each amendment is committed on its own before the step it affects, is not retroactive and grants no
+   permission by itself; an amendment never relaxes a control on the Holdout, leakage or stop conditions, and is never
+   used to change the result of a gate. The row takes effect from the commit that records it.
+3. Intended amendment of R-D8, option 3-A, to be issued formally under the row of item 2 after that row is committed:
+   the script computes the byte-only SHA-256 of `data/processed/feature_table.parquet` for gate I1, with the read
+   method of R-D8 unchanged (fixed-size chunks passed to the hash, no decode, no parse), only in Pha 2 after AG-1, the
+   only output being the digest in evidence 17. The basis is that decision of the Owner, not DEC-055 (a). The Owner's
+   finding under the decision of 16:11 is that this relaxes no access control, because the script already reads the
+   file under R-D6 in the same run, the hash only adds an integrity check, the file holds Development only, and the
+   digest of an unchanged file equals the pin already recorded in evidence 16. The condition of R-D8 for
+   `artifacts/splits.json` is unchanged.
+4. The implementer drafts, in new files outside the repository: this entry; the wording of the `OD-P3-n` row and of the
+   heading §16.8; the wording of the `OD31-n` row and of the contract status line; AG-1 package draft 04. Nothing is
+   written to the repository, no command is run on it and no file is hashed. The wording takes effect only when the
+   Owner approves and commits it.
+
+**Effect.** This entry records a decision left out, the scope of D-K, the Owner's decisions of 16:11, 16:29, 17:10,
+17:18 and 17:49, the Owner's reading of DEC-055 (a), the hygiene-test result and the deviations above. It amends no
+clause of the STEP 3.1 contract, grants no permission and does not grant AG-1.
+
+**Status.** Recorded when the Owner has appended and committed this entry.
