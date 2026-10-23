@@ -1,0 +1,973 @@
+{
+  "category_frequency": {
+    "statement": "The category-frequency evidence was recorded in the Owner-only record. It is not published, because no assessment has been recorded that its publication would expose neither the data size nor Holdout membership (OD-P3-110 items (1) and (3)); the output is delivered only as OD-P3-110 item (2) provides.",
+    "status": "A.10: recorded in the Owner-only record"
+  },
+  "cf_365243": {
+    "affected": [
+      {
+        "lineage": {
+          "derived_from": [],
+          "is_raw_input": true,
+          "missing_semantics": "UNRESOLVED",
+          "source_columns": [
+            "DAYS_EMPLOYED"
+          ],
+          "source_tables": [
+            "application_train.csv"
+          ],
+          "transform_ref": "identity"
+        },
+        "official_descriptions": [
+          {
+            "column": "DAYS_EMPLOYED",
+            "source": "HomeCredit_columns_description.csv, index 21, Table application_{train|test}.csv, Row DAYS_EMPLOYED, Special: time only relative to the application; copied verbatim by the Owner on 2026-10-23",
+            "text": "How many days before the application the person started current employment"
+          }
+        ],
+        "predictor": "DAYS_EMPLOYED",
+        "share_by_fold": [
+          {
+            "fold_label": "0",
+            "share": 0.18
+          },
+          {
+            "fold_label": "1",
+            "share": 0.178
+          },
+          {
+            "fold_label": "2",
+            "share": 0.1803
+          },
+          {
+            "fold_label": "3",
+            "share": 0.1798
+          },
+          {
+            "fold_label": "4",
+            "share": 0.1792
+          }
+        ],
+        "share_missing": 0.0,
+        "share_of_rows": 0.1794
+      }
+    ],
+    "note": "no handling is chosen; no meaning is asserted",
+    "options": [
+      {
+        "additivity": "unchanged",
+        "baseline_comparability": "same as the STEP 2.8 baseline",
+        "features": "unchanged",
+        "interpretability": "the value keeps an unasserted meaning inside a numeric scale",
+        "missingness": "unchanged",
+        "option": "keep",
+        "schema": "unchanged"
+      },
+      {
+        "additivity": "unchanged",
+        "baseline_comparability": "differs from the STEP 2.8 baseline",
+        "features": "unchanged",
+        "interpretability": "removes the value from the numeric scale; the reason for missingness is lost",
+        "missingness": "adds missing values in the affected features",
+        "option": "to missing",
+        "schema": "unchanged"
+      },
+      {
+        "additivity": "one more term per feature",
+        "baseline_comparability": "differs from the STEP 2.8 baseline",
+        "features": "one more per affected feature",
+        "interpretability": "the indicator carries the value separately",
+        "missingness": "adds missing values; the indicator keeps the information",
+        "option": "missing plus indicator",
+        "schema": "one indicator per affected feature"
+      },
+      {
+        "additivity": "one more term per feature",
+        "baseline_comparability": "differs from the STEP 2.8 baseline",
+        "features": "one more per affected feature",
+        "interpretability": "the indicator flags the value; the scale keeps it",
+        "missingness": "unchanged",
+        "option": "keep plus indicator",
+        "schema": "one indicator per affected feature"
+      },
+      {
+        "additivity": "unchanged",
+        "baseline_comparability": "differs from the STEP 2.8 baseline",
+        "features": "unchanged",
+        "interpretability": "the value is bounded by a parameter fitted in each fold-train",
+        "missingness": "unchanged",
+        "option": "fold-fitted clip",
+        "schema": "unchanged"
+      },
+      {
+        "additivity": "depends on the branch",
+        "baseline_comparability": "depends on the branch",
+        "features": "differs between model branches",
+        "interpretability": "each branch documents its own handling",
+        "missingness": "differs between model branches",
+        "option": "branch-specific",
+        "schema": "differs between model branches"
+      }
+    ],
+    "policy": "Kept unchanged in PHASE 2 with no meaning asserted. Any treatment is decided in PHASE 3 with Owner approval, inside the preprocessing pipeline, fitted in fold-train where it depends on data and never on the Holdout."
+  },
+  "cf_h_6_r4_inventory": {
+    "inventory": [
+      {
+        "column": "DAYS_EMPLOYED",
+        "item": "CF-H-8.D8",
+        "predictors": [
+          "DAYS_EMPLOYED"
+        ]
+      },
+      {
+        "column": "bureau.csv:DAYS_CREDIT_UPDATE",
+        "item": "CF-H-8.D2",
+        "predictors": [
+          "BUR_DAYS_CREDIT_UPDATE_MAX",
+          "BUR_DAYS_CREDIT_UPDATE_MEAN",
+          "BUR_DAYS_CREDIT_UPDATE_MIN"
+        ]
+      }
+    ],
+    "note": "no handling is chosen; the handling is decided before the STEP 3.2 contract (slot S4)",
+    "pending": "CF-H-8.D5: the bureau columns with extreme lower bounds are not named in the sources read for this intake"
+  },
+  "constant_columns": {
+    "status": "A.14: recorded in the Owner-only record"
+  },
+  "environment": {
+    "numpy": "2.5.3",
+    "pandas": "2.2.3",
+    "pyarrow": "25.0.1",
+    "python": "3.12.4"
+  },
+  "f01": {
+    "evidence_13_reading": "PENDING: read by the Owner at the AG-2 review; this script does not parse evidence 13",
+    "levels": [
+      {
+        "level": "Evidence 13",
+        "statement": "the recorded POS and card values of orphans.rows_null_key and key_checks.loan_customer_unique, with their provenance, are read by the Owner at the AG-2 review; this run does not read evidence 13"
+      },
+      {
+        "level": "Hash pins",
+        "statement": "the evidence 13 inputs in the evidence 16 hash chain show the integrity of the record, not the correctness of the counts; confirmed by the Owner at the AG-2 review"
+      },
+      {
+        "level": "Not re-verified",
+        "statement": "no new independent check and no recount; no staged block is read"
+      },
+      {
+        "level": "Conditional acceptance (Owner)",
+        "statement": "the initial assessment holds only within the recorded evidence; no claim that there is certainly no effect; re-review before PHASE 4 if the obligation stays unresolved or new evidence appears"
+      }
+    ]
+  },
+  "folds": {
+    "checks": [
+      {
+        "check": "no missing SK_ID_CURR in the feature table",
+        "result": "PASS"
+      },
+      {
+        "check": "no duplicate SK_ID_CURR in the feature table",
+        "result": "PASS"
+      },
+      {
+        "check": "no duplicate SK_ID_CURR in the Development membership",
+        "result": "PASS"
+      },
+      {
+        "check": "every Development ID has one fold",
+        "result": "PASS"
+      },
+      {
+        "check": "no Development ID missing from the feature table",
+        "result": "PASS"
+      },
+      {
+        "check": "no feature-table ID outside the Development membership",
+        "result": "PASS"
+      },
+      {
+        "check": "equal set sizes, compared internally and never published",
+        "result": "PASS"
+      },
+      {
+        "check": "five folds",
+        "result": "PASS"
+      }
+    ],
+    "development_ids_sha256": "fb728b110eed2e031af6efb04337343d326b91b6d841fbb1b646b9a406869266",
+    "fold_assignment_sha256": "398609295b9fda58fc24f480f0020afc87262685dc8f1e04018ec710ddfca239",
+    "owner_comparison": "PENDING: the Owner compares development_ids_sha256, fold_assignment_sha256 and the recomputed SHA-256 of artifacts/splits.json in the pins with evidence 09 (J-2)",
+    "positive_rates": [
+      {
+        "fold_label": "0",
+        "positive_rate": 0.0807
+      },
+      {
+        "fold_label": "1",
+        "positive_rate": 0.0807
+      },
+      {
+        "fold_label": "2",
+        "positive_rate": 0.0807
+      },
+      {
+        "fold_label": "3",
+        "positive_rate": 0.0807
+      },
+      {
+        "fold_label": "4",
+        "positive_rate": 0.0807
+      }
+    ]
+  },
+  "gates": [
+    {
+      "evaluated_at": "the Pha 2 run, before any other read of the inputs",
+      "gate": "I1",
+      "status": "PASS"
+    },
+    {
+      "evaluated_at": "the Pha 2 run",
+      "gate": "I2",
+      "status": "PASS"
+    },
+    {
+      "evaluated_at": "(a) the Pha 2 run; (b) after the run and the Owner's S-1, by the Owner's J-2 comparison, before AG-2",
+      "gate": "I3",
+      "parts": [
+        {
+          "part": "a",
+          "status": "PASS"
+        },
+        {
+          "part": "b",
+          "status": "PENDING"
+        }
+      ],
+      "status": "PENDING"
+    },
+    {
+      "evaluated_at": "the Pha 2 run, when evidence 17 is written",
+      "gate": "I4",
+      "note": "each row was compared with docs/16 §J item I before the run",
+      "status": "PASS"
+    },
+    {
+      "evaluated_at": "the Pha 2 run, when evidence 17 is written",
+      "gate": "I5",
+      "status": "PASS"
+    },
+    {
+      "evaluated_at": "the Pha 2 run, when evidence 17 is written",
+      "gate": "I6",
+      "status": "PASS"
+    },
+    {
+      "evaluated_at": "the AG-2 review, by the Owner, before the grant",
+      "gate": "I7",
+      "status": "PENDING"
+    },
+    {
+      "evaluated_at": "the end of the Pha 2 run, after evidence 17 and docs/17 are written",
+      "gate": "I8",
+      "status": "PASS"
+    },
+    {
+      "evaluated_at": "Pha 0; immediately before the Pha 2 run; after the Pha 2 run; closure",
+      "gate": "I9",
+      "note": "its parts are the seal checks recorded outside this run; the static scan and the open record of this run are part of this evidence",
+      "status": "PENDING"
+    },
+    {
+      "evaluated_at": "Pha 2, at the validate-mode re-render after docs/17 is written",
+      "gate": "I10",
+      "status": "PENDING"
+    },
+    {
+      "evaluated_at": "Pha 2, after the last node ID of the test scope has run and before the Development run",
+      "gate": "I11",
+      "note": "recorded from the test record, outside this run",
+      "status": "PENDING"
+    },
+    {
+      "evaluated_at": "the Pha 2 run, when the A.10 generator writes the Owner-only record",
+      "gate": "I12-a",
+      "note": "confirmed at AG-2 by the Owner's attestation, made without opening the record",
+      "status": "PASS"
+    },
+    {
+      "evaluated_at": "the end of the Pha 2 run, when the card's output is due",
+      "gate": "I12-b",
+      "note": "delivered without publication under OD-P3-110 item (2); the published branch is not available in STEP 3.1",
+      "status": "PASS"
+    },
+    {
+      "evaluated_at": "I12-a and I12-b, by the parts rule",
+      "gate": "I12",
+      "status": "PASS"
+    }
+  ],
+  "input_contract": {
+    "binary_predictors": {
+      "checked_fields": [
+        "categories",
+        "dtype"
+      ],
+      "identified": false,
+      "predictors": [],
+      "presence_aggregates": [
+        "BB_PRESENT",
+        "BUR_PRESENT",
+        "CC_PRESENT",
+        "INST_PRESENT",
+        "POS_PRESENT",
+        "PREV_PRESENT"
+      ],
+      "statement": "no field of the frozen contract states that a numeric predictor takes only the values 0 and 1 (categories is null for every predictor); the fallback rule of protocol §6.2 applies in STEP 3.2. The transform aggregate.presence marks the presence aggregates listed here; the contract does not state their values"
+    },
+    "ext_source_lineage": {
+      "derived_from_drop_list": [],
+      "drop_list": [
+        "EXT_SOURCE_1",
+        "EXT_SOURCE_2",
+        "EXT_SOURCE_3"
+      ],
+      "result": "VERIFIED",
+      "source": "frozen contract: entries[].source_columns, entries[].derived_from, entries[].is_raw_input; header.eligibility.groups"
+    },
+    "facts": [
+      {
+        "fact": "TARGET is the label",
+        "result": "VERIFIED",
+        "source": "frozen contract: entries[].kind"
+      },
+      {
+        "fact": "SK_ID_CURR is the key and never a predictor",
+        "result": "VERIFIED",
+        "source": "frozen contract: entries[].kind"
+      },
+      {
+        "fact": "CODE_GENDER is not a predictor",
+        "result": "VERIFIED",
+        "source": "frozen contract: entries[].name"
+      },
+      {
+        "fact": "every predictor is in exactly one eligibility group",
+        "result": "VERIFIED",
+        "source": "frozen contract: header.eligibility.groups"
+      },
+      {
+        "fact": "the eligibility tally agrees with the groups",
+        "result": "VERIFIED",
+        "source": "frozen contract: header.eligibility"
+      },
+      {
+        "fact": "the ablation counts of the header agree with the entries",
+        "result": "VERIFIED",
+        "source": "frozen contract: header.ablation; entries[].ablation_groups"
+      },
+      {
+        "fact": "the predictor count equals the expected value",
+        "result": "MATCH",
+        "source": "frozen contract: entries[].kind"
+      },
+      {
+        "fact": "the eligibility tally equals the expected values",
+        "result": "MATCH",
+        "source": "frozen contract: header.eligibility.tally"
+      },
+      {
+        "fact": "the usable predictor count equals the expected value",
+        "result": "MATCH",
+        "source": "frozen contract: entries[].kind; header.eligibility.groups"
+      },
+      {
+        "fact": "the string predictor count equals the expected value",
+        "result": "MATCH",
+        "source": "frozen contract: entries[].dtype"
+      },
+      {
+        "fact": "the usable ablation sets equal the expected values",
+        "result": "MATCH",
+        "source": "frozen contract: entries[].ablation_groups; header.eligibility.groups"
+      },
+      {
+        "fact": "the positive class is 1",
+        "result": "VERIFIED",
+        "source": "not a field of the frozen contract: TARGET takes only the values 0 and 1 on Development, with no missing value; protocol v4 uses the predicted probability of class 1; the project configuration sets POSITIVE_CLASS = 1 (src/config.py); class 1 is \"client with payment difficulties\" and class 0 is \"all other cases\", in the words of the official description: \"Target variable (1 - client with payment difficulties: he/she had late payment more than X days on at least one of the first Y installments of the loan in our sample, 0 - all other cases)\" (HomeCredit_columns_description.csv, index 2, Table application_{train|test}.csv, Row TARGET, Special: none; copied verbatim by the Owner on 2026-10-23); no other meaning is asserted"
+      }
+    ]
+  },
+  "obligations": [
+    {
+      "completion_criterion": "for each used affected feature, a handling decision recorded before its use; otherwise a recorded check, with its scope, showing that no affected feature is used",
+      "id": "CF-H-6.r4 (one component)",
+      "kind": "work obligation",
+      "receiving_step": "STEP 3.2 contract: slot S4 filled before any fit",
+      "status": "open; the inventory of the predictors built from the affected columns is recorded here (A.11)"
+    },
+    {
+      "completion_criterion": "for every PHASE 3 feature set, a recorded check that SK_ID_CURR is not a predictor, or an Owner eligibility decision recorded before such use",
+      "id": "CF-NA component 2",
+      "kind": "work obligation",
+      "receiving_step": "STEP 3.1 for the feature sets of the frozen contract; STEP 3.2 for every model feature set",
+      "status": "checked here on the frozen contract (A.2); open for the STEP 3.2 feature sets"
+    },
+    {
+      "completion_criterion": "for each subitem, a recorded note of its sources, statuses, scope, limits, the consequence for using the result and the Owner decision still needed; the Owner decides the interpretation before such use",
+      "id": "CF-QUESTIONS subitems H-12.CS-03.AVAILABILITY, H-12.CS-06.OUTCOME, H-12.CS-13.AVAILABILITY",
+      "kind": "work obligation",
+      "receiving_step": "STEP 3.7, before any risk conclusion, unless the Owner assigns an earlier STEP",
+      "status": "open"
+    },
+    {
+      "completion_criterion": "the three cases kept apart: not yet assessed; assessed with no effect on the data or on model decisions; assessed with an effect",
+      "id": "F-01 (STEP 2.6)",
+      "kind": "work obligation on a deferred item",
+      "receiving_step": "STEP 3.1 for the four-level record (A.12); then the Owner decides a remedy or a move to a maintenance checkpoint",
+      "status": "the four-level record is framed here; the evidence-13 values are read by the Owner at the AG-2 review"
+    },
+    {
+      "completion_criterion": "the PHASE 3 pipeline records that every imputer and encoder is fitted inside the fold-train",
+      "id": "CF-H-5.r4 component 2",
+      "kind": "deferred item (DLP) with work",
+      "receiving_step": "STEP 3.2: model code and runner, fitting inside the fold-train",
+      "status": "open"
+    },
+    {
+      "completion_criterion": "a recorded PHASE 3 handling decision",
+      "id": "CF-365243 (one component)",
+      "kind": "deferred item (DLP) with work",
+      "receiving_step": "STEP 3.2 contract: slot S2 filled before any pipeline uses it",
+      "status": "open; the evidence and the option table are recorded here (A.9)"
+    },
+    {
+      "completion_criterion": "a recorded publication rule",
+      "id": "STEP 2.5 note",
+      "kind": "deferred item (DLP) with work",
+      "receiving_step": "STEP 3.1: the publication rule (A.13)",
+      "status": "the rule is stated here (A.13) and recorded with the closure of STEP 3.1"
+    },
+    {
+      "completion_criterion": "a recorded impact evaluation",
+      "id": "L4 (STEP 2.5)",
+      "kind": "deferred item (DLP) with work",
+      "receiving_step": "STEP 3.2 (proposed; the PHASE 3 plan names no STEP)",
+      "status": "open"
+    }
+  ],
+  "open_record": [
+    {
+      "mode": "read",
+      "path": "~/CREDIT09-local-drafts/step31-execution/inputs/evidence16-pins-and-closure.json",
+      "sha256": "5b28573e0f63924d404e964e47131ba564e6d81dd972584418ce872b36845664"
+    },
+    {
+      "mode": "hash only",
+      "path": "docs/evidence/15-quality-leakage-audit/feature_contract.json",
+      "sha256": "0f9e26a1f659bd957b32c75e9407832e22f52090c990ef1ed191102d87c5aeb4"
+    },
+    {
+      "mode": "hash only",
+      "path": "data/processed/feature_table.parquet",
+      "sha256": "d6ed122aef481b5f4240e3f176a1cf21c80e0f0e66bc68de769eba604ac3e376"
+    },
+    {
+      "mode": "hash only",
+      "path": "artifacts/splits.json",
+      "sha256": "524b713a924adbb40cec66338edd035ca099a889db7e08824f5340226ef57f6f"
+    },
+    {
+      "mode": "read",
+      "path": "docs/evidence/15-quality-leakage-audit/feature_contract.json",
+      "sha256": "0f9e26a1f659bd957b32c75e9407832e22f52090c990ef1ed191102d87c5aeb4"
+    },
+    {
+      "mode": "parsed by load_development only; hashed after the call",
+      "path": "artifacts/splits.json",
+      "sha256": "524b713a924adbb40cec66338edd035ca099a889db7e08824f5340226ef57f6f"
+    },
+    {
+      "mode": "read: the columns of the frozen contract",
+      "path": "data/processed/feature_table.parquet",
+      "sha256": "d6ed122aef481b5f4240e3f176a1cf21c80e0f0e66bc68de769eba604ac3e376"
+    },
+    {
+      "mode": "write; no hash",
+      "path": "<OWNER_FOLDER>/step31-a10-owner-record.json"
+    },
+    {
+      "mode": "write; no hash",
+      "path": "<OWNER_FOLDER>/step31-a14-owner-record.json"
+    },
+    {
+      "mode": "write through a temporary file and an atomic replace, then read back and compared with the checked bytes",
+      "path": "docs/evidence/17-phase-3-intake/evidence.json"
+    },
+    {
+      "mode": "write through a temporary file and an atomic replace, then read back and compared with the checked bytes",
+      "path": "docs/17-phase-3-intake.md"
+    }
+  ],
+  "pins": [
+    {
+      "path": "docs/evidence/15-quality-leakage-audit/feature_contract.json",
+      "pinned_sha256": "0f9e26a1f659bd957b32c75e9407832e22f52090c990ef1ed191102d87c5aeb4",
+      "recomputed_sha256": "0f9e26a1f659bd957b32c75e9407832e22f52090c990ef1ed191102d87c5aeb4",
+      "result": "EQUAL"
+    },
+    {
+      "path": "data/processed/feature_table.parquet",
+      "pinned_sha256": "d6ed122aef481b5f4240e3f176a1cf21c80e0f0e66bc68de769eba604ac3e376",
+      "recomputed_sha256": "d6ed122aef481b5f4240e3f176a1cf21c80e0f0e66bc68de769eba604ac3e376",
+      "result": "EQUAL"
+    },
+    {
+      "path": "artifacts/splits.json",
+      "pinned_sha256": "524b713a924adbb40cec66338edd035ca099a889db7e08824f5340226ef57f6f",
+      "recomputed_sha256": "524b713a924adbb40cec66338edd035ca099a889db7e08824f5340226ef57f6f",
+      "result": "EQUAL"
+    }
+  ],
+  "publication_rule": "Published: only rates, shares and hashes, as fields of the evidence-17 allow-list, besides statuses and text. Never published: an absolute Development count, a category-band count, a share class, or anything of the two Owner-only records. Rates and shares are rounded to four decimals; a value that rounds to zero is shown as \"< 0.0001\".",
+  "run": {
+    "finished_utc": "2026-10-23T12:18:50Z",
+    "mode": "run",
+    "started_utc": "2026-10-23T12:18:43Z",
+    "status": "COMPLETE"
+  },
+  "static_scan": {
+    "files": [
+      "scripts/phase3_intake.py",
+      "tests/test_phase3_intake.py"
+    ],
+    "function": "src.pipeline.splits.access_scan",
+    "result": "no violation"
+  },
+  "step": "STEP 3.1",
+  "title": "Handoff intake and evidence",
+  "token_flags": {
+    "flags": [
+      {
+        "predictor": "NAME_CONTRACT_TYPE",
+        "reserved_token_present": false
+      },
+      {
+        "predictor": "FLAG_OWN_CAR",
+        "reserved_token_present": false
+      },
+      {
+        "predictor": "FLAG_OWN_REALTY",
+        "reserved_token_present": false
+      },
+      {
+        "predictor": "NAME_TYPE_SUITE",
+        "reserved_token_present": false
+      },
+      {
+        "predictor": "NAME_INCOME_TYPE",
+        "reserved_token_present": false
+      },
+      {
+        "predictor": "NAME_EDUCATION_TYPE",
+        "reserved_token_present": false
+      },
+      {
+        "predictor": "NAME_FAMILY_STATUS",
+        "reserved_token_present": false
+      },
+      {
+        "predictor": "NAME_HOUSING_TYPE",
+        "reserved_token_present": false
+      },
+      {
+        "predictor": "OCCUPATION_TYPE",
+        "reserved_token_present": false
+      },
+      {
+        "predictor": "WEEKDAY_APPR_PROCESS_START",
+        "reserved_token_present": false
+      },
+      {
+        "predictor": "ORGANIZATION_TYPE",
+        "reserved_token_present": false
+      },
+      {
+        "predictor": "FONDKAPREMONT_MODE",
+        "reserved_token_present": false
+      },
+      {
+        "predictor": "HOUSETYPE_MODE",
+        "reserved_token_present": false
+      },
+      {
+        "predictor": "WALLSMATERIAL_MODE",
+        "reserved_token_present": false
+      },
+      {
+        "predictor": "EMERGENCYSTATE_MODE",
+        "reserved_token_present": false
+      }
+    ],
+    "note": "a yes keeps the STEP 3.2 contract BLOCKED until the Owner decides; no handling changes automatically"
+  },
+  "triage": {
+    "complete": true,
+    "components": [
+      {
+        "cf_id": "CF-M-3",
+        "class": "T2",
+        "component": "semantic cause",
+        "reason": "the structural handling is resolved; the open cause bears on explanation only"
+      },
+      {
+        "cf_id": "CF-M-4",
+        "class": "T2",
+        "component": "semantic cause",
+        "reason": "the structural handling is resolved; the open cause bears on explanation only"
+      },
+      {
+        "cf_id": "CF-H-10.U1",
+        "class": "T2",
+        "component": "whole item",
+        "reason": "the DAYS_ sign convention bears on how effects are explained"
+      },
+      {
+        "cf_id": "CF-H-10.U2",
+        "class": "T2",
+        "component": "whole item",
+        "reason": "the outcome window bears on how the label is described"
+      },
+      {
+        "cf_id": "CF-H-10.U9",
+        "class": "T3",
+        "component": "whole item",
+        "reason": "its members D2, D5 and D8 are meanings related to the CF-H-6.r4 row"
+      },
+      {
+        "cf_id": "CF-H-11.KEY_ROLE",
+        "class": "T3",
+        "component": "whole item",
+        "reason": "the CF-NA component 2 row keeps the key out of every feature set"
+      },
+      {
+        "cf_id": "CF-H-11.NO_TIMING",
+        "class": "T1",
+        "component": "whole item",
+        "reason": "the availability timing of a predictor column"
+      },
+      {
+        "cf_id": "CF-H-11.OUTCOME_EVENTS",
+        "class": "T1",
+        "component": "whole item",
+        "reason": "outcome-linked wording of a predictor column"
+      },
+      {
+        "cf_id": "CF-H-11.OUTCOME_TIMING",
+        "class": "T1",
+        "component": "whole item",
+        "reason": "when a predictor column is fixed relative to the outcome"
+      },
+      {
+        "cf_id": "CF-D6",
+        "class": "T2",
+        "component": "whole item",
+        "reason": "the reference point of the DAYS_ columns bears on interpretation"
+      },
+      {
+        "cf_id": "CF-H-10.U5",
+        "class": "T1",
+        "component": "whole item",
+        "reason": "availability and construction of the EXT_SOURCE predictors"
+      },
+      {
+        "cf_id": "CF-H-8.D7",
+        "class": "T2",
+        "component": "whole item",
+        "reason": "the sign of DAYS_BIRTH bears on how age effects are explained"
+      },
+      {
+        "cf_id": "CF-H-8.D8",
+        "class": "T3",
+        "component": "whole item",
+        "reason": "a meaning related to the CF-H-6.r4 row; DAYS_EMPLOYED holds 365243"
+      },
+      {
+        "cf_id": "CF-H-8.D4",
+        "class": "T1",
+        "component": "whole item",
+        "reason": "value semantics of the installments predictor columns"
+      },
+      {
+        "cf_id": "CF-H-11.PER_TABLE_NO_POINT",
+        "class": "T1",
+        "component": "whole item",
+        "reason": "timing of the monthly-table predictor columns"
+      },
+      {
+        "cf_id": "CF-H-4.r3",
+        "class": "T1",
+        "component": "whole item",
+        "reason": "zero modes in columns that feed POS and card predictors"
+      },
+      {
+        "cf_id": "CF-H-4.r5",
+        "class": "T1",
+        "component": "whole item",
+        "reason": "month gaps under predictors built over monthly rows"
+      },
+      {
+        "cf_id": "CF-H-4.r6",
+        "class": "T2",
+        "component": "whole item",
+        "reason": "the cause of the POS and card loan-key overlap bears on interpretation"
+      },
+      {
+        "cf_id": "CF-DCL-3",
+        "class": "T4",
+        "component": "whole item",
+        "reason": "orphan rows lie outside the Development membership and feed no predictor"
+      },
+      {
+        "cf_id": "CF-D1",
+        "class": "T1",
+        "component": "whole item",
+        "reason": "the value 0 of MONTHS_BALANCE under monthly predictors"
+      },
+      {
+        "cf_id": "CF-H-10.U4",
+        "class": "T1",
+        "component": "whole item",
+        "reason": "observation time of the bureau predictor columns"
+      },
+      {
+        "cf_id": "CF-H-8.D2",
+        "class": "T3",
+        "component": "whole item",
+        "reason": "a meaning related to the CF-H-6.r4 row"
+      },
+      {
+        "cf_id": "CF-H-8.D3",
+        "class": "T1",
+        "component": "whole item",
+        "reason": "value semantics of the DAYS_CREDIT_ENDDATE predictors"
+      },
+      {
+        "cf_id": "CF-H-8.D5",
+        "class": "T3",
+        "component": "whole item",
+        "reason": "a meaning related to the CF-H-6.r4 row"
+      },
+      {
+        "cf_id": "CF-H-1.r3",
+        "class": "T3",
+        "component": "whole item",
+        "reason": "an input to PHASE 2 whose reading bears on the CF-H-6.r4 and CF-365243 rows"
+      },
+      {
+        "cf_id": "CF-H-2.r3",
+        "class": "T3",
+        "component": "whole item",
+        "reason": "an input to PHASE 2 whose reading bears on the CF-H-6.r4 row"
+      },
+      {
+        "cf_id": "CF-H-3.r3",
+        "class": "T3",
+        "component": "whole item",
+        "reason": "an input to PHASE 2 whose reading bears on the CF-H-6.r4 row"
+      },
+      {
+        "cf_id": "CF-H-4.r7",
+        "class": "T3",
+        "component": "whole item",
+        "reason": "an input to PHASE 2 whose reading bears on the CF-H-6.r4 row"
+      },
+      {
+        "cf_id": "CF-H-1.r4",
+        "class": "T3",
+        "component": "whole item",
+        "reason": "an input to PHASE 2 whose reading bears on the CF-H-5.r4 row (imputers fitted in the fold-train)"
+      },
+      {
+        "cf_id": "CF-H-2.r5",
+        "class": "T3",
+        "component": "whole item",
+        "reason": "an input to PHASE 2 whose reading bears on the CF-H-5.r4 row (imputers fitted in the fold-train)"
+      },
+      {
+        "cf_id": "CF-H-3.r5",
+        "class": "T3",
+        "component": "whole item",
+        "reason": "an input to PHASE 2 whose reading bears on the CF-H-5.r4 row (imputers fitted in the fold-train)"
+      },
+      {
+        "cf_id": "CF-H-4.r8",
+        "class": "T3",
+        "component": "whole item",
+        "reason": "an input to PHASE 2 whose reading bears on the CF-H-5.r4 row (imputers fitted in the fold-train)"
+      },
+      {
+        "cf_id": "CF-H-1.r5",
+        "class": "T4",
+        "component": "whole item",
+        "reason": "a PHASE 2 input already used; no PHASE 3 decision rests on it"
+      },
+      {
+        "cf_id": "CF-H-2.r6",
+        "class": "T4",
+        "component": "whole item",
+        "reason": "an aggregation-design input of PHASE 2; the predictors are fixed"
+      },
+      {
+        "cf_id": "CF-H-3.r6",
+        "class": "T4",
+        "component": "whole item",
+        "reason": "an aggregation-design input of PHASE 2; the predictors are fixed"
+      },
+      {
+        "cf_id": "CF-H-2.r4",
+        "class": "T4",
+        "component": "whole item",
+        "reason": "a limit of a PHASE 2 screening method that PHASE 3 does not rerun"
+      },
+      {
+        "cf_id": "CF-H-3.r4",
+        "class": "T4",
+        "component": "whole item",
+        "reason": "a limit of a PHASE 2 screening method that PHASE 3 does not rerun"
+      },
+      {
+        "cf_id": "CF-H-2.r8",
+        "class": "T1",
+        "component": "whole item",
+        "reason": "relations between predictor columns bear on collinear predictors"
+      },
+      {
+        "cf_id": "CF-H-3.r8",
+        "class": "T1",
+        "component": "whole item",
+        "reason": "relations between predictor columns bear on collinear predictors"
+      },
+      {
+        "cf_id": "CF-H-1.r7",
+        "class": "T1",
+        "component": "whole item",
+        "reason": "relations between predictor columns bear on collinear predictors"
+      },
+      {
+        "cf_id": "CF-H-11.AS_OF_UNANCHORED",
+        "class": "T1",
+        "component": "whole item",
+        "reason": "timing of the bureau predictor columns"
+      },
+      {
+        "cf_id": "CF-H-11.CONTRADICTED_DAYS",
+        "class": "T1",
+        "component": "whole item",
+        "reason": "timing of the bureau predictor columns"
+      },
+      {
+        "cf_id": "CF-H-11.CONTRADICTED_MONTHS",
+        "class": "T1",
+        "component": "whole item",
+        "reason": "timing of the monthly predictor columns"
+      },
+      {
+        "cf_id": "CF-H-11.EVENT_UNRESOLVED",
+        "class": "T1",
+        "component": "whole item",
+        "reason": "event timing of the previous-application predictor columns"
+      },
+      {
+        "cf_id": "CF-H-11.REALIZED_ONE_SIDE",
+        "class": "T1",
+        "component": "whole item",
+        "reason": "event timing of the installments predictor columns"
+      },
+      {
+        "cf_id": "CF-H-11.SCHEDULED_NO_AS_OF",
+        "class": "T1",
+        "component": "whole item",
+        "reason": "event timing of the installments predictor columns"
+      },
+      {
+        "cf_id": "CF-H-11.ZERO_NOT_DEFINED",
+        "class": "T1",
+        "component": "whole item",
+        "reason": "value semantics of a previous-application predictor column"
+      },
+      {
+        "cf_id": "CF-H-11.SAME_PERSON",
+        "class": "T2",
+        "component": "whole item",
+        "reason": "identity across keys bears on reporting, not on fitting"
+      },
+      {
+        "cf_id": "CF-H-6.r4",
+        "class": "T3",
+        "component": "whole item",
+        "reason": "the subject of a row of the register"
+      },
+      {
+        "cf_id": "CF-H-3.r1",
+        "class": "T2",
+        "component": "whole item",
+        "reason": "the meaning of repeated candidate-key rows bears on interpretation"
+      },
+      {
+        "cf_id": "CF-QUESTIONS",
+        "class": "T3",
+        "component": "whole item",
+        "reason": "the subject of a row of the register"
+      },
+      {
+        "cf_id": "CF-H-4.r1",
+        "class": "T3",
+        "component": "meaning of NaN",
+        "reason": "an input to PHASE 2 whose reading bears on the CF-H-5.r4 row (imputers fitted in the fold-train)"
+      },
+      {
+        "cf_id": "CF-H-4.r2",
+        "class": "T1",
+        "component": "meaning of negative values",
+        "reason": "value semantics of the card money predictor columns"
+      },
+      {
+        "cf_id": "CF-H-11.IDENTICAL_ROWS",
+        "class": "T4",
+        "component": "outcome comparison",
+        "reason": "no PHASE 3 decision rests on the outcome comparison"
+      },
+      {
+        "cf_id": "CF-H-5.r4",
+        "class": "T3",
+        "component": "aggregation and feature engineering in STEP 2.3 to 2.7",
+        "reason": "the subject of a row of the register"
+      },
+      {
+        "cf_id": "CF-NA",
+        "class": "T3",
+        "component": "open leakage question",
+        "reason": "the CF-NA component 2 row governs the use of these predictors"
+      },
+      {
+        "cf_id": "CF-NA",
+        "class": "T3",
+        "component": "eligibility handling at STEP 2.8 CP2",
+        "reason": "the CF-NA component 2 row governs the use of these predictors"
+      },
+      {
+        "cf_id": "CF-SNE",
+        "class": "T1",
+        "component": "open leakage question",
+        "reason": "a leakage question on predictors kept by the eligibility decisions"
+      }
+    ],
+    "rule": "T3 when the component is the subject of a row of the PHASE 3 open-obligations register, a meaning that a row names as related, or an input that a row's work uses; otherwise T1 when the open meaning bears on whether or how a PHASE 3 predictor is built, kept or used; otherwise T2 when it bears only on how results are described or explained; otherwise T4, no PHASE 3 effect",
+    "states_unchanged": true
+  }
+}
