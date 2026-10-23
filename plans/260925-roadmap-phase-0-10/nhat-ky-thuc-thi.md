@@ -2821,3 +2821,74 @@ recorded gate result (I2 and I7 stay PASS as `OD31-24` records them), amends no 
 PHASE 3 plan, grants no gate and no permission, and is not a commit approval.
 
 **Status.** Recorded when the Owner has appended and committed this entry.
+
+### 2026-10-24 — STEP 3.1: re-check 1 of S-b and the closure of SB-1
+
+**Re-check 1 of S-b.** Held in a fresh session from about 00:06 +07, under the prompt drafted under item 6 of the
+Owner's decision of 2026-10-23, 23:47 +07 (`~/CREDIT09-local-drafts/step31-execution/sb-recheck-1-prompt-draft-01.md`,
+"BEGIN PROMPT" to "END PROMPT"), which the Owner gave to that session after the commit
+`a511281ed388e230a5308680c8c993aea9892d35`. HEAD `a511281ed388e230a5308680c8c993aea9892d35` at the start and before
+the report files were written; one commit after `618bcf3c7925bd294c8314bc9b83acc8df003adb`, changing only the journal,
+by addition. The two initial-review files and the four subject files had the SHA-256 recorded at the initial review;
+the STEP 3.1 contract and the PHASE 3 plan were unchanged. The reviewer wrote none of the files read and did not hold
+the initial review. Result: **SB-1 RESOLVED**, reported under OD-P3-107 item (5). New findings: SB-9, SB-10 and SB-11
+OBSERVATION; no MATERIAL, NON-MATERIAL or rule-4 finding. No finding of the kind of OD-P3-107 item (3) was raised and
+the re-check was not stopped.
+
+**Report files (option C).** In `~/CREDIT09-local-drafts/step31-review-s-b/`: the full report `recheck-1-report.md`
+(SHA-256 `ee8b52198f2dc4517681d6f4d30c58deef71581228196bfc9b3df7bf8eaa9621`) and the official version
+`recheck-1-official-version-draft.md` (SHA-256 `f04756ca026dc96c7d3658688aba11c057cc71d55a652c0cedec8e23765321f6`),
+which enters `plans/reports/` only after the Owner accepts it. The implementer recomputed both digests at about 00:43
++07 under item 3 of the Owner's decision of 00:42: EQUAL to the values the reviewer reported.
+
+**Deviations of the re-check.** As the full report states (D1 to D6), all read-only and nothing written in the
+repository: shell forms (`cd`, `echo`, `git -C`); reads with the Read tool; a `grep` output wider than the sections
+named; output reformatted by the host's shell wrapper; the headings of other entries of 2026-10-23 printed. A command
+printing journal lines through `cat`, `sed`, `head` and `awk` was refused by the Owner at about 00:13 +07 and did not
+run; the Owner directed reads with the Read tool or with `sed -n` alone. Deviations from §4 of the prompt: none.
+
+**Owner decisions of 00:42 +07.**
+1. The Owner records the result above; SB-9, SB-10 and SB-11 as OBSERVATIONs, which stay in the review report
+   (OD-P3-107 item (7)); and the deviations D1 to D6 with the command refused at 00:13.
+2. SB-1 is closed under OD-P3-107 item (4), on the report of re-check 1 that it is resolved (`recheck-1-report.md`,
+   SHA-256 above). The closure changes no classification, no mark and no recorded gate result: I2 and I7 stay PASS as
+   `OD31-24` records them.
+
+**The limit of OD-P3-107 item (6).** The entry of 2026-10-23 on the initial review of S-b (commit `a511281`) stated the
+limit as "work on STEP 3.1 is limited to resolving SB-1". Item (6) sets it for PHASE 3 work: while a rule-4 finding is
+open, PHASE 3 work is limited to work expressly permitted for resolving it, within the ordinary rounds of item (1) or
+the scope the Owner has explicitly authorized under item (8), and to evidence preservation or containment measures the
+Owner has explicitly authorized; no other step runs until the reviewer reports the finding resolved at a re-check and
+the Owner closes it. That limit applied from the initial review of S-b until this closure (SB-11).
+
+**Effect.** With SB-1 closed, no MATERIAL finding and no rule-4 finding of S-b is open. This entry grants no gate and
+no permission and is not a commit approval; AG-3 is granted only by the Owner, in writing. The destinations of SB-2,
+SB-3 and SB-4 under OD-P3-107 item (7) are dealt with in a separate entry.
+
+**Status.** Recorded when the Owner has appended and committed this entry.
+
+### 2026-10-24 — STEP 3.1: destinations of SB-2, SB-3 and SB-4 (OD-P3-107 item (7))
+
+**Why.** OD-P3-107 item (7) requires a NON-MATERIAL finding to be recorded in a confirmed record with its ID, the
+Owner's reading where it affects interpretation, and its destination: the next required amendment, a named STEP
+contract, or a thesis limitation. The entry of commit `a511281` (item 5) carried SB-2 and SB-4 to the Pha 4 closure
+record and the PHASE 3 report, which are not on that list, and gave no destination for SB-3. This entry adds what is
+missing; the entry of `a511281` is not rewritten and its handling stays as additional handling.
+
+**Owner decisions of 00:50 +07.**
+1. *SB-2.* Reading: that of `OD31-24` (evidence 17 and `docs/17` hold the gate statuses known to the script at the
+   end of the run; the results evaluated outside the run are those of the journal and of `OD31-24`). Destination: a
+   named STEP contract, the STEP 3.1 contract: its AG-4 row and status lines state the final result of every gate and
+   part with its source, and that the gate table and notes of evidence 17 and `docs/17` are the run-time snapshot.
+2. *SB-3.* Reading: the classification recorded in item 3 of `a511281`. Destination: a thesis limitation, which
+   states the recorded process deviations of STEP 3.1 with their classifications.
+3. *SB-4.* Reading: the command record of control C-5 is the set of the implementer's records referenced from the
+   journal; at closure they are listed with their final SHA-256, and the gaps those records acknowledge are named as
+   gaps of that record. Destination: a thesis limitation, which states that the bounded statement of §G.2 rests on
+   command records kept outside the repository, with the named gaps.
+
+**Effect.** This entry records the destinations and readings of SB-2, SB-3 and SB-4 under OD-P3-107 item (7). It
+resolves or closes no finding, changes no classification and no recorded gate result, amends no rule, grants no gate
+and no permission, and is not a commit approval.
+
+**Status.** Recorded when the Owner has appended and committed this entry.
