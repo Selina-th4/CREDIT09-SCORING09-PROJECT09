@@ -2688,3 +2688,30 @@ closure; the Owner's attestation of the A.10 record for AG-2 (P8); the review of
 and does not grant AG-2.
 
 **Status.** Recorded when the Owner has appended and committed this entry.
+
+### 2026-10-23 — STEP 3.1 Pha 2: the Owner's J-2 comparison and I3
+
+**J-2 (§F.3), Owner-attested at 21:45 +07.** Between about 19:30 and 21:45 +07, the Owner compared, with the Owner's
+own means and without copying any hash value into a record, the three values of evidence 09 with their counterparts in
+evidence 17:
+- `membership.hashes.development_ids` with `folds.development_ids_sha256`: MATCH;
+- `membership.hashes.fold_assignment` with `folds.fold_assignment_sha256`: MATCH;
+- `artifacts.splits.sha256` with the SHA-256 of `artifacts/splits.json` in evidence 17: MATCH; the value occurs four
+  times in evidence 17, each beside `artifacts/splits.json`.
+
+Both files were closed without saving and the clipboard was cleared. The implementer and the script did not open,
+parse or search evidence 09.
+
+**I3.** Part (a), evaluated in the run: PASS. Part (b), the Owner's J-2 comparison: PASS on three MATCH results. I3:
+PASS.
+
+**Minor deviation of the J-2 procedure (§F.3 step 6), about 21:39 +07.** The Owner pasted into the session chat a part
+of the structure of evidence 09, with its hash values and row count masked; no hash, count or identifier of the Holdout
+was shown. While comparing, the Owner first copied two values of the `holdout_ids` block by mistake and searched for
+them in evidence 17; those values did not leave the Owner's machine. The implementer has not repeated or recorded the
+pasted part. Classification by the Owner (21:45 +07): a minor deviation of the J-2 procedure.
+
+**Effect.** This entry records the J-2 comparison, the result of I3 and a deviation. It grants no permission and does
+not grant AG-2.
+
+**Status.** Recorded when the Owner has appended and committed this entry.
