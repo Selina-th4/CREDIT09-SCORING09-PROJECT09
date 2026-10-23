@@ -2715,3 +2715,42 @@ pasted part. Classification by the Owner (21:45 +07): a minor deviation of the J
 not grant AG-2.
 
 **Status.** Recorded when the Owner has appended and committed this entry.
+
+### 2026-10-23 — STEP 3.1: the AG-2 review and AG-2
+
+**Time of the Development run.** `docs/17` records that the single Development run started at `2026-10-23T12:18:43Z`
+and finished at `12:18:50Z`, that is from 19:18:43 to 19:18:50 +07. The entries of this day on Pha 2 gave "between
+about 19:15 and 19:20 +07"; this is the exact time.
+
+**The implementer's reading for the review (about 22:20 +07, under the Owner's decision of 22:16, item 3).**
+`docs/17-phase-3-intake.md` was read in full; of `docs/evidence/17-phase-3-intake/evidence.json`, only the top-level
+key names were listed and its paths classified: one home path, the evidence 16 extract, and two occurrences of the
+placeholder `<OWNER_FOLDER>`; no path of an Owner-only folder.
+
+**Attestation of the A.10 record (P8), 21:57 +07.** The Owner attested, without opening it, that the A.10 Owner-only
+record exists under its approved name `step31-a10-owner-record.json` in the Owner's folder outside the repository,
+on the basis of `test -e` after the run; the A.14 record was checked the same way.
+
+**F-01 record (I7).**
+- Level 1, evidence 13 (Owner, 22:16 +07): for both card and POS, the values of `orphans.rows_null_key` and
+  `key_checks.loan_customer_unique` are present, with their provenance (field `provenance`); no count was copied.
+- Level 2, hash pins: at about 22:06 +07 the Owner ran comparison commands written by the implementer (SHA-256 of
+  evidence 13 EQUAL to the value of `OD31-13`; the evidence 16 extract holds the path and the hash once each). Because
+  those commands were the implementer's, the Owner checked again with the Owner's own means at about 22:25 +07: the
+  SHA-256 computed by the Owner equals the value in the row `OD31-13` of the contract and appears in the evidence 16
+  extract beside `13-pos-card-aggregation`.
+- Level 3, not re-verified: no recount, no independent check and no staged block read (Owner, 22:16 +07).
+- Level 4, conditional acceptance: accepted (Owner, 22:16 +07).
+- Owner decision of 22:28 +07 (option A): the line "I7: BLOCKED" of the message of 22:16 was a working note within the
+  AG-2 review, not the result of I7. I7 was recorded once, at the end of the review: PASS.
+
+**Review report of S-b.** Option C, decided by the Owner at 22:16 +07: an edited official version in `plans/reports/`,
+the full report outside the repository.
+
+**AG-2.** Granted by the Owner at 22:31 +07 and recorded as `OD31-24` in the STEP 3.1 contract (commit
+`c5efd1b0f6da60dda5cd5fa71f9cb61d31c2730f`). The review of Pha 3 (subject S-b) is allowed, in a fresh session.
+
+**Effect.** This entry records the AG-2 review, the F-01 record, the attestation of the A.10 record and the grant of
+AG-2. It grants no permission beyond AG-2 as `OD31-24` states it.
+
+**Status.** Recorded when the Owner has appended and committed this entry.
