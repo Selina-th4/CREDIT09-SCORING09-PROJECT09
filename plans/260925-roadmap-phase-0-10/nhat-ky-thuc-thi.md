@@ -3128,3 +3128,87 @@ no slot and amends no protocol: a slot is filled only by an Owner decision recor
 protocol amendment (protocol §23). It grants no gate and no permission and is not a commit approval.
 
 **Status.** Recorded when the Owner has appended and committed this entry.
+
+### 2026-10-25 — STEP 3.2 preparation: decisions on the shared review of protocol version 5 and the STEP 3.2 contract
+
+**Why.** The shared initial review under OD-P3-115 ran in a fresh session on 2026-10-25 from 02:21 +07 (the S32-a
+report written from 02:46 +07, by the reviewer's clock) on two subjects. PV5, protocol version 5 (draft 02 of its text, outside the repository): PASS
+WITH CONDITIONS, seven NON-MATERIAL findings PV5-1 to PV5-7 and one OBSERVATION PV5-8 (report
+`step32-contract-r1/review/pv5-initial-review-report.md`, SHA-256
+`9b1c08e68eda8a0233dc70cccc3cb79b5abbf5c6fa083e9917d0e9d4d2c6a9f3`). S32-a, the STEP 3.2 execution contract and plan
+(candidate r1): NOT READY FOR AG-0, five MATERIAL findings marked rule-4 (S32a-1 to S32a-5), four NON-MATERIAL
+(S32a-6 to S32a-9) and three OBSERVATIONS (S32a-10 to S32a-12) (report
+`step32-contract-r1/review/s32a-initial-review-report.md`, SHA-256
+`3f63aed78163a8d6dd55da81ed509d273585713ccad2a3f6bbbeea73e35cfd97`). Both reports are kept outside the repository. This
+entry records the Owner's decisions of 01:49 and 02:54 +07, the stop on S32a-1 and a deviation of the reviewer, before
+the drafts that answer the review are re-checked. PV5-4 asks that the decisions of 01:49 +07 be in a committed record
+before OD-P3-119 and version 5 are approved (OD-P3-108).
+
+**Owner decisions of 01:49 +07.**
+1. *Case 3 of UD-63 (change C20, option (i)).* For a numeric predictor with no non-missing value in F, the predictor is
+   classified as binary 0/1, as in cases 1 and 2, so it is not standardised; its missing indicator, all 1 on F, is a
+   binary 0/1 column and is not standardised.
+2. *Order of the commits.* OD-P3-114 and OD-P3-115 are committed before the shared review (done in commit
+   `884e7dc798d7bafe23ef024a64d115836f8abdb4`); the rows for protocol version 5 are committed with version 5, after the
+   review and the Owner's approval, then the T5 check, then the §17 register row.
+3. *OD-P3-114 item (5) is kept:* no control on the Holdout, on leakage or on stop conditions is relaxed.
+
+**Stop on S32a-1 (OD-P3-107 item (3)).**
+4. S32a-1 is a finding about data protection and the Holdout: the `git archive` copy of candidate r1 would export every
+   tracked file, `src/loading.py`, evidence 09 and a file under `data/` among them, into a drafts folder. The stop is in
+   force from 02:46 +07, when the finding was reported. No copy existed; no containment is needed.
+5. Kept as evidence, not changed, moved or deleted: the two review reports, candidate r1 of the contract and its plan,
+   and the folder `step32-protocol-v5-r1/`.
+6. Stopped until the reviewer reports S32a-1 resolved at a re-check and the Owner closes it: every `git archive` (a
+   trial run included), every copy of the repository tree, the creation of a branch, Pha 0, every test and AG-0.
+7. Allowed meanwhile, and only these: reading the files the Owner listed at 02:54 +07; writing new drafts outside the
+   repository; backing up drafts to `credit09-drafts-backup` after the path scan; this entry, committed by the Owner; one
+   new re-check session.
+
+**Owner decisions of 02:54 +07 on the findings.**
+8. *S32a-1.* Options (a), (b), (c) and (d) of the report together. `git archive` exports only a written path list:
+   `src/`, `tests/` and the configuration files that a proof names; never `data/`, `artifacts/` or `docs/`. The copy
+   folder is outside `~/CREDIT09-local-drafts`, outside every git working tree and every backup, and its name does not
+   begin with `step32-`; the implementer proposes the name and the Owner fixes it at AG-0. The rule never to read
+   applies to every copy of `src/loading.py`, of evidence 09, of the DEC-060 evidence file and of the decision record,
+   and to everything under `data/` and `artifacts/`. M10 and §G are corrected. At Pha 0 the Owner views the list of file
+   names of the archive (`tar -t`, names only) before its first extraction. The implementer does not delete a copy; the
+   Owner deletes the copies when the STEP closes.
+9. *S32a-2.* Prediction passing P-2 for every job.
+10. *S32a-3.* The Owner accepts each proof before its test runs, by one line of the day's decision sheet. The "safety
+    review" before the first full suite (OD-P3-3) is the review of the Pha 7 proof in a fresh session, as its own review
+    subject S32-p under OD-P3-107.
+11. *S32a-6.* The neutrality checks stay at Pha 1, recorded as an `OD32-n` row.
+12. *S32a-7.* CF-NA component 2 and CF-H-5.r4 component 2 are mapped to outputs, gates and records. For L4, the
+    implementer reads the source and proposes the receiving STEP in §U; the Owner decides at AG-0.
+13. *S32a-8.* The implementer proposes a masked read of `src/loading.py` like that of STEP 3.1 (`OD31-20`), for the
+    Owner to grant at AG-0; pytest runs with `-c` pointing to an empty configuration file and with `--rootdir`; U-3 is
+    extended to tests whose proof needs a forbidden read; the contract states how the scorer tests get a git repository.
+14. *S32a-9.* One `OD-P3-n` row states the procedure for amending the STEP 3.2 contract, modelled on OD-P3-113; the suite
+    runs on a copy of the merge commit before AG-4; the contract states when each record is written and committed.
+15. *S32a-11.* Case 3 of protocol §6.2 takes precedence over the S4 clip: no clip.
+16. *PV5-3.* Each proposal of version 5 is flagged [P] in the change list and gets its own §27.2 row of kind "proposal".
+17. *PV5-5.* In A1 the S2 indicator of the tree branch has `source_predictor` = `DAYS_EMPLOYED` and `kind` =
+    `missing_indicator`; the A1 test covers it.
+18. *PV5-6.* The implementer checks whether OD-P3-97 decided the estimator settings of UD-66 and, if so, proposes §27.2
+    item 2 = APPROVED; the Owner decides at AG-0.
+19. *PV5-7.* UD-66, UD-67, UD-68 and §27.2 item 13 are brought up to date, with one §28 row.
+20. *The other findings* (PV5-1, PV5-2, PV5-8; S32a-4, S32a-5, S32a-10, S32a-12) are fixed as the reviewer's remedy
+    proposes.
+
+**NON-MATERIAL findings.** PV5-1 to PV5-7 and S32a-6 to S32a-9 are recorded as NON-MATERIAL, as the reviewer classed
+them; their remedies go into new drafts outside the repository (protocol text draft 03, change list draft 07, rows draft
+06, contract and plan candidate r2). No finding of either subject is downgraded or closed by this entry.
+
+**Re-check order.** One fresh session holds re-check 1 of S32-a (on candidate r2) and the targeted re-check 1 of PV5 (on
+draft 03 of the protocol text), under OD-P3-107 item (1) and OD-P3-115. Reason: to check the remedies of the findings of
+the initial review, S32a-1 among them.
+
+**Deviation of the reviewer.** The reviewer's first hash command used a wildcard on `step32-contract-r1/` and so also
+hashed `report-bundle-2026-10-25.md`, a file outside the reviewer's read list; `ls -la` of that folder showed its name.
+Its content was not displayed, read or used (both reports, "Method, reads and deviations").
+
+**Effect.** This entry grants no gate and no permission, approves no text, closes no finding, lifts no stop and is not
+a commit approval. Protocol version 4 stays in force.
+
+**Status.** Recorded when the Owner has appended and committed this entry.
