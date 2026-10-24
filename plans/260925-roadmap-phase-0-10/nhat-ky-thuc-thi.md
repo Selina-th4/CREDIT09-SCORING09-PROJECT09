@@ -3029,3 +3029,70 @@ protection and changes no recorded result.
 changes no recorded result.
 
 **Status.** Recorded when the Owner has appended and committed this entry.
+
+## 2026-10-24 23:36 +07 — DS-1: decisions before the STEP 3.2 contract
+
+**Decision.** The Owner's message of 2026-10-24, 23:36 +07, decides DS-1 on draft 04 of the decision sheet (the
+implementer's draft outside the repository, `step32-ds1-r1/ds1-decision-sheet-draft-04.md`, SHA-256
+`d5f329756d289a8361f951545e83cddf8afb753f57605a48340f28f55d42a5b6`). The option texts below are those of that draft.
+This entry was drafted by the implementer and is appended and committed by the Owner.
+
+**What this entry does not do.** It fills no slot and amends no protocol: a slot is filled only by an Owner decision
+recorded as an `OD-P3-n` row and a committed protocol amendment (protocol §23). The decisions below are carried into
+protocol version 5 and the new `OD-P3-n` rows, which are reviewed and approved before they take effect there. The
+STEP 3.2 contract stays BLOCKED until S2, S3, S4 and the three UD-63 cases are recorded in that way. This entry grants
+no permission.
+
+1. *a1, tier B for STEP 3.2.* Adopted, to be recorded as an `OD-P3-n` row: at most three contract candidates; one
+   decision sheet per day; one standing read list without `data/`, granted at the first gate; review under OD-P3-107
+   unchanged (an initial review and at most two re-checks per subject, aiming at 0 to 1). The other working rules of the
+   governance proposal of 2026-10-23 are not part of this decision.
+2. *b1, reading of OD-P3-107.* Two named subjects may be reviewed in one fresh session; each keeps its own findings,
+   IDs, rounds and limits; neither subject is split nor merged. The two subjects named in advance for that session are
+   protocol version 5 (a protocol amendment) and the STEP 3.2 execution contract with its STEP plan.
+3. *c3, S2 (UD-14): the value 365243 in `DAYS_EMPLOYED`.* Replaced by missing, with an indicator column, inside the
+   preprocessing pipeline; no meaning is asserted for the value. Comparability with the STEP 2.8 baseline changes
+   (`docs/17` option table). Carried to protocol version 5 as proposals, not decided here: in the LR branch the
+   indicator is not added a second time beside the missing indicator of protocol §6.2; the statement of the method
+   limit noted in SB-7 (exact match only), which the sheet marks optional.
+4. *d3 and dq1, S4 (UD-16): the CF-H-6.r4 columns.* `DAYS_EMPLOYED` as in decision 3. `BUR_DAYS_CREDIT_UPDATE_MAX`,
+   `BUR_DAYS_CREDIT_UPDATE_MEAN` and `BUR_DAYS_CREDIT_UPDATE_MIN`: the tree models keep them; LR on the one-hot branch
+   clips them at the 0.01 and 0.99 quantiles of fold-train; the WOE branch bins them without a clip.
+5. *dh1, CF-H-8.D5.* No handling until the columns are named; S4 counts as filled for the four predictors of the
+   CF-H-6.r4 inventory, with CF-H-8.D5 recorded as open and as a thesis limitation; no code special-cases unnamed
+   columns.
+6. *e, S3 (UD-15): `c_min`.* Not decided: the value was left blank in the message of 23:36. S3 stays open and `c_min`
+   stays `[CHƯA CHỐT]`; while S3 is open there is no STEP 3.2 contract and no WOE or rare-group pipeline (protocol
+   §23). The value is decided by the Owner from the Owner-only record, never from validation or Holdout rows, and is
+   recorded as an `OD-P3-n` row with a committed protocol amendment (OD-P3-110 item (4)); no fact from the record is
+   quoted (OD-P3-110 item (3)).
+7. *f1, UD-63 cases 1 to 3 and the wording of T-01 and T-04.* Case 1 (a numeric predictor whose non-missing values in F
+   are all 0) and case 2 (all 1): kept; classified as binary 0/1 in the LR branch, so not scaled; imputed by the median
+   of F. Case 3 (a numeric predictor with no non-missing value in F): kept; the protocol §6.4 row settles it and is
+   unchanged. T-01 and T-04 are worded in protocol version 5 as OD-P3-104 reads them. Whether these treatments are
+   neutral at prediction (the LR coefficient fitted on F, the solver's treatment of the intercept, the value imputed
+   under `keep_empty_features=True`) is checked on synthetic data in STEP 3.2 Pha 5.
+8. *g1, artifacts that list categories per fold or for the Development set* (STEP 3.1 contract, carry-forward):
+   allowed only in the untracked run artifacts, never published, as for the WOE good and bad counts (PHASE 3 plan §11
+   item 7).
+9. *h1, README "Trạng thái".* Updated in a small documentation commit, drafted by the implementer and committed by the
+   Owner.
+10. *i1, schedule.* The schedule of the STEP 3.2 brainstorm (`step32-ck-brainstorm-r1/brainstorm-step32-report.md`
+    §4.3) is a non-binding target: DS-1, protocol version 5 and the shared review by 27 Oct; STEP 3.2 by 2 Nov; PHASE 3
+    closed by 18 Nov; 27 Dec kept as buffer.
+11. *j1, working method and time box of STEP 3.2.* (1) The `src/models/` files are split per DEC-014 as PHASE 3 plan
+    §4 states it, the pipelines split by branch (UD-23); the file list stays for the STEP 3.2 contract. (2) STEP 3.2
+    works on its own branch, one commit per Pha, merged into `main` by the Owner only after AG-3. (3) The isolated copy
+    is made by `git archive` of the Pha's commit; tests run on committed code only. (4) The time box is 4.5 days from
+    AG-0; the Owner accepts 4 to 5 days; a duration beyond three days is not a contradiction. (5) No content of
+    STEP 3.2 is cut to meet a date; detail and care come first. (6) A duration beyond five days is reported at the day's
+    decision sheet with its cause and options.
+12. *k1, Pha breakdown.* The 10 Pha (0 to 9) and the gates AG-0 to AG-4 of
+    `step32-plan-r3/phase-04-step32-pha-breakdown.md` are the basis of the Pha table of the STEP 3.2 contract; they bind
+    only once the contract is approved at AG-0.
+
+**Still open.** `c_min` (decision 6); which binary rule of protocol §6.2 applies (stated in the STEP 3.2 contract);
+D10; D11; UD-17 (after the S8 study of STEP 3.2, before the STEP 3.3 contract).
+
+**Next.** Protocol version 5 and the new `OD-P3-n` rows, from OD-P3-114 after the code-unused check; then the STEP 3.2
+contract and plan, reviewed with protocol version 5 under decision 2.
