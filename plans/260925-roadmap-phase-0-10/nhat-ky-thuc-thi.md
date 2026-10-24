@@ -3096,3 +3096,35 @@ D10; D11; UD-17 (after the S8 study of STEP 3.2, before the STEP 3.3 contract).
 
 **Next.** Protocol version 5 and the new `OD-P3-n` rows, from OD-P3-114 after the code-unused check; then the STEP 3.2
 contract and plan, reviewed with protocol version 5 under decision 2.
+
+### 2026-10-25 — STEP 3.2 preparation: decisions for protocol version 5, and a note on the DS-1 entry
+
+**Why.** The DS-1 entry of 2026-10-24 (23:36 +07) left `c_min` undecided and carried proposals to protocol version 5.
+Drafting version 5 (the implementer's drafts outside the repository, `step32-protocol-v5-r1/`) needed further
+decisions, which the Owner gave in chat on 2026-10-25. This entry records them before the new `OD-P3-n` rows use them.
+
+**Owner decisions of 00:37 +07.**
+1. *S3 in version 5.* Slot S3 (`c_min`) is recorded in protocol version 5, with S2, S4 and the three UD-63 cases, not
+   in a later amendment.
+2. *The S2 indicator in the LR + WOE branch.* Variant A: no indicator is added in the LR + WOE branch, because the
+   missing bin of `DAYS_EMPLOYED` holds exactly the rows that held 365243.
+3. *Protocol §27.2 items 14 to 24.* Version 5 sets the status cell of each of these items to "approved as written in
+   version 4 (OD-P3-104)", as OD-P3-104 decided; item 24 also carries the T-04 wording.
+4. *Stale version records.* Where a line of protocol version 4 records the versions of the file or a status that is
+   no longer true, version 5 updates it: the rows "Written" and "Changes from version 1" of the document control and
+   the UD-72 row of §25; §28 lists the changes of version 5.
+5. *Draft paths.* `~/CREDIT09-local-drafts/` is not an `[OWNER_PRIVATE_PATH]`.
+
+**Owner decision of 01:10 +07.**
+6. *`c_min` (slot S3, UD-15).* `c_min` = 50, chosen by the Owner after reading the Owner-only record; it is not
+   decided from validation or Holdout rows, and no fact from the record is quoted (OD-P3-110 items (3) and (4)).
+
+**Note on the DS-1 entry.** The entry "2026-10-24 23:36 +07 — DS-1: decisions before the STEP 3.2 contract" (commit
+`c75bd89`) uses a level-2 heading (`##`), while the entries of this journal use level 3 (`###`), and it has no closing
+**Status.** line. It is not rewritten; this note records the two differences.
+
+**Effect.** These decisions are carried into the protocol version 5 drafts and the new `OD-P3-n` rows. This entry fills
+no slot and amends no protocol: a slot is filled only by an Owner decision recorded as an `OD-P3-n` row and a committed
+protocol amendment (protocol §23). It grants no gate and no permission and is not a commit approval.
+
+**Status.** Recorded when the Owner has appended and committed this entry.
