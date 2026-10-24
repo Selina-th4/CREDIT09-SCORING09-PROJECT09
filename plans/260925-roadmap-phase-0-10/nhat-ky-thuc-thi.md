@@ -3212,3 +3212,55 @@ Its content was not displayed, read or used (both reports, "Method, reads and de
 a commit approval. Protocol version 4 stays in force.
 
 **Status.** Recorded when the Owner has appended and committed this entry.
+
+### 2026-10-25 — STEP 3.2 preparation: addendum to the entry on the decisions of the shared review
+
+**Why.** This entry adds to the entry "2026-10-25 — STEP 3.2 preparation: decisions on the shared review of protocol
+version 5 and the STEP 3.2 contract" (commit `9c09198fcbb412cd77664fee1b6111d3eeed2387`), which is not edited. It
+records the Owner's decisions of 03:41 and 03:42 +07, the activities during the stop on S32a-1, and the drafts on which
+the re-check of PV5 now runs, before that re-check.
+
+**Owner decisions of 03:41 +07.**
+1. *Statuses no longer true.* The decision of 00:37 +07 item 4 applies to every line of protocol version 4 whose status
+   is no longer true, not only to the lines named at 02:54 +07. Version 5 also brings §27.2 items 1, 5, 6 and 8 to 12
+   up to date, as OD-P3-97 and the UD-66 row state (protocol text draft 04; change list draft 08, change C28; rows draft
+   07, OD-P3-121).
+2. *L4 (STEP 2.5).* The implementer may read the definition of L4 in the STEP 2.5 contract, in this way only: a listing
+   of `plans/260925-roadmap-phase-0-10/` by name, not recursive; `grep -n -w L4` on that one contract file; `sed -n` of at
+   most 30 lines. The implementer writes the proposal of the receiving STEP in a new draft,
+   `step32-contract-r2/ag0-decision-notes-draft-01.md`, and does not change candidate r2 of the contract. The Owner
+   decides at AG-0.
+3. *PV5-6.* The status of protocol §27.2 item 2 is decided together with the approval of version 5 (OD-P3-122), just
+   before AG-0.
+
+**Owner check of 03:42 +07.** Before 03:42 +07 the Owner ran, in the Owner's own terminal,
+`git -C ~/CREDIT09-local-drafts rev-parse --show-toplevel`; the result was "fatal: not a git repository (or any of the
+parent directories)". The drafts folder and every folder above it, the home folder included, are not a git repository.
+This answers point 9.4 of the implementer's report of 03:35 +07, where the session environment had reported the drafts
+folder as inside a git repository; it is not a finding about access. The implementer runs no git command in
+`~/CREDIT09-local-drafts`.
+
+**Activities and deviations during the stop.** The stop on S32a-1 has been in force since 02:46 +07.
+- From 02:52 to 02:54 +07, before the decision of 02:54 +07, an advisory session of the Owner read, read-only, the PHASE
+  3 plan (the rows OD-P3-3, OD-P3-107 and OD-P3-113) and `docs/17-phase-3-intake.md` lines 90 to 99.
+- The implementer corrected two sentences of its own new drafts right after creating them and before computing their
+  SHA-256: in candidate r2 of the contract, the time of its check of the last commit of the PHASE 3 plan ("between 03:12
+  and 03:21 +07"); in journal draft 01, the time of the review ("from 02:21 +07", with the S32-a report written from
+  02:46 +07). No draft already reported to the Owner was changed.
+- For the backup allowed by item 7 of the entry of commit `9c09198` (item A.4(c) of the Owner's message of 02:54 +07),
+  the implementer ran git commands in the backup repository `~/CREDIT09-local-backup`: `status`, `log`, `remote`, `add`
+  of twelve exact paths, a staged-set check, `commit` and `push` (backup commit
+  `5933e1594d5ed01f3f632c620465aa901be9b400`). They are read as part of item A.4(c).
+- Nothing that the stop covers has run: no `git archive`, no copy of the repository tree, no branch, no Pha 0, no test
+  and no AG-0.
+
+**Drafts of the re-check of PV5.** The remedies of the PV5 findings are now in protocol text draft 04
+(`protocol-phase-3-v5-draft-04.md`, SHA-256 `7b793f6d0f702df1b1bdab5894ca72c7cf31392946eb2f3dbe42eabb827c34dd`), with
+change list draft 08 and rows draft 07; draft 04 takes the place of protocol text draft 03, which the entry of commit
+`9c09198` names, and the targeted re-check 1 of PV5 runs on draft 04. Re-check 1 of S32-a still runs on candidate r2 of
+the contract and plan, which are not changed.
+
+**Effect.** This entry grants no gate and no permission, approves no text, closes no finding, lifts no stop and is not
+a commit approval. Protocol version 4 stays in force.
+
+**Status.** Recorded when the Owner has appended and committed this entry.
