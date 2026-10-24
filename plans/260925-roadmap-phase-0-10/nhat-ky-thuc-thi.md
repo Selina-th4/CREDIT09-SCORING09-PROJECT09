@@ -3264,3 +3264,95 @@ the contract and plan, which are not changed.
 a commit approval. Protocol version 4 stays in force.
 
 **Status.** Recorded when the Owner has appended and committed this entry.
+
+### 2026-10-25 — STEP 3.2 preparation: re-check 1 of the shared review, the stop on S32a-13 and the decisions of 04:24
+
+**Why.** Re-check 1 under OD-P3-107 item (1) and OD-P3-115 ran in a fresh session from 03:57 +07 on candidate r2 of
+the STEP 3.2 contract and plan and on protocol text draft 04, with the Owner's two edits of the prompt of 03:56 +07
+(`<addendum commit>` = `d8063b6e27ede27e8e60a3e74bdfae663eb1150e`; S32-a check 4 reads OD-P3-123 in rows draft 07).
+PV5: PASS WITH CONDITIONS; PV5-1 to PV5-8 resolved; two new NON-MATERIAL findings, PV5-9 and PV5-10, and one
+OBSERVATION, PV5-11 (report `step32-contract-r2/review/pv5-recheck-1-report.md`, SHA-256
+`965a004ef2b4b25cf8cad851d17c8ea2e0d595fb9e7a2f8ae63f278fac28971d`). S32-a: NOT READY FOR AG-0; S32a-1 partly resolved;
+S32a-2 to S32a-12 resolved; one new MATERIAL finding marked rule-4, S32a-13, reported to the Owner at 04:15 +07 under
+OD-P3-107 item (3); one NON-MATERIAL finding, S32a-14; one OBSERVATION, S32a-15 (report
+`step32-contract-r2/review/s32a-recheck-1-report.md`, SHA-256
+`0fe70204bbd10c6818b532d7f71a1042f20b50d3de164e721d4498f66c7a8ef0`). Both reports are kept outside the repository.
+This entry records the results and the Owner's decisions of 04:24 +07 before re-check 2.
+
+**Stop (OD-P3-107 item (3)).**
+1. S32a-13: copies that export `tests/` whole, and unmasked reads of the existing tests (G-3 of candidate r2) and of
+   `src/config.py` (L-4), could show values on the never-output list of `OD31-20`; and the content of a copy was
+   checked by file name only. The stop keeps the scope of item 6 of the entry of commit
+   `9c09198fcbb412cd77664fee1b6111d3eeed2387` and now also covers S32a-13, from 04:15 +07. No copy exists; in this round
+   nobody read a test or `src/config.py`; no containment is needed.
+2. Kept as evidence, not changed, moved or deleted: the two re-check 1 reports, candidate r2 of the contract and its
+   plan, protocol text draft 04 and the drafts that go with it.
+3. Allowed meanwhile, and only these: reading the files of item C of the Owner's message of 02:54 +07 and the two
+   re-check 1 reports; writing new drafts outside the repository; the backup; this entry, committed by the Owner; one
+   new session for re-check 2. No file under `src/` or `tests/`, `src/config.py` included, is read before AG-0.
+
+**Owner decisions of 04:24 +07.**
+4. *S32a-13.* Options (a) and (d) of the report, with a control of test output; not option (b), because it would need
+   the forbidden value typed into a command.
+   - Every read of an existing file under `src/` or `tests/`, in the repository or in a copy (`src/config.py` of L-4
+     and every test of G-3 included), goes through one mask. The mask removes every integer of four or more digits in
+     any form (with `_`, `,` or `.` between digit groups, inside a string, in scientific notation) and needs no
+     knowledge of the forbidden value. It fails closed: an error, or a file it cannot parse, shows nothing. It is
+     self-tested on a synthetic file before use and approved by the Owner at AG-0. G-1 uses the same mask.
+   - pytest output holds only node IDs with pass or fail (for example `--tb=no -q`, with no failure details), or goes
+     through the same mask. An assertion message or a variable value is never shown.
+   - §E and M10 claim only what the list of file names proves. At the view of that list, the Owner marks the tests
+     that check raw data or imitate `src/loading.py`; those tests go to U-3 and are not read.
+   - Outputs that the `rtk` hook keeps under `~/Library/Application Support/rtk/tee/` are not read and not backed up;
+     they are named in §G and in a new U item; the Owner deletes them when the STEP closes.
+5. *S32a-14.* From STEP 3.3 on, the column guard writes its result per configuration into each run manifest, so that
+   every PHASE 3 feature set has its recorded check.
+6. *L4.* Option A of `step32-contract-r2/ag0-decision-notes-draft-01.md`: STEP 3.2 receives L4, with the impact
+   evaluation at Pha 7, recorded in evidence 18. It goes into candidate r3 now, so that re-check 2 sees it; no text is
+   added after re-check 2.
+7. *S32a-15.* Items (a), (d), (e) and (f) follow the reviewer's remedy. Item (c): `--noconftest` is kept, as in STEP
+   3.1; the contract states that a tracked `conftest.py` is not loaded and that its role is checked at the view of the
+   list of file names.
+8. *PV5-9.* The UD-66 row uses the words of OD-P3-97: "NOT VERIFIED until STEP 3.2".
+9. *PV5-10.* §27.1 records the outcome of the Pha 4 review with its source, under the decision of 03:41 +07 item 1.
+10. *PV5-11.* (a) becomes §27.2 item 34, of kind "proposal". (b), (c) and (e) are fixed; the `OD-P3-n` rows cite both
+    journal commits, `9c09198` and `d8063b6`, and the commit of this entry. (d) §26 ("No deviation from this protocol
+    has occurred") is compared with the deviations recorded (for example P3-D3, UD-68, OD-P3-106): §26 is updated if a
+    deviation from the protocol exists, otherwise the reason is recorded.
+11. *PV5-6.* The status of protocol §27.2 item 2 is decided with the approval of version 5 (OD-P3-122), as decided at
+    03:41 +07.
+12. *Drafts.* New files only: protocol text draft 05 with its diff, change list draft 09, rows draft 08; a new folder
+    `step32-contract-r3/` with candidate r3 of the contract and its plan, the last candidate under OD-P3-114, checked by
+    the implementer against each of S32a-1 to S32a-15 and PV5-1 to PV5-11 before it is reported; the table of findings,
+    draft 03; this entry; the prompt of re-check 2, draft 01.
+
+**NON-MATERIAL findings.** PV5-9, PV5-10 and S32a-14 are recorded as NON-MATERIAL, as the reviewer classed them; their
+remedies go into the drafts of item 12. No finding of either subject is downgraded or closed by this entry.
+
+**Re-check order.** One fresh session holds re-check 2 of S32-a (on candidate r3) and the targeted re-check 2 of PV5
+(on protocol text draft 05), the last ordinary round of each subject under OD-P3-107 item (1), under OD-P3-115. Reason:
+to check the remedies of the findings of re-check 1, S32a-1 and S32a-13 among them. `README.md` is read from line 95
+onward only; the formatting commands `cut`, `grep -c`, `grep -v` and `echo` on files of the read list are allowed in
+advance.
+
+**Deviations of the reviewer (re-check 1).** As both reports state: commands outside the prompt's list, used only to
+format the output of allowed commands on allowed files (`cut`, `echo` once and failed, `grep -c`, `grep -v` and
+`grep -n` on piped `diff` output, `sed -E` substitutions, one process substitution); the environment's `rtk` hook kept
+one truncated `grep` output of the PHASE 3 plan under its log folder, which the reviewer did not open. No wildcard,
+`ls`, `find` or recursive search was used.
+
+**Activities of the implementer during the stop (this round).**
+- The implementer's session also runs through the `rtk` hook; whether it kept outputs in that folder is not known;
+  none was read.
+- A failed build created an empty file, `step32-protocol-v5-r1/protocol-v4-to-v5-draft-05.diff` (0 bytes, 04:29 +07);
+  it is kept, not overwritten or deleted; the diff of draft 05 is `protocol-v4-to-v5-draft-05-complete.diff`.
+- Corrected right after creation and before any SHA-256 was reported: two line numbers in change list draft 09
+  (changes C29 and C30), one reference in candidate r3 ("protocol v5 draft 03" to "draft 05") and one number in plan r3
+  ("4.9 days" to "4.95 days").
+- Nothing that the stop covers has run: no `git archive`, no copy of the repository tree, no branch, no Pha 0, no
+  test, no AG-0, and no read of a file under `src/` or `tests/`.
+
+**Effect.** This entry grants no gate and no permission, approves no text, closes no finding, lifts no stop and is not
+a commit approval. Protocol version 4 stays in force.
+
+**Status.** Recorded when the Owner has appended and committed this entry.
