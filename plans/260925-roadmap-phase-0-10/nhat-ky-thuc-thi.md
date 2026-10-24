@@ -3448,3 +3448,26 @@ one truncated `grep` output of the PHASE 3 plan under its log folder, which the 
 a commit approval. Protocol version 4 stays in force.
 
 **Status.** Recorded when the Owner has appended and committed this entry.
+
+### 2026-10-25 — Note on the duplicated entry of re-check 1
+
+**Why.** The entry "2026-10-25 — STEP 3.2 preparation: re-check 1 of the shared review, the stop on S32a-13 and the
+decisions of 04:24" was appended and committed twice: in commit `1a03053247fb8f4bc8a503b87ca265ac47496d63` (04:47 +07)
+and in commit `832c10e05957bd7aa7178cadeca225bc7af2dc7d` (04:50 +07); both are pushed. The Owner ran the same append
+and commit procedure in two Claude Code sessions, first in the implementer's session and then in the advisory session.
+The check of that procedure before the append looked only for uncommitted changes, so it did not detect the first
+copy.
+
+**Record.** The two copies are identical: lines 3268 to 3358 and lines 3360 to 3450 of this file each have SHA-256
+`bb5b44a88dc3e33c8d0fb7232b5b1e8e1411c6a69b9c5c710d104e4b07354601`, equal to the draft
+`step32-contract-r3/journal-entry-recheck-1-decisions-draft-01.md`. The first copy, from commit `1a03053`, is the
+record; the second copy has no effect. Neither copy is edited or removed. A reference to the entry of re-check 1 means
+commit `1a03053`.
+
+**Procedure.** From this note on, the procedure that appends a journal entry first checks that the heading of the entry
+is not yet in the journal, and the procedure is run from one session only.
+
+**Effect.** This note grants no gate and no permission, approves no text, closes no finding and lifts no stop.
+
+**Status.** Appended and committed by the Owner's advisory session on the Owner's instruction of 04:54 +07, which
+authorised it to correct the error, with the Owner's approval of the commit.
