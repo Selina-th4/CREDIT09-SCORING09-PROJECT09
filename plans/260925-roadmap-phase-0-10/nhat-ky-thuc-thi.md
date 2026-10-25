@@ -3761,3 +3761,148 @@ no test of the project, no AG-0, and no read of a file under `src/` or `tests/`.
 It records the Owner's closure of S32a-19 and S32a-20. Protocol version 4 stays in force.
 
 **Status.** Recorded when the Owner has appended and committed this entry.
+
+### 2026-10-25 — STEP 3.2 preparation: the re-check outside the limit of candidate r6, the closure of S32a-22 to S32a-25, the replacement of the last stop rule and a further order
+
+**Why.** The last re-check outside the limit, ordered under OD-P3-107 item (8) (entry of commit
+`5eb2f00484c010b5a630f648c96a6ab0aab06580`, items 4 to 7; OD-P3-126), ran in a fresh session on candidate r6 of the
+STEP 3.2 contract and plan, on the code of the tools in `step32-contract-r6/tools/`, read and not run, and on the diff
+of the PV5 drafts. S32-a: NOT READY FOR AG-0; S32a-22, S32a-23, S32a-24 and S32a-25 resolved; S32a-1, S32a-13 and
+S32a-18 partly resolved; one new MATERIAL finding marked rule-4, S32a-28, reported to the Owner at 23:08 +07 under
+OD-P3-107 item (3); one NON-MATERIAL finding, S32a-27; one OBSERVATION, S32a-29 (report
+`step32-contract-r6/review/s32a-recheck-outside-limit-3-report.md`, SHA-256
+`450879c2798590daaff62fd6dd79f0058314b7c2db5561787327d7c9893e432d`). PV5: PASS WITH CONDITIONS; PV5-16 resolved; one
+OBSERVATION, PV5-17 (report `step32-contract-r6/review/pv5-recheck-outside-limit-3-report.md`, SHA-256
+`4101f74c01315da5095643605ec8641d7039956ec0396b596d881f8e52293cbc`). Both reports are kept outside the repository.
+Before the session, the Owner's message of 22:44 +07 filled the commit of the entry in its prompt and gave it a
+command table, quoted in the S32-a report. Times of the session, by its clock: file checks at 22:47 +07; reads stopped
+at 23:08 +07 on S32a-28; the Owner's decision of 23:11 +07 (option A) let the session write its two reports with no
+further read, and asked it for design-level remedies for S32a-27 and S32a-28 and for the evidence that would support
+removing the rule-4 marks after option (ii); the reports were written from 23:17 +07. This entry records the results,
+the closure of four findings, the Owner's reading of item 8 of the entry of commit `5eb2f00`, the replacement of its
+last stop rule, a further order of a re-check outside the limit, and the Owner's decisions of 23:31 +07 on the
+content, with the Owner's supplement of 23:54 +07 to item 9 and the Owner's decisions of 2026-10-26 00:13 +07, before
+that re-check.
+
+**Status and stop.**
+1. PV5 passes with conditions. S32-a has S32a-28 (MATERIAL, rule-4) open, and S32a-1, S32a-13 and S32a-18 partly
+   resolved. STEP 3.2 stays stopped under OD-P3-107 item (2). The stop under item (3) on S32a-1, S32a-13, S32a-16,
+   S32a-18 and S32a-22 keeps its scope and covers S32a-28, as the Owner applied it at 23:11 +07.
+2. The Owner closes S32a-22, S32a-23, S32a-24 and S32a-25, which the reviewer reported RESOLVED.
+3. Kept as evidence, not changed, moved or deleted: the two reports of the re-check outside the limit of candidate r6,
+   candidate r6 of the contract and its plan, the folder `step32-contract-r6/tools/` and the drafts that go with them.
+4. *Reading of item 8 of the entry of commit `5eb2f00`.* Item 8 did not withdraw the rule for integers in hexadecimal,
+   octal or binary notation of decision 6 of the entry of commit `ed32174` and of item 8 of the entry of commit
+   `382f7d1`. The word "non-decimal" in contract r6 §F.2 item 3 was a wrong statement.
+
+**Replacement of the last stop rule and a further order.**
+5. *Replacement.* The Owner replaces item 7 of the entry of commit `5eb2f00`, and the corresponding part of OD-P3-126
+   ("there is no seventh candidate and no further change of text"), with this decision. Reason: what remains is one
+   omission in the drafting, the hexadecimal rule, with an exact remedy (option B of the report), which is faster and
+   narrower than option (ii). The Owner does not move to option (ii) in this round. This is drafted as row OD-P3-127;
+   OD-P3-114, OD-P3-124, OD-P3-125 and OD-P3-126 are not edited.
+6. *Candidate r7.* The Owner allows candidate r7 of the contract and its plan, only within items 9 to 13.
+7. *Re-check outside the limit.* The Owner orders one more re-check outside the limit under OD-P3-107 item (8), in a
+   fresh session. Its scope: S32a-27, S32a-28 and S32a-29 and the conclusion for S32a-1, S32a-13 and S32a-18; the diff
+   from candidate r6 to candidate r7; the code of the new tools and their self-test; the diff of the PV5 drafts. It is
+   held only after this entry is committed. Ordering or holding it lifts no stop and closes no finding (item (8)).
+8. *Stop rule.* If that re-check still finds a MATERIAL finding, the Owner decides then.
+
+**Owner decisions of 23:31 +07, 23:54 +07 and 2026-10-26 00:13 +07 on the content of candidate r7.**
+9. *S32a-28, option B of the report.* The inner mask M-B keeps the rule for integers in hexadecimal, octal or binary
+   notation of decision 6 and of item 8: every token of `0x` or `0X` followed by `[0-9A-Fa-f_]`, `0o` or `0O` followed
+   by `[0-7_]`, or `0b` or `0B` followed by `[01_]` is replaced whole by the mask, before numeric characters are
+   removed. The replacement sentence of contract §F.2 item 3 is corrected to agree with item 8 of the entry of commit
+   `5eb2f00` and with this decision. The self-test holds integers in hexadecimal, octal and binary notation in
+   strings, variable names, test names and logs, in upper and lower case, with and without `_`. *Supplement of 23:54
+   +07, applied before candidate r7 was completed:* the text is normalised by NFKC before the prefixed rule, so that a
+   full-width form such as "０ｘ１Ｆ" is also masked whole, and the NFKD rule is kept; the hexadecimal token also covers
+   hexadecimal floating numbers: after `0x` or `0X` a part `.[0-9A-Fa-f_]*` and an exponent `[pP][+-]?[0-9_]+` are
+   allowed, and the digits before the dot may be absent (for example `0x.Fp1`); the self-test also holds "０ｘ１Ｆ",
+   "0x1.Fp3", "0x.Fp1" and "0X1.8P-1" in strings, variable names, test names and logs, with no hexadecimal digit left.
+   *Decisions of 2026-10-26 00:13 +07:* on the text normalised by NFKC that is used to find prefixed numbers, every
+   character of category Nd is replaced by the ASCII digit of the same value (`unicodedata.decimal`) before the
+   search, and the final check uses the same normalisation, because Python's `int(s, 16)` reads "٠x١F", "०x1F" and
+   "0x١F" as 31; the self-test also holds "٠x١F", "०x1F", "0x١F", "0o١7" and "0b١0" in strings, test names and logs,
+   with no hexadecimal digit left, checks that every string of the prefixed set that Python's `int(s, 0)` or
+   `float.fromhex(s)` reads is masked to exactly the mask, and shows that a reference mask without the Nd to ASCII
+   step fails those cases. The Owner keeps the rule that a `0` followed by a prefix letter starts a new token, also
+   inside the fraction and the exponent; it is no longer labelled `[PROPOSED]`.
+10. *S32a-27.* The structure view suppresses every warning of the parser (`warnings.catch_warnings` with
+    `simplefilter("ignore")`). The self-test checks that standard error is empty on success and holds exactly the
+    fixed line on failure, with synthetic invalid escapes at module level and in a function body.
+11. *S32a-29 (f).* (a) The mask also removes every character whose NFKD form holds a character with a numeric value.
+    (b) The structure view fails closed on a file that declares an encoding other than UTF-8, or parses the text
+    decoded as UTF-8. (c) The self-test scans every code point for the NFKD rule.
+12. *S32a-29 (a) to (e) and (g) to (m), and PV5-17.* The reviewer's remedies. In particular: (c) the marker file is
+    created before every statement that can fail; (d) the self-test has a method, a nested function, a lambda and a
+    decorator; (e) the R-C forms are written verbatim, with a form for an exponent outside the range; (g)
+    `from X import y` is resolved to `X.y`; (i) the exit code is taken right after pytest, and M13 records it as a
+    word; (m) "as executed" is restored in M9.
+13. *Accepted residual risks,* recorded in contract §F.2: hexadecimal written without a prefix, numbers written in
+    words, Roman numerals written in ASCII letters, and encoded data. *Supplement of 23:54 +07:* hexadecimal without a
+    prefix includes the escapes `\x` and `\u`, the notation `U+` and `int(..., 16)`; over-masking, for example
+    `test_0xABC_case` becoming `test_<N>se`, is expected and safe. *Decisions of 00:13 +07:* the Owner also accepts,
+    in the list of contract §F.2 item 7 and no longer labelled `[PROPOSED]`, identifiers that the parser normalises by
+    NFKC, so that a Roman numeral character such as `Ⅻ` reaches the view and the table as ASCII letters, as a case of
+    Roman numerals written in ASCII letters, and group separators and magnitude words, which keep the shape of a
+    number.
+14. *Drafts and tools.* New files only, none overwritten: a new folder `step32-contract-r7/` with candidate r7 of the
+    contract and its plan, a new version of the tools in `step32-contract-r7/tools/` (new file names; the tools of r6
+    are not changed), their self-test and its result, and the table of findings, draft 07; rows draft 12 with
+    OD-P3-127; change list draft 13 for PV5-17; this entry; the prompt of the re-check, draft 01, in which the
+    reviewer reads the code and does not run it. After the supplement of 23:54 +07 these are written again as new
+    files, revision 2 of candidate r7 and its plan, the tools in `step32-contract-r7/tools-rev2/`, the table of
+    findings, draft 07, revision 2, this entry, draft 02, and the prompt, draft 02; the first versions are kept
+    unchanged and superseded. After the decisions of 00:13 +07 they are written again as new files: revision 3 of
+    candidate r7 and its plan, the tools in `step32-contract-r7/tools-rev3/`, the table of findings, draft 07,
+    revision 3, this entry, draft 03, the commit commands, draft 03, and the prompt, draft 03; revision 2, the entry
+    draft 02, which was not committed, and the prompt draft 02, which was not used, are kept unchanged and superseded.
+    The permissions of item 11 of the entry of commit `382f7d1` apply to `step32-contract-r7/tools-rev3/`, as to
+    `tools/` and `tools-rev2/`: the tools are written before the re-check and run only on the synthetic files there,
+    never on a file of the repository, of `src/` or `tests/`, or of a copy before AG-0, and the Owner reruns the
+    self-test in the Owner's own terminal at AG-0. No file under `src/` or `tests/` is read.
+15. *Protocol version 5* is not committed until S32a-28 is closed (OD-P3-107 item (6)).
+
+**NON-MATERIAL findings.** S32a-27 is recorded as NON-MATERIAL, as the reviewer classed it; its remedy is in candidate
+r7. No finding is downgraded by this entry.
+
+**Deviations of the reviewer (re-check outside the limit of candidate r6).** As the S32-a report states, and
+acknowledged by the Owner at 23:11 +07: the `rtk` hook reformatted the output of `wc -l` (single-file counts without
+the file name; a total line `Σ` for two files), and whether it kept any output in its folder is not known (nothing
+there was opened); one `grep -n` of the journal's level-2 and level-3 headings showed the titles of entries outside
+the read list (no body read); the two permitted git forms ran after `cd`, joined by `&&` and `;`, with `echo "rc=$?"`,
+each naming one file; a shell `for` loop, variable assignments and input redirection were used around permitted
+commands; the environment saved one long command output to a file in the session's tool-results folder, which was not
+opened; and the reads made between the reviewer first noticing the mechanisms of S32a-27 and S32a-28 and the stop at
+23:08 +07, all within the read list.
+
+**Activities of the implementer during the stop (this round).** The implementer checked the journal with the two
+permitted git forms, wrote the tools of item 14 and their synthetic files, ran each tool once on those files to see
+its output, and ran the self-test only on those files, with `-I -B`, so no `__pycache__` was created. The first
+self-test run reported one failed check: the check that decoding by a declared latin-1 encoding would leave no numeric
+character was wrong, since the decoded text holds `¼`, a numeric character; the check now compares the text decoded by
+the declaration with the text decoded as UTF-8. The second run passed, and the third, with the tools unchanged, is
+recorded in `tools/selftest_r7-results-2026-10-25.txt`. While writing the mask, the implementer found that the rule as
+written in item 9, with a greedy body, leaves the letters of the second of two adjacent tokens (for example
+`0xface_0xbeef`), and added, labelled `[PROPOSED]` in contract r7 §F.2 item 3, that a `0` followed by a prefix letter
+starts a new token. The first build of candidate r7 held one line of 457 characters; it was moved to the session's
+scratchpad before any SHA-256 was reported, and the candidate was built again. Wording in candidate r7 and in change
+list draft 13 was corrected right after they were created, before any SHA-256 was reported. After the supplement of
+23:54 +07 the implementer wrote revision 2 as new files: the mask finds prefixed numbers on the text normalised by
+NFKC, one character at a time, but decides the masking on the original characters, so that a numeral such as `Ⅻ`,
+whose NFKC form is the ASCII letters `XII`, is still masked; the structure view and the results table are unchanged
+copies. The self-test of revision 2 passed on its first run, and its second run is recorded in
+`tools-rev2/selftest_r7-results-2026-10-26.txt`. After the decisions of 00:13 +07 the implementer wrote revision 3 as
+new files: the mask writes every Nd digit of the NFKC text as an ASCII digit before it finds prefixed numbers; the
+structure view and the results table are unchanged copies. It checked with Python, on those strings only, that
+`int(s, 16)` reads "٠x١F", "०x1F" and "0x١F" as 31. The self-test of revision 3 passed on its first run; two of its
+lines were then rewrapped and its comparison with Python's readers was made to count each case once, and the next run,
+recorded in `tools-rev3/selftest_r7-results-2026-10-26.txt`, passed. Nothing that the stop covers has run: no
+`git archive`, no copy of the repository tree, no branch, no Pha 0, no test of the project, no AG-0, and no read of a
+file under `src/` or `tests/`.
+
+**Effect.** This entry grants no gate and no permission, approves no text, lifts no stop and is not a commit approval.
+It records the Owner's closure of S32a-22, S32a-23, S32a-24 and S32a-25. Protocol version 4 stays in force.
+
+**Status.** Recorded when the Owner has appended and committed this entry.
