@@ -3657,3 +3657,107 @@ the repository tree, no branch, no Pha 0, no test of the project, no AG-0, and n
 It records the Owner's closure of S32a-16 and S32a-17. Protocol version 4 stays in force.
 
 **Status.** Recorded when the Owner has appended and committed this entry.
+
+### 2026-10-25 — STEP 3.2 preparation: the second re-check outside the limit, the closure of S32a-19 and S32a-20, design M-B and the last order
+
+**Why.** The second re-check outside the limit, ordered under OD-P3-107 item (8) (entry of commit
+`382f7d180dea9860ec5c4ef638a19063f200cf90`, items 4 to 7; OD-P3-125), ran in a fresh session on candidate r5 of the
+STEP 3.2 contract and plan, on the code of the tools in `step32-contract-r5/tools/`, read and not run, and on the diff
+of the PV5 drafts. S32-a: NOT READY FOR AG-0; S32a-19 and S32a-20 resolved; S32a-1, S32a-13 and S32a-18 partly
+resolved; one new MATERIAL finding marked rule-4, S32a-22, reported to the Owner at 21:32 +07 under OD-P3-107 item
+(3); three NON-MATERIAL findings, S32a-23, S32a-24 and S32a-25; one OBSERVATION, S32a-26 (report
+`step32-contract-r5/review/s32a-recheck-outside-limit-2-report.md`, SHA-256
+`669f70efa757c5489a4f29391ce88bc8dc7a56ae678ae8db8a52964c3986f1bd`). PV5: PASS WITH CONDITIONS; PV5-15 resolved; one
+OBSERVATION, PV5-16 (report `step32-contract-r5/review/pv5-recheck-outside-limit-2-report.md`, SHA-256
+`d5b42bd1d9359e4cb941a8e42b6ed69650a6f5352342de2d2fd42e2d10ce8abe`). Both reports are kept outside the repository.
+Before the session, the Owner's message of 21:04 +07 filled the commit of the entry in its prompt and gave it a
+stricter command list, quoted in the S32-a report. Times of the session, by its clock: file checks at 21:08 +07; reads
+stopped at 21:32 +07 on S32a-22; the Owner's decision of 21:38 +07 (option A) let the session write its two reports
+with no further read; the reports were written from 21:41 +07. This entry records the results, the closure of two
+findings, the Owner's choice under item 7 of the entry of commit `382f7d1`, one last candidate, the Owner's last order
+of a re-check outside the limit, and the Owner's decisions of 21:54 +07 on the content, before that re-check.
+
+**Status and stop.**
+1. PV5 passes with conditions. S32-a has S32a-22 (MATERIAL, rule-4) open, and S32a-1, S32a-13 and S32a-18 partly
+   resolved. STEP 3.2 stays stopped under OD-P3-107 item (2). The stop under item (3) on S32a-1, S32a-13, S32a-16 and
+   S32a-18 keeps its scope and covers S32a-22, as the Owner applied it at 21:38 +07.
+2. The Owner closes S32a-19 and S32a-20, which the reviewer reported RESOLVED.
+3. Kept as evidence, not changed, moved or deleted: the two reports of the second re-check outside the limit,
+   candidate r5 of the contract and its plan, the folder `step32-contract-r5/tools/` and the drafts that go with them.
+
+**The stop rule of item 7 of the entry of commit `382f7d1`, the last candidate and the last order.**
+4. *Choice.* Under item 7 of that entry, the Owner chooses option (i), design M-B.
+5. *Last candidate.* Design M-B cannot be applied without changing the text of the contract, so the Owner allows
+   exactly one last candidate of the contract and its plan, candidate r6, only within items 8 to 13. This is the
+   execution of option (i), which item 7 gave, not a new exception to OD-P3-114 beyond that scope; it is drafted as
+   row OD-P3-126.
+6. *Last re-check outside the limit.* The Owner orders one last re-check outside the limit under OD-P3-107 item (8),
+   in a fresh session. Its scope: S32a-22 to S32a-26 and the conclusion for S32a-1, S32a-13 and S32a-18; the diff from
+   candidate r5 to candidate r6; the code of the new version of the tools and their self-test; the diff of the PV5
+   drafts. It is held only after this entry is committed. Ordering or holding it lifts no stop and closes no finding
+   (item (8)).
+7. *Last stop rule.* If that re-check still finds a MATERIAL finding in the protection of outputs, the Owner moves to
+   option (ii): the sensitive constants are moved out of `src/` at a separate maintenance checkpoint. There is no
+   seventh candidate and no further change of the text.
+
+**Owner decisions of 21:54 +07 on the content of candidate r6.**
+8. *S32a-22, design M-B.* The inner mask removes every character with a numeric value (Unicode categories Nd, No and
+   Nl), with no threshold, on every output and record that contract §F.2 items 1, 2 and 4 cover. Its self-test scans
+   every Unicode code point: no numeric character may remain. Design M-C, the structure view and the results table, is
+   kept. The rules for scientific notation and for units and magnitude words, and the four-digit threshold, are
+   dropped; the threshold of decision 4 of the entry of commit `1a03053` (04:24 +07) and of decision 6 of the entry of
+   commit `ed32174` (19:13 +07) is replaced under option (i) of item 7 of the entry of commit `382f7d1`.
+9. *R-C under M-B.* The results that need a number (the exponent of the smallest power of ten that covers the largest
+   difference; "above 1e-9: yes or no"; the peak memory as a ratio to the estimate of protocol §6.5, by fixed bands;
+   the counts of the results table) are written as letter codes or in words, fixed before AG-0; the self-test checks
+   that these forms pass the mask unchanged. Designs R-A and R-D are not used.
+10. *S32a-23.* (a) The structure view has a module-level mode; G-1 to G-3 and L-4 use it, exactly within `OD31-20`
+    ("module-level statements only, never a function or method body"). (b) The sentence "shows no literal value" is
+    corrected. (c) The names the view lists are those of file access only; process and environment calls are labelled
+    `[PROPOSED]`.
+11. *S32a-24.* The view is not widened. A proof question that the view cannot answer goes to the Owner, who answers
+    yes or no from a fixed list of questions; the time is recorded in contract §T.
+12. *S32a-25.* The Owner turns the `rtk` hook off for the sessions that work on STEP 3.2 before Pha 0. Pha 0 checks it
+    with `wc -l` on two files: the last line must be "total", not "Σ"; a "Σ" is BLOCKED. The `/bin/echo` method is
+    dropped.
+13. *S32a-26 (a) to (i) and PV5-16.* The reviewer's remedies; (a) and (h) under design M-B; for (c), the JUnit report
+    is removed before each run and the table is accepted only when the pytest exit code is 0 or 1.
+14. *Drafts and tools.* New files only, none overwritten: a new folder `step32-contract-r6/` with candidate r6 of the
+    contract and its plan, a new version of the tools in `step32-contract-r6/tools/` (new file names; the tools of r5
+    are not changed), their self-test and its result, and the table of findings, draft 06; rows draft 11 with
+    OD-P3-126; change list draft 12 for PV5-16; this entry; the prompt of the re-check, draft 01, in which the
+    reviewer reads the code and does not run it. The permissions of item 11 of the entry of commit `382f7d1` apply to
+    `step32-contract-r6/tools/` in place of `step32-contract-r5/tools/`: the tools are written before the re-check and
+    run only on the synthetic files there, never on a file of the repository, of `src/` or `tests/`, or of a copy
+    before AG-0, and the Owner reruns the self-test in the Owner's own terminal at AG-0. No file under `src/` or
+    `tests/` is read.
+15. *Protocol version 5* is not committed until S32a-22 is closed (OD-P3-107 item (6)).
+
+**NON-MATERIAL findings.** S32a-23, S32a-24 and S32a-25 are recorded as NON-MATERIAL, as the reviewer classed them;
+their remedies are in candidate r6. No finding is downgraded by this entry.
+
+**Deviations of the reviewer (second re-check outside the limit).** As the S32-a report states, and acknowledged by
+the Owner at 21:38 +07: the two permitted git forms ran inside a shell `for` loop after `cd`, with `$(…)`, `&&` and
+`||`; one `grep -n` of the journal's level-2 and level-3 headings showed the titles of entries outside the read list
+(no body read); the `rtk` hook reformatted the output of `wc -l`, and whether it kept any output in its folder is not
+known (nothing there was opened); `grep -n` and `grep -v` ran on piped `diff` output, not on a named file; one
+`grep -n` of the PHASE 3 plan for row and section headings showed, cut to 120 characters, the heading line of §18,
+outside the read list; the repository reads made between the reviewer first noticing the mechanism of S32a-22 and the
+stop at 21:32 +07 (the PHASE 3 plan rows OD-P3-107 and OD-P3-108, `OD31-20` and `README.md` lines 95 to 151).
+
+**Activities of the implementer during the stop (this round).** The implementer wrote the tools of item 14 and their
+synthetic files and ran the self-test only on those files, with `-I -B`, so no `__pycache__` was created; it ran
+twice, both runs passed, and the second run is recorded in `tools/selftest_mb-results-2026-10-25.txt`. Wording in
+candidate r6 and its plan was corrected right after they were created, before any SHA-256 was reported: the replaced
+threshold cited by the committed entries; the exit code of M9 written as a word; one paragraph of plan §2 rewrapped;
+three line references of the table of findings; and a sentence labelled `[PROPOSED]` that `wc -l` runs as a command of
+its own. In this session the `rtk` hook rewrote the output of one `ls` of the folder `step32-protocol-v5-r1/` and
+announced that it kept that listing, file names only, in its folder, which was not opened; `wc -l` on two draft files
+run as a command of its own ended with a line "Σ", while `wc -l` after `cd … &&` and another command ended with
+"total". Nothing that the stop covers has run: no `git archive`, no copy of the repository tree, no branch, no Pha 0,
+no test of the project, no AG-0, and no read of a file under `src/` or `tests/`.
+
+**Effect.** This entry grants no gate and no permission, approves no text, lifts no stop and is not a commit approval.
+It records the Owner's closure of S32a-19 and S32a-20. Protocol version 4 stays in force.
+
+**Status.** Recorded when the Owner has appended and committed this entry.
