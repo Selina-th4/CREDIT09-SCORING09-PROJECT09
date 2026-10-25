@@ -3471,3 +3471,90 @@ is not yet in the journal, and the procedure is run from one session only.
 
 **Status.** Appended and committed by the Owner's advisory session on the Owner's instruction of 04:54 +07, which
 authorised it to correct the error, with the Owner's approval of the commit.
+
+### 2026-10-25 — STEP 3.2 preparation: re-check 2, the stop of STEP 3.2 and the order of a re-check outside the limit
+
+**Why.** Re-check 2 under OD-P3-107 item (1) and OD-P3-115, the last ordinary round of each subject, ran in a fresh
+session on candidate r3 of the STEP 3.2 contract and plan and on protocol text draft 05. PV5: PASS WITH CONDITIONS, no
+MATERIAL finding; PV5-1 to PV5-11 resolved; one new NON-MATERIAL finding, PV5-12, and two OBSERVATIONS, PV5-13 and
+PV5-14 (report `step32-contract-r3/review/pv5-recheck-2-report.md`, SHA-256
+`d2adc18c8569ccc5e0ad48b26d1175189b8a8440839542f1e998887414a6ca1e`). S32-a: NOT READY FOR AG-0; S32a-1 and S32a-13
+partly resolved; S32a-14 and S32a-15 resolved; S32a-2 to S32a-12 stay resolved; one new MATERIAL finding marked rule-4,
+S32a-16, reported to the Owner at 05:08 +07 under OD-P3-107 item (3); one OBSERVATION, S32a-17 (report
+`step32-contract-r3/review/s32a-recheck-2-report.md`, SHA-256
+`439451b61b7ea729dd104c0f70f54e31b6e1ccb64f381b75082e7bc4f2550c95`). Both reports are kept outside the repository. This
+entry records the results, the stop of STEP 3.2, the Owner's order of a re-check outside the limit with its reason, and
+the Owner's decisions of 19:13 +07, before that re-check.
+
+**Times of the session.** The Owner's message that chose option A for S32a-16 bears the time 05:15 +07, the time it
+was composed. The re-check session continued after it received that message and wrote its reports from 19:00 +07.
+
+**Status and stop.**
+1. PV5 has no open MATERIAL finding. S32-a has S32a-16 (MATERIAL, rule-4) open, and S32a-1 and S32a-13 partly
+   resolved, after its last ordinary re-check. Under OD-P3-107 item (2), STEP 3.2 stops. The stop under item (3) on
+   S32a-1, S32a-13 and S32a-16 keeps its scope (item 6 of the entry of commit
+   `9c09198fcbb412cd77664fee1b6111d3eeed2387`; item 1 of the entry of commit `1a03053247fb8f4bc8a503b87ca265ac47496d63`).
+2. Kept as evidence, not changed, moved or deleted: the two re-check 2 reports, candidate r3 of the contract and its
+   plan, protocol text draft 05 and the drafts that go with it.
+
+**Order under OD-P3-107 item (8), and an exception to OD-P3-114 item (1).**
+3. *Reason.* S32a-16 is a rule-4 finding on the protection of the Holdout, open after the last ordinary re-check; its
+   remedy is narrow and clear; no other valid route resolves it.
+4. *Exception.* The Owner allows one fourth candidate of the contract and its plan, candidate r4, only to remedy
+   S32a-16 and the points of S32a-17; no other content of candidate r3 changes. This is the only exception to OD-P3-114
+   item (1), and only this once; it is drafted as row OD-P3-124. Within that scope it takes the place of the sentence
+   "no text is added after re-check 2" of decision 6 of the entry of commit `1a03053`.
+5. *Re-check outside the limit.* The Owner orders one re-check outside the limit of OD-P3-107 item (1), under item (8),
+   in a fresh session. Its scope: S32a-16 and the conclusion for S32a-1 and S32a-13; the points of S32a-17; the diff
+   from candidate r3 to candidate r4; the diff of the protocol text from draft 05 to draft 06. It is held only after
+   this entry, which records the order and its reason, is committed. Ordering or holding it lifts no stop and closes no
+   finding (item (8)).
+
+**Owner decisions of 19:13 +07 on the content.**
+6. *S32a-16.* One general rule replaces the exceptions. Every output of every command that reads or runs an existing
+   file under `src/` or `tests/` (the content of a file; the whole pytest output, node IDs and the summary line
+   included; logs; the files a test writes in the pytest base folder), and every record taken from such output
+   (evidence 18, `docs/18`, the decision sheets), goes through the mask before it is shown or written; no raw copy is
+   kept. Node IDs that are the same after masking are told apart by their order, not by a hash. The mask is defined by
+   rule: every run of four or more digits, whatever separates the groups (`_`, `,`, `.`, `'`, a space, a thin space, a
+   no-break space); every number in scientific notation; every integer written in hexadecimal, octal or binary. The
+   forms listed are examples only; the self-test holds each of them.
+7. *S32a-17.* (a) The sentences the reviewer named are labelled `[PROPOSED]`. (b) The L4 evaluation is named in AG-2 of
+   §C and in the scope of S32-b. (c) The Owner accepts 4.95 days, inside the 4 to 5 days already accepted. (d) The
+   sentence on `conftest.py` follows the reviewer's wording. (e) Covered by item 6. (f) Pha 0 gets one more check: the
+   test command and the mask command run as written and the `rtk` hook does not rewrite them; if it does, the work is
+   BLOCKED and goes to the Owner.
+8. *PV5-12.* §27.1 and change C29 take the reviewer's wording, with OD-P3-102 added.
+9. *PV5-13.* (a) The Owner confirms the reading: no deviation of STEP 3.1 breached a rule of the protocol, §22
+   included, because nothing was published; §26 states it. (b) The parenthesis of §26 follows the reviewer's wording.
+10. *PV5-14.* (a) OD-P3-119 also cites commit `1a03053`; OD-P3-123 is not changed. (b) Change C32 cites the entry of
+    commit `1a03053`. (c) The table of findings is corrected.
+11. *Reading of OD-P3-114 item (2)* ("one decision sheet per day"). The item applies to the decision sheets that the
+    implementer prepares during STEP 3.2. The Owner's decisions in answer to review reports before AG-0 are not
+    decision sheets under that item.
+12. *Drafts.* New files only: protocol text draft 06 with its diff, change list draft 10, rows draft 09 with OD-P3-124;
+    a new folder `step32-contract-r4/` with candidate r4 of the contract and its plan and the table of findings, draft
+    04; this entry; the prompt of the re-check outside the limit, draft 01, which checks only the changes.
+
+**NON-MATERIAL finding.** PV5-12 is recorded as NON-MATERIAL, as the reviewer classed it; its remedy is in protocol text
+draft 06 (§27.1) and change C29. No finding of either subject is downgraded or closed by this entry.
+
+**Deviations of the reviewer (re-check 2).** As both reports state: the two permitted git forms ran inside a shell
+`for` loop after `cd`, with `$(…)` and `$?`; `grep -n`, `grep -c` and `cut` on piped `diff` output; `sed -n` with
+substitutions to split paragraphs into words and to strip a prefix before hashing; pipes into `shasum` and `wc -l`; one
+`wc -c` on two journal lines; `shasum -c` on a list given by `echo`; one truncated `diff -u` display re-read in parts;
+the `rtk` hook proxied commands and reformatted at least one output, and whether it kept any output in its folder is
+not known; nothing there was opened. No wildcard, `ls`, `find`, `rg` or recursive search; no `git archive`, copy,
+branch or test.
+
+**Activities of the implementer during the stop (this round).** Two git commands outside the permitted forms, on the
+journal file only: `git log -3 --format='%H %s'` (about 19:17 +07) and `git log -4 --format='%H %s'` (about 19:24 +07),
+to read which commits hold the duplicated entry of re-check 1. Two sentences of its own new drafts were corrected right
+after creation and before any SHA-256 was reported: a quotation in change list draft 10 (C32) and one line of plan r4
+(§6, the stop names S32a-16). Nothing that the stop covers has run: no `git archive`, no copy of the repository tree,
+no branch, no Pha 0, no test, no AG-0, and no read of a file under `src/` or `tests/`.
+
+**Effect.** This entry grants no gate and no permission, approves no text, closes no finding, lifts no stop and is not
+a commit approval. Protocol version 4 stays in force.
+
+**Status.** Recorded when the Owner has appended and committed this entry.
