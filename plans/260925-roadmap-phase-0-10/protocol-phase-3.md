@@ -5,9 +5,9 @@
 | Item | Value |
 |---|---|
 | Document | `plans/260925-roadmap-phase-0-10/protocol-phase-3.md`, the registered protocol of PHASE 3, a separate file (DQ1, OD-P3-13) |
-| Version | 5 |
-| Written | version 1 on 2026-10-19 (STEP 3.0 Pha 3); version 2 on 2026-10-19 (STEP 3.0 Pha 4), after the independent review of version 1 (`plans/reports/code-review-20261019-step-3-0-protocol-v1-report.md`); version 3 on 2026-10-19 (STEP 3.0 Pha 4), after the re-check of version 2 recorded in the same report; version 4 on 2026-10-19 (STEP 3.0 Pha 4), after the second re-check recorded in the same report; version 5 on 2026-10-26, before the STEP 3.2 contract, with the DS-1 decisions and slot S3 (OD-P3-121); versions 2 and 3 were never approved, committed or in force |
-| Changes from version 1 | §28; the amendment rows are OD-P3-98 (version 2), OD-P3-101 (version 3), OD-P3-103 (version 4) and OD-P3-121 (version 5) |
+| Version | 6 |
+| Written | version 1 on 2026-10-19 (STEP 3.0 Pha 3); version 2 on 2026-10-19 (STEP 3.0 Pha 4), after the independent review of version 1 (`plans/reports/code-review-20261019-step-3-0-protocol-v1-report.md`); version 3 on 2026-10-19 (STEP 3.0 Pha 4), after the re-check of version 2 recorded in the same report; version 4 on 2026-10-19 (STEP 3.0 Pha 4), after the second re-check recorded in the same report; version 5 on 2026-10-26, before the STEP 3.2 contract, with the DS-1 decisions and slot S3 (OD-P3-121); version 6 on 2026-10-27, during STEP 3.2 Pha 3, with the LightGBM source of n_run (OD-P3-129); versions 2 and 3 were never approved, committed or in force |
+| Changes from version 1 | §28; the amendment rows are OD-P3-98 (version 2), OD-P3-101 (version 3), OD-P3-103 (version 4), OD-P3-121 (version 5) and OD-P3-129 (version 6) |
 | Approval and commit | not recorded in this file (STEP 3.0 contract, C3): the approval of version 1 is the AG-4 record, and that of a later version its approval row in the decision record, each carrying the SHA-256 of the approved file (C2); the commit, the SHA-256 of this file in that commit and the `OD-P3-n` row that created the version are in the version register, `execution-plan-phase-3.md` §17 (OD-P3-55, OD-P3-56) |
 | Authority | the DECs; the decision record of `execution-plan-phase-3.md` §16; this protocol for the details the decision record delegates to it |
 | Data | no file under `data/` was read to write this protocol, and it contains no Development or Holdout data value. During STEP 3.0 Pha 3 a Development figure was exposed while the DEC-060 key was read (`OD-P3-77`); it is not used in or reproduced by this protocol |
@@ -44,7 +44,7 @@
 | [LOCKED] | set by a DEC |
 | [OWNER-DECIDED] | set by the `OD-P3-n` row cited; a part the row marks as proposed, blocked or unverified keeps that mark |
 | [PROTOCOL] | an implementation detail proposed in this protocol where a decided row delegates the detail to protocol version 1; the label is not an approval: each such detail is listed in §27.2 with its approval status and is approved or amended by name at AG-4 (UD-66) |
-| [EVIDENCE] | a reading of the pinned library sources, interpreter or frozen contract recorded in the revision-19 analysis drafts (§27.1), not repeated in STEP 3.0; it describes an interface, and behaviour is established only by the STEP 3.2 tests |
+| [EVIDENCE] | a reading of the pinned library sources, interpreter or frozen contract recorded in the revision-19 analysis drafts (§27.1), not repeated in STEP 3.0, or a reading of a pinned library source made in a later STEP and named in its tag with that STEP and the review that read it (version 6, §9.3); it describes an interface, and behaviour is established only by the STEP 3.2 tests |
 | [OWNER DECISION REQUIRED] | a choice that no authoritative source settles; open with a `UD-nn` code (§25); nothing that depends on it is built or run before the Owner decides |
 | [DERIVED] | follows from the stated definitions |
 | [AWAITING EVIDENCE], [PENDING OWNER], [UNVERIFIED] | open; each carries a `UD-nn` code and is listed in §25 |
@@ -423,12 +423,16 @@ which must be exactly `['auc']` (K5, F1-T11).
 ### 9.3 Stop confirmation
 
 Round counts alone never prove a stop. Terms: n_best, the best round count by the convention of §9.1; n_run, the rounds
-actually run (XGBoost `get_booster().num_boosted_rounds()`, LightGBM `booster_.current_iteration()`); r, the patience;
-s, the 0-based iteration of the stop record. Evidence comes from the libraries' own early-stopping logic observed by a
-recorder, never reimplemented: for XGBoost a subclass of `xgboost.callback.EarlyStopping` whose `after_iteration`
-records s when the parent returns the stop signal; for LightGBM a wrapper around the object returned by
-`lightgbm.early_stopping(...)`, keeping its `order`, which records s and the best iteration of each
-`EarlyStopException` it re-raises. A record holds iterations, the metric name and the data-set name, never a score.
+actually run (XGBoost `get_booster().num_boosted_rounds()`; LightGBM the length of the list of inner-validation values
+of the stopping metric that LightGBM's own `record_evaluation` callback keeps in `evals_result_`, its length only and
+never a score, since the scikit-learn wrapper of LightGBM 4.7.0 keeps the trained model only up to the best iteration,
+so that `booster_.current_iteration()` gives n_best [EVIDENCE: lightgbm 4.7.0 source, read in STEP 3.2 Pha 3 and by the
+review PV6]); r, the patience; s, the 0-based iteration of the stop record. Evidence comes from the libraries' own
+early-stopping logic observed by a recorder, never reimplemented: for XGBoost a subclass of
+`xgboost.callback.EarlyStopping` whose `after_iteration` records s when the parent returns the stop signal; for LightGBM
+a wrapper around the object returned by `lightgbm.early_stopping(...)`, keeping its `order`, which records s and the
+best iteration of each `EarlyStopException` it re-raises. A record holds iterations, the metric name and the data-set
+name, never a score.
 
 | Check | Requirement |
 |---|---|
@@ -1317,10 +1321,13 @@ Other open items referenced in this protocol, each owned by its STEP or PHASE:
 
 ## 26. Deviation log
 
-No deviation from this protocol has occurred: each version is in force from its commit (PHASE 3 plan §17), no fit,
-tuning or scoring run under it has taken place, and the recorded process deviations of STEP 3.1 breached no rule of
-this protocol, §22 included, as nothing was published. Deviations of STEP 3.0 itself (P0-D1, P0-D2, P3-D1 to P3-D3)
-are recorded in the decision record (`OD-P3-63`, `OD-P3-77`, `OD-P3-78`; the C5 event closed on conditions by
+No deviation from this protocol has occurred: each version is in force from its commit (PHASE 3 plan §17), no run of the
+PHASE 3 runner (fit, tuning or scoring) under it has taken place, and the recorded process deviations of STEP 3.1
+breached no rule of this protocol, §22 included, as nothing was published; nor did the process deviations recorded in
+STEP 3.2 before the approval of version 6 (OD-P3-130), which concern controls of the STEP 3.2 contract or the Owner's
+rules on commands, reads and records, involve no data file and no fit, tuning, scoring or test run other than the
+synthetic tests, and are recorded in the STEP 3.2 records, not here. Deviations of STEP 3.0 itself (P0-D1, P0-D2, P3-D1
+to P3-D3) are recorded in the decision record (`OD-P3-63`, `OD-P3-77`, `OD-P3-78`; the C5 event closed on conditions by
 `OD-P3-105`, P3-D3 by `OD-P3-106`) and in the STEP 3.0 records, and the process deviations of STEP 3.1 in its journal
 entries; neither is entered here. A deviation from this protocol is entered here only through a new protocol version.
 
@@ -1369,7 +1376,7 @@ independent reader.
 
 No detail below is approved by its `[PROTOCOL]` label. Items 1 to 13 are approved or amended by name at AG-4 (UD-66),
 items 14 onward with the approval of the version that carries them (version 4: UD-72, OD-P3-104; version 5:
-OD-P3-122); otherwise a detail stays OWNER DECISION REQUIRED under its own code.
+OD-P3-122; version 6: OD-P3-130); otherwise a detail stays OWNER DECISION REQUIRED under its own code.
 
 | # | Detail | Section | Source and provenance | Kind | Changes results or execution | Status |
 |---|---|---|---|---|---|---|
@@ -1397,16 +1404,17 @@ OD-P3-122); otherwise a detail stays OWNER DECISION REQUIRED under its own code.
 | 22 | the optimism of the tuned-CV readings | §14 | review N-08; re-check R-05; plan §14; design draft §4 | proposal | reporting wording only | approved as written in version 4 (OD-P3-104) |
 | 23 | the `[UNVERIFIED]` label of option (d), verbatim, and the open item UD-73 | §16 item 2, §25 | review N-07 (i); re-check R-04; AG-3 methodology note §4 | proposal | none | approved as written in version 4 (OD-P3-104) |
 | 24 | an outcome for each of the 25 U jobs, several reasons per job, one list of five reason codes, `cross-version-change` beside other reasons; the positive check of a `RUN: <run_id>` approval: never a launch, the run under check, all 25 outcomes, overridable reasons only, committed after the BLOCKED comparison | §19.10 items 4, 5, 6 | re-check S-01; OD-P3-102 | Owner decision (a non-overridable reason is never overridden, item 6 or not); the rest proposed | execution: whether a run with a BLOCKED comparison can be scored | the S-01 reading APPROVED (OD-P3-102); wording approved as written in version 4 (OD-P3-104), not by AG-4, the conditions of §19.10 item 4 step 9 for a `RUN: <run_id>` approval included |
-| 25 | a UD-63 treatment whose neutrality check differs is BLOCKED and goes to the Owner | §6.2 | change list C3; DS-1 decision 7 | proposal | execution: when STEP 3.2 stops | pending approval of version 5 (OD-P3-122) |
-| 26 | the S2 replacement applied inside the preprocessing pipeline of every branch before any step fitted on F, to F and V alike, fitted on nothing | §6.4 | change list C4; DS-1 decision 3 | proposal | results: the input of every branch | pending approval of version 5 (OD-P3-122) |
-| 27 | the value 365243 detected by exact match only | §6.4 | change list C4; SB-7 (an OBSERVATION of the STEP 3.1 output review) | proposal | results: which rows are replaced | pending approval of version 5 (OD-P3-122) |
-| 28 | in the LR branch the S2 indicator is the missing indicator of §6.2 for `DAYS_EMPLOYED`, not a second column | §6.4 | change list C4; DS-1 decision 3 | proposal | results: the LR columns | pending approval of version 5 (OD-P3-122) |
-| 29 | for RF, XGBoost and LightGBM the S2 indicator is one more binary predictor | §6.4 | change list C4; DS-1 decision 3 | proposal | results: the tree columns | pending approval of version 5 (OD-P3-122) |
-| 30 | the S2 indicator column named in the STEP 3.2 contract | §6.4 | change list C4 | proposal | execution only | pending approval of version 5 (OD-P3-122) |
-| 31 | the S4 clip bounds computed on the non-missing values of F | §6.4 | change list C5; DS-1 decisions 4 and 5 | proposal | results: the LR coefficients of the three predictors | pending approval of version 5 (OD-P3-122) |
-| 32 | the S4 clip applied before the median imputation and the standardisation of §6.2 | §6.4 | change list C5 | proposal | results: as item 31 | pending approval of version 5 (OD-P3-122) |
-| 33 | the quantile method of the S4 clip fixed in the STEP 3.2 contract and tested on synthetic data | §6.4 | change list C5 | proposal | results: as item 31 | pending approval of version 5 (OD-P3-122) |
-| 34 | the S4 clip bounds computed on F applied to F and V alike | §6.4 | change list C5; DS-1 decision 4 | proposal | results: as item 31 | pending approval of version 5 (OD-P3-122) |
+| 25 | a UD-63 treatment whose neutrality check differs is BLOCKED and goes to the Owner | §6.2 | change list C3; DS-1 decision 7 | proposal | execution: when STEP 3.2 stops | approved as written in version 5 (OD-P3-122); cases 2 and 3 decided by the Owner under it (OD-P3-128) |
+| 26 | the S2 replacement applied inside the preprocessing pipeline of every branch before any step fitted on F, to F and V alike, fitted on nothing | §6.4 | change list C4; DS-1 decision 3 | proposal | results: the input of every branch | approved as written in version 5 (OD-P3-122) |
+| 27 | the value 365243 detected by exact match only | §6.4 | change list C4; SB-7 (an OBSERVATION of the STEP 3.1 output review) | proposal | results: which rows are replaced | approved as written in version 5 (OD-P3-122) |
+| 28 | in the LR branch the S2 indicator is the missing indicator of §6.2 for `DAYS_EMPLOYED`, not a second column | §6.4 | change list C4; DS-1 decision 3 | proposal | results: the LR columns | approved as written in version 5 (OD-P3-122) |
+| 29 | for RF, XGBoost and LightGBM the S2 indicator is one more binary predictor | §6.4 | change list C4; DS-1 decision 3 | proposal | results: the tree columns | approved as written in version 5 (OD-P3-122) |
+| 30 | the S2 indicator column named in the STEP 3.2 contract | §6.4 | change list C4 | proposal | execution only | approved as written in version 5 (OD-P3-122) |
+| 31 | the S4 clip bounds computed on the non-missing values of F | §6.4 | change list C5; DS-1 decisions 4 and 5 | proposal | results: the LR coefficients of the three predictors | approved as written in version 5 (OD-P3-122) |
+| 32 | the S4 clip applied before the median imputation and the standardisation of §6.2 | §6.4 | change list C5 | proposal | results: as item 31 | approved as written in version 5 (OD-P3-122) |
+| 33 | the quantile method of the S4 clip fixed in the STEP 3.2 contract and tested on synthetic data | §6.4 | change list C5 | proposal | results: as item 31 | approved as written in version 5 (OD-P3-122) |
+| 34 | the S4 clip bounds computed on F applied to F and V alike | §6.4 | change list C5; DS-1 decision 4 | proposal | results: as item 31 | approved as written in version 5 (OD-P3-122) |
+| 35 | the LightGBM n_run of the stop confirmation read from the length of the inner-validation list of the stopping metric in `evals_result_`, not from `booster_.current_iteration()` | §9.3 | STEP 3.2 Pha 3 synthetic tests; lightgbm 4.7.0 source; B-P3-1 (a) (Owner, 2026-10-27 00:23 +07); OD-P3-129 | proposal | execution: whether a LightGBM stop is confirmed and the fold-job refit | pending approval of version 6 (OD-P3-130) |
 
 ## 28. Changes from version 1
 
@@ -1416,9 +1424,11 @@ targeted re-check of version 2, recorded as an addendum to that report (OD-P3-10
 (amendment row OD-P3-103) follows the second re-check, recorded as a second addendum (OD-P3-102), and replaces
 version 3. Versions 2 and 3 were never approved, committed or in force. Version 5 (amendment row OD-P3-121) records
 the Owner's decisions on slots S2, S3 and S4 and on the three UD-63 cases (OD-P3-116 to OD-P3-119), corrects the
-wording of T-01 and T-04, findings of the third re-check (OD-P3-104), and replaces version 4. The table lists the
-changes from version 1 to version 5; "Review item" names a finding of the review (F-, N-), of the first re-check
-(R-), of the second re-check (S-), of the third re-check (T-) or of the review of version 5 (PV5-).
+wording of T-01 and T-04, findings of the third re-check (OD-P3-104), and replaces version 4. Version 6 (amendment row
+OD-P3-129) changes the LightGBM source of n_run in §9.3, after the STEP 3.2 synthetic tests, records in §26 the process
+deviations of STEP 3.2 before its approval, and replaces version 5. The table lists the changes from version 1 to
+version 6; "Review item" names a finding of the review (F-, N-), of the first re-check (R-), of the second re-check
+(S-), of the third re-check (T-), of the review of version 5 (PV5-) or of the review of version 6 (PV6-).
 
 | Change | Sections | Review item | Basis |
 |---|---|---|---|
@@ -1446,6 +1456,11 @@ changes from version 1 to version 5; "Review item" names a finding of the review
 | §27.1: the outcome of the Pha 4 independent review and of its first and second re-checks, with its source | §27.1 | PV5-10, PV5-12 | OD-P3-98, OD-P3-100, OD-P3-102, OD-P3-121 |
 | §26: the deviation log after the commits of versions 1 to 4 | §26 | PV5-11, PV5-13 | OD-P3-105, OD-P3-106, OD-P3-121 |
 | line breaks of three paragraphs of §6.2 and §6.4 | §6.2, §6.4 | PV5-11 | OD-P3-121 |
+| the LightGBM n_run of the stop confirmation read from the length of the inner-validation list of the stopping metric in `evals_result_`, not from `booster_.current_iteration()` | §9.3 | — | OD-P3-129 |
+| the statuses of §27.2 items 25 to 34 after the approval of version 5; item 25 with the Owner's decision on cases 2 and 3 | §27.2 | PV6-1 | OD-P3-122, OD-P3-128, OD-P3-129 |
+| the `[EVIDENCE]` label of §2 extended to a reading of a pinned library source made in a later STEP; the tag of §9.3 with its provenance | §2, §9.3 | PV6-2 | OD-P3-129 |
+| §26: the process deviations recorded in STEP 3.2 before the approval of version 6; the first sentence worded as OD-P3-129 (no run of the PHASE 3 runner) | §26 | PV6-3 | OD-P3-129 |
+| the rows "Version", "Written" and "Changes from version 1"; the §27.2 introduction and item 35 for version 6, item 35 with its source | document control, §27.2 | PV6-11 | OD-P3-129 |
 
 Not changed: F-03 (recorded in the decision record, OD-P3-99); N-05 (the STEP 3.4 contract); N-07 (ii) (the
 registration of the UD-58 analysis); N-13 (informational); R-02 and R-03 (settled in the decision record, OD-P3-101);

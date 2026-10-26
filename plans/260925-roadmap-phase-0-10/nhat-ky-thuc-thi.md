@@ -4103,3 +4103,30 @@ of the repository; no setting or hook was changed.
 Pha 0 starts only after this commit is pushed and the Owner has turned the `rtk` hook off (item 13).
 
 **Status.** Recorded when the Owner has appended and committed this entry.
+
+### 2026-10-27 — STEP 3.2 Pha 3: PV6-14 and PV6-15 recorded under OD-P3-107 item (7)
+
+**Why.** The targeted re-check 1 of the review subject PV6 (report `pv6-recheck-1-report.md` in
+`plans/reports/step-3-2-shared-review/`, SHA-256 `5d99b45c8b9a798c21f88c95138aec19af15e9dcfe4fcd844bf2c22a7498b90c`)
+found PV6-1 to PV6-13 resolved and raised two NON-MATERIAL findings, PV6-14 and PV6-15, and five OBSERVATIONs, PV6-16
+to PV6-20. OD-P3-107 item (7) requires a NON-MATERIAL finding to be recorded in a confirmed record with its ID, the
+Owner's reading where it affects interpretation, and its destination; OD-P3-108 makes this journal that record. No
+second re-check of PV6 is held (Owner, 2026-10-27 03:41 +07).
+
+**Owner decisions of 03:41 +07.**
+1. *PV6-14* (OD32-17 and the T5 check of protocol version 6). Reading: the T5 check of version 6 is the Owner's,
+   after the commit of version 6 and before its version-register row; the implementer's M1 at the merge commit of
+   `main` into `step-3-2-models` is the independent hash check. Destination: the next required amendment, the STEP
+   3.2 contract amendment OD32-17, whose text before its commit drops the words "the T5 check of version 6 is made"
+   from its reason, with no other change.
+2. *PV6-15* (the plan changes of the version 6 commits and the PV6 reports against contract §F). Reading: for a
+   protocol amendment made during STEP 3.2, the row "Modify" of §F of the STEP 3.2 contract covers its §17 register
+   row and the heading and table header of §16.10 that hold the new rows (protocol §1 item 2; OD-P3-55; M1); §H item
+   3 of that contract covers putting the two PV6 reports into `plans/reports/step-3-2-shared-review/`. Destination:
+   the next required amendment, protocol version 6, whose approval row OD-P3-130 cites this reading.
+
+**Effect.** This entry records PV6-14 and PV6-15 under OD-P3-107 item (7). It resolves or closes no finding, changes
+no classification and no recorded gate result, amends no rule, grants no gate and no permission, and is not a commit
+approval.
+
+**Status.** Recorded when the Owner has appended and committed this entry.
