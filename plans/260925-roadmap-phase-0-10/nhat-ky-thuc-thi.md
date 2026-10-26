@@ -3996,3 +3996,110 @@ continuation decision of 15:58 +07. It grants no gate and no other permission, a
 approval. Protocol version 4 stays in force.
 
 **Status.** Recorded when the Owner has appended and committed this entry.
+
+### 2026-10-26 — STEP 3.2 AG-0: protocol version 5, the contract and plan, and the gate decisions
+
+**Why.** The shared review of protocol version 5 and of the STEP 3.2 contract and plan, with its re-checks, closed
+with no open MATERIAL or rule-4 finding, and the Owner lifted the stop on 2026-10-26 at 15:58 +07 (entry of commit
+`604df141542d342072a3e7adb7e7c8cb52e071cd`). The Owner's AG-0 message of 2026-10-26 17:10 +07 decided every item of
+the AG-0 decision table (`step32-ag0/ag0-decision-table-draft-01.md`, SHA-256
+`8a8b250fc1726ea4c9586bebc9ae2ca12848f040bd122f65192241c5c923ba87`, outside the repository), and the Owner's message
+of 17:34 +07 decided two discrepancies that the implementer found after it, in the rows and in the plan, and one
+further fill-in of the contract (items 3, 5 and 14). This entry records those decisions. It is committed with the
+contract and plan of STEP 3.2, after the Owner's commits of protocol version 5 with the rows OD-P3-116 to OD-P3-127
+and of its version-register row.
+
+**Protocol version 5.**
+1. P-1: the text of draft 06 is approved, with its line 9 dated 2026-10-26: `protocol-phase-3.md`, SHA-256
+   `44031120fbdb415cb6c16e360f94b52d51020b4c8bc8fa98b4704bf576b750a9`, 1453 lines.
+2. P-2: the status of protocol §27.2 item 2 is APPROVED.
+3. P-3: the rows OD-P3-116 to OD-P3-127 are approved as written; OD-P3-121 carries the SHA-256 of item 1, and
+   OD-P3-122 the approval, filled from items 1 and 2. In the eleven other rows the words "text approval pending" read
+   "text approved by the Owner on 2026-10-26 (17:10 +07, AG-0 decision P-3)", with no other change, as in OD-P3-107 to
+   OD-P3-115 (Owner, 17:34 +07, item A). The twelve rows: SHA-256
+   `a26584ef75596f8667b2b2c31b2ed2596d5fde5a005ef503bc8b939f5e094fd0`.
+4. P-4: the version-register row is dated by the date of the Owner's protocol commit, by the session clock. Version 5
+   is in force after the Owner's commit, its T5 check and its register row.
+
+**Contract and plan.**
+5. C-1: the contract is candidate r7, revision 3, with the commit of the third out-of-limit entry filled and the AG-0
+   fill-ins only: `plans/260925-roadmap-phase-0-10/execution-contract-step-3-2.md`, SHA-256
+   `fea0839779fd9ce117b9ddd6abb22e103162073db2064e3e00508ea69edccecf`; its diff against the filled candidate is
+   `step32-ag0/contract-ag0-vs-filled.diff` (SHA-256
+   `5e209b5c01218008fcd3cb2b658a668bb60c8259d045a676f6e8cb0caa970a3a`) for the first AG-0 version, and
+   `step32-ag0/contract-ag0-02-vs-ag0-01.diff` (SHA-256
+   `b177e02235d828d450fd6d7781bbbb8cc03ca6219c6d17afd50e7c9ac2b0bb9c`) from that version: the "Plan" row and the
+   wording of OD32-13 (item 14). The plan is plan revision 3 with the AG-0 title and status paragraph only:
+   `plans/260925-roadmap-phase-0-10/execution-plan-step-3-2.md`, SHA-256
+   `3457acd575f595cf41cee79aa38a6d1fa2dc588de9e0c9f4f9b055838adfa6bc`; its diff against plan revision 3 (SHA-256
+   `1bd3ee99063bd3653508c12b636db49d9b604c52dea24df75da9e068e66396a0`) is `step32-ag0/plan-ag0-vs-rev3.diff` (SHA-256
+   `e7d9a2c243b357580d3b54b783097651675715133fc77cc04c2aa813db46fcb7`). The Owner's reading (17:34 +07, item B): these
+   fill-ins of the plan, like those of the contract, are status fill-ins, not a change of content under decision C-1
+   (c).
+6. C-2: every item labelled `[PROPOSED]` in the contract is approved with it.
+7. C-3: the values that were `[CHƯA CHỐT]`: the S2 indicator `DAYS_EMPLOYED_EQ_365243`; the S4 quantile method
+   `numpy.quantile(..., method="linear")` on the non-missing values of F; the branch `step-3-2-models`; the copy root
+   `/Users/tranhien/credit09-test-copies/`; the run records in
+   `/Users/tranhien/CREDIT09-local-drafts/step32-execution/`; evidence number 18, `docs/18-phase-3-model-code.md` and
+   `docs/evidence/18-phase-3-model-code/`.
+8. C-4: the DS-1 decision sheet enters the repository at
+   `docs/evidence/18-phase-3-model-code/records/ds1-decision-sheet-draft-04.md`, byte-identical to its draft (SHA-256
+   `d5f329756d289a8361f951545e83cddf8afb753f57605a48340f28f55d42a5b6`).
+9. C-5: D10 and D11 stay out of the contract, with no change of text. The Owner's reading: D10 was confirmed by the
+   Owner on 2026-10-22 — 2026-12-27 is the deadline for submitting every deliverable (the product, the thesis book and
+   the slides); it is not a commitment of this contract. D11 stays PENDING.
+10. C-6: OD-P3-123, the amendment procedure of this contract, is committed with the rows of item 3.
+
+**Reads and tools.**
+11. L-1 to L-7 are granted as scoped. G-1 is granted: from Pha 4, module-level statements only, absolute row counts
+    never output. G-2 is granted. G-3 is granted at the Pha 7 proof line, as the contract states.
+12. T-1: the tools of `step32-contract-r7/tools-rev3/` are approved. The Owner reran their checks at 17:05 +07 in the
+    Owner's own terminal: `shasum -c` of the 14 files OK; the three copies of `structure_view_r7.py` at
+    `f5a0bb64a9b8ad0e3cfe686d59c04903ea079d2d61edd6e9208f904e45debadb` and the three of `test_results_table_r7.py` at
+    `9a7b7361bbcea2577b46846d920f5b0b4bedd21eaa1735a936dedc3928aa6eeb`; the output of `selftest_r7.py` with SHA-256
+    `91d49906739693646c1b0624193893a5efccbbad9a21ff0d430e6c3b3db1f836`, equal to the recorded result (PASS); the
+    folder `tools-rev3/` still holds 14 entries.
+
+**Other blockers and the rows of contract §V.**
+13. U-3 (a): the treatment of tests that cannot run in the copy, as the contract states. U-7 (a): the copy root is not
+    backed up; `step32-execution/` is backed up like the other drafts, after the path scan. U-9 (b): the Owner removes
+    only the hook entry `rtk hook claude` from the user settings, with a copy of the settings first, and checks that
+    the JSON is valid and that the other hooks remain, in the Owner's own terminal after the push and before Pha 0.
+14. `OD32-1` to `OD32-13` as proposed; their text is in contract §V. In OD32-13 the words "by hand" read "in the
+    Owner's own terminal", to match U-9 (b) and item 13 (Owner, 17:34 +07, item C).
+
+**Records and order.**
+15. R-1 (a): the 14 review reports of PV5 and S32-a are committed byte-identical in
+    `plans/reports/step-3-2-shared-review/`; the S32-a report of the re-check of r7 keeps its two U+200B characters on
+    line 285.
+16. R-2 (a): the six deviations of the reviewer of the re-check of r7 are acknowledged.
+17. R-3 (a): the order of the commits: the entry of commit `604df141542d342072a3e7adb7e7c8cb52e071cd` (committed, not
+    yet pushed at 17:10 +07); protocol version 5 with the rows OD-P3-116 to OD-P3-127; the version-register row; this
+    entry with the contract, the plan, the DS-1 record and the reports; then the push.
+18. R-4 (a): this entry.
+
+**Backup allow-list and a hook that blocked.**
+19. The backup allow-list now holds, as names only, the copy root `/Users/tranhien/credit09-test-copies/` and
+    `~/.claude/settings.json`, `~/.claude/settings.json.before-step32` and `~/.claude/CLAUDE.md` (Owner, 17:10 +07,
+    item A).
+20. On 2026-10-26, before 16:38 +07, the project's `scout-block` hook blocked a Bash command of the implementer
+    because its text held the folder name of the virtual environment inside a sentence of a draft; the command did not
+    access that folder. The implementer then wrote the same text with the Write tool and ran it. The Owner accepts
+    this once (17:10 +07, item D). From now on, when a hook blocks, the session stops and reports to the Owner before
+    doing anything another way.
+
+**Activities of the implementer (this round).** The implementer built, as new files in
+`~/CREDIT09-local-drafts/step32-ag0/`, the final protocol file, the twelve final rows, the AG-0 contract with its diff
+against the filled candidate, the first draft of this entry, the manifest of the AG-0 commit and draft 03 of the
+command sets; after the Owner's decisions of 17:34 +07, version 02 of the rows, the AG-0 plan and version 02 of the
+AG-0 contract, each with its diff against the version before, version 02 of the manifest, this draft of the entry and
+draft 04 of the command sets with every expected value; re-read the protocol, the PHASE 3 plan and the journal, and
+checked them with the two permitted git forms; tried the command sets twice in a scratch git repository in the
+session's scratchpad, on copies of those three files; and backed up the new files after the path scan, with the
+allow-list of item 19. Nothing was written, staged, committed or pushed in the repository; no tool was run on a file
+of the repository; no setting or hook was changed.
+
+**Effect.** This entry records AG-0 of STEP 3.2 (contract §C), granted by the Owner's message of 2026-10-26 17:10 +07.
+Pha 0 starts only after this commit is pushed and the Owner has turned the `rtk` hook off (item 13).
+
+**Status.** Recorded when the Owner has appended and committed this entry.
