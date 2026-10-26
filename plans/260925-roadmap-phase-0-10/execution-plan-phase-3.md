@@ -618,6 +618,7 @@ other row of §16 takes effect.
 |---|---|---|---|---|
 | 1 | `5837e7858062669133359dd9b5db04c257b7a137` | `f72eb4d88c91bc5956bebccb9b8c270c95b82db45bf52399c976daeb9ccd775d` | OD-P3-97 | 2026-10-19: AG-4 and the Owner's commit, by the session clock; the commit date is not read from git |
 | 4 | `42b080e39ebba114bed1104bac413bcdab994fd9` | `d7fdef97a8d26084ae0fd760481760ecb81e08b14d4c4ace28ef43d8bc0d96e4` | OD-P3-103 (amendment); OD-P3-104 (approval) | 2026-10-20: the Owner's approval and commit, by the session clock; versions 2 and 3 were never committed (OD-P3-100, OD-P3-102); the commit date is not read from git |
+| 5 | `6713df5fdd0cacd518e8ed7eed4d862727b4695e` | `44031120fbdb415cb6c16e360f94b52d51020b4c8bc8fa98b4704bf576b750a9` | OD-P3-121 (amendment); OD-P3-122 (approval) | 2026-10-26: the Owner's approval and commit, by the session clock; the commit date is not read from git |
 
 ## 18. Schedule note (not binding)
 
