@@ -3906,3 +3906,93 @@ file under `src/` or `tests/`.
 It records the Owner's closure of S32a-22, S32a-23, S32a-24 and S32a-25. Protocol version 4 stays in force.
 
 **Status.** Recorded when the Owner has appended and committed this entry.
+
+### 2026-10-26 — STEP 3.2 preparation: the re-check outside the limit of candidate r7, the closure of the open findings and the lifting of the stop
+
+**Why.** The re-check outside the limit ordered under OD-P3-107 item (8) (entry of commit
+`2af759d6a8c01b5fd92e0f5c12d15ea271b3c01c`, item 7; OD-P3-127) ran in a fresh session on candidate r7, revision 3, of
+the STEP 3.2 contract and plan, on the code of the tools in `step32-contract-r7/tools-rev3/`, read and not run, and on
+the diff of the PV5 drafts. S32-a: PASS WITH CONDITIONS, with no open MATERIAL or rule-4 finding; S32a-28, S32a-1,
+S32a-13, S32a-18 and S32a-27 resolved; S32a-29 handled; one new NON-MATERIAL finding, S32a-30; one OBSERVATION,
+S32a-31 (report `step32-contract-r7/review/s32a-recheck-outside-limit-4-report.md`, SHA-256
+`1c919cecfb49d94f774356173f24e3353b74e0c4a5278ca12cc41ded5cb78bba`). PV5: PASS WITH CONDITIONS; PV5-17 resolved; one
+NON-MATERIAL finding, PV5-18; one OBSERVATION, PV5-19 (report
+`step32-contract-r7/review/pv5-recheck-outside-limit-4-report.md`, SHA-256
+`aa00be6ec8f43848aca6bb9af7a79c508c54ce6d41dbfa7c7524f7d400600037`). Both reports are kept outside the repository.
+Before the session, the Owner's message of 2026-10-26 00:49 +07 filled the commit of the entry in its prompt and gave
+it a command table, quoted in the S32-a report. Times of the session, by its clock: file checks from 00:51 +07; reads
+and checks until 01:15 +07 for S32-a and until 01:22 +07 for PV5; the reports were written from 01:17 +07; no stop
+under OD-P3-107 item (3) was needed. This entry records the results, the Owner's closures, the lifting of the stop,
+the continuation decision and the Owner's decisions of 15:58 +07 on the new findings.
+
+**Results, closures and the stop.**
+1. S32-a and PV5 pass with conditions; no MATERIAL or rule-4 finding is open.
+2. The Owner closes S32a-1, S32a-13, S32a-18 and S32a-28 (MATERIAL, rule-4), S32a-27, S32a-29 and PV5-17, which the
+   reviewer reported RESOLVED or handled.
+3. The Owner lifts the stop under OD-P3-107 items (2) and (3) on S32a-1, S32a-13, S32a-16, S32a-18, S32a-22 and
+   S32a-28 (contract U-0). Continuation decision under item (6): the preparation of STEP 3.2 continues up to AG-0.
+   Until AG-0 there is no Pha 0, no `git archive`, no copy, no branch, and no tool run on a file of the repository.
+4. Kept as evidence, not changed, moved or deleted: the two reports of this re-check, candidate r7 (the first version
+   and revisions 2 and 3) with its plans and tool folders, and the drafts that go with them.
+
+**New findings, with no text or tool changed before AG-0, so that the version approved is the version reviewed.**
+5. *S32a-30* is recorded as NON-MATERIAL under OD-P3-107 item (7), as the reviewer classed it, and is accepted for
+   STEP 3.2. Operating rule: if a tool ends with an exit status other than 0 and 2, or writes to standard error
+   anything other than its fixed line, the implementer stops, copies nothing of that output into any record, and
+   reports only the exit status to the Owner. The remedy, option (3) of the report with its self-test case, goes into
+   the first amendment of the contract after AG-0 under OD-P3-123, with a review.
+6. *S32a-31* (OBSERVATION): readings recorded, no text changed. (a) Plan §6 is narrower; contract §F.2 item 3 governs.
+   (b) `b` and `B` inside a hexadecimal number are digits, so the tool masks more than the literal wording. (c) and
+   (e) are labels and wording only. (d) `structure_view_r7.py` and `test_results_table_r7.py` are identical in
+   `tools/`, `tools-rev2/` and `tools-rev3/` (SHA-256
+   `f5a0bb64a9b8ad0e3cfe686d59c04903ea079d2d61edd6e9208f904e45debadb` and
+   `9a7b7361bbcea2577b46846d920f5b0b4bedd21eaa1735a936dedc3928aa6eeb`); the Owner checks them again with `shasum` at
+   AG-0. (f) "Item C.1" reads as "item 9 of the entry of commit `2af759d`". (g) The forms named under (g) are accepted
+   as residual risks under "encoded data".
+7. *PV5-18* (NON-MATERIAL), option (i), recorded under OD-P3-107 item (7) as the Owner's reading: OD-P3-127 covers the
+   supplement of 23:54 +07 and the decisions of 00:13 +07 through its source (items 9, 13 and 14 of the entry of
+   commit `2af759d`), and the tools of r7 are those of `step32-contract-r7/tools-rev3/`; no text changed. *PV5-19*:
+   (a) "drafted in" reads as "of commit `2af759d6a8c01b5fd92e0f5c12d15ea271b3c01c`"; (b) information only.
+
+**Drafts.**
+8. New files only, in a new folder `~/CREDIT09-local-drafts/step32-ag0/`: this entry with its commit commands, and the
+   AG-0 package: a table of every AG-0 decision with a proposal and options; contract and plan revision 3, rows draft
+   12 and change list draft 13 with `<third out-of-limit entry commit>` filled, each with a diff that shows only that
+   change; the commit command sets in the order of contract §R and U-1; the way to turn off the `rtk` hook and to
+   check it (U-9); and the command with which the Owner reruns the self-test (U-8). Reads in the repository: only the
+   protocol, the PHASE 3 plan and the journal, which may be copied into the session's scratchpad to try the command
+   sets. No file under `src/`, `tests/`, `data/`, `artifacts/` or `.venv/`, and no copy of the decision record, is
+   read; nothing is written, staged, committed or pushed in the repository; no tool is run except on the synthetic
+   files of `tools-rev3/`.
+
+**NON-MATERIAL findings.** S32a-30 and PV5-18 are recorded as NON-MATERIAL, as the reviewer classed them. No finding
+is downgraded by this entry.
+
+**Deviations of the reviewer (re-check outside the limit of candidate r7).** As the S32-a report lists them; the PV5
+report refers to the same list: the `rtk` hook reformatted the output of `wc -l` and `wc -c` (lines `Σ`), and whether
+it kept any output in its folder is not known (nothing there was opened); two `grep -n` of the journal's headings
+showed the titles of entries outside the read list (no body read); one `grep -n` of `OD31-20` in the STEP 3.1
+contract, cut to 60 characters, also showed the start of its line 8; shell constructs were used around permitted
+commands (variable assignments, a `for` loop, `$(basename …)`, `;` chains with `echo`, process substitution, and
+`grep` on piped `grep` output); the two git forms ran from the repository folder, one file per command, joined by `;`;
+and the environment's session-start hook saved a long startup output to a file in the session's tool-results folder,
+which was not opened.
+
+**Activities of the implementer (this round).** The implementer checked that every reviewed file kept its SHA-256;
+read the two reports; read the sections of contract revision 3 that the AG-0 package needs, the PHASE 3 plan §16.9 and
+§17, the header and the dated blank of protocol text draft 06, change list draft 13 (C11, C12 and C21) and rows
+OD-P3-121 and OD-P3-122 of rows draft 12; and checked the journal with the two permitted git forms. It listed the hook
+entries of the Owner's user settings whose command holds `rtk`, by event, matcher and command only, read the help of
+`rtk` and of `rtk init`, and checked that the proposed copy root and `step32-execution/` do not exist yet; it changed
+no setting. It copied the protocol, the PHASE 3 plan and the journal into the session's scratchpad and tried the
+command sets there, in a scratch git repository with a bare scratch repository as its remote. Two files of the AG-0
+package, the decision table and the `rtk` steps, name paths outside the backup allow-list (the proposed copy root and
+files under `~/.claude/`) and were held back from the backup. Draft 01 of this entry is kept unchanged and superseded.
+Nothing was read under `src/`, `tests/`, `data/`, `artifacts/` or `.venv/`; nothing was written, staged, committed or
+pushed in the repository; no tool of §F.2 was run.
+
+**Effect.** This entry records the Owner's closures, the lifting of the stop under OD-P3-107 items (2) and (3) and the
+continuation decision of 15:58 +07. It grants no gate and no other permission, approves no text and is not a commit
+approval. Protocol version 4 stays in force.
+
+**Status.** Recorded when the Owner has appended and committed this entry.
