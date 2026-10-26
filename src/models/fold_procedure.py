@@ -1,21 +1,63 @@
-"""Fold-level procedure: class weights, resampling of training rows and weighted fits.
+"""Fold-level procedure: estimators, class weights, resampling and the booster fit with early stopping.
 
 Class weights and resampled rows are computed from the labels of the training partition passed in,
-and nothing else. Each resampling draws from its own random generator seeded with ``SEED``.
+and nothing else. Each resampling draws from its own random generator seeded with ``SEED``. A
+booster stops early on one stratified inner split of the fold-train, its stop is confirmed from a
+record of the library's own early-stopping logic, and it is refit on the whole fold-train with the
+rounds found; the inner-fit model and its scores never leave ``fit_booster_fold``.
 """
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import StratifiedShuffleSplit
 from sklearn.pipeline import Pipeline
+
+from .pipeline_woe import ALL, DEFAULT_BINS, WoePreprocessor
 
 SEED = 42
 # Negative mass to positive mass after weighting or resampling.
 CLASS_RATIO = 4
 
+CLASS_WEIGHTING = "class_weighting"
 OVERSAMPLING = "oversampling"
 UNDERSAMPLING = "undersampling"
 RESAMPLING = (OVERSAMPLING, UNDERSAMPLING)
+
+N_MAX = 5000
+PATIENCE = 100
+INNER_VALIDATION_SHARE = 0.1
+N_JOBS = 8
+STOPPING_METRIC = "auc"
+XGBOOST = "xgboost"
+LIGHTGBM = "lightgbm"
+EVALUATION_NAMES = {XGBOOST: "validation_0", LIGHTGBM: "inner_valid"}
+EARLY_STOPPING_PARAMETERS = ("early_stopping_rounds", "early_stopping_round", "early_stopping", "n_iter_no_change")
+
+CONFIRMED = "confirmed"
+NOT_CONFIRMED = "N_max reached without a confirmed stop"
+INCONSISTENT = "inconsistent stop record"
+# What a fold-job without a confirmed stop blocks, by the kind of run it belongs to.
+UNCONFIRMED_SCOPE = {
+    "timing": "the fold-job is BLOCKED and the timing run halts",
+    "trial": "the fold-job is BLOCKED and the trial is incomplete, never T",
+    "configuration": "the configuration has no complete OOF and is BLOCKED",
+    "scoring": "the scoring job is BLOCKED and the run is not scored",
+    "final_refit": "a BLOCKED fold blocks the final refit",
+}
+
+# The tuned parameters of each model, under their study names.
+TUNED = {
+    "lr": ("C",),
+    "lr_woe": ("C", "woe_bins", "woe_top_k"),
+    "rf": ("max_features", "min_samples_leaf_share", "max_samples"),
+    XGBOOST: ("max_depth", "min_child_weight", "subsample", "colsample_bytree"),
+    LIGHTGBM: ("num_leaves", "min_child_samples_share", "colsample_bytree", "subsample"),
+}
 
 
 def _class_counts(y):
@@ -79,3 +121,356 @@ def fit_weighted(model, X, y, sample_weight=None):
     if isinstance(model, Pipeline):
         return model.fit(X, y, **{f"{model.steps[-1][0]}__sample_weight": sample_weight})
     return model.fit(X, y, sample_weight=sample_weight)
+
+
+def training_rows(y, weighting=None):
+    """Return the row positions and the sample weights of a fit on the partition with labels ``y``."""
+    labels = np.asarray(y)
+    if weighting is None:
+        return np.arange(labels.size), None
+    if weighting == CLASS_WEIGHTING:
+        return np.arange(labels.size), class_weights(labels)
+    return resampled_rows(labels, weighting), None
+
+
+def fit_once(model, X_train, y_train, X_valid, class_weighting=False):
+    """Fit ``model`` once on the whole fold-train and return it with its predictions for the validation rows."""
+    weights = class_weights(y_train) if class_weighting else None
+    fitted = fit_weighted(model, X_train, y_train, weights)
+    return fitted, fitted.predict_proba(X_valid)[:, 1]
+
+
+def _tuned(model, params):
+    """Return the tuned parameters given for ``model``; a parameter left out keeps its default."""
+    tuned = dict(params or {})
+    unknown = sorted(set(tuned) - set(TUNED[model]))
+    if unknown:
+        raise ValueError(f"parameters not tuned for {model}: {unknown}")
+    return tuned
+
+
+def logistic_regression(params=None) -> LogisticRegression:
+    """Return the registered L2 logistic regression; ``C`` keeps the library default unless tuned."""
+    return LogisticRegression(
+        l1_ratio=0.0, solver="lbfgs", max_iter=2000, tol=1e-4, fit_intercept=True, class_weight=None,
+        **_tuned("lr", params),
+    )
+
+
+def woe_logistic_regression(numeric_predictors, string_predictors, eligible_predictors, params=None) -> Pipeline:
+    """Return the WOE preprocessing followed by the registered logistic regression.
+
+    Without tuned values the pipeline uses C = 1.0, ten bins and every predictor.
+    """
+    tuned = _tuned("lr_woe", params)
+    woe = WoePreprocessor(
+        numeric_predictors=list(numeric_predictors),
+        string_predictors=list(string_predictors),
+        eligible_predictors=list(eligible_predictors),
+        n_bins=tuned.get("woe_bins", DEFAULT_BINS),
+        top_k=tuned.get("woe_top_k", ALL),
+    )
+    return Pipeline([("woe", woe), ("lr", logistic_regression({"C": tuned.get("C", 1.0)}))])
+
+
+def random_forest(params=None) -> RandomForestClassifier:
+    """Return the registered random forest; a tuned parameter left out keeps the library default."""
+    tuned = _tuned("rf", params)
+    settings = {
+        "bootstrap": True,
+        "n_estimators": 500,
+        "criterion": "gini",
+        "max_depth": None,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "max_leaf_nodes": None,
+        "ccp_alpha": 0.0,
+        "class_weight": None,
+        "oob_score": False,
+        "warm_start": False,
+        "random_state": SEED,
+        "n_jobs": N_JOBS,
+    }
+    if "max_features" in tuned:
+        settings["max_features"] = tuned["max_features"]
+    if "min_samples_leaf_share" in tuned:
+        settings["min_samples_leaf"] = tuned["min_samples_leaf_share"]
+    if "max_samples" in tuned:
+        settings["max_samples"] = tuned["max_samples"]
+    return RandomForestClassifier(**settings)
+
+
+def xgboost_classifier(params=None, baseline=False, n_estimators=N_MAX, callbacks=None):
+    """Return the registered XGBoost classifier; ``baseline`` keeps the library default learning rate."""
+    # The boosters are imported where they are used, so that a process loads only the one it fits.
+    from xgboost import XGBClassifier
+
+    settings = {
+        "n_estimators": n_estimators,
+        "eval_metric": STOPPING_METRIC,
+        "objective": "binary:logistic",
+        "booster": "gbtree",
+        "tree_method": "hist",
+        "device": "cpu",
+        "max_bin": 256,
+        "reg_lambda": 1.0,
+        "reg_alpha": 0.0,
+        "gamma": 0.0,
+        "missing": np.nan,
+        "enable_categorical": False,
+        "random_state": SEED,
+        "n_jobs": N_JOBS,
+        **_tuned(XGBOOST, params),
+    }
+    if not baseline:
+        settings["learning_rate"] = 0.05
+    if callbacks is not None:
+        settings["callbacks"] = callbacks
+    return XGBClassifier(**settings)
+
+
+def lightgbm_classifier(params=None, baseline=False, n_estimators=N_MAX, n_fit_rows=None):
+    """Return the registered LightGBM classifier for a fit on ``n_fit_rows`` rows.
+
+    The tuned leaf-size share becomes ``ceil(share * n_fit_rows)``; ``baseline`` keeps the library
+    default learning rate.
+    """
+    from lightgbm import LGBMClassifier
+
+    tuned = _tuned(LIGHTGBM, params)
+    share = tuned.pop("min_child_samples_share", None)
+    settings = {
+        "n_estimators": n_estimators,
+        "subsample_freq": 1,
+        "metric": STOPPING_METRIC,
+        "objective": "binary",
+        "boosting_type": "gbdt",
+        "max_depth": -1,
+        "reg_lambda": 0.0,
+        "reg_alpha": 0.0,
+        "min_child_weight": 1e-3,
+        "min_split_gain": 0.0,
+        "max_bin": 255,
+        "use_missing": True,
+        "zero_as_missing": False,
+        "random_state": SEED,
+        "n_jobs": N_JOBS,
+        "deterministic": True,
+        "force_col_wise": True,
+        "verbosity": -1,
+        **tuned,
+    }
+    if share is not None:
+        if n_fit_rows is None:
+            raise ValueError("the leaf-size share needs the number of rows of the fit")
+        settings["min_child_samples"] = math.ceil(share * n_fit_rows)
+    if not baseline:
+        settings["learning_rate"] = 0.05
+    return LGBMClassifier(**settings)
+
+
+def inner_split(y):
+    """Return the sorted inner-fit and inner-validation positions of one stratified split of the fold-train."""
+    labels = np.asarray(y)
+    split = StratifiedShuffleSplit(n_splits=1, test_size=INNER_VALIDATION_SHARE, random_state=SEED)
+    fit_rows, valid_rows = next(split.split(np.zeros((labels.size, 1)), labels))
+    return np.sort(fit_rows), np.sort(valid_rows)
+
+
+def _xgboost_stop_recorder(patience):
+    from xgboost.callback import EarlyStopping
+
+    class StopRecorder(EarlyStopping):
+        """XGBoost's early-stopping callback, recording each stop signal it returns; never a score."""
+
+        def __init__(self):
+            super().__init__(
+                rounds=patience, metric_name=STOPPING_METRIC, data_name=EVALUATION_NAMES[XGBOOST],
+                maximize=True, save_best=False, min_delta=0.0,
+            )
+            self.records = []
+
+        def after_iteration(self, model, epoch, evals_log):
+            stop = super().after_iteration(model, epoch, evals_log)
+            if stop:
+                self.records.append({
+                    "iteration": epoch + self.starting_round,
+                    "best_iteration": int(model.attr("best_iteration")),
+                    "metric": self.metric_name,
+                    "data": self.data,
+                })
+            return stop
+
+    return StopRecorder()
+
+
+class _LightGBMStopRecorder:
+    """LightGBM's early-stopping callback, wrapped to record each stop it raises; never a score."""
+
+    def __init__(self, patience):
+        import lightgbm
+
+        self._callback = lightgbm.early_stopping(
+            stopping_rounds=patience, first_metric_only=True, verbose=False, min_delta=0.0
+        )
+        self._stop = lightgbm.callback.EarlyStopException
+        self.order = self._callback.order
+        self.before_iteration = self._callback.before_iteration
+        self.stopping_rounds = self._callback.stopping_rounds
+        self.records = []
+
+    @property
+    def enabled(self):
+        return self._callback.enabled
+
+    def __call__(self, env):
+        try:
+            self._callback(env)
+        except self._stop as stop:
+            self.records.append({
+                "iteration": env.iteration,
+                "best_iteration": stop.best_iteration,
+                "metric": self._callback.first_metric,
+                "data": env.evaluation_result_list[0].dataset_name,
+            })
+            raise
+
+
+def _stop_callback_states(library, callbacks):
+    """Return (enabled, patience) for each early-stopping callback among ``callbacks``."""
+    if library == XGBOOST:
+        from xgboost.callback import EarlyStopping
+
+        return [(cb.rounds > 0, cb.rounds) for cb in callbacks if isinstance(cb, EarlyStopping)]
+    return [(bool(cb.enabled), cb.stopping_rounds) for cb in callbacks if hasattr(cb, "stopping_rounds")]
+
+
+def _early_stopping_parameters(estimator):
+    params = estimator.get_params()
+    return sorted(name for name in EARLY_STOPPING_PARAMETERS if params.get(name) is not None)
+
+
+def confirm_stop(
+    library, records, *, n_run, n_best, evaluated_metrics, stop_callbacks, early_stopping_parameters, n_max,
+    patience=PATIENCE,
+):
+    """Return the status of an inner fit from the stop records of the library's early-stopping logic.
+
+    ``n_best`` is the round count the library attribute gives, ``stop_callbacks`` the (enabled,
+    patience) pair of each early-stopping callback of the fit. Round counts alone never confirm a
+    stop.
+    """
+    if stop_callbacks != [(True, patience)] or early_stopping_parameters:
+        return INCONSISTENT
+    if not records:
+        return NOT_CONFIRMED if n_run == n_max else INCONSISTENT
+    if len(records) != 1:
+        return INCONSISTENT
+    record = records[0]
+    # LightGBM raises the same exception on its last iteration whether or not its stop condition held.
+    if library == LIGHTGBM and record["iteration"] == n_max - 1:
+        return NOT_CONFIRMED
+    consistent = (
+        n_run == record["iteration"] + 1 <= n_max
+        and n_best == record["best_iteration"] + 1
+        and n_run - n_best == patience
+        and record["metric"] == STOPPING_METRIC
+        and record["data"] == EVALUATION_NAMES[library]
+        and list(evaluated_metrics) == [STOPPING_METRIC]
+    )
+    return CONFIRMED if consistent else INCONSISTENT
+
+
+def check_refit_rounds(estimator, n_best):
+    """Return whether the refit is set to exactly the confirmed number of rounds."""
+    return estimator.get_params()["n_estimators"] == n_best
+
+
+def _xgboost_best_rounds(model):
+    try:
+        return model.best_iteration + 1
+    except AttributeError:
+        return None
+
+
+def fit_booster_fold(
+    library, X_train, y_train, X_valid, *, context, params=None, baseline=False, weighting=None, n_max=N_MAX,
+    patience=PATIENCE,
+):
+    """Fit one booster fold-job by early stopping on the inner split and a refit, and return its record.
+
+    ``X_train`` and ``X_valid`` are the preprocessed fold-train and validation matrices; ``weighting``
+    is None, ``"class_weighting"`` or a resampling mechanism. Class weights come from the fold-train
+    counts for both fits; a resampling is applied to the inner-fit rows, then to the whole fold-train
+    for the refit. Without a confirmed stop there is no refit and the record names what the fold-job
+    blocks in ``context``. The record holds no early-stopping score and not the inner-fit model.
+    """
+    if library not in EVALUATION_NAMES:
+        raise ValueError(f"library must be one of {tuple(EVALUATION_NAMES)}, got {library!r}")
+    if context not in UNCONFIRMED_SCOPE:
+        raise ValueError(f"context must be one of {tuple(UNCONFIRMED_SCOPE)}, got {context!r}")
+    X_train = np.asarray(X_train, dtype=np.float64)
+    X_valid = np.asarray(X_valid, dtype=np.float64)
+    labels = np.asarray(y_train)
+    fit_rows, valid_rows = inner_split(labels)
+    if weighting == CLASS_WEIGHTING:
+        inner_rows, inner_weights = fit_rows, class_weights(labels)[fit_rows]
+    else:
+        positions, inner_weights = training_rows(labels[fit_rows], weighting)
+        inner_rows = fit_rows[positions]
+    evaluation = [(X_train[valid_rows], labels[valid_rows])]
+    if library == XGBOOST:
+        recorder = _xgboost_stop_recorder(patience)
+        inner = xgboost_classifier(params, baseline, n_max, callbacks=[recorder])
+        inner.fit(X_train[inner_rows], labels[inner_rows], sample_weight=inner_weights, eval_set=evaluation,
+                  verbose=False)
+        callbacks = inner.get_params()["callbacks"]
+        n_run = inner.get_booster().num_boosted_rounds()
+        n_best = _xgboost_best_rounds(inner)
+        evaluated = list(inner.evals_result().get(EVALUATION_NAMES[XGBOOST], {}))
+    else:
+        recorder = _LightGBMStopRecorder(patience)
+        callbacks = [recorder]
+        inner = lightgbm_classifier(params, baseline, n_max, n_fit_rows=inner_rows.size)
+        inner.fit(X_train[inner_rows], labels[inner_rows], sample_weight=inner_weights, eval_set=evaluation,
+                  eval_names=[EVALUATION_NAMES[LIGHTGBM]], callbacks=callbacks, categorical_feature=[])
+        n_run = inner.booster_.current_iteration()
+        n_best = int(inner.best_iteration_)
+        evaluated = list(inner.evals_result_.get(EVALUATION_NAMES[LIGHTGBM], {}))
+    status = confirm_stop(
+        library, recorder.records, n_run=n_run, n_best=n_best, evaluated_metrics=evaluated,
+        stop_callbacks=_stop_callback_states(library, callbacks),
+        early_stopping_parameters=_early_stopping_parameters(inner), n_max=n_max, patience=patience,
+    )
+    del inner
+    fold = {
+        "status": status,
+        "scope": None,
+        "n_run": n_run,
+        "n_best": n_best,
+        "stop_records": [dict(record) for record in recorder.records],
+        "evaluated_metrics": evaluated,
+        "inner_fit_rows": fit_rows,
+        "inner_valid_rows": valid_rows,
+        "inner_rows_supplied": int(inner_rows.size),
+        "refit_rows_supplied": None,
+        "model": None,
+        "oof": None,
+    }
+    if status == CONFIRMED:
+        refit_rows, refit_weights = training_rows(labels, weighting)
+        if library == XGBOOST:
+            refit = xgboost_classifier(params, baseline, n_estimators=n_best)
+        else:
+            refit = lightgbm_classifier(params, baseline, n_estimators=n_best, n_fit_rows=refit_rows.size)
+        if check_refit_rounds(refit, n_best):
+            if library == XGBOOST:
+                refit.fit(X_train[refit_rows], labels[refit_rows], sample_weight=refit_weights, verbose=False)
+            else:
+                refit.fit(X_train[refit_rows], labels[refit_rows], sample_weight=refit_weights, categorical_feature=[])
+            fold.update(refit_rows_supplied=int(refit_rows.size), model=refit, oof=refit.predict_proba(X_valid)[:, 1])
+        else:
+            status = INCONSISTENT
+    if status != CONFIRMED:
+        fold.update(status=status, scope=UNCONFIRMED_SCOPE[context])
+    return fold
