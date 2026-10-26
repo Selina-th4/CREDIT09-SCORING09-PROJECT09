@@ -434,7 +434,9 @@ def fit_booster_fold(
         inner = lightgbm_classifier(params, baseline, n_max, n_fit_rows=inner_rows.size)
         inner.fit(X_train[inner_rows], labels[inner_rows], sample_weight=inner_weights, eval_set=evaluation,
                   eval_names=[EVALUATION_NAMES[LIGHTGBM]], callbacks=callbacks, categorical_feature=[])
-        n_run = inner.booster_.current_iteration()
+        # The scikit-learn wrapper keeps the model only up to the best iteration, so the rounds run are counted from
+        # LightGBM's own record of the inner-validation evaluations, by length only.
+        n_run = len(inner.evals_result_[EVALUATION_NAMES[LIGHTGBM]][STOPPING_METRIC])
         n_best = int(inner.best_iteration_)
         evaluated = list(inner.evals_result_.get(EVALUATION_NAMES[LIGHTGBM], {}))
     status = confirm_stop(
