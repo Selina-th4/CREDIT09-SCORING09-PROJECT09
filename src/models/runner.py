@@ -121,9 +121,11 @@ CHILD_RECORD_FIELDS = JOB_RECORD_FIELDS | PROCESS_FIELDS
 
 READY, PREDICTIONS, RECORD = b"R", b"P", b"J"
 _LENGTH = struct.Struct("<Q")
+# The child takes its environment names before any other import: libraries such as scikit-learn set KMP_*
+# variables in the environment when they are imported.
 CHILD_ENTRY = (
-    "import sys; sys.path.insert(0, sys.argv[1]); "
-    "from src.models import runner; sys.exit(runner.child_main(sys.argv[1]))"
+    "import os, sys; names = sorted(os.environ); sys.path.insert(0, sys.argv[1]); "
+    "from src.models import runner; sys.exit(runner.child_main(sys.argv[1], names))"
 )
 
 
@@ -626,12 +628,12 @@ def _read_payload(stream) -> bytes:
     return _read_exact(stream, size)
 
 
-def _process_facts(code_root, sent_predictions_sha256) -> dict:
+def _process_facts(code_root, sent_predictions_sha256, environment_names) -> dict:
     import src
 
     return {
         "process_id": os.getpid(),
-        "environment_names": sorted(os.environ),
+        "environment_names": list(environment_names),
         "thread_settings": {name: os.environ.get(name) for name in THREAD_VARIABLES},
         "isolated_interpreter": bool(sys.flags.isolated),
         "writes_bytecode": not sys.dont_write_bytecode,
@@ -641,9 +643,10 @@ def _process_facts(code_root, sent_predictions_sha256) -> dict:
     }
 
 
-def child_main(code_root) -> int:
+def child_main(code_root, environment_names) -> int:
     """Run one fold-job in this child process; return 0 after a completed or blocked job and 1 after an error.
 
+    ``environment_names`` are the names of the environment the child received, taken before any import.
     Standard output carries frames only: the file descriptor that libraries write to is pointed at the null
     device first. The predictions are sent before the record, so that the record holds the time taken to
     send them and the SHA-256 of the bytes sent. An error record names the exception type only, never its
@@ -668,7 +671,7 @@ def child_main(code_root) -> int:
             _write_frame(frames, PREDICTIONS, payload)
             sent_sha256 = artifacts.sha256_bytes(payload)
         result.record["stages"]["output_write"] += _seconds_since(clock)
-        record = {**result.record, **_process_facts(code_root, sent_sha256)}
+        record = {**result.record, **_process_facts(code_root, sent_sha256, environment_names)}
         _write_frame(frames, RECORD, artifacts.canonical_json(record))
         return 0
     except Exception as error:
@@ -676,7 +679,9 @@ def child_main(code_root) -> int:
         record.update(status=ERROR, error_type=type(error).__name__)
         # A child that cannot send its record exits with status 1 and no record, which classifies as crashed.
         with contextlib.suppress(OSError):
-            _write_frame(frames, RECORD, artifacts.canonical_json({**record, **_process_facts(code_root, None)}))
+            _write_frame(
+                frames, RECORD, artifacts.canonical_json({**record, **_process_facts(code_root, None, environment_names)})
+            )
         return 1
 
 
