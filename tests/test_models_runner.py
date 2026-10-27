@@ -7,6 +7,7 @@ import os
 import struct
 import subprocess
 import sys
+import types
 from pathlib import Path
 
 import numpy as np
@@ -20,6 +21,7 @@ TREE_ROOT = Path(__file__).resolve().parents[1]
 if sys.path[:1] != [str(TREE_ROOT)]:
     sys.path.insert(0, str(TREE_ROOT))
 
+import src.pipeline  # noqa: E402
 from src.models import artifacts, fold_procedure, runner, scorer  # noqa: E402
 from src.models import pipeline_common as common  # noqa: E402
 from src.models.pipeline_onehot import OneHotPreprocessor  # noqa: E402
@@ -385,7 +387,9 @@ def _loaded_development():
 
 
 def _load(monkeypatch, tmp_path, returned, identifiers=None, pin=None):
-    """Load through a stand-in of ``splits.load_development`` that records its arguments and returns ``returned``."""
+    """Load through an in-memory stand-in of the split module, whose ``load_development`` records its arguments and
+    returns ``returned``; the real split module is never imported.
+    """
     split_file = tmp_path / "split-file.json"
     split_file.write_bytes(SPLIT_FILE_BYTES)
     calls = []
@@ -394,7 +398,10 @@ def _load(monkeypatch, tmp_path, returned, identifiers=None, pin=None):
         calls.append((args, kwargs))
         return returned
 
-    monkeypatch.setattr("src.pipeline.splits.load_development", load_development)
+    stand_in = types.ModuleType("src.pipeline.splits")
+    stand_in.load_development = load_development
+    monkeypatch.setitem(sys.modules, "src.pipeline.splits", stand_in)
+    monkeypatch.setattr(src.pipeline, "splits", stand_in, raising=False)
     result = runner.load_development_rows(
         str(split_file), _configurations(),
         feature_table_identifiers=_development()[0][KEY].to_numpy() if identifiers is None else identifiers,
