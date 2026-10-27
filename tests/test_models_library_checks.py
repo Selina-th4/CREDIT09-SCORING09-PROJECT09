@@ -82,7 +82,14 @@ CHECKS = {
     "random-forest-leaf-share": (
         "random forest, a float leaf share with bootstrap and a float max_samples",
         (
-            "random forest, a float leaf share is taken of the fit rows and rounded up",
+            "random forest, the leaf minimums rounded up from the fit rows and from the drawn rows "
+            "differ in this check",
+            "random forest, every tree of the float leaf share has the nodes, split features, thresholds and children "
+            "of the tree with the leaf minimum rounded up from the fit rows",
+            "random forest, every leaf of the float leaf share holds as many distinct drawn rows as the matching leaf "
+            "with the leaf minimum rounded up from the fit rows",
+            "random forest, the trees of the float leaf share differ from those with the leaf minimum rounded up "
+            "from the drawn rows",
             "random forest, a float max_samples draws that share of the fit rows for each tree",
             "random forest, every leaf holds at least the leaf minimum of the distinct rows drawn for its tree",
         ),
@@ -348,6 +355,20 @@ def _signal_leads(totals):
     return totals["AMT_SIGNAL"] > totals["AMT_NOISE"] and totals["NAME_SIGNAL"] > totals["NAME_NOISE"]
 
 
+def _same_structure(first, second):
+    """Return whether two fitted trees have the same nodes, split features, thresholds and children."""
+    a, b = first.tree_, second.tree_
+    return a.node_count == b.node_count and all(
+        np.array_equal(getattr(a, name), getattr(b, name))
+        for name in ("feature", "threshold", "children_left", "children_right")
+    )
+
+
+def _leaf_rows(tree):
+    """Return the number of distinct drawn rows in each leaf of a fitted tree, in node order."""
+    return tree.tree_.n_node_samples[tree.tree_.children_left == -1]
+
+
 def _lightgbm_nodes(model):
     """Yield every node of every tree of a fitted LightGBM model."""
     for tree in model.booster_.dump_model()["tree_info"]:
@@ -544,13 +565,12 @@ def test_random_forest_float_leaf_share_with_bootstrap_and_float_max_samples(tmp
     share_forest = forest(LEAF_SHARE)
     fit_rows_forest = forest(fit_rows_minimum)
     draws_forest = forest(draws_minimum)
-    predictions = share_forest.predict_proba(train)[:, 1]
-    share_held = (
-        fit_rows_minimum != draws_minimum
-        and np.array_equal(predictions, fit_rows_forest.predict_proba(train)[:, 1])
-        and [tree.tree_.node_count for tree in share_forest.estimators_]
-        == [tree.tree_.node_count for tree in fit_rows_forest.estimators_]
-        and not np.array_equal(predictions, draws_forest.predict_proba(train)[:, 1])
+    # Trees are compared by structure: the threaded sum of the tree probabilities has no fixed order.
+    pairs = list(zip(share_forest.estimators_, fit_rows_forest.estimators_))
+    structure_held = all(_same_structure(first, second) for first, second in pairs)
+    leaf_rows_held = all(np.array_equal(_leaf_rows(first), _leaf_rows(second)) for first, second in pairs)
+    draws_differ = not all(
+        _same_structure(first, second) for first, second in zip(share_forest.estimators_, draws_forest.estimators_)
     )
     draws_held = all(drawn.size == draws for drawn in share_forest.estimators_samples_)
     leaf_held = True
@@ -558,7 +578,11 @@ def test_random_forest_float_leaf_share_with_bootstrap_and_float_max_samples(tmp
         counts = tree.tree_.n_node_samples
         leaves = tree.tree_.children_left == -1
         leaf_held &= counts[0] == np.unique(drawn).size and counts[leaves].min() >= fit_rows_minimum
-    assert _record(tmp_path_factory, "random-forest-leaf-share", [share_held, draws_held, leaf_held])
+    assert _record(
+        tmp_path_factory,
+        "random-forest-leaf-share",
+        [fit_rows_minimum != draws_minimum, structure_held, leaf_rows_held, draws_differ, draws_held, leaf_held],
+    )
 
 
 def test_lightgbm_leaf_minimum_counts_the_bagged_rows_of_each_tree(tmp_path_factory):
