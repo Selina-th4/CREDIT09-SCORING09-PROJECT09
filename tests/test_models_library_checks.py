@@ -93,6 +93,7 @@ CHECKS = {
             "lightgbm, bagging draws a part of the fit rows for each tree",
             "lightgbm, every leaf holds at least the leaf minimum of the rows bagged for its tree",
             "lightgbm, with class weights every leaf still holds at least the leaf minimum of rows",
+            "lightgbm, with every row weighted alike the leaf minimum still counts rows and the trees are unchanged",
         ),
     ),
     "quantile-binning": (
@@ -199,6 +200,9 @@ STRING = ["NAME_SIGNAL", "NAME_NOISE"]
 ELIGIBLE = [*NUMERIC, *STRING]
 IMPORTANCE_ROWS = 3000
 LEAF_SHARE = 5e-3
+# A power of two scales every gradient and hessian exactly, so a weight shared by all rows changes a tree only
+# where a leaf minimum counted in weight, not in rows, would allow a smaller leaf.
+UNIFORM_WEIGHT = 8.0
 
 
 class IncompleteTrial(Exception):
@@ -570,10 +574,12 @@ def test_lightgbm_leaf_minimum_counts_the_bagged_rows_of_each_tree(tmp_path_fact
 
     unweighted = _lightgbm_leaf_counts(fit(None))
     weighted = _lightgbm_leaf_counts(fit(fold_procedure.class_weights(labels)))
+    alike = _lightgbm_leaf_counts(fit(np.full(rows, UNIFORM_WEIGHT)))
     bagging_held = all(0 < sum(counts) < rows for counts in unweighted + weighted)
     leaf_held = all(min(counts) >= minimum for counts in unweighted)
     weighted_held = all(min(counts) >= minimum for counts in weighted)
-    assert _record(tmp_path_factory, "lightgbm-leaf-minimum", [bagging_held, leaf_held, weighted_held])
+    alike_held = alike == unweighted and all(min(counts) >= minimum for counts in alike)
+    assert _record(tmp_path_factory, "lightgbm-leaf-minimum", [bagging_held, leaf_held, weighted_held, alike_held])
 
 
 def test_quantile_binning_with_repeated_quantile_edges_reports_fewer_bins(tmp_path_factory):
