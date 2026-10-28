@@ -1,0 +1,904 @@
+{
+  "a2_bins_format": {
+    "constraint_four": "applied only where bins_requested is not null, that is to continuous predictors, as the protocol states it, before any file is written",
+    "decision": "P7-BN (a): recorded as it stands; a test that pins the string values, and a protocol wording under OD-P3-123 if the Owner wants one, carried to the STEP 3.3 contract before the first A2 file is written",
+    "draft": "pha7-bins-check-draft-01.md",
+    "numeric_predictor": "bins_requested is B; bins_actual is the number of interval bins fitted on the non-missing fold-train values, the missing bin apart",
+    "question": "the A2 format of bins_requested and bins_actual of string predictors (carried from Pha 2; AG1-Q8 (a))",
+    "result": "no breach of the A2 constraints; the protocol does not fix the null of bins_requested nor the meaning of bins_actual for a string predictor; no test pins the string values",
+    "string_predictor": "bins_requested is null; bins_actual is the number of elements of the fold-train vocabulary, the missing token among them when present"
+  },
+  "base_commit": "4cec8b2328ffb1474647f0cee0cfd9ba8626ae17",
+  "branch": "step-3-2-models",
+  "code": [
+    {
+      "content": "steps shared by both branches: the normaliser and token checks, the column guard, the S2 replacement and indicator, the S4 clip, the binary rule and the UD-63 cases, the missing-value rules",
+      "path": "src/models/pipeline_common.py"
+    },
+    {
+      "content": "the one-hot branch for LR, RF, XGBoost and LightGBM",
+      "path": "src/models/pipeline_onehot.py"
+    },
+    {
+      "content": "the WOE branch for LR + WOE",
+      "path": "src/models/pipeline_woe.py"
+    },
+    {
+      "content": "estimators with the fixed settings; class weights and sampling; the inner split, the F1 inner fit and refit, stop confirmation; seeds",
+      "path": "src/models/fold_procedure.py"
+    },
+    {
+      "content": "the fit command; one subprocess per fold-job; isolation and environment cleaning; structured records; prediction passing P-2; the timing-mode storage controls",
+      "path": "src/models/runner.py"
+    },
+    {
+      "content": "the separate scoring command, which refuses while S1 is empty or the approval record is missing",
+      "path": "src/models/scorer.py"
+    },
+    {
+      "content": "the run manifest, the column map A1, the WOE tables, the fitted-step record, storage controls",
+      "path": "src/models/artifacts.py"
+    },
+    {
+      "content": "the import-origin test, first in every run",
+      "path": "tests/test_models_import_origin.py"
+    },
+    {
+      "content": "synthetic tests of the shared steps",
+      "path": "tests/test_models_pipeline_common.py"
+    },
+    {
+      "content": "synthetic tests of the one-hot branch",
+      "path": "tests/test_models_pipeline_onehot.py"
+    },
+    {
+      "content": "synthetic tests of the WOE branch",
+      "path": "tests/test_models_pipeline_woe.py"
+    },
+    {
+      "content": "synthetic tests of weights, sampling, estimators and the F1 procedure",
+      "path": "tests/test_models_fold_procedure.py"
+    },
+    {
+      "content": "synthetic tests of the runner, the scorer and the artifacts",
+      "path": "tests/test_models_runner.py"
+    },
+    {
+      "content": "the library checks on synthetic data",
+      "path": "tests/test_models_library_checks.py"
+    },
+    {
+      "content": "the S8 determinism study on synthetic data",
+      "path": "tests/test_models_s8_study.py"
+    }
+  ],
+  "contract": {
+    "main_commit": "abcec98bbce5ea4d1523b057bd7ef8c0c14de896",
+    "path": "plans/260925-roadmap-phase-0-10/execution-contract-step-3-2.md",
+    "sha256": "44d38a22681392da9fedbbc9ff2680ab42f6f8be8ca92c0ec4fd31d6b6223f52"
+  },
+  "data_boundary": {
+    "closure_part": "PENDING (Pha 9)",
+    "copies": "every copy, from copy 01 to copy 12, made by the path-list command of contract §E; the name list of copy 12 equal to that of copy 11 and holding only the src and tests folders",
+    "first_part": {
+      "checks": "the rtk hook off (wc -l ending with a line total); the copy root checked by the Owner (no enclosing git repository, no backup); the first copy made by the path-list command, its name list holding only the src and tests folders, no symlink and no conftest, viewed by the Owner before any extraction, with the tests of U-3 marked; the Owner's seal checks S-1 to S-3",
+      "evaluated_at": "Pha 0",
+      "record": "OD32-18; OD32-25",
+      "result": "PASS"
+    },
+    "gate": "M10",
+    "second_part": {
+      "command": "/bin/bash <<'EOF'\nC=/Users/tranhien/credit09-test-copies/12-f4b35a1abe6f\nR=/Users/tranhien/CREDIT09-local-drafts/step32-execution\nT=/Users/tranhien/CREDIT09-local-drafts/step32-contract-r7/tools-rev3\nPY=/Users/tranhien/venvs/credit09-py312/bin/python\nshasum -a 256 -c <<<\"d77c4a5e84ea2771660ac2ff429094e58c8e9d312dff748fcb5564fa7e9817e2  $R/pha7_m10_access_scan_r2.py\n7999162b73f501d2f46ca97479fd8ab3706a40486628b4cc6f5abee7f619ef6b  $T/mask_numeric_r7.py\n080bd40e8a7e1600aefc56e5e985acc46277cba9284609f0eeba6243a725355b  $R/pha7_copy_tree_check_r2.py\" > /dev/null 2>&1; pins=$?\ncase \"$pins\" in 0) echo \"script pins: as accepted\";; *) echo \"script pins: differ - stop\"; exit 7;; esac\nrm -f \"$C/m10-access-scan.txt\"\ncd \"$C/tree\" && env -i HOME=\"$HOME\" PATH=/usr/bin:/bin PYTHONDONTWRITEBYTECODE=1 GIT_CEILING_DIRECTORIES=/Users/tranhien/credit09-test-copies \"$PY\" -I -B \"$R/pha7_m10_access_scan_r2.py\" \"$C/tree\" \"$C/m10-access-scan.txt\" > /dev/null 2>&1; status=$?\ncase \"$status\" in 0) echo \"driver exit: zero\";; 2) echo \"driver exit: two\";; *) echo \"driver exit: other\";; esac\n\"$PY\" -I -B \"$T/mask_numeric_r7.py\" \"$C/m10-access-scan.txt\" 2> \"$C/mask-stderr-m10.txt\"; mask=$?\ncase \"$mask\" in 0) echo \"mask tool exit: zero\";; 2) echo \"mask tool exit: two\";; *) echo \"mask tool exit: other - stop (OD32-12)\";; esac\nif [ ! -s \"$C/mask-stderr-m10.txt\" ]; then echo \"mask tool stderr: empty\"; elif cmp -s \"$C/mask-stderr-m10.txt\" \"$R/fixed-line-mask-tool-r7.txt\"; then echo \"mask tool stderr: the fixed line\"; else echo \"mask tool stderr: other - stop (OD32-12)\"; fi\n\"$PY\" -I -B \"$R/pha7_copy_tree_check_r2.py\" \"$C\" 2> \"$C/tree-check-stderr-m10.txt\"; check=$?\ncase \"$check\" in 0) echo \"tree check exit: zero\";; *) echo \"tree check exit: other - stop\";; esac\nif [ ! -s \"$C/tree-check-stderr-m10.txt\" ]; then echo \"tree check stderr: empty\"; else echo \"tree check stderr: not empty - stop\"; fi\nEOF",
+      "evaluated_at": "Pha 7",
+      "other_lines": "script pins as accepted; driver exit zero; mask tool exit zero with an empty standard error; the tree check as expected",
+      "proof": {
+        "accepted": "the Owner, 2026-10-28 19:38 +07",
+        "file": "pha7-proof-m10-access-scan-draft-03.md",
+        "scripts": {
+          "mask_numeric_r7.py": "7999162b73f501d2f46ca97479fd8ab3706a40486628b4cc6f5abee7f619ef6b",
+          "pha7_copy_tree_check_r2.py": "080bd40e8a7e1600aefc56e5e985acc46277cba9284609f0eeba6243a725355b",
+          "pha7_m10_access_scan_r2.py": "d77c4a5e84ea2771660ac2ff429094e58c8e9d312dff748fcb5564fa7e9817e2"
+        },
+        "sha256": "950434dd95594bdd5365a640f1a1d32a883fe4b13f158dd49f288e04591db8b5"
+      },
+      "result": "PASS",
+      "result_line": "access_scan: violations in the new files: none"
+    }
+  },
+  "evidence": "18-phase-3-model-code",
+  "full_suite": {
+    "copy": "/Users/tranhien/credit09-test-copies/12-f4b35a1abe6f",
+    "copy_name_list_sha256": "d3abff80f10061b0da7fee618b4472900f470354c7e9e8a032b0b47a3e629d08",
+    "every_run": "script pins as accepted; the import-origin row first and passed; table tool exit zero with an empty standard error; in runs one and three every result file shown through the mask tool with exit zero and an empty standard error; the tree check of every run as expected, the tree unchanged",
+    "gate": "M9",
+    "hygiene_test": "rows LI to MC of run one, each passed; in the copy it covers only the exported paths",
+    "known_failures": [
+      {
+        "earlier": "proof P1-R, run one, row BJ (OD32-19)",
+        "position": "BJ",
+        "run": "one",
+        "test": "tests.test_models_pipeline_onehot::test_predictor_all_one_in_fold_train_is_neutral_at_prediction"
+      },
+      {
+        "earlier": "proof P1-R, run one, row BK (OD32-19)",
+        "position": "BK",
+        "run": "one",
+        "test": "tests.test_models_pipeline_onehot::test_predictor_missing_in_fold_train_is_neutral_at_prediction"
+      },
+      {
+        "earlier": "proof P6-R, run one, row X (OD32-24)",
+        "position": "LH",
+        "run": "one",
+        "test": "tests.test_models_s<N>_study::test_random_forest_determinism_study"
+      },
+      {
+        "earlier": "proof P5-R2, run three, row B (OD32-23)",
+        "position": "S",
+        "run": "three",
+        "test": "tests.test_models_library_checks::test_lightgbm_leaf_minimum_counts_the_bagged_rows_of_each_tree"
+      },
+      {
+        "earlier": "proof P5-R2, run three, row C (OD32-23)",
+        "position": "T",
+        "run": "three",
+        "test": "tests.test_models_library_checks::test_lightgbm_seed_and_the_bin_construction_sample"
+      },
+      {
+        "earlier": "proof P6-R, run three, row C (OD32-24)",
+        "position": "W",
+        "run": "three",
+        "test": "tests.test_models_s<N>_study::test_lightgbm_seed_with_more_fold_train_rows_than_the_bin_construction_sample"
+      }
+    ],
+    "not_run_in_the_copy": [
+      "tests/test_assemble.py | not run in the copy | marked at the name-list view: a raw-data check or an imitation of the loading module",
+      "tests/test_holdout_seal.py | not run in the copy | marked at the name-list view: a raw-data check or an imitation of the loading module",
+      "tests/test_installments.py | not run in the copy | marked at the name-list view: a raw-data check or an imitation of the loading module",
+      "tests/test_loading.py | not run in the copy | marked at the name-list view: a raw-data check or an imitation of the loading module",
+      "tests/test_phase<N>_handoff.py | not run in the copy | marked at the name-list view: a raw-data check or an imitation of the loading module",
+      "tests/test_pos_card.py | not run in the copy | marked at the name-list view: a raw-data check or an imitation of the loading module",
+      "tests/test_previous.py | not run in the copy | marked at the name-list view: a raw-data check or an imitation of the loading module",
+      "tests/test_regression.py | not run in the copy | marked at the name-list view: a raw-data check or an imitation of the loading module",
+      "tests/test_staging.py | not run in the copy | marked at the name-list view: a raw-data check or an imitation of the loading module",
+      "tests/test_duplicates.py | not run in the copy | marked at the name-list view: a raw-data check or an imitation of the loading module",
+      "tests/test_config.py | not run in the copy | marked at the name-list view: a raw-data check or an imitation of the loading module",
+      "tests/test_audit_features.py | not run in the copy | its import closure holds the regression module, which has no structure view",
+      "tests/test_phase<N>_intake.py | not run in the copy | it loads a file by path at import time, the path not shown in the module-level view",
+      "tests/test_application.py | not run in the copy | a module-level assignment of its import closure builds a path into a never-read folder",
+      "tests/test_bureau.py | not run in the copy | a module-level assignment of its import closure builds a path into a never-read folder",
+      "tests/test_leakage_audit.py | not run in the copy | it imports the project root and the evidence module, used in function bodies outside the module-level view",
+      "tests/test_feature_contract.py | not run in the copy | the first and fifth fixed questions need its function bodies, outside the module-level view"
+    ],
+    "proof": {
+      "accepted": "the Owner, 2026-10-28 19:38 +07",
+      "file": "pha7-proof-tests-copy12-draft-02.md",
+      "scripts": {
+        "mask_numeric_r7.py": "7999162b73f501d2f46ca97479fd8ab3706a40486628b4cc6f5abee7f619ef6b",
+        "pha7_copy_tree_check_r2.py": "080bd40e8a7e1600aefc56e5e985acc46277cba9284609f0eeba6243a725355b",
+        "test_results_table_r7.py": "9a7b7361bbcea2577b46846d920f5b0b4bedd21eaa1735a936dedc3928aa6eeb"
+      },
+      "sha256": "e64cdd95da680d9a0d484714ff50647339661c92086a80ddaf144d4b323f35f5"
+    },
+    "result": "FAIL on a failing test (contract §D, M9), the true result: exactly the six tests already known to fail failed, as P7-1 (a) predicted; every other test run in the copy passed; no contract amendment (P7-2 (d)); the gate of Pha 7 is the Owner's, with these six exceptions",
+    "review": {
+      "report": "s32p-review-report-draft-01.md",
+      "sha256": "54656424c2938931fc88450aeb02ca2bb8cda0f75081e396b1e188483b35bffb",
+      "subject": "S32-p",
+      "verdict": "PASS WITH CONDITIONS"
+    },
+    "runs": [
+      {
+        "cause_lines": [
+          {
+            "lines": [
+              "random forest, library defaults, check one, twice in one process: pass",
+              "random forest, library defaults, check one, twice in one process: identical",
+              "random forest, library defaults, check one, twice in one process: above the limit: no",
+              "random forest, library defaults, check two, two processes with eight threads: pass",
+              "random forest, library defaults, check two, two processes with eight threads: identical",
+              "random forest, library defaults, check two, two processes with eight threads: above the limit: no",
+              "random forest, library defaults, check two, two processes with eight threads, first process, as the child reports it: peak memory band: G",
+              "random forest, library defaults, check two, two processes with eight threads, first process, as the parent sees it: peak memory band: G",
+              "random forest, library defaults, check two, two processes with eight threads, second process, as the child reports it: peak memory band: G",
+              "random forest, library defaults, check two, two processes with eight threads, second process, as the parent sees it: peak memory band: G",
+              "random forest, library defaults, check three, one thread against eight threads: pass",
+              "random forest, library defaults, check three, one thread against eight threads: identical",
+              "random forest, library defaults, check three, one thread against eight threads: above the limit: no",
+              "random forest, library defaults, check four a, the validation rows in another order at prediction: pass",
+              "random forest, library defaults, check four a, the validation rows in another order at prediction: identical",
+              "random forest, library defaults, check four a, the validation rows in another order at prediction: above the limit: no",
+              "random forest, library defaults, check four b, the fold-train rows in another order: pass",
+              "random forest, library defaults, check four b, the fold-train rows in another order: largest difference exponent: zero",
+              "random forest, library defaults, check four b, the fold-train rows in another order: above the limit: yes",
+              "random forest, library defaults, check five, only the estimator seed changed: pass",
+              "random forest, library defaults, check five, only the estimator seed changed: largest difference exponent: minus one",
+              "random forest, library defaults, check five, only the estimator seed changed: above the limit: yes",
+              "random forest, library defaults, check five, the same rows reach every fitted step: pass",
+              "random forest, library defaults, check six, the preprocessing changed: pass",
+              "random forest, library defaults, check six, the preprocessing changed: largest difference exponent: zero",
+              "random forest, library defaults, check six, the preprocessing changed: above the limit: yes",
+              "random forest, float leaf share and float row share, check one, twice in one process: fail",
+              "random forest, float leaf share and float row share, check one, twice in one process: largest difference exponent: minus fifteen",
+              "random forest, float leaf share and float row share, check one, twice in one process: above the limit: no",
+              "random forest, float leaf share and float row share, check two, two processes with eight threads: fail",
+              "random forest, float leaf share and float row share, check two, two processes with eight threads: largest difference exponent: minus fifteen",
+              "random forest, float leaf share and float row share, check two, two processes with eight threads: above the limit: no",
+              "random forest, float leaf share and float row share, check two, two processes with eight threads, first process, as the child reports it: peak memory band: G",
+              "random forest, float leaf share and float row share, check two, two processes with eight threads, first process, as the parent sees it: peak memory band: G",
+              "random forest, float leaf share and float row share, check two, two processes with eight threads, second process, as the child reports it: peak memory band: G",
+              "random forest, float leaf share and float row share, check two, two processes with eight threads, second process, as the parent sees it: peak memory band: G",
+              "random forest, float leaf share and float row share, check three, one thread against eight threads: pass",
+              "random forest, float leaf share and float row share, check three, one thread against eight threads: largest difference exponent: minus fifteen",
+              "random forest, float leaf share and float row share, check three, one thread against eight threads: above the limit: no",
+              "random forest, float leaf share and float row share, check four a, the validation rows in another order at prediction: pass",
+              "random forest, float leaf share and float row share, check four a, the validation rows in another order at prediction: identical",
+              "random forest, float leaf share and float row share, check four a, the validation rows in another order at prediction: above the limit: no",
+              "random forest, float leaf share and float row share, check four b, the fold-train rows in another order: pass",
+              "random forest, float leaf share and float row share, check four b, the fold-train rows in another order: largest difference exponent: minus one",
+              "random forest, float leaf share and float row share, check four b, the fold-train rows in another order: above the limit: yes",
+              "random forest, float leaf share and float row share, check five, only the estimator seed changed: pass",
+              "random forest, float leaf share and float row share, check five, only the estimator seed changed: largest difference exponent: minus one",
+              "random forest, float leaf share and float row share, check five, only the estimator seed changed: above the limit: yes",
+              "random forest, float leaf share and float row share, check five, the same rows reach every fitted step: pass",
+              "random forest, float leaf share and float row share, check six, the preprocessing changed: pass",
+              "random forest, float leaf share and float row share, check six, the preprocessing changed: largest difference exponent: zero",
+              "random forest, float leaf share and float row share, check six, the preprocessing changed: above the limit: yes"
+            ],
+            "result_file": "determinism-study-random-forest"
+          }
+        ],
+        "command": "/bin/bash <<'EOF'\nC=/Users/tranhien/credit09-test-copies/12-f4b35a1abe6f\nR=/Users/tranhien/CREDIT09-local-drafts/step32-execution\nT=/Users/tranhien/CREDIT09-local-drafts/step32-contract-r7/tools-rev3\nPY=/Users/tranhien/venvs/credit09-py312/bin/python\nO=tests/test_models_pipeline_onehot.py\nP=tests/test_models_fold_procedure.py\nN=tests/test_models_runner.py\nL=tests/test_models_library_checks.py\nD=tests/test_models_s8_study.py\nshasum -a 256 -c <<<\"9a7b7361bbcea2577b46846d920f5b0b4bedd21eaa1735a936dedc3928aa6eeb  $T/test_results_table_r7.py\n7999162b73f501d2f46ca97479fd8ab3706a40486628b4cc6f5abee7f619ef6b  $T/mask_numeric_r7.py\n080bd40e8a7e1600aefc56e5e985acc46277cba9284609f0eeba6243a725355b  $R/pha7_copy_tree_check_r2.py\" > /dev/null 2>&1; pins=$?\ncase \"$pins\" in 0) echo \"script pins: as accepted\";; *) echo \"script pins: differ - stop\"; exit 7;; esac\nrm -f \"$C/pytest-tmp/report.xml\"\ncd \"$C/tree\" && env -i HOME=\"$HOME\" PATH=/usr/bin:/bin PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 GIT_CEILING_DIRECTORIES=/Users/tranhien/credit09-test-copies \"$PY\" -I -B -m pytest -c \"$C/pytest-step32-empty.ini\" --rootdir=\"$C/tree\" --noconftest -p no:cacheprovider --import-mode=importlib --basetemp=\"$C/pytest-tmp\" --junitxml=\"$C/pytest-tmp/report.xml\" -q --tb=no -rN --disable-warnings tests/test_models_import_origin.py tests/test_models_pipeline_common.py \"$O::test_encoder_gives_each_real_category_a_column_and_unknown_all_zeros\" \"$O::test_encoder_raises_on_a_value_outside_its_vocabulary\" \"$O::test_encoder_drop_covers_one_column_and_a_misaligned_input_raises\" \"$O::test_output_is_dense_float_with_a_recorded_schema\" \"$O::test_key_label_and_gender_columns_never_reach_the_output\" \"$O::test_preprocessor_refuses_key_label_or_gender_as_a_predictor\" \"$O::test_preprocessor_refuses_an_ineligible_predictor\" \"$O::test_unknown_branch_raises\" \"$O::test_categorical_missing_rare_and_unseen_rows_encode_as_specified\" \"$O::test_reserved_token_raises_in_fold_train_and_outside_it\" \"$O::test_infinite_numeric_value_raises_in_fold_train_and_outside_it\" \"$O::test_linear_branch_imputes_fold_train_medians_and_flags_missing_values\" \"$O::test_linear_branch_scales_continuous_predictors_only\" \"$O::test_binary_classification_is_decided_per_fold_from_fold_train_only\" \"$O::test_linear_branch_flags_the_sentinel_through_the_missing_indicator_only\" \"$O::test_tree_branch_adds_the_sentinel_indicator_and_keeps_missing_values\" \"$O::test_update_predictors_are_clipped_for_logistic_regression_only\" \"$O::test_linear_branch_fits_every_step_on_fold_train_rows_only\" \"$O::test_tree_branch_fits_only_the_normaliser_and_encoders_on_fold_train_rows\" \"$O::test_random_forest_accepts_missing_values_in_the_dense_output\" \"$O::test_dense_guard_refuses_a_sparse_matrix_with_missing_values\" \"$O::test_predictor_all_zero_in_fold_train_is_neutral_at_prediction\" \"$O::test_predictor_all_one_in_fold_train_is_neutral_at_prediction\" \"$O::test_predictor_missing_in_fold_train_is_neutral_at_prediction\" \"$O::test_predictor_all_one_in_fold_train_stays_within_the_solver_bound\" \"$O::test_predictor_missing_in_fold_train_stays_within_the_solver_bound\" \"$O::test_logistic_solver_leaves_the_intercept_unpenalised\" tests/test_models_pipeline_woe.py \"$P::test_class_weights_give_positives_a_quarter_of_the_negative_mass\" \"$P::test_class_weights_come_from_the_training_labels_only\" \"$P::test_partition_without_both_classes_or_with_other_labels_raises\" \"$P::test_oversampling_keeps_every_row_and_adds_positives_up_to_one_to_four\" \"$P::test_oversampling_adds_nothing_at_the_class_ratio_and_refuses_beyond_it\" \"$P::test_undersampling_keeps_every_positive_and_draws_four_negatives_per_positive\" \"$P::test_undersampling_keeps_every_negative_when_fewer_than_four_per_positive\" \"$P::test_resampling_after_the_inner_split_draws_only_inner_fit_rows\" \"$P::test_resampled_rows_follow_each_mechanism_and_refuse_another\" \"$P::test_weighted_fit_sends_the_weights_to_the_last_pipeline_step_only\" \"$P::test_weights_reach_the_fitted_step\" \"$P::test_logistic_regression_integer_weights_match_duplicated_rows\" \"$P::test_difference_words_use_the_fixed_result_form\" \"$P::test_woe_tables_are_identical_with_and_without_weights\" \"$P::test_random_forest_draws_weighted_bootstrap_samples_of_the_registered_size\" \"$P::test_logistic_regression_has_the_registered_settings\" \"$P::test_registered_logistic_regression_fits_the_l_two_penalty\" \"$P::test_woe_logistic_regression_has_the_baseline_and_the_tuned_settings\" \"$P::test_random_forest_has_the_registered_settings\" \"$P::test_inner_split_is_one_stratified_tenth_of_the_fold_train\" \"$P::test_fit_once_fits_the_whole_fold_train_and_predicts_the_validation_rows\" \"$P::test_logistic_regression_and_woe_binning_take_no_random_draws\" \"$P::test_random_forest_fits_are_repeatable\" \"$P::test_stop_confirmation_accepts_only_a_consistent_stop_record\" \"$P::test_refit_with_other_rounds_than_the_confirmed_count_is_rejected\" \"$P::test_unconfirmed_scope_names_every_kind_of_run_and_other_inputs_are_refused\" \"$N::test_child_environment_is_built_from_the_allow_list_only\" \"$N::test_each_fold_job_runs_in_its_own_isolated_child\" \"$N::test_timeout_terminates_the_child_and_halts_the_run\" \"$N::test_child_error_is_classified_from_its_record\" \"$N::test_classification_reads_the_exit_status_the_frames_and_the_record_only\" \"$N::test_booster_without_a_confirmed_stop_blocks_its_job_and_halts_the_run\" \"$N::test_predictions_pass_through_the_pipe_and_are_hashed_in_the_parent\" \"$N::test_timing_run_writes_no_prediction_file_and_no_model_object\" \"$N::test_rerun_comparison_measures_a_difference_in_memory_only\" \"$N::test_prediction_hash_follows_the_registered_serialisation\" \"$N::test_prediction_hash_blocks_non_finite_values_and_repeated_keys\" \"$N::test_development_identifier_check_needs_equal_sets_and_the_pinned_split_hash\" \"$N::test_development_rows_come_from_one_load_development_call_and_pass_their_checks\" \"$N::test_development_rows_of_another_form_are_refused_before_any_fit\" \"$N::test_development_rows_that_fail_the_identifier_check_are_refused\" \"$N::test_split_fold_keeps_the_label_out_of_the_validation_rows\" \"$N::test_column_guard_runs_on_every_configuration_before_any_child\" \"$N::test_column_guard_record_shows_that_the_key_column_is_no_predictor\" \"$N::test_fitted_step_record_names_the_fold_train_rows_of_every_step\" \"$N::test_column_map_holds_the_sentinel_indicator_and_never_the_key_column\" \"$N::test_column_map_refuses_the_key_column_and_sources_outside_the_configuration\" \"$N::test_x_run_column_map_has_no_external_source_predictor\" \"$N::test_woe_tables_have_their_format_and_meet_their_constraints\" \"$N::test_woe_table_check_refuses_tables_that_break_a_constraint\" \"$N::test_woe_selection_holds_k_predictors_when_k_is_at_most_the_eligible_count\" \"$N::test_woe_selection_constraint_fails_when_k_exceeds_the_eligible_count\" \"$N::test_fold_artifacts_are_written_only_by_t_and_x_configuration_jobs\" \"$N::test_fold_job_spec_refuses_what_the_registered_jobs_do_not_allow\" \"$N::test_new_code_calls_no_data_loader_and_no_seal_function\" \"$N::test_fitting_and_scoring_are_separate_commands\" \"$N::test_every_child_and_git_command_runs_in_a_cleaned_environment\" \"$N::test_scorer_reads_the_statuses_and_job_kinds_that_the_runner_writes\" \"$N::test_canonical_json_sorts_keys_without_spaces_and_ends_with_a_newline\" \"$N::test_identifiers_hash_ignores_the_order_and_keeps_repeats\" \"$N::test_run_directories_follow_the_registered_layout\" \"$N::test_storage_check_names_every_path_a_run_may_not_hold\" \"$N::test_approval_check_passes_with_s_one_filled_and_a_committed_next_approval\" \"$N::test_approval_check_blocks_a_missing_ambiguous_revoked_or_stale_approval_and_an_open_s_one\" \"$N::test_approval_check_blocks_an_uncommitted_plan_or_protocol\" \"$N::test_scorer_checks_and_reads_only_the_committed_plan_and_protocol\" \"$N::test_approval_check_blocks_incomplete_timing_evidence\" \"$N::test_approval_check_blocks_a_next_approval_that_an_earlier_run_consumed\" \"$N::test_run_approval_never_authorises_a_launch_and_cannot_yet_pass\" \"$N::test_u_hash_comparison_gives_every_job_its_outcome\" \"$N::test_registered_metrics_are_computed_on_each_fold_and_averaged\" \"$N::test_investigation_status_uses_the_registered_trigger\" \"$N::test_scoring_command_scores_an_approved_run_with_the_registered_metrics\" \"$N::test_scoring_command_refuses_with_exit_status_two_and_writes_no_scores\" \"$L::test_result_lines_use_the_fixed_forms\" \"$L::test_library_versions_are_the_pinned_versions\" \"$L::test_optuna_suggestions_follow_the_registered_search_spaces\" \"$L::test_optuna_log_and_integer_suggestions_sample_their_registered_scale\" \"$L::test_optuna_caught_failure_marks_the_trial_failed_and_the_study_continues\" \"$L::test_optuna_exception_outside_catch_stops_the_study\" \"$L::test_optuna_callback_sees_failed_trials_and_its_stop_starts_no_new_trial\" \"$L::test_optuna_time_limit_starts_no_new_trial_and_never_stops_a_running_one\" \"$L::test_random_forest_float_leaf_share_with_bootstrap_and_float_max_samples\" \"$L::test_quantile_binning_with_repeated_quantile_edges_reports_fewer_bins\" \"$L::test_logistic_regression_coefficients_map_to_the_source_predictors\" \"$L::test_woe_logistic_regression_coefficients_map_to_the_selected_predictors\" \"$L::test_random_forest_impurity_importance_maps_to_the_source_predictors\" \"$D::test_result_labels_hold_no_numeric_character\" \"$D::test_difference_words_use_the_fixed_result_form\" \"$D::test_memory_band_follows_the_ratio_to_the_estimate\" \"$D::test_comparison_lines_use_the_fixed_forms\" \"$D::test_fold_train_holds_a_category_that_only_the_changed_minimum_makes_rare\" \"$D::test_logistic_regression_determinism_study\" \"$D::test_woe_logistic_regression_determinism_study\" \"$D::test_random_forest_determinism_study\" tests/test_code_hygiene.py > /dev/null 2>&1; status=$?\ncase \"$status\" in 0) echo \"pytest exit: zero\";; 1) echo \"pytest exit: one\";; *) echo \"pytest exit: other\";; esac\n\"$PY\" -I -B \"$T/test_results_table_r7.py\" \"$C/pytest-tmp/report.xml\" \"$status\" 2> \"$C/table-stderr-1.txt\"; tool=$?\ncase \"$tool\" in 0) echo \"table tool exit: zero\";; 2) echo \"table tool exit: two\";; *) echo \"table tool exit: other - stop (OD32-12)\";; esac\nif [ ! -s \"$C/table-stderr-1.txt\" ]; then echo \"table tool stderr: empty\"; elif cmp -s \"$C/table-stderr-1.txt\" \"$R/fixed-line-table-tool-r7.txt\"; then echo \"table tool stderr: the fixed line\"; else echo \"table tool stderr: other - stop (OD32-12)\"; fi\nk=0\nfor s in determinism-study-random-forest; do\nk=$((k+1))\necho \"result file: $s\"\n\"$PY\" -I -B \"$T/mask_numeric_r7.py\" \"$C/pytest-tmp/$s.txt\" 2> \"$C/mask-stderr-1-$k.txt\"; mask=$?\ncase \"$mask\" in 0) echo \"mask tool exit: zero\";; 2) echo \"mask tool exit: two\";; *) echo \"mask tool exit: other - stop (OD32-12)\";; esac\nif [ ! -s \"$C/mask-stderr-1-$k.txt\" ]; then echo \"mask tool stderr: empty\"; elif cmp -s \"$C/mask-stderr-1-$k.txt\" \"$R/fixed-line-mask-tool-r7.txt\"; then echo \"mask tool stderr: the fixed line\"; else echo \"mask tool stderr: other - stop (OD32-12)\"; fi\ndone\n\"$PY\" -I -B \"$R/pha7_copy_tree_check_r2.py\" \"$C\" 2> \"$C/tree-check-stderr-1.txt\"; check=$?\ncase \"$check\" in 0) echo \"tree check exit: zero\";; *) echo \"tree check exit: other - stop\";; esac\nif [ ! -s \"$C/tree-check-stderr-1.txt\" ]; then echo \"tree check stderr: empty\"; else echo \"tree check stderr: not empty - stop\"; fi\nEOF",
+        "pytest_exit": "one",
+        "run": "one",
+        "table": [
+          "position | test | outcome",
+          "A | tests.test_models_import_origin::test_src_package_is_imported_from_the_tree_of_this_run | passed",
+          "B | tests.test_models_pipeline_common::test_vocabulary_for_each_combination_of_rare_and_missing_values | passed",
+          "C | tests.test_models_pipeline_common::test_vocabulary_for_each_combination_of_rare_and_missing_values | passed",
+          "D | tests.test_models_pipeline_common::test_vocabulary_for_each_combination_of_rare_and_missing_values | passed",
+          "E | tests.test_models_pipeline_common::test_vocabulary_for_each_combination_of_rare_and_missing_values | passed",
+          "F | tests.test_models_pipeline_common::test_category_counted_below_the_minimum_becomes_rare | passed",
+          "G | tests.test_models_pipeline_common::test_missing_value_maps_by_its_presence_in_fold_train | passed",
+          "H | tests.test_models_pipeline_common::test_rare_and_unseen_values_ignore_counts_outside_fold_train | passed",
+          "I | tests.test_models_pipeline_common::test_normalised_values_stay_in_the_vocabulary_or_unknown | passed",
+          "J | tests.test_models_pipeline_common::test_reserved_token_in_fold_train_raises | passed",
+          "K | tests.test_models_pipeline_common::test_reserved_token_in_fold_train_raises | passed",
+          "L | tests.test_models_pipeline_common::test_reserved_token_in_fold_train_raises | passed",
+          "M | tests.test_models_pipeline_common::test_reserved_token_outside_fold_train_raises | passed",
+          "N | tests.test_models_pipeline_common::test_reserved_token_outside_fold_train_raises | passed",
+          "O | tests.test_models_pipeline_common::test_reserved_token_outside_fold_train_raises | passed",
+          "P | tests.test_models_pipeline_common::test_category_value_that_is_not_a_string_raises | passed",
+          "Q | tests.test_models_pipeline_common::test_normaliser_leaves_its_input_unchanged | passed",
+          "R | tests.test_models_pipeline_common::test_sentinel_is_replaced_by_exact_match_only | passed",
+          "S | tests.test_models_pipeline_common::test_sentinel_indicator_flags_the_rows_that_held_the_value | passed",
+          "T | tests.test_models_pipeline_common::test_clip_bounds_are_linear_quantiles_of_non_missing_fold_train_values | passed",
+          "U | tests.test_models_pipeline_common::test_clip_applies_fold_train_bounds_and_keeps_missing_values | passed",
+          "V | tests.test_models_pipeline_common::test_predictor_without_fold_train_values_gets_no_clip | passed",
+          "W | tests.test_models_pipeline_common::test_numeric_predictors_are_classified_from_their_non_missing_values | passed",
+          "X | tests.test_models_pipeline_common::test_infinite_numeric_value_raises | passed",
+          "Y | tests.test_models_pipeline_common::test_infinite_numeric_value_raises | passed",
+          "Z | tests.test_models_pipeline_common::test_numeric_predictor_with_a_text_dtype_raises | passed",
+          "AA | tests.test_models_pipeline_common::test_column_guard_rejects_key_label_and_gender_columns | passed",
+          "AB | tests.test_models_pipeline_common::test_column_guard_rejects_key_label_and_gender_columns | passed",
+          "AC | tests.test_models_pipeline_common::test_column_guard_rejects_key_label_and_gender_columns | passed",
+          "AD | tests.test_models_pipeline_common::test_column_guard_rejects_a_predictor_outside_the_eligible_set | passed",
+          "AE | tests.test_models_pipeline_common::test_column_guard_rejects_a_predictor_listed_twice | passed",
+          "AF | tests.test_models_pipeline_common::test_column_guard_accepts_eligible_predictors | passed",
+          "AG | tests.test_models_pipeline_onehot::test_encoder_gives_each_real_category_a_column_and_unknown_all_zeros | passed",
+          "AH | tests.test_models_pipeline_onehot::test_encoder_raises_on_a_value_outside_its_vocabulary | passed",
+          "AI | tests.test_models_pipeline_onehot::test_encoder_drop_covers_one_column_and_a_misaligned_input_raises | passed",
+          "AJ | tests.test_models_pipeline_onehot::test_output_is_dense_float_with_a_recorded_schema | passed",
+          "AK | tests.test_models_pipeline_onehot::test_output_is_dense_float_with_a_recorded_schema | passed",
+          "AL | tests.test_models_pipeline_onehot::test_key_label_and_gender_columns_never_reach_the_output | passed",
+          "AM | tests.test_models_pipeline_onehot::test_key_label_and_gender_columns_never_reach_the_output | passed",
+          "AN | tests.test_models_pipeline_onehot::test_preprocessor_refuses_key_label_or_gender_as_a_predictor | passed",
+          "AO | tests.test_models_pipeline_onehot::test_preprocessor_refuses_key_label_or_gender_as_a_predictor | passed",
+          "AP | tests.test_models_pipeline_onehot::test_preprocessor_refuses_key_label_or_gender_as_a_predictor | passed",
+          "AQ | tests.test_models_pipeline_onehot::test_preprocessor_refuses_an_ineligible_predictor | passed",
+          "AR | tests.test_models_pipeline_onehot::test_unknown_branch_raises | passed",
+          "AS | tests.test_models_pipeline_onehot::test_categorical_missing_rare_and_unseen_rows_encode_as_specified | passed",
+          "AT | tests.test_models_pipeline_onehot::test_categorical_missing_rare_and_unseen_rows_encode_as_specified | passed",
+          "AU | tests.test_models_pipeline_onehot::test_reserved_token_raises_in_fold_train_and_outside_it | passed",
+          "AV | tests.test_models_pipeline_onehot::test_reserved_token_raises_in_fold_train_and_outside_it | passed",
+          "AW | tests.test_models_pipeline_onehot::test_infinite_numeric_value_raises_in_fold_train_and_outside_it | passed",
+          "AX | tests.test_models_pipeline_onehot::test_infinite_numeric_value_raises_in_fold_train_and_outside_it | passed",
+          "AY | tests.test_models_pipeline_onehot::test_linear_branch_imputes_fold_train_medians_and_flags_missing_values | passed",
+          "AZ | tests.test_models_pipeline_onehot::test_linear_branch_scales_continuous_predictors_only | passed",
+          "BA | tests.test_models_pipeline_onehot::test_binary_classification_is_decided_per_fold_from_fold_train_only | passed",
+          "BB | tests.test_models_pipeline_onehot::test_linear_branch_flags_the_sentinel_through_the_missing_indicator_only | passed",
+          "BC | tests.test_models_pipeline_onehot::test_tree_branch_adds_the_sentinel_indicator_and_keeps_missing_values | passed",
+          "BD | tests.test_models_pipeline_onehot::test_update_predictors_are_clipped_for_logistic_regression_only | passed",
+          "BE | tests.test_models_pipeline_onehot::test_linear_branch_fits_every_step_on_fold_train_rows_only | passed",
+          "BF | tests.test_models_pipeline_onehot::test_tree_branch_fits_only_the_normaliser_and_encoders_on_fold_train_rows | passed",
+          "BG | tests.test_models_pipeline_onehot::test_random_forest_accepts_missing_values_in_the_dense_output | passed",
+          "BH | tests.test_models_pipeline_onehot::test_dense_guard_refuses_a_sparse_matrix_with_missing_values | passed",
+          "BI | tests.test_models_pipeline_onehot::test_predictor_all_zero_in_fold_train_is_neutral_at_prediction | passed",
+          "BJ | tests.test_models_pipeline_onehot::test_predictor_all_one_in_fold_train_is_neutral_at_prediction | failed",
+          "BK | tests.test_models_pipeline_onehot::test_predictor_missing_in_fold_train_is_neutral_at_prediction | failed",
+          "BL | tests.test_models_pipeline_onehot::test_predictor_all_one_in_fold_train_stays_within_the_solver_bound | passed",
+          "BM | tests.test_models_pipeline_onehot::test_predictor_missing_in_fold_train_stays_within_the_solver_bound | passed",
+          "BN | tests.test_models_pipeline_onehot::test_logistic_solver_leaves_the_intercept_unpenalised | passed",
+          "BO | tests.test_models_pipeline_woe::test_empty_bin_has_zero_woe | passed",
+          "BP | tests.test_models_pipeline_woe::test_good_only_bin_has_a_finite_positive_reference_woe | passed",
+          "BQ | tests.test_models_pipeline_woe::test_bad_only_bin_has_a_finite_negative_reference_woe | passed",
+          "BR | tests.test_models_pipeline_woe::test_very_small_bins_have_the_reference_woe_closer_to_zero_than_unsmoothed | passed",
+          "BS | tests.test_models_pipeline_woe::test_rare_bin_without_bad_rows_has_the_reference_woe | passed",
+          "BT | tests.test_models_pipeline_woe::test_rare_bin_without_bad_rows_has_the_reference_woe | passed",
+          "BU | tests.test_models_pipeline_woe::test_bin_at_the_population_rate_has_zero_woe | passed",
+          "BV | tests.test_models_pipeline_woe::test_woe_sign_follows_the_bin_bad_rate | passed",
+          "BW | tests.test_models_pipeline_woe::test_smoothed_distributions_each_sum_to_one | passed",
+          "BX | tests.test_models_pipeline_woe::test_smoothed_distributions_each_sum_to_one | passed",
+          "BY | tests.test_models_pipeline_woe::test_smoothed_distributions_each_sum_to_one | passed",
+          "BZ | tests.test_models_pipeline_woe::test_numeric_missing_value_maps_by_its_presence_in_fold_train | passed",
+          "CA | tests.test_models_pipeline_woe::test_string_missing_value_maps_by_its_presence_in_fold_train | passed",
+          "CB | tests.test_models_pipeline_woe::test_category_never_seen_in_fold_train_has_zero_woe_and_is_counted | passed",
+          "CC | tests.test_models_pipeline_woe::test_changed_validation_rows_leave_the_mapping_and_the_selection_unchanged | passed",
+          "CD | tests.test_models_pipeline_woe::test_value_outside_every_rule_raises | passed",
+          "CE | tests.test_models_pipeline_woe::test_value_outside_every_rule_raises | passed",
+          "CF | tests.test_models_pipeline_woe::test_value_outside_every_rule_raises | passed",
+          "CG | tests.test_models_pipeline_woe::test_value_outside_every_rule_raises | passed",
+          "CH | tests.test_models_pipeline_woe::test_value_outside_every_rule_raises | passed",
+          "CI | tests.test_models_pipeline_woe::test_fold_train_with_a_single_class_raises | passed",
+          "CJ | tests.test_models_pipeline_woe::test_fold_train_with_a_single_class_raises | passed",
+          "CK | tests.test_models_pipeline_woe::test_string_missing_bin_is_counted_once_with_the_reference_woe_and_iv | passed",
+          "CL | tests.test_models_pipeline_woe::test_string_mapping_is_the_shared_normaliser_mapping | passed",
+          "CM | tests.test_models_pipeline_woe::test_binning_and_mapping_are_fitted_on_fold_train_rows_only | passed",
+          "CN | tests.test_models_pipeline_woe::test_numeric_predictors_use_the_registered_quantile_binning | passed",
+          "CO | tests.test_models_pipeline_woe::test_repeated_quantile_edges_record_fewer_bins_than_requested | passed",
+          "CP | tests.test_models_pipeline_woe::test_bin_tables_reproduce_woe_and_iv_from_their_fold_train_counts | passed",
+          "CQ | tests.test_models_pipeline_woe::test_top_k_keeps_the_predictors_with_the_highest_information_values | passed",
+          "CR | tests.test_models_pipeline_woe::test_equal_information_values_keep_the_configured_order | passed",
+          "CS | tests.test_models_pipeline_woe::test_equal_information_values_keep_the_configured_order | passed",
+          "CT | tests.test_models_pipeline_woe::test_top_k_all_keeps_every_predictor | passed",
+          "CU | tests.test_models_pipeline_woe::test_top_k_outside_its_values_raises | passed",
+          "CV | tests.test_models_pipeline_woe::test_top_k_outside_its_values_raises | passed",
+          "CW | tests.test_models_pipeline_woe::test_top_k_outside_its_values_raises | passed",
+          "CX | tests.test_models_pipeline_woe::test_top_k_outside_its_values_raises | passed",
+          "CY | tests.test_models_pipeline_woe::test_output_is_dense_float_with_one_woe_column_per_selected_predictor | passed",
+          "CZ | tests.test_models_pipeline_woe::test_sentinel_rows_fill_the_missing_bin_and_add_no_column | passed",
+          "DA | tests.test_models_pipeline_woe::test_update_day_predictor_is_binned_without_a_clip | passed",
+          "DB | tests.test_models_pipeline_woe::test_preprocessor_refuses_key_label_or_gender_as_a_predictor | passed",
+          "DC | tests.test_models_pipeline_woe::test_preprocessor_refuses_key_label_or_gender_as_a_predictor | passed",
+          "DD | tests.test_models_pipeline_woe::test_preprocessor_refuses_key_label_or_gender_as_a_predictor | passed",
+          "DE | tests.test_models_fold_procedure::test_class_weights_give_positives_a_quarter_of_the_negative_mass | passed",
+          "DF | tests.test_models_fold_procedure::test_class_weights_come_from_the_training_labels_only | passed",
+          "DG | tests.test_models_fold_procedure::test_partition_without_both_classes_or_with_other_labels_raises | passed",
+          "DH | tests.test_models_fold_procedure::test_partition_without_both_classes_or_with_other_labels_raises | passed",
+          "DI | tests.test_models_fold_procedure::test_partition_without_both_classes_or_with_other_labels_raises | passed",
+          "DJ | tests.test_models_fold_procedure::test_partition_without_both_classes_or_with_other_labels_raises | passed",
+          "DK | tests.test_models_fold_procedure::test_partition_without_both_classes_or_with_other_labels_raises | passed",
+          "DL | tests.test_models_fold_procedure::test_partition_without_both_classes_or_with_other_labels_raises | passed",
+          "DM | tests.test_models_fold_procedure::test_partition_without_both_classes_or_with_other_labels_raises | passed",
+          "DN | tests.test_models_fold_procedure::test_partition_without_both_classes_or_with_other_labels_raises | passed",
+          "DO | tests.test_models_fold_procedure::test_partition_without_both_classes_or_with_other_labels_raises | passed",
+          "DP | tests.test_models_fold_procedure::test_partition_without_both_classes_or_with_other_labels_raises | passed",
+          "DQ | tests.test_models_fold_procedure::test_partition_without_both_classes_or_with_other_labels_raises | passed",
+          "DR | tests.test_models_fold_procedure::test_partition_without_both_classes_or_with_other_labels_raises | passed",
+          "DS | tests.test_models_fold_procedure::test_oversampling_keeps_every_row_and_adds_positives_up_to_one_to_four | passed",
+          "DT | tests.test_models_fold_procedure::test_oversampling_adds_nothing_at_the_class_ratio_and_refuses_beyond_it | passed",
+          "DU | tests.test_models_fold_procedure::test_undersampling_keeps_every_positive_and_draws_four_negatives_per_positive | passed",
+          "DV | tests.test_models_fold_procedure::test_undersampling_keeps_every_negative_when_fewer_than_four_per_positive | passed",
+          "DW | tests.test_models_fold_procedure::test_resampling_after_the_inner_split_draws_only_inner_fit_rows | passed",
+          "DX | tests.test_models_fold_procedure::test_resampling_after_the_inner_split_draws_only_inner_fit_rows | passed",
+          "DY | tests.test_models_fold_procedure::test_resampled_rows_follow_each_mechanism_and_refuse_another | passed",
+          "DZ | tests.test_models_fold_procedure::test_weighted_fit_sends_the_weights_to_the_last_pipeline_step_only | passed",
+          "EA | tests.test_models_fold_procedure::test_weights_reach_the_fitted_step | passed",
+          "EB | tests.test_models_fold_procedure::test_weights_reach_the_fitted_step | passed",
+          "EC | tests.test_models_fold_procedure::test_weights_reach_the_fitted_step | passed",
+          "ED | tests.test_models_fold_procedure::test_logistic_regression_integer_weights_match_duplicated_rows | passed",
+          "EE | tests.test_models_fold_procedure::test_difference_words_use_the_fixed_result_form | passed",
+          "EF | tests.test_models_fold_procedure::test_difference_words_use_the_fixed_result_form | passed",
+          "EG | tests.test_models_fold_procedure::test_difference_words_use_the_fixed_result_form | passed",
+          "EH | tests.test_models_fold_procedure::test_difference_words_use_the_fixed_result_form | passed",
+          "EI | tests.test_models_fold_procedure::test_difference_words_use_the_fixed_result_form | passed",
+          "EJ | tests.test_models_fold_procedure::test_difference_words_use_the_fixed_result_form | passed",
+          "EK | tests.test_models_fold_procedure::test_difference_words_use_the_fixed_result_form | passed",
+          "EL | tests.test_models_fold_procedure::test_difference_words_use_the_fixed_result_form | passed",
+          "EM | tests.test_models_fold_procedure::test_woe_tables_are_identical_with_and_without_weights | passed",
+          "EN | tests.test_models_fold_procedure::test_random_forest_draws_weighted_bootstrap_samples_of_the_registered_size | passed",
+          "EO | tests.test_models_fold_procedure::test_logistic_regression_has_the_registered_settings | passed",
+          "EP | tests.test_models_fold_procedure::test_registered_logistic_regression_fits_the_l_two_penalty | passed",
+          "EQ | tests.test_models_fold_procedure::test_woe_logistic_regression_has_the_baseline_and_the_tuned_settings | passed",
+          "ER | tests.test_models_fold_procedure::test_random_forest_has_the_registered_settings | passed",
+          "ES | tests.test_models_fold_procedure::test_inner_split_is_one_stratified_tenth_of_the_fold_train | passed",
+          "ET | tests.test_models_fold_procedure::test_fit_once_fits_the_whole_fold_train_and_predicts_the_validation_rows | passed",
+          "EU | tests.test_models_fold_procedure::test_logistic_regression_and_woe_binning_take_no_random_draws | passed",
+          "EV | tests.test_models_fold_procedure::test_random_forest_fits_are_repeatable | passed",
+          "EW | tests.test_models_fold_procedure::test_stop_confirmation_accepts_only_a_consistent_stop_record | passed",
+          "EX | tests.test_models_fold_procedure::test_stop_confirmation_accepts_only_a_consistent_stop_record | passed",
+          "EY | tests.test_models_fold_procedure::test_stop_confirmation_accepts_only_a_consistent_stop_record | passed",
+          "EZ | tests.test_models_fold_procedure::test_stop_confirmation_accepts_only_a_consistent_stop_record | passed",
+          "FA | tests.test_models_fold_procedure::test_stop_confirmation_accepts_only_a_consistent_stop_record | passed",
+          "FB | tests.test_models_fold_procedure::test_stop_confirmation_accepts_only_a_consistent_stop_record | passed",
+          "FC | tests.test_models_fold_procedure::test_stop_confirmation_accepts_only_a_consistent_stop_record | passed",
+          "FD | tests.test_models_fold_procedure::test_stop_confirmation_accepts_only_a_consistent_stop_record | passed",
+          "FE | tests.test_models_fold_procedure::test_stop_confirmation_accepts_only_a_consistent_stop_record | passed",
+          "FF | tests.test_models_fold_procedure::test_stop_confirmation_accepts_only_a_consistent_stop_record | passed",
+          "FG | tests.test_models_fold_procedure::test_stop_confirmation_accepts_only_a_consistent_stop_record | passed",
+          "FH | tests.test_models_fold_procedure::test_stop_confirmation_accepts_only_a_consistent_stop_record | passed",
+          "FI | tests.test_models_fold_procedure::test_stop_confirmation_accepts_only_a_consistent_stop_record | passed",
+          "FJ | tests.test_models_fold_procedure::test_stop_confirmation_accepts_only_a_consistent_stop_record | passed",
+          "FK | tests.test_models_fold_procedure::test_stop_confirmation_accepts_only_a_consistent_stop_record | passed",
+          "FL | tests.test_models_fold_procedure::test_stop_confirmation_accepts_only_a_consistent_stop_record | passed",
+          "FM | tests.test_models_fold_procedure::test_stop_confirmation_accepts_only_a_consistent_stop_record | passed",
+          "FN | tests.test_models_fold_procedure::test_stop_confirmation_accepts_only_a_consistent_stop_record | passed",
+          "FO | tests.test_models_fold_procedure::test_refit_with_other_rounds_than_the_confirmed_count_is_rejected | passed",
+          "FP | tests.test_models_fold_procedure::test_unconfirmed_scope_names_every_kind_of_run_and_other_inputs_are_refused | passed",
+          "FQ | tests.test_models_runner::test_child_environment_is_built_from_the_allow_list_only | passed",
+          "FR | tests.test_models_runner::test_each_fold_job_runs_in_its_own_isolated_child | passed",
+          "FS | tests.test_models_runner::test_timeout_terminates_the_child_and_halts_the_run | passed",
+          "FT | tests.test_models_runner::test_child_error_is_classified_from_its_record | passed",
+          "FU | tests.test_models_runner::test_classification_reads_the_exit_status_the_frames_and_the_record_only | passed",
+          "FV | tests.test_models_runner::test_classification_reads_the_exit_status_the_frames_and_the_record_only | passed",
+          "FW | tests.test_models_runner::test_classification_reads_the_exit_status_the_frames_and_the_record_only | passed",
+          "FX | tests.test_models_runner::test_classification_reads_the_exit_status_the_frames_and_the_record_only | passed",
+          "FY | tests.test_models_runner::test_classification_reads_the_exit_status_the_frames_and_the_record_only | passed",
+          "FZ | tests.test_models_runner::test_classification_reads_the_exit_status_the_frames_and_the_record_only | passed",
+          "GA | tests.test_models_runner::test_classification_reads_the_exit_status_the_frames_and_the_record_only | passed",
+          "GB | tests.test_models_runner::test_classification_reads_the_exit_status_the_frames_and_the_record_only | passed",
+          "GC | tests.test_models_runner::test_classification_reads_the_exit_status_the_frames_and_the_record_only | passed",
+          "GD | tests.test_models_runner::test_classification_reads_the_exit_status_the_frames_and_the_record_only | passed",
+          "GE | tests.test_models_runner::test_classification_reads_the_exit_status_the_frames_and_the_record_only | passed",
+          "GF | tests.test_models_runner::test_classification_reads_the_exit_status_the_frames_and_the_record_only | passed",
+          "GG | tests.test_models_runner::test_classification_reads_the_exit_status_the_frames_and_the_record_only | passed",
+          "GH | tests.test_models_runner::test_classification_reads_the_exit_status_the_frames_and_the_record_only | passed",
+          "GI | tests.test_models_runner::test_classification_reads_the_exit_status_the_frames_and_the_record_only | passed",
+          "GJ | tests.test_models_runner::test_classification_reads_the_exit_status_the_frames_and_the_record_only | passed",
+          "GK | tests.test_models_runner::test_booster_without_a_confirmed_stop_blocks_its_job_and_halts_the_run | passed",
+          "GL | tests.test_models_runner::test_booster_without_a_confirmed_stop_blocks_its_job_and_halts_the_run | passed",
+          "GM | tests.test_models_runner::test_predictions_pass_through_the_pipe_and_are_hashed_in_the_parent | passed",
+          "GN | tests.test_models_runner::test_timing_run_writes_no_prediction_file_and_no_model_object | passed",
+          "GO | tests.test_models_runner::test_rerun_comparison_measures_a_difference_in_memory_only | passed",
+          "GP | tests.test_models_runner::test_prediction_hash_follows_the_registered_serialisation | passed",
+          "GQ | tests.test_models_runner::test_prediction_hash_blocks_non_finite_values_and_repeated_keys | passed",
+          "GR | tests.test_models_runner::test_prediction_hash_blocks_non_finite_values_and_repeated_keys | passed",
+          "GS | tests.test_models_runner::test_prediction_hash_blocks_non_finite_values_and_repeated_keys | passed",
+          "GT | tests.test_models_runner::test_development_identifier_check_needs_equal_sets_and_the_pinned_split_hash | passed",
+          "GU | tests.test_models_runner::test_development_rows_come_from_one_load_development_call_and_pass_their_checks | passed",
+          "GV | tests.test_models_runner::test_development_rows_of_another_form_are_refused_before_any_fit | passed",
+          "GW | tests.test_models_runner::test_development_rows_of_another_form_are_refused_before_any_fit | passed",
+          "GX | tests.test_models_runner::test_development_rows_of_another_form_are_refused_before_any_fit | passed",
+          "GY | tests.test_models_runner::test_development_rows_of_another_form_are_refused_before_any_fit | passed",
+          "GZ | tests.test_models_runner::test_development_rows_of_another_form_are_refused_before_any_fit | passed",
+          "HA | tests.test_models_runner::test_development_rows_of_another_form_are_refused_before_any_fit | passed",
+          "HB | tests.test_models_runner::test_development_rows_of_another_form_are_refused_before_any_fit | passed",
+          "HC | tests.test_models_runner::test_development_rows_of_another_form_are_refused_before_any_fit | passed",
+          "HD | tests.test_models_runner::test_development_rows_of_another_form_are_refused_before_any_fit | passed",
+          "HE | tests.test_models_runner::test_development_rows_of_another_form_are_refused_before_any_fit | passed",
+          "HF | tests.test_models_runner::test_development_rows_that_fail_the_identifier_check_are_refused | passed",
+          "HG | tests.test_models_runner::test_development_rows_that_fail_the_identifier_check_are_refused | passed",
+          "HH | tests.test_models_runner::test_split_fold_keeps_the_label_out_of_the_validation_rows | passed",
+          "HI | tests.test_models_runner::test_column_guard_runs_on_every_configuration_before_any_child | passed",
+          "HJ | tests.test_models_runner::test_column_guard_record_shows_that_the_key_column_is_no_predictor | passed",
+          "HK | tests.test_models_runner::test_fitted_step_record_names_the_fold_train_rows_of_every_step | passed",
+          "HL | tests.test_models_runner::test_fitted_step_record_names_the_fold_train_rows_of_every_step | passed",
+          "HM | tests.test_models_runner::test_fitted_step_record_names_the_fold_train_rows_of_every_step | passed",
+          "HN | tests.test_models_runner::test_column_map_holds_the_sentinel_indicator_and_never_the_key_column | passed",
+          "HO | tests.test_models_runner::test_column_map_refuses_the_key_column_and_sources_outside_the_configuration | passed",
+          "HP | tests.test_models_runner::test_column_map_refuses_the_key_column_and_sources_outside_the_configuration | passed",
+          "HQ | tests.test_models_runner::test_column_map_refuses_the_key_column_and_sources_outside_the_configuration | passed",
+          "HR | tests.test_models_runner::test_column_map_refuses_the_key_column_and_sources_outside_the_configuration | passed",
+          "HS | tests.test_models_runner::test_column_map_refuses_the_key_column_and_sources_outside_the_configuration | passed",
+          "HT | tests.test_models_runner::test_column_map_refuses_the_key_column_and_sources_outside_the_configuration | passed",
+          "HU | tests.test_models_runner::test_x_run_column_map_has_no_external_source_predictor | passed",
+          "HV | tests.test_models_runner::test_woe_tables_have_their_format_and_meet_their_constraints | passed",
+          "HW | tests.test_models_runner::test_woe_table_check_refuses_tables_that_break_a_constraint | passed",
+          "HX | tests.test_models_runner::test_woe_selection_holds_k_predictors_when_k_is_at_most_the_eligible_count | passed",
+          "HY | tests.test_models_runner::test_woe_selection_holds_k_predictors_when_k_is_at_most_the_eligible_count | passed",
+          "HZ | tests.test_models_runner::test_woe_selection_holds_k_predictors_when_k_is_at_most_the_eligible_count | passed",
+          "IA | tests.test_models_runner::test_woe_selection_constraint_fails_when_k_exceeds_the_eligible_count | passed",
+          "IB | tests.test_models_runner::test_fold_artifacts_are_written_only_by_t_and_x_configuration_jobs | passed",
+          "IC | tests.test_models_runner::test_fold_job_spec_refuses_what_the_registered_jobs_do_not_allow | passed",
+          "ID | tests.test_models_runner::test_fold_job_spec_refuses_what_the_registered_jobs_do_not_allow | passed",
+          "IE | tests.test_models_runner::test_fold_job_spec_refuses_what_the_registered_jobs_do_not_allow | passed",
+          "IF | tests.test_models_runner::test_fold_job_spec_refuses_what_the_registered_jobs_do_not_allow | passed",
+          "IG | tests.test_models_runner::test_fold_job_spec_refuses_what_the_registered_jobs_do_not_allow | passed",
+          "IH | tests.test_models_runner::test_fold_job_spec_refuses_what_the_registered_jobs_do_not_allow | passed",
+          "II | tests.test_models_runner::test_fold_job_spec_refuses_what_the_registered_jobs_do_not_allow | passed",
+          "IJ | tests.test_models_runner::test_fold_job_spec_refuses_what_the_registered_jobs_do_not_allow | passed",
+          "IK | tests.test_models_runner::test_fold_job_spec_refuses_what_the_registered_jobs_do_not_allow | passed",
+          "IL | tests.test_models_runner::test_fold_job_spec_refuses_what_the_registered_jobs_do_not_allow | passed",
+          "IM | tests.test_models_runner::test_fold_job_spec_refuses_what_the_registered_jobs_do_not_allow | passed",
+          "IN | tests.test_models_runner::test_new_code_calls_no_data_loader_and_no_seal_function | passed",
+          "IO | tests.test_models_runner::test_new_code_calls_no_data_loader_and_no_seal_function | passed",
+          "IP | tests.test_models_runner::test_new_code_calls_no_data_loader_and_no_seal_function | passed",
+          "IQ | tests.test_models_runner::test_fitting_and_scoring_are_separate_commands | passed",
+          "IR | tests.test_models_runner::test_every_child_and_git_command_runs_in_a_cleaned_environment | passed",
+          "IS | tests.test_models_runner::test_scorer_reads_the_statuses_and_job_kinds_that_the_runner_writes | passed",
+          "IT | tests.test_models_runner::test_canonical_json_sorts_keys_without_spaces_and_ends_with_a_newline | passed",
+          "IU | tests.test_models_runner::test_identifiers_hash_ignores_the_order_and_keeps_repeats | passed",
+          "IV | tests.test_models_runner::test_run_directories_follow_the_registered_layout | passed",
+          "IW | tests.test_models_runner::test_storage_check_names_every_path_a_run_may_not_hold | passed",
+          "IX | tests.test_models_runner::test_approval_check_passes_with_s_one_filled_and_a_committed_next_approval | passed",
+          "IY | tests.test_models_runner::test_approval_check_blocks_a_missing_ambiguous_revoked_or_stale_approval_and_an_open_s_one | passed",
+          "IZ | tests.test_models_runner::test_approval_check_blocks_a_missing_ambiguous_revoked_or_stale_approval_and_an_open_s_one | passed",
+          "JA | tests.test_models_runner::test_approval_check_blocks_a_missing_ambiguous_revoked_or_stale_approval_and_an_open_s_one | passed",
+          "JB | tests.test_models_runner::test_approval_check_blocks_a_missing_ambiguous_revoked_or_stale_approval_and_an_open_s_one | passed",
+          "JC | tests.test_models_runner::test_approval_check_blocks_a_missing_ambiguous_revoked_or_stale_approval_and_an_open_s_one | passed",
+          "JD | tests.test_models_runner::test_approval_check_blocks_a_missing_ambiguous_revoked_or_stale_approval_and_an_open_s_one | passed",
+          "JE | tests.test_models_runner::test_approval_check_blocks_a_missing_ambiguous_revoked_or_stale_approval_and_an_open_s_one | passed",
+          "JF | tests.test_models_runner::test_approval_check_blocks_a_missing_ambiguous_revoked_or_stale_approval_and_an_open_s_one | passed",
+          "JG | tests.test_models_runner::test_approval_check_blocks_a_missing_ambiguous_revoked_or_stale_approval_and_an_open_s_one | passed",
+          "JH | tests.test_models_runner::test_approval_check_blocks_a_missing_ambiguous_revoked_or_stale_approval_and_an_open_s_one | passed",
+          "JI | tests.test_models_runner::test_approval_check_blocks_a_missing_ambiguous_revoked_or_stale_approval_and_an_open_s_one | passed",
+          "JJ | tests.test_models_runner::test_approval_check_blocks_an_uncommitted_plan_or_protocol | passed",
+          "JK | tests.test_models_runner::test_approval_check_blocks_an_uncommitted_plan_or_protocol | passed",
+          "JL | tests.test_models_runner::test_scorer_checks_and_reads_only_the_committed_plan_and_protocol | passed",
+          "JM | tests.test_models_runner::test_approval_check_blocks_incomplete_timing_evidence | passed",
+          "JN | tests.test_models_runner::test_approval_check_blocks_incomplete_timing_evidence | passed",
+          "JO | tests.test_models_runner::test_approval_check_blocks_incomplete_timing_evidence | passed",
+          "JP | tests.test_models_runner::test_approval_check_blocks_a_next_approval_that_an_earlier_run_consumed | passed",
+          "JQ | tests.test_models_runner::test_run_approval_never_authorises_a_launch_and_cannot_yet_pass | passed",
+          "JR | tests.test_models_runner::test_u_hash_comparison_gives_every_job_its_outcome | passed",
+          "JS | tests.test_models_runner::test_registered_metrics_are_computed_on_each_fold_and_averaged | passed",
+          "JT | tests.test_models_runner::test_investigation_status_uses_the_registered_trigger | passed",
+          "JU | tests.test_models_runner::test_scoring_command_scores_an_approved_run_with_the_registered_metrics | passed",
+          "JV | tests.test_models_runner::test_scoring_command_refuses_with_exit_status_two_and_writes_no_scores | passed",
+          "JW | tests.test_models_runner::test_scoring_command_refuses_with_exit_status_two_and_writes_no_scores | passed",
+          "JX | tests.test_models_runner::test_scoring_command_refuses_with_exit_status_two_and_writes_no_scores | passed",
+          "JY | tests.test_models_library_checks::test_result_lines_use_the_fixed_forms | passed",
+          "JZ | tests.test_models_library_checks::test_library_versions_are_the_pinned_versions | passed",
+          "KA | tests.test_models_library_checks::test_optuna_suggestions_follow_the_registered_search_spaces | passed",
+          "KB | tests.test_models_library_checks::test_optuna_log_and_integer_suggestions_sample_their_registered_scale | passed",
+          "KC | tests.test_models_library_checks::test_optuna_caught_failure_marks_the_trial_failed_and_the_study_continues | passed",
+          "KD | tests.test_models_library_checks::test_optuna_exception_outside_catch_stops_the_study | passed",
+          "KE | tests.test_models_library_checks::test_optuna_callback_sees_failed_trials_and_its_stop_starts_no_new_trial | passed",
+          "KF | tests.test_models_library_checks::test_optuna_time_limit_starts_no_new_trial_and_never_stops_a_running_one | passed",
+          "KG | tests.test_models_library_checks::test_random_forest_float_leaf_share_with_bootstrap_and_float_max_samples | passed",
+          "KH | tests.test_models_library_checks::test_quantile_binning_with_repeated_quantile_edges_reports_fewer_bins | passed",
+          "KI | tests.test_models_library_checks::test_logistic_regression_coefficients_map_to_the_source_predictors | passed",
+          "KJ | tests.test_models_library_checks::test_woe_logistic_regression_coefficients_map_to_the_selected_predictors | passed",
+          "KK | tests.test_models_library_checks::test_random_forest_impurity_importance_maps_to_the_source_predictors | passed",
+          "KL | tests.test_models_s<N>_study::test_result_labels_hold_no_numeric_character | passed",
+          "KM | tests.test_models_s<N>_study::test_difference_words_use_the_fixed_result_form | passed",
+          "KN | tests.test_models_s<N>_study::test_difference_words_use_the_fixed_result_form | passed",
+          "KO | tests.test_models_s<N>_study::test_difference_words_use_the_fixed_result_form | passed",
+          "KP | tests.test_models_s<N>_study::test_difference_words_use_the_fixed_result_form | passed",
+          "KQ | tests.test_models_s<N>_study::test_difference_words_use_the_fixed_result_form | passed",
+          "KR | tests.test_models_s<N>_study::test_difference_words_use_the_fixed_result_form | passed",
+          "KS | tests.test_models_s<N>_study::test_difference_words_use_the_fixed_result_form | passed",
+          "KT | tests.test_models_s<N>_study::test_difference_words_use_the_fixed_result_form | passed",
+          "KU | tests.test_models_s<N>_study::test_difference_words_use_the_fixed_result_form | passed",
+          "KV | tests.test_models_s<N>_study::test_memory_band_follows_the_ratio_to_the_estimate | passed",
+          "KW | tests.test_models_s<N>_study::test_memory_band_follows_the_ratio_to_the_estimate | passed",
+          "KX | tests.test_models_s<N>_study::test_memory_band_follows_the_ratio_to_the_estimate | passed",
+          "KY | tests.test_models_s<N>_study::test_memory_band_follows_the_ratio_to_the_estimate | passed",
+          "KZ | tests.test_models_s<N>_study::test_memory_band_follows_the_ratio_to_the_estimate | passed",
+          "LA | tests.test_models_s<N>_study::test_memory_band_follows_the_ratio_to_the_estimate | passed",
+          "LB | tests.test_models_s<N>_study::test_memory_band_follows_the_ratio_to_the_estimate | passed",
+          "LC | tests.test_models_s<N>_study::test_memory_band_follows_the_ratio_to_the_estimate | passed",
+          "LD | tests.test_models_s<N>_study::test_comparison_lines_use_the_fixed_forms | passed",
+          "LE | tests.test_models_s<N>_study::test_fold_train_holds_a_category_that_only_the_changed_minimum_makes_rare | passed",
+          "LF | tests.test_models_s<N>_study::test_logistic_regression_determinism_study | passed",
+          "LG | tests.test_models_s<N>_study::test_woe_logistic_regression_determinism_study | passed",
+          "LH | tests.test_models_s<N>_study::test_random_forest_determinism_study | failed",
+          "LI | tests.test_code_hygiene::test_source_code_has_no_project_narrative | passed",
+          "LJ | tests.test_code_hygiene::test_detects_project_narrative | passed",
+          "LK | tests.test_code_hygiene::test_detects_project_narrative | passed",
+          "LL | tests.test_code_hygiene::test_detects_project_narrative | passed",
+          "LM | tests.test_code_hygiene::test_detects_project_narrative | passed",
+          "LN | tests.test_code_hygiene::test_detects_project_narrative | passed",
+          "LO | tests.test_code_hygiene::test_detects_project_narrative | passed",
+          "LP | tests.test_code_hygiene::test_detects_project_narrative | passed",
+          "LQ | tests.test_code_hygiene::test_detects_project_narrative | passed",
+          "LR | tests.test_code_hygiene::test_allows_technical_and_runtime_text | passed",
+          "LS | tests.test_code_hygiene::test_allows_technical_and_runtime_text | passed",
+          "LT | tests.test_code_hygiene::test_allows_technical_and_runtime_text | passed",
+          "LU | tests.test_code_hygiene::test_allows_technical_and_runtime_text | passed",
+          "LV | tests.test_code_hygiene::test_allows_technical_and_runtime_text | passed",
+          "LW | tests.test_code_hygiene::test_allows_technical_and_runtime_text | passed",
+          "LX | tests.test_code_hygiene::test_allows_technical_and_runtime_text | passed",
+          "LY | tests.test_code_hygiene::test_allows_technical_and_runtime_text | passed",
+          "LZ | tests.test_code_hygiene::test_allows_technical_and_runtime_text | passed",
+          "MA | tests.test_code_hygiene::test_allows_technical_and_runtime_text | passed",
+          "MB | tests.test_code_hygiene::test_allows_technical_and_runtime_text | passed",
+          "MC | tests.test_code_hygiene::test_allows_technical_and_runtime_text | passed"
+        ],
+        "total": "total: passed LZ, failed C, error none, skipped none"
+      },
+      {
+        "cause_lines": [],
+        "command": "/bin/bash <<'EOF'\nC=/Users/tranhien/credit09-test-copies/12-f4b35a1abe6f\nR=/Users/tranhien/CREDIT09-local-drafts/step32-execution\nT=/Users/tranhien/CREDIT09-local-drafts/step32-contract-r7/tools-rev3\nPY=/Users/tranhien/venvs/credit09-py312/bin/python\nO=tests/test_models_pipeline_onehot.py\nP=tests/test_models_fold_procedure.py\nN=tests/test_models_runner.py\nL=tests/test_models_library_checks.py\nD=tests/test_models_s8_study.py\nshasum -a 256 -c <<<\"9a7b7361bbcea2577b46846d920f5b0b4bedd21eaa1735a936dedc3928aa6eeb  $T/test_results_table_r7.py\n080bd40e8a7e1600aefc56e5e985acc46277cba9284609f0eeba6243a725355b  $R/pha7_copy_tree_check_r2.py\" > /dev/null 2>&1; pins=$?\ncase \"$pins\" in 0) echo \"script pins: as accepted\";; *) echo \"script pins: differ - stop\"; exit 7;; esac\nrm -f \"$C/pytest-tmp/report.xml\"\ncd \"$C/tree\" && env -i HOME=\"$HOME\" PATH=/usr/bin:/bin PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 GIT_CEILING_DIRECTORIES=/Users/tranhien/credit09-test-copies \"$PY\" -I -B -m pytest -c \"$C/pytest-step32-empty.ini\" --rootdir=\"$C/tree\" --noconftest -p no:cacheprovider --import-mode=importlib --basetemp=\"$C/pytest-tmp\" --junitxml=\"$C/pytest-tmp/report.xml\" -q --tb=no -rN --disable-warnings tests/test_models_import_origin.py \"$O::test_xgboost_receives_no_categorical_feature\" \"$P::test_xgboost_weights_reach_the_fitted_step\" \"$P::test_xgboost_integer_weights_against_duplicated_rows_is_recorded\" \"$P::test_xgboost_has_the_registered_settings\" \"$P::test_xgboost_early_stop_is_confirmed_and_the_refit_uses_its_rounds\" \"$P::test_xgboost_inner_split_keeps_the_validation_fold_out_of_every_fit\" \"$P::test_xgboost_refit_uses_the_whole_fold_train_by_the_weighting_rule\" \"$P::test_xgboost_without_a_stop_reaches_n_max_and_is_not_refit\" \"$P::test_xgboost_stop_on_the_last_round_is_confirmed\" \"$P::test_xgboost_stopping_score_never_leaves_the_fold_procedure\" \"$P::test_xgboost_stop_follows_the_auc_curve_alone\" \"$P::test_xgboost_fold_procedure_is_repeatable\" \"$L::test_xgboost_total_gain_maps_to_the_source_predictors\" \"$D::test_xgboost_determinism_study\" > /dev/null 2>&1; status=$?\ncase \"$status\" in 0) echo \"pytest exit: zero\";; 1) echo \"pytest exit: one\";; *) echo \"pytest exit: other\";; esac\n\"$PY\" -I -B \"$T/test_results_table_r7.py\" \"$C/pytest-tmp/report.xml\" \"$status\" 2> \"$C/table-stderr-2.txt\"; tool=$?\ncase \"$tool\" in 0) echo \"table tool exit: zero\";; 2) echo \"table tool exit: two\";; *) echo \"table tool exit: other - stop (OD32-12)\";; esac\nif [ ! -s \"$C/table-stderr-2.txt\" ]; then echo \"table tool stderr: empty\"; elif cmp -s \"$C/table-stderr-2.txt\" \"$R/fixed-line-table-tool-r7.txt\"; then echo \"table tool stderr: the fixed line\"; else echo \"table tool stderr: other - stop (OD32-12)\"; fi\n\"$PY\" -I -B \"$R/pha7_copy_tree_check_r2.py\" \"$C\" 2> \"$C/tree-check-stderr-2.txt\"; check=$?\ncase \"$check\" in 0) echo \"tree check exit: zero\";; *) echo \"tree check exit: other - stop\";; esac\nif [ ! -s \"$C/tree-check-stderr-2.txt\" ]; then echo \"tree check stderr: empty\"; else echo \"tree check stderr: not empty - stop\"; fi\nEOF",
+        "pytest_exit": "zero",
+        "run": "two",
+        "table": [
+          "position | test | outcome",
+          "A | tests.test_models_import_origin::test_src_package_is_imported_from_the_tree_of_this_run | passed",
+          "B | tests.test_models_pipeline_onehot::test_xgboost_receives_no_categorical_feature | passed",
+          "C | tests.test_models_fold_procedure::test_xgboost_weights_reach_the_fitted_step | passed",
+          "D | tests.test_models_fold_procedure::test_xgboost_integer_weights_against_duplicated_rows_is_recorded | passed",
+          "E | tests.test_models_fold_procedure::test_xgboost_has_the_registered_settings | passed",
+          "F | tests.test_models_fold_procedure::test_xgboost_early_stop_is_confirmed_and_the_refit_uses_its_rounds | passed",
+          "G | tests.test_models_fold_procedure::test_xgboost_inner_split_keeps_the_validation_fold_out_of_every_fit | passed",
+          "H | tests.test_models_fold_procedure::test_xgboost_refit_uses_the_whole_fold_train_by_the_weighting_rule | passed",
+          "I | tests.test_models_fold_procedure::test_xgboost_refit_uses_the_whole_fold_train_by_the_weighting_rule | passed",
+          "J | tests.test_models_fold_procedure::test_xgboost_refit_uses_the_whole_fold_train_by_the_weighting_rule | passed",
+          "K | tests.test_models_fold_procedure::test_xgboost_refit_uses_the_whole_fold_train_by_the_weighting_rule | passed",
+          "L | tests.test_models_fold_procedure::test_xgboost_without_a_stop_reaches_n_max_and_is_not_refit | passed",
+          "M | tests.test_models_fold_procedure::test_xgboost_stop_on_the_last_round_is_confirmed | passed",
+          "N | tests.test_models_fold_procedure::test_xgboost_stopping_score_never_leaves_the_fold_procedure | passed",
+          "O | tests.test_models_fold_procedure::test_xgboost_stop_follows_the_auc_curve_alone | passed",
+          "P | tests.test_models_fold_procedure::test_xgboost_fold_procedure_is_repeatable | passed",
+          "Q | tests.test_models_library_checks::test_xgboost_total_gain_maps_to_the_source_predictors | passed",
+          "R | tests.test_models_s<N>_study::test_xgboost_determinism_study | passed"
+        ],
+        "total": "total: passed R, failed none, error none, skipped none"
+      },
+      {
+        "cause_lines": [
+          {
+            "lines": [
+              "lightgbm, min_child_samples under bagging with subsample_freq: fail",
+              "lightgbm, bagging draws a part of the fit rows for each tree: as registered: yes",
+              "lightgbm, every leaf holds at least the leaf minimum of the rows bagged for its tree: as registered: no",
+              "lightgbm, with class weights every leaf still holds at least the leaf minimum of rows: as registered: no",
+              "lightgbm, with every row weighted alike the leaf minimum still counts rows and the trees are unchanged: as registered: no"
+            ],
+            "result_file": "library-check-lightgbm-leaf-minimum"
+          },
+          {
+            "lines": [
+              "lightgbm, the seed and the bin construction sample: fail",
+              "lightgbm, the same seed twice gives identical predictions: as registered: yes",
+              "lightgbm, with both shares at one and every row in the bin construction sample, a changed seed leaves the predictions unchanged: as registered: yes",
+              "lightgbm, with both shares at one and more rows than the bin construction sample, a changed seed leaves the predictions unchanged: as registered: no"
+            ],
+            "result_file": "library-check-lightgbm-bin-sample-seed"
+          },
+          {
+            "lines": [
+              "lightgbm, library defaults, both shares at one, more fold-train rows than the bin construction sample, check one, twice in one process: pass",
+              "lightgbm, library defaults, both shares at one, more fold-train rows than the bin construction sample, check one, twice in one process: identical",
+              "lightgbm, library defaults, both shares at one, more fold-train rows than the bin construction sample, check one, twice in one process: above the limit: no",
+              "lightgbm, library defaults, both shares at one, more fold-train rows than the bin construction sample, check five, only the estimator seed changed: fail",
+              "lightgbm, library defaults, both shares at one, more fold-train rows than the bin construction sample, check five, only the estimator seed changed: largest difference exponent: minus one",
+              "lightgbm, library defaults, both shares at one, more fold-train rows than the bin construction sample, check five, only the estimator seed changed: above the limit: yes",
+              "lightgbm, library defaults, both shares at one, more fold-train rows than the bin construction sample, check five, the same rows reach every fitted step: pass"
+            ],
+            "result_file": "determinism-study-lightgbm-bin-construction-sample"
+          }
+        ],
+        "command": "/bin/bash <<'EOF'\nC=/Users/tranhien/credit09-test-copies/12-f4b35a1abe6f\nR=/Users/tranhien/CREDIT09-local-drafts/step32-execution\nT=/Users/tranhien/CREDIT09-local-drafts/step32-contract-r7/tools-rev3\nPY=/Users/tranhien/venvs/credit09-py312/bin/python\nO=tests/test_models_pipeline_onehot.py\nP=tests/test_models_fold_procedure.py\nN=tests/test_models_runner.py\nL=tests/test_models_library_checks.py\nD=tests/test_models_s8_study.py\nshasum -a 256 -c <<<\"9a7b7361bbcea2577b46846d920f5b0b4bedd21eaa1735a936dedc3928aa6eeb  $T/test_results_table_r7.py\n7999162b73f501d2f46ca97479fd8ab3706a40486628b4cc6f5abee7f619ef6b  $T/mask_numeric_r7.py\n080bd40e8a7e1600aefc56e5e985acc46277cba9284609f0eeba6243a725355b  $R/pha7_copy_tree_check_r2.py\" > /dev/null 2>&1; pins=$?\ncase \"$pins\" in 0) echo \"script pins: as accepted\";; *) echo \"script pins: differ - stop\"; exit 7;; esac\nrm -f \"$C/pytest-tmp/report.xml\"\ncd \"$C/tree\" && env -i HOME=\"$HOME\" PATH=/usr/bin:/bin PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 GIT_CEILING_DIRECTORIES=/Users/tranhien/credit09-test-copies \"$PY\" -I -B -m pytest -c \"$C/pytest-step32-empty.ini\" --rootdir=\"$C/tree\" --noconftest -p no:cacheprovider --import-mode=importlib --basetemp=\"$C/pytest-tmp\" --junitxml=\"$C/pytest-tmp/report.xml\" -q --tb=no -rN --disable-warnings tests/test_models_import_origin.py \"$O::test_lightgbm_receives_no_categorical_feature\" \"$P::test_lightgbm_weights_reach_the_fitted_step\" \"$P::test_lightgbm_integer_weights_against_duplicated_rows_is_recorded\" \"$P::test_lightgbm_has_the_registered_settings\" \"$P::test_lightgbm_leaf_share_is_converted_for_each_fit\" \"$P::test_lightgbm_early_stop_is_confirmed_and_the_refit_uses_its_rounds\" \"$P::test_lightgbm_inner_split_keeps_the_validation_fold_out_of_every_fit\" \"$P::test_lightgbm_refit_uses_the_whole_fold_train_by_the_weighting_rule\" \"$P::test_lightgbm_without_a_stop_reaches_n_max_and_is_not_refit\" \"$P::test_lightgbm_stop_on_the_last_round_is_not_confirmed\" \"$P::test_lightgbm_stopping_score_never_leaves_the_fold_procedure\" \"$P::test_lightgbm_stop_follows_the_auc_curve_alone\" \"$P::test_lightgbm_with_auc_only_as_an_evaluation_metric_is_rejected\" \"$P::test_lightgbm_fold_procedure_is_repeatable\" \"$L::test_lightgbm_leaf_minimum_counts_the_bagged_rows_of_each_tree\" \"$L::test_lightgbm_seed_and_the_bin_construction_sample\" \"$L::test_lightgbm_gain_maps_to_the_source_predictors\" \"$D::test_lightgbm_determinism_study\" \"$D::test_lightgbm_seed_with_more_fold_train_rows_than_the_bin_construction_sample\" > /dev/null 2>&1; status=$?\ncase \"$status\" in 0) echo \"pytest exit: zero\";; 1) echo \"pytest exit: one\";; *) echo \"pytest exit: other\";; esac\n\"$PY\" -I -B \"$T/test_results_table_r7.py\" \"$C/pytest-tmp/report.xml\" \"$status\" 2> \"$C/table-stderr-3.txt\"; tool=$?\ncase \"$tool\" in 0) echo \"table tool exit: zero\";; 2) echo \"table tool exit: two\";; *) echo \"table tool exit: other - stop (OD32-12)\";; esac\nif [ ! -s \"$C/table-stderr-3.txt\" ]; then echo \"table tool stderr: empty\"; elif cmp -s \"$C/table-stderr-3.txt\" \"$R/fixed-line-table-tool-r7.txt\"; then echo \"table tool stderr: the fixed line\"; else echo \"table tool stderr: other - stop (OD32-12)\"; fi\nk=0\nfor s in library-check-lightgbm-leaf-minimum library-check-lightgbm-bin-sample-seed determinism-study-lightgbm-bin-construction-sample; do\nk=$((k+1))\necho \"result file: $s\"\n\"$PY\" -I -B \"$T/mask_numeric_r7.py\" \"$C/pytest-tmp/$s.txt\" 2> \"$C/mask-stderr-3-$k.txt\"; mask=$?\ncase \"$mask\" in 0) echo \"mask tool exit: zero\";; 2) echo \"mask tool exit: two\";; *) echo \"mask tool exit: other - stop (OD32-12)\";; esac\nif [ ! -s \"$C/mask-stderr-3-$k.txt\" ]; then echo \"mask tool stderr: empty\"; elif cmp -s \"$C/mask-stderr-3-$k.txt\" \"$R/fixed-line-mask-tool-r7.txt\"; then echo \"mask tool stderr: the fixed line\"; else echo \"mask tool stderr: other - stop (OD32-12)\"; fi\ndone\n\"$PY\" -I -B \"$R/pha7_copy_tree_check_r2.py\" \"$C\" 2> \"$C/tree-check-stderr-3.txt\"; check=$?\ncase \"$check\" in 0) echo \"tree check exit: zero\";; *) echo \"tree check exit: other - stop\";; esac\nif [ ! -s \"$C/tree-check-stderr-3.txt\" ]; then echo \"tree check stderr: empty\"; else echo \"tree check stderr: not empty - stop\"; fi\nEOF",
+        "pytest_exit": "one",
+        "run": "three",
+        "table": [
+          "position | test | outcome",
+          "A | tests.test_models_import_origin::test_src_package_is_imported_from_the_tree_of_this_run | passed",
+          "B | tests.test_models_pipeline_onehot::test_lightgbm_receives_no_categorical_feature | passed",
+          "C | tests.test_models_fold_procedure::test_lightgbm_weights_reach_the_fitted_step | passed",
+          "D | tests.test_models_fold_procedure::test_lightgbm_integer_weights_against_duplicated_rows_is_recorded | passed",
+          "E | tests.test_models_fold_procedure::test_lightgbm_has_the_registered_settings | passed",
+          "F | tests.test_models_fold_procedure::test_lightgbm_leaf_share_is_converted_for_each_fit | passed",
+          "G | tests.test_models_fold_procedure::test_lightgbm_early_stop_is_confirmed_and_the_refit_uses_its_rounds | passed",
+          "H | tests.test_models_fold_procedure::test_lightgbm_inner_split_keeps_the_validation_fold_out_of_every_fit | passed",
+          "I | tests.test_models_fold_procedure::test_lightgbm_refit_uses_the_whole_fold_train_by_the_weighting_rule | passed",
+          "J | tests.test_models_fold_procedure::test_lightgbm_refit_uses_the_whole_fold_train_by_the_weighting_rule | passed",
+          "K | tests.test_models_fold_procedure::test_lightgbm_refit_uses_the_whole_fold_train_by_the_weighting_rule | passed",
+          "L | tests.test_models_fold_procedure::test_lightgbm_refit_uses_the_whole_fold_train_by_the_weighting_rule | passed",
+          "M | tests.test_models_fold_procedure::test_lightgbm_without_a_stop_reaches_n_max_and_is_not_refit | passed",
+          "N | tests.test_models_fold_procedure::test_lightgbm_stop_on_the_last_round_is_not_confirmed | passed",
+          "O | tests.test_models_fold_procedure::test_lightgbm_stopping_score_never_leaves_the_fold_procedure | passed",
+          "P | tests.test_models_fold_procedure::test_lightgbm_stop_follows_the_auc_curve_alone | passed",
+          "Q | tests.test_models_fold_procedure::test_lightgbm_with_auc_only_as_an_evaluation_metric_is_rejected | passed",
+          "R | tests.test_models_fold_procedure::test_lightgbm_fold_procedure_is_repeatable | passed",
+          "S | tests.test_models_library_checks::test_lightgbm_leaf_minimum_counts_the_bagged_rows_of_each_tree | failed",
+          "T | tests.test_models_library_checks::test_lightgbm_seed_and_the_bin_construction_sample | failed",
+          "U | tests.test_models_library_checks::test_lightgbm_gain_maps_to_the_source_predictors | passed",
+          "V | tests.test_models_s<N>_study::test_lightgbm_determinism_study | passed",
+          "W | tests.test_models_s<N>_study::test_lightgbm_seed_with_more_fold_train_rows_than_the_bin_construction_sample | failed"
+        ],
+        "total": "total: passed T, failed C, error none, skipped none"
+      },
+      {
+        "cause_lines": [],
+        "command": "/bin/bash <<'EOF'\nC=/Users/tranhien/credit09-test-copies/12-f4b35a1abe6f\nR=/Users/tranhien/CREDIT09-local-drafts/step32-execution\nT=/Users/tranhien/CREDIT09-local-drafts/step32-contract-r7/tools-rev3\nPY=/Users/tranhien/venvs/credit09-py312/bin/python\nO=tests/test_models_pipeline_onehot.py\nP=tests/test_models_fold_procedure.py\nN=tests/test_models_runner.py\nL=tests/test_models_library_checks.py\nD=tests/test_models_s8_study.py\nshasum -a 256 -c <<<\"9a7b7361bbcea2577b46846d920f5b0b4bedd21eaa1735a936dedc3928aa6eeb  $T/test_results_table_r7.py\n080bd40e8a7e1600aefc56e5e985acc46277cba9284609f0eeba6243a725355b  $R/pha7_copy_tree_check_r2.py\" > /dev/null 2>&1; pins=$?\ncase \"$pins\" in 0) echo \"script pins: as accepted\";; *) echo \"script pins: differ - stop\"; exit 7;; esac\nrm -f \"$C/pytest-tmp/report.xml\"\ncd \"$C/tree\" && env -i HOME=\"$HOME\" PATH=/usr/bin:/bin PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 GIT_CEILING_DIRECTORIES=/Users/tranhien/credit09-test-copies \"$PY\" -I -B -m pytest -c \"$C/pytest-step32-empty.ini\" --rootdir=\"$C/tree\" --noconftest -p no:cacheprovider --import-mode=importlib --basetemp=\"$C/pytest-tmp\" --junitxml=\"$C/pytest-tmp/report.xml\" -q --tb=no -rN --disable-warnings tests/test_models_import_origin.py \"$N::test_booster_fitted_steps_record_the_inner_fit_and_the_refit_rows\" \"$N::test_no_early_stopping_score_reaches_outputs_logs_or_artifacts\" > /dev/null 2>&1; status=$?\ncase \"$status\" in 0) echo \"pytest exit: zero\";; 1) echo \"pytest exit: one\";; *) echo \"pytest exit: other\";; esac\n\"$PY\" -I -B \"$T/test_results_table_r7.py\" \"$C/pytest-tmp/report.xml\" \"$status\" 2> \"$C/table-stderr-4.txt\"; tool=$?\ncase \"$tool\" in 0) echo \"table tool exit: zero\";; 2) echo \"table tool exit: two\";; *) echo \"table tool exit: other - stop (OD32-12)\";; esac\nif [ ! -s \"$C/table-stderr-4.txt\" ]; then echo \"table tool stderr: empty\"; elif cmp -s \"$C/table-stderr-4.txt\" \"$R/fixed-line-table-tool-r7.txt\"; then echo \"table tool stderr: the fixed line\"; else echo \"table tool stderr: other - stop (OD32-12)\"; fi\n\"$PY\" -I -B \"$R/pha7_copy_tree_check_r2.py\" \"$C\" 2> \"$C/tree-check-stderr-4.txt\"; check=$?\ncase \"$check\" in 0) echo \"tree check exit: zero\";; *) echo \"tree check exit: other - stop\";; esac\nif [ ! -s \"$C/tree-check-stderr-4.txt\" ]; then echo \"tree check stderr: empty\"; else echo \"tree check stderr: not empty - stop\"; fi\nEOF",
+        "pytest_exit": "zero",
+        "run": "four",
+        "table": [
+          "position | test | outcome",
+          "A | tests.test_models_import_origin::test_src_package_is_imported_from_the_tree_of_this_run | passed",
+          "B | tests.test_models_runner::test_booster_fitted_steps_record_the_inner_fit_and_the_refit_rows | passed",
+          "C | tests.test_models_runner::test_booster_fitted_steps_record_the_inner_fit_and_the_refit_rows | passed",
+          "D | tests.test_models_runner::test_no_early_stopping_score_reaches_outputs_logs_or_artifacts | passed",
+          "E | tests.test_models_runner::test_no_early_stopping_score_reaches_outputs_logs_or_artifacts | passed"
+        ],
+        "total": "total: passed E, failed none, error none, skipped none"
+      }
+    ]
+  },
+  "gates": [
+    {
+      "evaluated_at": "Pha 0 and the start of every Pha; at the tested commit in Pha 7",
+      "gate": "M1",
+      "record": "OD32-18 to OD32-24; pha7-record-draft-01.md, check P7-C3",
+      "result": "PASS"
+    },
+    {
+      "evaluated_at": "Pha 1; Pha 2 for D-T12",
+      "gate": "M2",
+      "record": "OD32-19; OD32-20; OD-P3-128",
+      "result": "BLOCKED on rows BJ and BK of proof P1-R run 1 (the 1e-9 neutrality checks of UD-63 cases 2 and 3); every other row passed; Pha 1 passed by the Owner's decision R-P1-1 (1); D-T12 passed at Pha 2"
+    },
+    {
+      "evaluated_at": "Pha 2",
+      "gate": "M3",
+      "record": "OD32-20",
+      "result": "PASS"
+    },
+    {
+      "evaluated_at": "Pha 2",
+      "gate": "M4",
+      "record": "OD32-20",
+      "result": "PASS"
+    },
+    {
+      "evaluated_at": "Pha 3",
+      "gate": "M5",
+      "record": "OD32-21",
+      "result": "PASS at commit 1dd8c139d1dac07c36a48c3d3a310d075c79399f under protocol version 6; BLOCKED at commit c25af0fd260e02e0cde97ffacb61fe2ae65bf5ac under version 5, kept as recorded"
+    },
+    {
+      "evaluated_at": "Pha 4",
+      "gate": "M6",
+      "record": "OD32-22",
+      "result": "PASS at commit 5c4db9df3e0c44b66063609ec0b637d2691ed652; BLOCKED at commit eb04b8de3c048fc45c21d24b36caf45ce3697b79 on the isolated-child row, kept as recorded"
+    },
+    {
+      "evaluated_at": "Pha 5",
+      "gate": "M7",
+      "record": "OD32-23",
+      "result": "BLOCKED on the two LightGBM checks (the leaf minimum under bagging; the seed and the bin construction sample), recorded as library behaviours that differ from the approved reference (G-P5-2 (a), G-P5-3 (a)); every other check passed; Pha 5 passed by the Owner's decision"
+    },
+    {
+      "evaluated_at": "Pha 6",
+      "gate": "M8",
+      "record": "OD32-24",
+      "result": "PASS under its row: checks one to six run and recorded for the nine settings, expectations unchanged; settings S-d (checks one and two) and S-i (check five) differ from the registered expectations and went to the Owner; S8 stays AWAITING EVIDENCE"
+    },
+    {
+      "evaluated_at": "Pha 7",
+      "gate": "M9",
+      "record": "pha7-record-draft-05.md; the section full_suite",
+      "result": "FAIL on a failing test, the true result: exactly the six tests already known to fail failed, as P7-1 (a) predicted; every other test run in the copy passed; the files of U-3 not run in the copy; accepted by the Owner as recorded (P7-RES, 2026-10-28 20:02 +07)"
+    },
+    {
+      "evaluated_at": "Pha 0; every copy; Pha 7; closure",
+      "gate": "M10",
+      "record": "OD32-18; OD32-25; pha7-record-draft-05.md §2",
+      "result": "first part PASS (Pha 0); second part PASS (Pha 7, access_scan); the part at closure PENDING"
+    },
+    {
+      "evaluated_at": "Pha 8",
+      "gate": "M11",
+      "record": "[CHƯA XÁC ĐỊNH]",
+      "result": "PENDING: the review S32-b at Pha 8"
+    },
+    {
+      "evaluated_at": "Pha 7, before the run",
+      "gate": "M12",
+      "record": "s32p-review-report-draft-01.md; decision-sheet-2026-10-28-draft-09.md A.2; decision-sheet-2026-10-28-draft-10.md A.2",
+      "result": "PASS: the review S32-p complete, PASS WITH CONDITIONS, no MATERIAL and no rule-4 finding, both conditions met; the Owner's acceptance of the proof recorded before the run"
+    },
+    {
+      "evaluated_at": "Pha 9",
+      "gate": "M13",
+      "record": "[CHƯA XÁC ĐỊNH]",
+      "result": "PENDING: the suite on the copy of the merge commit at Pha 9"
+    },
+    {
+      "evaluated_at": "Pha 7",
+      "gate": "Pha 7 gate",
+      "record": "the Owner's message of 2026-10-28 20:19 +07 (P7-GATE (a))",
+      "result": "passed by the Owner's decision (P7-GATE (a), 2026-10-28 20:19 +07): M9 recorded FAIL, the true result, with six exceptions, the six tests already known to fail (BJ, BK and LH in run one; S, T and W in run three); every other test run in the copy passed; the seventeen files of U-3 not run in the copy; M10, second part, PASS; M12 PASS; in force when the Pha 7 commit is done and M1 passes at the new branch head"
+    },
+    {
+      "evaluated_at": "AG-2",
+      "gate": "AG-2",
+      "record": "the OD32 rows written at AG-2 (contract §V)",
+      "result": "decided by the Owner and recorded as OD32 rows at AG-2"
+    }
+  ],
+  "l4_impact_evaluation": {
+    "controls": [
+      "the STEP 3.1 pins: the frozen contract and the feature table pinned by SHA-256 and found equal (docs/17, pins)",
+      "the STEP 3.1 input contract, on the frozen contract: key, label and gender roles, one eligibility group per predictor, the counts (docs/17, input contract)",
+      "the feature sets: each is the eligible predictor set that the frozen contract tags (protocol §3)",
+      "the column guard: no key, label or gender column, no repeated name and no name outside the configuration's eligible set, before any fit; from STEP 3.3 recorded per configuration in each run manifest",
+      "the column map A1: every column of the transformed matrix has exactly one source predictor, an eligible predictor of the configuration; no EXT_SOURCE predictor in the X run (protocol §21)",
+      "the A2 constraint (5): the WOE columns of A1 are exactly the predictors selected in A2 (protocol §21)"
+    ],
+    "decision": "no code of STEP 2.5 is changed; the limitation stays as STEP 2.5 left it, its effect on PHASE 3 bounded by the column guard, the column map and the A2 constraint; the Owner's reading P7-L4 (a): evaluated, the limitation kept",
+    "draft": "pha7-l4-impact-evaluation-draft-01.md",
+    "evaluation": "the column guard, the column map and the A2 constraint compare the name of every column that reaches a model with the eligible names of the frozen contract and keep the key, label and gender columns out, independently of G24, from STEP 3.3 on, and are tested on synthetic data in STEP 3.2; the pins fix the table and the contract; none of them checks the values or the construction of the INST columns, which stay the subject of the STEP 2.5 gates; a column of the table that the frozen contract does not name is never selected and so never reaches a model; nothing is checked on real data before the first load of STEP 3.3 [UNVERIFIED]",
+    "question": "which control of PHASE 3 checks the column names of the feature table independently of the clause of INST G24 that is always true",
+    "sources": "the STEP 3.2 contract; docs/17-phase-3-intake.md; the journal; the PHASE 3 plan; the protocol (contract §F.1 only; the STEP 2.5 contract was not read)"
+  },
+  "limitations": [
+    {
+      "id": "R-P1-1 (1); OD-P3-128",
+      "text": "UD-63 cases two (all one) and three (entirely missing) are neutral at prediction within the precision of the registered fit, not at 1e-9; the two failed checks stay recorded as failed and the tolerance is unchanged; on real data the deviation can be larger, since the bound grows with n_F; the STEP 3.3 contract holds a clause that reports and stops a fold in which a predictor of the LR branch falls into case two or three"
+    },
+    {
+      "id": "D-P2-2 (a)",
+      "lines": [
+        "logistic regression, integer weights against duplicated rows: largest difference exponent: minus fifteen",
+        "xgboost, integer weights against duplicated rows: largest difference exponent: minus seven",
+        "lightgbm, integer weights against duplicated rows: largest difference exponent: zero"
+      ],
+      "reading": "the logistic-regression line is read again against the final S8 tolerance; the LightGBM line is a limitation on the reading of the LightGBM class-weight result at STEP 3.5 (OD32-20, OD32-21)",
+      "text": "three diagnostic lines that do not decide M4, recorded at Pha 2 and Pha 3"
+    },
+    {
+      "id": "L-P6-1",
+      "text": "every peak memory band of the S8 study is G on synthetic rows; the timing run of STEP 3.3 is the measurement that bears on memory (protocol §6.5)"
+    },
+    {
+      "id": "O-7",
+      "text": "tests/test_regression.py is under U-3, not read and not run in the copy, and src/pipeline/regression.py has no structure view (L7-P4 (a)); the purpose of the read L-7, that the new files do not break the manifest or the counts, is not checked in STEP 3.2; the Owner's own run outside the copy was not made (P7-O7 (b))"
+    },
+    {
+      "id": "hygiene test",
+      "text": "in the copy the hygiene test covers only the exported paths, the src and tests folders (contract §E)"
+    },
+    {
+      "id": "S8",
+      "text": "S8 stays AWAITING EVIDENCE; the tolerance of UD-17 and the LightGBM options are decided by the Owner before the STEP 3.3 contract (OD32-31)"
+    }
+  ],
+  "obligations": [
+    {
+      "docs17_line": 91,
+      "full_suite": "in the full suite, run one, the clip tests of the common file and the one-hot clip test passed; the WOE branch bins the update-day predictor without a clip, passed",
+      "gate": "M2 (see the gates: BLOCKED only on the two UD-63 neutrality rows; the S4 tests passed)",
+      "obligation": "CF-H-6.r4, one component",
+      "output": "slot S4 filled before any fit (protocol §6.4; OD-P3-117); the S4 clip with its linear quantile method and the case-three precedence, and its tests"
+    },
+    {
+      "docs17_line": 92,
+      "full_suite": "in the full suite, run one, the column-guard tests of the common file, the key, label and gender tests of the one-hot and WOE branches, and the runner tests of the column-guard record and the column map passed",
+      "gate": "M2; M6 PASS",
+      "obligation": "CF-NA component 2",
+      "output": "the column-guard test (Pha 1) and the A1 constraint that no row has SK_ID_CURR as source predictor (Pha 4); from STEP 3.3 on, the column guard writes its result per configuration into each run manifest, tested on synthetic data at Pha 4"
+    },
+    {
+      "docs17_line": 95,
+      "full_suite": "in the full suite, the fitting-spy tests of the one-hot and WOE branches and the fitted-step record tests of the runner (runs one and four) passed",
+      "gate": "M2; M3 PASS; M6 PASS",
+      "obligation": "CF-H-5.r4 component 2",
+      "output": "the fold-train-only fitting spy (Pha 1 and Pha 2) and, from STEP 3.3 on, the fitted-step record in the run manifest per fold-job, tested on synthetic data"
+    },
+    {
+      "docs17_line": 96,
+      "full_suite": "in the full suite, run one, the sentinel tests of the common, one-hot and WOE files passed",
+      "gate": "M2 (the S2 tests passed)",
+      "obligation": "CF-365243, one component",
+      "output": "slot S2 filled before any pipeline uses it (OD-P3-116): the replacement by exact match and the indicator DAYS_EMPLOYED_EQ_365243, with its A1 entry"
+    },
+    {
+      "docs17_line": 98,
+      "full_suite": "the section l4_impact_evaluation",
+      "gate": "AG-2: decided by the Owner and recorded as OD32 rows at AG-2; the Owner's reading P7-L4 (a): evaluated, the limitation kept",
+      "obligation": "L4 (STEP 2.5)",
+      "output": "a written impact evaluation of the clause of INST G24 that is always true: which control of PHASE 3 checks the column names of the feature table independently of G24, from the files of contract §F.1 only"
+    }
+  ],
+  "protocol": {
+    "path": "plans/260925-roadmap-phase-0-10/protocol-phase-3.md",
+    "register_row_commit": "bb5e224a821527a06e4cabc801a765df925b5e36",
+    "sha256": "7ae0707f895f39dee4e4ec8e5c3b92bafac28c6c583750fa7875205f65490fb3",
+    "version": 6
+  },
+  "recorded": "2026-10-28",
+  "records": {
+    "ds1_decision_sheet": {
+      "committed": "4cec8b2328ffb1474647f0cee0cfd9ba8626ae17",
+      "decision": "C-4 (OD32-5): byte-identical to its draft",
+      "path": "docs/evidence/18-phase-3-model-code/records/ds1-decision-sheet-draft-04.md",
+      "sha256": "d5f329756d289a8361f951545e83cddf8afb753f57605a48340f28f55d42a5b6"
+    }
+  },
+  "status": "the outputs of Pha 7; the Pha 7 gate passed by the Owner's decision (P7-GATE (a), 2026-10-28 20:19 +07): M9 recorded FAIL, the true result, with six exceptions, the six tests already known to fail (BJ, BK and LH in run one; S, T and W in run three); every other test run in the copy passed; the seventeen files of U-3 not run in the copy; M10, second part, PASS; M12 PASS; in force when the Pha 7 commit is done and M1 passes at the new branch head; AG-2 decided by the Owner and recorded as OD32 rows at AG-2",
+  "step": "STEP 3.2",
+  "tested_commit": "f4b35a1abe6ffcba513131cd07ab554a74cd0341",
+  "title": "STEP 3.2: model code and PHASE 3 runner"
+}
