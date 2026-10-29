@@ -1,0 +1,30 @@
+self-test of tools/ (mask_numeric_r7.py, structure_view_r7.py, test_results_table_r7.py), synthetic inputs only
+interpreter: Python 3.12.4; Unicode 15.0.0
+mask / every code point scanned, no numeric character left: pass (code points 1114112; numeric found: Nd 680, No 915, Nl 236, other categories with a numeric value 81, numeric only through NFKD or NFKC 91, of them through NFKC 91)
+mask / every other character kept in order: pass
+mask / every character numeric only through NFKD or NFKC is masked alone: pass (91 characters)
+mask / a reference mask that removes only decimal digits, run on the scan, leaves numeric characters: pass (left: 1323)
+mask / a reference mask without the NFKD rule, run on the scan, leaves numeric characters: pass (left: 91)
+mask / prefixed numbers (full-width, native-digit and hexadecimal floating forms included) in strings, names, test names and logs, both cases, with and without _: pass (40 of 40 cases exact)
+mask / over-masking stays as expected: pass (2 of 2 cases exact)
+mask / the integer-only rule of the first version of r7 fails the hexadecimal floating forms: pass (8 of 8 cases differ)
+mask / the same rule without the NFKC step fails the full-width forms: pass (4 of 4 cases differ)
+mask / a mask without the Nd to ASCII step fails the native-digit forms: pass (10 of 10 cases differ)
+mask / every case that Python's int(s, 0) or float.fromhex(s) reads is masked to exactly the mask: pass (20 of 45 cases read by Python, all masked)
+mask / a reference without the prefixed-integer rule fails these cases: pass (40 of 40 cases differ)
+mask / the rule as first written leaves letters of adjacent tokens; the decided rule does not: pass (4 of 4 adjacent cases differ under the first wording)
+mask / the fixed result forms pass unchanged: pass (20043 forms)
+mask / a synthetic log through the command form: exact lines, standard error empty: pass
+mask / fails closed on invalid UTF-8, a missing file and a wrong call, with its fixed line only: pass
+structure view / full mode: expected items, from-imports resolved, markers and hexadecimal letters absent: pass (missing 0, forbidden present 0)
+structure view / full mode: no numeric character in the output: pass
+structure view / module-level mode: nothing from a function, method, nested function, lambda or decorator body: pass (missing 0, forbidden present 0)
+structure view / invalid escapes at module level and in a function body: view shown, standard error empty: pass
+structure view / a reference parse without the filter writes warnings for the same file: pass (warning lines: 3)
+structure view / refuses a declared encoding other than UTF-8; decoding by it would change the numerals: pass
+structure view / fails closed on a syntax error, invalid UTF-8 and a missing file, with its fixed line only: pass
+structure view / the synthetic modules are never executed (their first statement would create a marker): pass
+results table / exit codes 0 and 1: exact rows, no message, no parameter, letter positions and counts, standard error empty: pass
+results table / no numeric character and no hexadecimal letter digit in the output: pass
+results table / refuses other exit codes and fails closed on a malformed or missing report, with its fixed line only: pass
+SELF-TEST RESULT: PASS

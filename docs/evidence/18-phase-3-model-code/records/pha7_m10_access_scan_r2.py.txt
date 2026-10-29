@@ -1,0 +1,84 @@
+"""Run access_scan once on the tree of a test copy and keep only the entries of the files new on the branch.
+
+Usage: pha7_m10_access_scan_r2.py <copy tree> <result file>
+
+Imports src.pipeline.splits and checks that the module was loaded from the given tree, as the import-origin test does
+for the copy's src package; then calls access_scan with the resolved tree root, in the call form recorded for STEP
+3.1, and writes to the result file only: the number of violations in the new files, as a letter code ("none" for
+zero), then each entry of a new file. An entry is kept only when its text starts with the relative path of a new file
+and a colon. Nothing about any other file is written. Prints nothing. Exits with status 0 after writing the result;
+writes one fixed line and exits with status 2 when the module comes from outside the tree, when the call fails, when
+the result has another form, or when an entry names a new file in another form.
+"""
+import sys
+from pathlib import Path
+
+NEW_FILES = (
+    "src/models/pipeline_common.py",
+    "src/models/pipeline_onehot.py",
+    "src/models/pipeline_woe.py",
+    "src/models/fold_procedure.py",
+    "src/models/runner.py",
+    "src/models/scorer.py",
+    "src/models/artifacts.py",
+    "tests/test_models_import_origin.py",
+    "tests/test_models_pipeline_common.py",
+    "tests/test_models_pipeline_onehot.py",
+    "tests/test_models_pipeline_woe.py",
+    "tests/test_models_fold_procedure.py",
+    "tests/test_models_runner.py",
+    "tests/test_models_library_checks.py",
+    "tests/test_models_s8_study.py",
+)
+
+
+class ImportOriginError(ImportError):
+    """The split module was imported from outside the copy's tree."""
+
+
+def letters(count):
+    """Return a count as a letter code: "none" for zero, A for one, Z for twenty-six, AA for twenty-seven."""
+    if count == 0:
+        return "none"
+    text = ""
+    while count:
+        count, remainder = divmod(count - 1, 26)
+        text = chr(65 + remainder) + text
+    return text
+
+
+def new_file_entries(violations):
+    """Return the entries of the new files; raise ValueError when an entry names a new file in another form."""
+    kept = []
+    for item in violations:
+        text = str(item)
+        if any(text.startswith(path + ":") for path in NEW_FILES):
+            kept.append(text)
+        elif any(path in text for path in NEW_FILES):
+            raise ValueError("an entry names a new file in another form")
+    return kept
+
+
+def main(tree, result_file):
+    sys.path.insert(0, tree)
+    try:
+        import src.pipeline.splits as splits
+
+        tree_root = Path(tree).resolve()
+        if not Path(splits.__file__).resolve().is_relative_to(tree_root):
+            raise ImportOriginError("src.pipeline.splits was not imported from the copy's tree")
+        result = splits.access_scan(tree_root)
+        violations = result["violations"]
+        if not isinstance(violations, list):
+            raise TypeError("violations is not a list")
+        kept = new_file_entries(violations)
+    except BaseException as error:
+        Path(result_file).write_text(f"access_scan: stopped, {type(error).__name__}\n", encoding="utf-8")
+        return 2
+    lines = [f"access_scan: violations in the new files: {letters(len(kept))}", *kept]
+    Path(result_file).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1], sys.argv[2]))

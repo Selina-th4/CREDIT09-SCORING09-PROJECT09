@@ -1,0 +1,76 @@
+"""Table of test outcomes built from a pytest JUnit XML report, for an accepted exit code only.
+
+Usage: test_results_table_r7.py <report.xml> <pytest exit code>
+
+The table is built only when the pytest exit code is 0 (all passed) or 1 (some failed); any other code prints
+nothing. Each row gives the position of a test case in the order of the report, as a letter code (A is the first), the
+test as classname::name without the parameter part, and the outcome: passed, failed, error or skipped. A last line
+counts the outcomes as letter codes ("none" for zero). Messages, tracebacks, captured output and properties are never
+read into the table. The exit code is the status that the shell recorded right after the pytest command. The whole
+table passes through the inner mask before it is printed. Any error while reading, parsing or masking, and any exit
+code other than 0 or 1, prints one fixed line on standard error, nothing on standard output, and exits with status 2.
+"""
+import importlib.util
+import os
+import sys
+import xml.etree.ElementTree as ElementTree
+
+OUTCOMES = ("passed", "failed", "error", "skipped")
+ACCEPTED_EXIT_CODES = ("0", "1")
+FAILURE_TEXT = ("test_results_table_r7: nothing shown (exit code not accepted, or the report could not be read, "
+                "parsed or masked)")
+
+
+def _load_module(name):
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), name + ".py")
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _outcome(case):
+    tags = {child.tag for child in case}
+    if "error" in tags:
+        return "error"
+    if "failure" in tags:
+        return "failed"
+    if "skipped" in tags:
+        return "skipped"
+    return "passed"
+
+
+def build_table(report_bytes, mask, letter_code):
+    """Return the masked table of a JUnit XML report given as bytes."""
+    root = ElementTree.fromstring(report_bytes)
+    rows, counts = [], dict.fromkeys(OUTCOMES, 0)
+    for position, case in enumerate(root.iter("testcase"), 1):
+        name = case.get("name", "").split("[", 1)[0]
+        outcome = _outcome(case)
+        counts[outcome] += 1
+        rows.append(letter_code(position) + " | " + case.get("classname", "") + "::" + name + " | " + outcome)
+    lines = ["position | test | outcome"] + rows
+    lines.append("total: " + ", ".join(key + " " + (letter_code(counts[key]) if counts[key] else "none")
+                                       for key in OUTCOMES))
+    return mask("\n".join(lines) + "\n")
+
+
+def main(argv):
+    try:
+        if len(argv) != 3:
+            raise ValueError("usage: test_results_table_r7.py <report.xml> <pytest exit code>")
+        if argv[2] not in ACCEPTED_EXIT_CODES:
+            raise ValueError("the pytest exit code is not 0 or 1")
+        with open(argv[1], "rb") as handle:
+            report = handle.read()
+        table = build_table(report, _load_module("mask_numeric_r7").mask,
+                            _load_module("structure_view_r7").letter_code)
+    except Exception:
+        print(FAILURE_TEXT, file=sys.stderr)
+        return 2
+    sys.stdout.write(table)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

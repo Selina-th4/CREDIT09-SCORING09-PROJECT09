@@ -4214,3 +4214,110 @@ changes no recorded gate result and no rule. AG-4 is granted only by the Owner, 
 `OD32-50`.
 
 **Status.** Recorded when the Owner has appended and committed this entry, with the status lines, after AG-4.
+
+### 2026-10-29 — STEP 3.2 records brought into the repository
+
+**Owner directive of 21:57 +07 (AG4-Q6, R-Q1 (b)), with the Owner's answers of 22:48 +07.** The records of the
+STEP 3.2 run are brought into the project repository, for full traceability, under the rule recorded on 2026-10-24
+that approved and complete work is kept in the project repository. They are byte copies, kept flat and under their
+names in `docs/evidence/18-phase-3-model-code/records/`, of: (i) every Pha record, AG record, proof, and Pha check or
+evaluation in `~/CREDIT09-local-drafts/step32-execution/` whose name and SHA-256 are cited together in a row OD32-1
+to OD32-50 of the STEP 3.2 contract, each cited draft and not only the last; (ii) the scripts and tool files that the
+contract or a file of (i) pins by SHA-256 and that ran in STEP 3.2, with the self-test output whose SHA-256 row
+OD32-2 pins (RL-2 (b)); (iii) the nine name lists of the test copies; (iv) the closure package, draft 02. The list,
+its rule and the files not taken are in the implementer's draft `step32-records-list-draft-02.md` (SHA-256
+`a22eca9aab4f474c15b5b5c4b394c529f723f514577e61d9ca9e3eeba83fa2a2`), outside the repository; it replaces draft 01 (RL-1 (a)).
+
+**Files brought in.** Copied on 2026-10-29 at 22:54 +07; each SHA-256 equals that of its source. The eight
+Python files carry `.txt` appended to their names (HY-1 (a)), so that no test run, linter or type checker collects
+them; their bytes are unchanged, and the Source column gives the original name.
+
+| Repository path | Source | SHA-256 |
+|---|---|---|
+| `docs/evidence/18-phase-3-model-code/records/ag1-record-draft-01.md` | `step32-execution/` | `6a6f9723ebe9260dbd78198beec595be20f15351294da59075d3fb61e49deb9d` |
+| `docs/evidence/18-phase-3-model-code/records/ag2-record-draft-01.md` | `step32-execution/` | `2248d033e449ff42c0254c256a1109edd583872bcfc19469d8cb13148847d1a7` |
+| `docs/evidence/18-phase-3-model-code/records/ag2-record-draft-02.md` | `step32-execution/` | `a55778eb0d0a34577c6d116260e6f309a40901ef237819d640ca8332e9a560a0` |
+| `docs/evidence/18-phase-3-model-code/records/ag3-record-draft-01.md` | `step32-execution/` | `6e942ef9d4facf2afdfd1a757088cc9324ffae7c5ea95e6db32a99bbc8179c39` |
+| `docs/evidence/18-phase-3-model-code/records/ag3-record-draft-02.md` | `step32-execution/` | `b27c68d00b6bb343a2db39d0e8c2ecb49e993b00d15b62a24e474c1ef7fd30ef` |
+| `docs/evidence/18-phase-3-model-code/records/ag3-record-draft-03.md` | `step32-execution/` | `e3c0bf082e2966ab17e219fa8ba251bc5806d599e97a3128fd1c46dd3022c4ad` |
+| `docs/evidence/18-phase-3-model-code/records/fixed-line-mask-tool-r7.txt` | `step32-execution/` | `f91b31a915d568059179b922a32feb22a1e1bac2e969e6b51502b31626eabfa1` |
+| `docs/evidence/18-phase-3-model-code/records/fixed-line-table-tool-r7.txt` | `step32-execution/` | `81b272ebe1f6c8b30fd10c8d842632b68fe5954fbd916f547d5d229510e6abff` |
+| `docs/evidence/18-phase-3-model-code/records/mask_numeric_r7.py.txt` | `step32-contract-r7/tools-rev3/mask_numeric_r7.py` | `7999162b73f501d2f46ca97479fd8ab3706a40486628b4cc6f5abee7f619ef6b` |
+| `docs/evidence/18-phase-3-model-code/records/pha0-name-list-01-4cec8b2328ff.txt` | `step32-execution/` | `ad58325c744138f13a7cd90d572d9d11a6e4825ccc6f43a1cc6d83680dd2e0e6` |
+| `docs/evidence/18-phase-3-model-code/records/pha0-preflight-record-draft-04.md` | `step32-execution/` | `5d05d365a23b12c5706d9a563128e0b8c021755fd80ae747086eb1cac109c599` |
+| `docs/evidence/18-phase-3-model-code/records/pha0-proof-junitxml-synthetic-draft-01.md` | `step32-execution/` | `8e00231a38349ceea5e0b7a9385f6464f9a06d4b9ecd2556ee19346a35a289e9` |
+| `docs/evidence/18-phase-3-model-code/records/pha0-proof-junitxml-synthetic-draft-02.md` | `step32-execution/` | `475fc1cbe92303564b2960c1eecffac412a16be1df78e4f94f2cbdcf16223ebb` |
+| `docs/evidence/18-phase-3-model-code/records/pha0_synthetic_test_junitxml_check.py.txt` | `step32-execution/pha0_synthetic_test_junitxml_check.py` | `41f6b5d5d2d3c9cbf42f34de26dc68578ab40c1dd6dcc1b75c506ef6586cb1f9` |
+| `docs/evidence/18-phase-3-model-code/records/pha1-name-list-02-1cc56c555b11.txt` | `step32-execution/` | `f5fa75998c5bedda199f2f1b527cef6cc5f14733526f1ee8d5f4cd074f3fba8f` |
+| `docs/evidence/18-phase-3-model-code/records/pha1-proof-tests-copy02-draft-01.md` | `step32-execution/` | `2bb11142774b0e93753498cd8ad9a2834beee57db2963e71549423ef4b4a1d1d` |
+| `docs/evidence/18-phase-3-model-code/records/pha1-record-draft-06.md` | `step32-execution/` | `5792a96d68a85e6d60ff98c0ec6d3dc9dfcf757936e9847bb1a5d0cca6c6e9a9` |
+| `docs/evidence/18-phase-3-model-code/records/pha2-name-list-03-ef770fba06a9.txt` | `step32-execution/` | `36e4b37ee83559f1f3fcc04d9864bd4c1a676914276be4fc851cc608494a69a0` |
+| `docs/evidence/18-phase-3-model-code/records/pha2-proof-tests-copy03-draft-01.md` | `step32-execution/` | `d2527a2a39088046c50a00ad7f08a4e44756a4287d4aa218cb353e107e10eb99` |
+| `docs/evidence/18-phase-3-model-code/records/pha2-record-draft-01.md` | `step32-execution/` | `3a127d1bf3e0aef8d9f0cc2fb6aca6ae0fbbff1b054b26ded46a508d145f01cb` |
+| `docs/evidence/18-phase-3-model-code/records/pha2-record-draft-02.md` | `step32-execution/` | `f7268d0076eb4726ed900ecee6ba188e364596d921569e38b23188a910888919` |
+| `docs/evidence/18-phase-3-model-code/records/pha2-record-draft-03.md` | `step32-execution/` | `eebc22d6d866087d47015c9dcb36f8ac6ecf2d6d095ae66aa1933f7be43c7075` |
+| `docs/evidence/18-phase-3-model-code/records/pha2-record-draft-05.md` | `step32-execution/` | `f30ffb73144a912c4743f46c6eb348f83f36741594458384693e3aa0b57a950d` |
+| `docs/evidence/18-phase-3-model-code/records/pha3-proof-tests-copy04-draft-01.md` | `step32-execution/` | `8c602375fe46861d2a642a38e55a8af17d3e55326c5ad65d4a6bf93bc04cfe15` |
+| `docs/evidence/18-phase-3-model-code/records/pha3-proof-tests-copy05-draft-01.md` | `step32-execution/` | `13f4f6770606b564091bee5bdc79475b48b3def7039764b289e6df305babc4af` |
+| `docs/evidence/18-phase-3-model-code/records/pha3-record-draft-01.md` | `step32-execution/` | `ee2fe411ab92653768b63d2c78eb62f7692a80f0dad63d783d4d0eb172827798` |
+| `docs/evidence/18-phase-3-model-code/records/pha3-record-draft-04.md` | `step32-execution/` | `7eef65bc7e4a6d914490d6eb17b49fb64eadf3e4d43996f42627a17cf500bee2` |
+| `docs/evidence/18-phase-3-model-code/records/pha4-name-list-06-011030dee878.txt` | `step32-execution/` | `b31a8318f274d646222d271bbb45ea1c3414a3f9be3d20042c1647771c6fa77c` |
+| `docs/evidence/18-phase-3-model-code/records/pha4-proof-tests-copy06-draft-01.md` | `step32-execution/` | `dee2a58aafc53a864a42c29d87c5ea23efacff989b94eb9e8451fbdb3d04ed77` |
+| `docs/evidence/18-phase-3-model-code/records/pha4-proof-tests-copy07-draft-01.md` | `step32-execution/` | `4f0312f4586d036eb3bf268665d5f91b7857d328ac3f806d60a3d0f7dcaa7c08` |
+| `docs/evidence/18-phase-3-model-code/records/pha4-proof-tests-copy08-draft-01.md` | `step32-execution/` | `42866f63627d550dd1f27cdde4007e3e3a6a2b079b1b351fa69bb9c5836f83f9` |
+| `docs/evidence/18-phase-3-model-code/records/pha4-record-draft-01.md` | `step32-execution/` | `18cd1e07f1dda77b355c675e9d8f5c856b2ad1f5577c0471cf9c18330a6fb8f0` |
+| `docs/evidence/18-phase-3-model-code/records/pha4-record-draft-06.md` | `step32-execution/` | `e84c3545d24844624c0c03e1e4d34fea316397d2be057f9e252ba5758f831657` |
+| `docs/evidence/18-phase-3-model-code/records/pha5-name-list-09-72891262662f.txt` | `step32-execution/` | `163667495ade3bb9de973337e7b02beecf38094cc92e59453d2d787679d4489a` |
+| `docs/evidence/18-phase-3-model-code/records/pha5-name-list-10-0127792df4a1.txt` | `step32-execution/` | `163667495ade3bb9de973337e7b02beecf38094cc92e59453d2d787679d4489a` |
+| `docs/evidence/18-phase-3-model-code/records/pha5-proof-tests-copy09-draft-01.md` | `step32-execution/` | `dd6a8d21be841ad0ed5c245be583b8bf99d0fa2447a61fcc233f2bcff994278d` |
+| `docs/evidence/18-phase-3-model-code/records/pha5-proof-tests-copy10-draft-01.md` | `step32-execution/` | `d7a126b5cf7c53cd67c77d361f728abb68e2f63531620a83b54bb26c1260e9d6` |
+| `docs/evidence/18-phase-3-model-code/records/pha5-record-draft-01.md` | `step32-execution/` | `e7da27b271fbcc54ccfff04c7fa55b681bd54f930aed0323b2bdfe6a64211088` |
+| `docs/evidence/18-phase-3-model-code/records/pha5-record-draft-03.md` | `step32-execution/` | `b0d5b080bf77e53864d159731144d77cf26757ecf44acf1476659395f3044487` |
+| `docs/evidence/18-phase-3-model-code/records/pha5-record-draft-04.md` | `step32-execution/` | `e31dc114ff1987586bcf043e61c6c55e512e3e741ad0ad8d12b50460111d1875` |
+| `docs/evidence/18-phase-3-model-code/records/pha6-name-list-11-9a474728c7e4.txt` | `step32-execution/` | `d3abff80f10061b0da7fee618b4472900f470354c7e9e8a032b0b47a3e629d08` |
+| `docs/evidence/18-phase-3-model-code/records/pha6-proof-tests-copy11-draft-01.md` | `step32-execution/` | `84c5473452b4052ab5514c072b9214f8a6f1e115936ff9fd473c817b48e5553b` |
+| `docs/evidence/18-phase-3-model-code/records/pha6-record-draft-01.md` | `step32-execution/` | `9ebbe8b34617d58f98d3815c2ac3d0460190aae048bf27bfc8ffcaa931c6916b` |
+| `docs/evidence/18-phase-3-model-code/records/pha6-record-draft-02.md` | `step32-execution/` | `1ffacec08ecf9a3e20d2e51250da45eff05247b403ec8298e8e0189a8f3d64bc` |
+| `docs/evidence/18-phase-3-model-code/records/pha6-record-draft-03.md` | `step32-execution/` | `900764704010d3a97522dc18e0f13dbb2fdccdcd1b50edc1cba476df3bb217fc` |
+| `docs/evidence/18-phase-3-model-code/records/pha7-bins-check-draft-01.md` | `step32-execution/` | `8f94c53a8861583d4c034fa5553e4a966e704b085295087bf3a6706f7baa5bfc` |
+| `docs/evidence/18-phase-3-model-code/records/pha7-l4-impact-evaluation-draft-01.md` | `step32-execution/` | `47354a41ea1c7f36e78e6d270db92897263590cbf054a6926c44827975c469e2` |
+| `docs/evidence/18-phase-3-model-code/records/pha7-name-list-12-f4b35a1abe6f.txt` | `step32-execution/` | `d3abff80f10061b0da7fee618b4472900f470354c7e9e8a032b0b47a3e629d08` |
+| `docs/evidence/18-phase-3-model-code/records/pha7-proof-m10-access-scan-draft-03.md` | `step32-execution/` | `950434dd95594bdd5365a640f1a1d32a883fe4b13f158dd49f288e04591db8b5` |
+| `docs/evidence/18-phase-3-model-code/records/pha7-proof-tests-copy12-draft-01.md` | `step32-execution/` | `e3668ec8c604dae6976c8be3a7540a59322ea9476bba64a06bd8ef8803e02b4d` |
+| `docs/evidence/18-phase-3-model-code/records/pha7-proof-tests-copy12-draft-02.md` | `step32-execution/` | `e64cdd95da680d9a0d484714ff50647339661c92086a80ddaf144d4b323f35f5` |
+| `docs/evidence/18-phase-3-model-code/records/pha7-record-draft-01.md` | `step32-execution/` | `5ca1b40bc871f34680f32a56bd4102c5aaa1f935aa5209690cf7ab61667a35b8` |
+| `docs/evidence/18-phase-3-model-code/records/pha7-record-draft-02.md` | `step32-execution/` | `8fabf9914f1a7c96a36f49c07cbbd1d7e68d59209a3d4cbc05c171551ca9a6c5` |
+| `docs/evidence/18-phase-3-model-code/records/pha7-record-draft-03.md` | `step32-execution/` | `5ba817cfedcea9df2c9b012335d7a114f1f1c2b99ea02cb2360ac278376ccdbc` |
+| `docs/evidence/18-phase-3-model-code/records/pha7-record-draft-04.md` | `step32-execution/` | `9affd5691f036eb823679241e2da2d19a288eef0fc24a7c29b6d192ec6b719b1` |
+| `docs/evidence/18-phase-3-model-code/records/pha7-record-draft-05.md` | `step32-execution/` | `a220dff5127ea201ca89febf149feaa1eb3070350818529ce8b88ee23b39d7c9` |
+| `docs/evidence/18-phase-3-model-code/records/pha7-record-draft-08.md` | `step32-execution/` | `abeaa8952639c51564bf7f648c78e8bdfa3401be6c8b4f331a66abe7a87ac25f` |
+| `docs/evidence/18-phase-3-model-code/records/pha7_copy_tree_check.py.txt` | `step32-execution/pha7_copy_tree_check.py` | `5680562264b3449805859fbea840b598a2c42a86635aff8514b0d230ffe5ef04` |
+| `docs/evidence/18-phase-3-model-code/records/pha7_copy_tree_check_r2.py.txt` | `step32-execution/pha7_copy_tree_check_r2.py` | `080bd40e8a7e1600aefc56e5e985acc46277cba9284609f0eeba6243a725355b` |
+| `docs/evidence/18-phase-3-model-code/records/pha7_m10_access_scan_r2.py.txt` | `step32-execution/pha7_m10_access_scan_r2.py` | `d77c4a5e84ea2771660ac2ff429094e58c8e9d312dff748fcb5564fa7e9817e2` |
+| `docs/evidence/18-phase-3-model-code/records/pha8-record-draft-01.md` | `step32-execution/` | `9cc0dfca2e68edb7a6bcf24718c897110ec9a52f862b220efc5585b242093208` |
+| `docs/evidence/18-phase-3-model-code/records/pha8-record-draft-02.md` | `step32-execution/` | `7f52ba00d4a4b3c69343ebeb4ae169c5dc5f7cb52c488070ffda7da9d90aa5bb` |
+| `docs/evidence/18-phase-3-model-code/records/pha8-record-draft-03.md` | `step32-execution/` | `38d1f8395765e962170b46a0095d4bca25c215ab1d672a6e715ac1124fb1ebd2` |
+| `docs/evidence/18-phase-3-model-code/records/pha8-record-draft-04.md` | `step32-execution/` | `2ce189164352e1c640f100850253d6080951d6f2df2fce4cc2fcf19b1bb3038b` |
+| `docs/evidence/18-phase-3-model-code/records/pha9-name-list-13-9a263c27e0aa.txt` | `step32-execution/` | `d3abff80f10061b0da7fee618b4472900f470354c7e9e8a032b0b47a3e629d08` |
+| `docs/evidence/18-phase-3-model-code/records/pha9-proof-tests-copy13-draft-01.md` | `step32-execution/` | `d4f66c1cbf8b3ed0deea60f491a0f0419f0ea6e630291fc153826124f4da1e93` |
+| `docs/evidence/18-phase-3-model-code/records/pha9-record-draft-01.md` | `step32-execution/` | `68e35f80b2df2b398bd18179a636275ad1bf3f36915e322d8fdab232f928b1ec` |
+| `docs/evidence/18-phase-3-model-code/records/pha9-record-draft-02.md` | `step32-execution/` | `7aad3cae8308f8d63c2bf5bf939dbd3cc55ede0643f9b46a37b5fd4cc96e1ceb` |
+| `docs/evidence/18-phase-3-model-code/records/pha9-record-draft-03.md` | `step32-execution/` | `d0760608bcd9f2156eb6d9564ee2ec0227b31e4edfbbd6c4b6602b169ac0687f` |
+| `docs/evidence/18-phase-3-model-code/records/selftest_r7-results-2026-10-26.txt` | `step32-contract-r7/tools-rev3/` | `91d49906739693646c1b0624193893a5efccbbad9a21ff0d430e6c3b3db1f836` |
+| `docs/evidence/18-phase-3-model-code/records/selftest_r7.py.txt` | `step32-contract-r7/tools-rev3/selftest_r7.py` | `b74ad033ca2f3ca023a27630f90b5cc0cdd88f12356ed0ef0c87d213175335bf` |
+| `docs/evidence/18-phase-3-model-code/records/step32-closure-package-draft-02.md` | `step32-execution/` | `bd1c3b51dcdd0470c0e57041afd636ca06a28916e78a866319f238d8ec43c34d` |
+| `docs/evidence/18-phase-3-model-code/records/structure_view_r7.py.txt` | `step32-contract-r7/tools-rev3/structure_view_r7.py` | `f5a0bb64a9b8ad0e3cfe686d59c04903ea079d2d61edd6e9208f904e45debadb` |
+| `docs/evidence/18-phase-3-model-code/records/test_results_table_r7.py.txt` | `step32-contract-r7/tools-rev3/test_results_table_r7.py` | `9a7b7361bbcea2577b46846d920f5b0b4bedd21eaa1735a936dedc3928aa6eeb` |
+
+- Not brought in: the eight synthetic input files of the self-test in `tools-rev3/`, named with a SHA-256 in neither
+  the contract nor a file of (i); `pha7_m10_access_scan.py`, which never ran; the six scripts lost on 2026-10-29
+  (OD32-49); the decision sheets, the drafts whose content is already on `main`, the command sets, the diffs, the
+  review prompts, the sketches and the utility scripts.
+- A scan with `p6n1_scan_v2.py` before the copy found in every copied file no secret prefix, no control or format
+  character, no sealed-word line and no six-digit line; its mention lines name a path or a file and quote no content
+  (MN-1 (a), Owner, 22:48 +07).
+
+**Effect.** STEP 3.2 stays closed; its closure entry is not changed. This entry grants no gate and no permission and
+changes no recorded result.
+
+**Status.** Recorded when the Owner has appended and committed this entry.

@@ -1,0 +1,103 @@
+"""Inner mask M-B with the prefixed-number rule: no threshold, no numeric character left.
+
+Each character is first normalised by NFKC, one character at a time so that every position maps back to the character it
+came from, and every character of category Nd in the result is replaced by the ASCII digit of the same value; the
+full-width form "０ｘ１Ｆ" and the forms "٠x١F", "०x1F" and "0x١F", which Python's int(s, 16) reads as 31, thus read as
+"0x1F". On that normalised text, every prefixed number token is found: 0x or 0X followed by hexadecimal digits
+[0-9A-Fa-f_], an optional fraction "." with hexadecimal digits (the digits before the dot may be absent, as in 0x.Fp1)
+and an optional binary exponent [pP][+-]?[0-9_]+; 0o or 0O followed by [0-7_]; 0b or 0B followed by [01_]. A 0 followed
+by a prefix letter (x, X, o or O, and also b or B where they are not digits) starts a new token instead of ending the
+previous one, so adjacent tokens such as 0xface_0xbeef are each found whole. Every original character that a token
+covers is masked, and so is every character with a numeric value: a character of Unicode category Nd, No or Nl, a
+character with a numeric value in another category (for example the CJK numerals), and a character whose NFKD or NFKC
+form holds such a character (for example U+33E0). Masking is decided on the original characters, so a numeral such as
+U+216B, whose NFKC form is the ASCII letters XII, is still masked. Each run of masked characters becomes one MASK, which
+holds no numeric character; every other character is kept as it was. The result is then checked with the same
+definitions, with str.isnumeric, str.isdigit and str.isdecimal, and for a prefixed number in the same normalised form;
+anything left raises an error. The command-line form prints a masked UTF-8 file and fails closed: any error prints one
+fixed line on standard error, nothing on standard output, and exits with status 2.
+"""
+import re
+import sys
+import unicodedata
+
+MASK = "<N>"
+NUMERIC_CATEGORIES = ("Nd", "No", "Nl")
+# Inside a token, a 0 that begins another prefix is left to start the next token.
+_HEX_DIGIT = r"(?:[1-9A-Fa-f_]|0(?![xXoO]))"
+_EXPONENT_DIGIT = r"(?:[1-9_]|0(?![xXoObB]))"
+PREFIXED_NUMBER = re.compile(r"0[xX](?:" + _HEX_DIGIT + r"+(?:\." + _HEX_DIGIT + r"*)?|\." + _HEX_DIGIT + r"*)"
+                             r"(?:[pP][+-]?" + _EXPONENT_DIGIT + r"+)?"
+                             r"|0[oO](?:[1-7_]|0(?![xXoObB]))+"
+                             r"|0[bB](?:[1_]|0(?![xXoObB]))+")
+FAILURE_TEXT = "mask_numeric_r7: nothing shown (the input could not be read or masked)"
+
+
+def _has_numeric_value(char):
+    return unicodedata.category(char) in NUMERIC_CATEGORIES or unicodedata.numeric(char, None) is not None
+
+
+def is_numeric_char(char):
+    """Return True for a character with a numeric value, directly or in its NFKD or NFKC form."""
+    forms = (char, unicodedata.normalize("NFKD", char), unicodedata.normalize("NFKC", char))
+    return any(_has_numeric_value(part) for form in forms for part in form)
+
+
+def _detection_form(text):
+    """Return the text used to find prefixed numbers, with the index of the original character of each position.
+
+    Each character is normalised by NFKC on its own, and every character of category Nd is then written as the ASCII
+    digit of the same value, as Python's int() reads it.
+    """
+    normal, origin = [], []
+    for index, char in enumerate(text):
+        for part in unicodedata.normalize("NFKC", char):
+            if unicodedata.category(part) == "Nd":
+                part = str(unicodedata.decimal(part))
+            normal.append(part)
+            origin.append(index)
+    return "".join(normal), origin
+
+
+def _left_numeric(text):
+    return (any(is_numeric_char(char) or char.isnumeric() or char.isdigit() or char.isdecimal() for char in text)
+            or PREFIXED_NUMBER.search(_detection_form(text)[0]) is not None)
+
+
+def mask(text):
+    """Return text with prefixed numbers and runs of numeric characters replaced by MASK."""
+    normal, origin = _detection_form(text)
+    hidden = [is_numeric_char(char) for char in text]
+    for match in PREFIXED_NUMBER.finditer(normal):
+        for position in range(match.start(), match.end()):
+            hidden[origin[position]] = True
+    parts, in_run = [], False
+    for char, masked in zip(text, hidden):
+        if masked:
+            if not in_run:
+                parts.append(MASK)
+            in_run = True
+        else:
+            parts.append(char)
+            in_run = False
+    result = "".join(parts)
+    if _left_numeric(result):
+        raise RuntimeError("a numeric character or a prefixed number is left after masking")
+    return result
+
+
+def main(argv):
+    try:
+        if len(argv) != 2:
+            raise ValueError("usage: mask_numeric_r7.py <file>")
+        with open(argv[1], "rb") as handle:
+            masked = mask(handle.read().decode("utf-8"))
+    except Exception:
+        print(FAILURE_TEXT, file=sys.stderr)
+        return 2
+    sys.stdout.write(masked)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

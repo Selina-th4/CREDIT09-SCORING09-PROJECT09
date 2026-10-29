@@ -1,0 +1,247 @@
+"""Structure view of a Python file, built with the standard-library parser (ast); the file is never executed.
+
+Usage: structure_view_r7.py [--module-level] <file.py>
+
+The view lists the kind of each module-level statement, the imported names, the called names and the file-access
+calls with their arguments, path construction by Path and PurePath included; process and environment calls are listed
+apart, under a [PROPOSED] heading. A name bound by "from X import y" is resolved to "X.y". With
+--module-level the view holds only what runs at import time (module-level statements, class bodies, decorators and
+default values) and nothing from a function or method body. A literal is shown only as its type, except a string
+argument of a listed call, which is shown through the inner mask; comments and docstrings are never shown. Positions
+are letter codes (A is the first). The whole view passes through the inner mask before it is printed. The file must
+be valid UTF-8 and may declare no other encoding; the decoded text is parsed, with every warning of the parser
+suppressed, so nothing but the view reaches standard output and nothing reaches standard error on success. Any error
+while reading, decoding, parsing or masking prints one fixed line on standard error, nothing on standard output, and
+exits with status 2.
+"""
+import ast
+import importlib.util
+import os
+import re
+import sys
+import warnings
+
+FILE_ACCESS = frozenset({
+    "open", "read_csv", "read_parquet", "read_json", "read_excel", "read_table", "read_feather", "read_pickle",
+    "read_text", "read_bytes", "write_text", "write_bytes", "loadtxt", "genfromtxt", "fromfile", "listdir", "scandir",
+    "glob", "iglob", "rglob", "iterdir", "exists", "is_file", "is_dir", "isfile", "isdir", "getsize", "mkdir",
+    "makedirs", "remove", "unlink", "rmdir", "rmtree", "copyfile", "copytree", "copy2", "to_csv", "to_parquet",
+    "to_json", "to_pickle", "to_excel", "read_sql", "read_hdf", "savetxt", "savez", "Path", "PurePath", "ZipFile",
+    "TarFile", "TemporaryDirectory",
+})
+# Names that are file access only when called on a file-handling module or on a Path object.
+FILE_ACCESS_QUALIFIED = frozenset({"load", "dump", "save", "copy", "move", "rename", "replace", "stat", "touch",
+                                   "walk", "connect"})
+FILE_MODULES = frozenset({"os", "shutil", "json", "pickle", "joblib", "numpy", "pandas", "pathlib", "io", "gzip",
+                          "bz2", "lzma", "zipfile", "tarfile", "csv", "yaml", "tomllib", "sqlite3", "Path"})
+PROCESS_ENVIRONMENT = frozenset({"subprocess.run", "subprocess.Popen", "subprocess.check_output",
+                                 "subprocess.check_call", "subprocess.call", "os.system", "os.getenv", "os.putenv",
+                                 "os.environ.get"})
+# PEP 263 encoding declaration, looked for on the first two lines.
+ENCODING_DECLARATION = re.compile(r"^[ \t\f]*#.*?coding[:=][ \t]*([-\w.]+)")
+UTF8_NAMES = frozenset({"utf-8", "utf8"})
+FAILURE_TEXT = "structure_view_r7: nothing shown (the file could not be read, parsed or masked)"
+
+
+def _load_mask():
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mask_numeric_r7.py")
+    spec = importlib.util.spec_from_file_location("mask_numeric_r7", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.mask
+
+
+def letter_code(position):
+    """Return the letter code of a 1-based position: 1 -> A, 26 -> Z, 27 -> AA."""
+    code = ""
+    while position > 0:
+        position, remainder = divmod(position - 1, 26)
+        code = chr(ord("A") + remainder) + code
+    return code
+
+
+def _dotted(node, aliases=None):
+    """Return the dotted name of an expression; with aliases, a leading imported name is replaced by its target."""
+    if isinstance(node, ast.Name):
+        return aliases.get(node.id, node.id) if aliases else node.id
+    if isinstance(node, ast.Attribute):
+        return _dotted(node.value, aliases) + "." + node.attr
+    if isinstance(node, ast.Call):
+        return _dotted(node.func, aliases) + "()"
+    if isinstance(node, ast.Subscript):
+        return _dotted(node.value, aliases) + "[]"
+    if isinstance(node, ast.Constant):
+        return "<" + type(node.value).__name__ + ">"
+    return "<expr>"
+
+
+def _argument(node, mask):
+    if isinstance(node, ast.Constant):
+        if isinstance(node.value, str):
+            return "'" + mask(node.value) + "'"
+        return "<" + type(node.value).__name__ + ">"
+    if isinstance(node, ast.JoinedStr):
+        parts = []
+        for value in node.values:
+            if isinstance(value, ast.Constant):
+                parts.append(mask(str(value.value)))
+            elif isinstance(value, ast.FormattedValue):
+                parts.append("{" + _dotted(value.value) + "}")
+        return "f'" + "".join(parts) + "'"
+    if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Div, ast.Add)):
+        operator = " / " if isinstance(node.op, ast.Div) else " + "
+        return _argument(node.left, mask) + operator + _argument(node.right, mask)
+    if isinstance(node, (ast.Name, ast.Attribute, ast.Call, ast.Subscript)):
+        return _dotted(node)
+    return "<expr>"
+
+
+def _aliases(tree):
+    """Map each name bound by an import to the dotted name it stands for, so that aliased calls are recognised."""
+    aliases = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.asname:
+                    aliases[alias.asname] = alias.name
+                else:
+                    head = alias.name.split(".")[0]
+                    aliases[head] = head
+        elif isinstance(node, ast.ImportFrom):
+            module = "." * node.level + (node.module or "")
+            for alias in node.names:
+                aliases[alias.asname or alias.name] = module + ("." if node.module else "") + alias.name
+    return aliases
+
+
+def _kind(resolved):
+    """Return "file", "process" or None for a call whose dotted name, after alias resolution, is resolved."""
+    if resolved in PROCESS_ENVIRONMENT:
+        return "process"
+    last = resolved.split(".")[-1]
+    if last in FILE_ACCESS:
+        return "file"
+    if last in FILE_ACCESS_QUALIFIED and "." in resolved:
+        base = resolved.rsplit(".", 1)[0]
+        if base.split(".")[0] in FILE_MODULES or base.endswith("Path()"):
+            return "file"
+    return None
+
+
+class _Collector(ast.NodeVisitor):
+    def __init__(self, mask, aliases):
+        self.mask = mask
+        self.aliases = aliases
+        self.function_depth = 0
+        self.calls = {"import time": [], "in a function": []}
+        self.imports = {"import time": [], "in a function": []}
+        self.listed = {"file": [], "process": []}
+
+    def _scope(self):
+        return "in a function" if self.function_depth else "import time"
+
+    def _visit_function(self, node):
+        for decorator in node.decorator_list:
+            self.visit(decorator)
+        self.visit(node.args)
+        if getattr(node, "returns", None) is not None:
+            self.visit(node.returns)
+        self.function_depth += 1
+        for statement in node.body:
+            self.visit(statement)
+        self.function_depth -= 1
+
+    visit_FunctionDef = _visit_function
+    visit_AsyncFunctionDef = _visit_function
+
+    def visit_Lambda(self, node):
+        self.visit(node.args)
+        self.function_depth += 1
+        self.visit(node.body)
+        self.function_depth -= 1
+
+    def visit_Import(self, node):
+        for alias in node.names:
+            self.imports[self._scope()].append(alias.name + (" (as " + alias.asname + ")" if alias.asname else ""))
+
+    def visit_ImportFrom(self, node):
+        module = "." * node.level + (node.module or "")
+        for alias in node.names:
+            name = alias.name + (" (as " + alias.asname + ")" if alias.asname else "")
+            self.imports[self._scope()].append(module + ": " + name)
+
+    def visit_Subscript(self, node):
+        if _dotted(node.value, self.aliases) == "os.environ":
+            self.listed["process"].append((self._scope(), "os.environ[" + _argument(node.slice, self.mask) + "]"))
+        self.generic_visit(node)
+
+    def visit_Call(self, node):
+        name = _dotted(node.func)
+        resolved = _dotted(node.func, self.aliases)
+        scope = self._scope()
+        if name not in self.calls[scope]:
+            self.calls[scope].append(name)
+        kind = _kind(resolved)
+        if kind:
+            arguments = [_argument(arg, self.mask) for arg in node.args]
+            arguments += [(keyword.arg or "**") + "=" + _argument(keyword.value, self.mask)
+                          for keyword in node.keywords]
+            written = " (written as " + name + ")" if resolved != name else ""
+            self.listed[kind].append((scope, resolved + "(" + ", ".join(arguments) + ")" + written))
+        self.generic_visit(node)
+
+
+def _decoded(source_bytes):
+    """Return the source as UTF-8 text; refuse an encoding declaration other than UTF-8."""
+    text = source_bytes.decode("utf-8")
+    for line in text.splitlines()[:2]:
+        declared = ENCODING_DECLARATION.match(line)
+        if declared and declared.group(1).lower().replace("_", "-") not in UTF8_NAMES:
+            raise ValueError("an encoding other than UTF-8 is declared")
+    return text
+
+
+def build_view(source_bytes, mask, module_level=False):
+    """Return the masked structure view of Python source given as bytes."""
+    text = _decoded(source_bytes)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        tree = ast.parse(text, filename="<input>")
+        collector = _Collector(mask, _aliases(tree))
+        collector.visit(tree)
+    scopes = ("import time",) if module_level else ("import time", "in a function")
+    lines = ["structure view (" + ("module level only" if module_level else "full") + ")", "module-level statements:"]
+    for position, statement in enumerate(tree.body, 1):
+        lines.append("  [" + letter_code(position) + "] " + type(statement).__name__)
+    for scope in scopes:
+        lines.append("imports (" + scope + "): " + (", ".join(collector.imports[scope]) or "none"))
+    for scope in scopes:
+        lines.append("calls (" + scope + "): " + (", ".join(collector.calls[scope]) or "none"))
+    for kind, heading in (("file", "file-access calls:"),
+                          ("process", "[PROPOSED] process and environment calls:")):
+        entries = ["  [" + scope + "] " + text for scope, text in collector.listed[kind] if scope in scopes]
+        lines.append(heading)
+        lines.extend(entries or ["  none"])
+    return mask("\n".join(lines) + "\n")
+
+
+def main(argv):
+    try:
+        arguments = argv[1:]
+        module_level = arguments[:1] == ["--module-level"]
+        if module_level:
+            arguments = arguments[1:]
+        if len(arguments) != 1:
+            raise ValueError("usage: structure_view_r7.py [--module-level] <file.py>")
+        with open(arguments[0], "rb") as handle:
+            source = handle.read()
+        view = build_view(source, _load_mask(), module_level)
+    except Exception:
+        print(FAILURE_TEXT, file=sys.stderr)
+        return 2
+    sys.stdout.write(view)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

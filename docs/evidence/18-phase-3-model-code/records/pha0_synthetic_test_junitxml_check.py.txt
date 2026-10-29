@@ -1,0 +1,13 @@
+import pytest
+
+
+def test_synthetic_pass():
+    assert True
+
+
+def test_synthetic_fail():
+    assert False
+
+
+def test_synthetic_skip():
+    pytest.skip("synthetic skip")

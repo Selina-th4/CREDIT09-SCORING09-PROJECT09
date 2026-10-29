@@ -1,0 +1,369 @@
+"""Self-test of the r7 tools, on synthetic inputs only.
+
+Run with the project interpreter: python -I -B selftest_r7.py. It reads only files of its own folder, runs the tools
+only on the synthetic files there in separate isolated interpreters, writes no file, and prints one line per check and
+a verdict. The mask check scans every Unicode code point: no character with a numeric value, directly or in its NFKD
+or NFKC form, may remain, and every other character must be kept in order. Reference masks are run on the same inputs to
+show that each check tells the decided rule from a weaker one: one that removes only decimal digits, one without the
+NFKD rule, one without the prefixed-number rule, one with the prefixed-integer rule as first written (no rule for
+adjacent tokens), one with the integer-only rule of the first version of r7 (no hexadecimal fraction or exponent), one
+without the NFKC step, and one without the step that writes every Nd character as an ASCII digit. Every case of the
+prefixed set that Python reads as a number (int(s, 0) or float.fromhex(s)) must be masked to exactly MASK. Every tool
+run must leave standard error empty on success and print exactly its fixed line on failure. Exit status 0 when every
+check passes, 1 otherwise.
+"""
+import ast
+import importlib.util
+import os
+import re
+import subprocess
+import sys
+import unicodedata
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+RESULTS = []
+WORDS = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+         "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty")
+# Files that the synthetic modules would create or touch if they were ever executed.
+NEVER_CREATED = ("selftest_marker_module_level.txt", "selftest_marker_escape.txt", "synthetic_b_2.txt",
+                 "synthetic_d.txt", "synthetic_f.txt", "synthetic.db", "inside_function_9.txt")
+
+
+def _load(name):
+    spec = importlib.util.spec_from_file_location(name, os.path.join(HERE, name + ".py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+MASK_MODULE = _load("mask_numeric_r7")
+VIEW_MODULE = _load("structure_view_r7")
+TABLE_MODULE = _load("test_results_table_r7")
+mask, MASK, is_numeric_char = MASK_MODULE.mask, MASK_MODULE.MASK, MASK_MODULE.is_numeric_char
+letter_code = VIEW_MODULE.letter_code
+FAILURE = {"mask_numeric_r7.py": MASK_MODULE.FAILURE_TEXT + "\n",
+           "structure_view_r7.py": VIEW_MODULE.FAILURE_TEXT + "\n",
+           "test_results_table_r7.py": TABLE_MODULE.FAILURE_TEXT + "\n"}
+
+
+def any_numeric(text):
+    return any(is_numeric_char(c) or c.isnumeric() or unicodedata.category(c).startswith("N") for c in text)
+
+
+def run_tool(*arguments):
+    """Run a tool of this folder on files of this folder in an isolated interpreter; return (status, stdout, stderr)."""
+    command = [sys.executable, "-I", "-B", os.path.join(HERE, arguments[0])]
+    command += [os.path.join(HERE, a) if a.endswith((".py", ".xml", ".txt")) else a for a in arguments[1:]]
+    completed = subprocess.run(command, capture_output=True, text=True, cwd=HERE, timeout=120)
+    return completed.returncode, completed.stdout, completed.stderr
+
+
+def succeeded(result):
+    return result[0] == 0 and result[2] == ""
+
+
+def failed_closed(tool, result):
+    return result[0] == 2 and result[1] == "" and result[2] == FAILURE[tool]
+
+
+def check(name, passed, detail=""):
+    RESULTS.append(passed)
+    print(name + ": " + ("pass" if passed else "FAIL") + (" (" + detail + ")" if detail else ""))
+
+
+def _has_value(char):
+    return unicodedata.category(char) in ("Nd", "No", "Nl") or unicodedata.numeric(char, None) is not None
+
+
+def reference_mask(text, decimal_only=False, nfkd=True, prefixed=None):
+    """A weaker mask for comparison: each option removes one part of the decided rule; prefixed rules see raw text."""
+    def numeric(char):
+        if decimal_only:
+            return unicodedata.category(char) == "Nd"
+        return _has_value(char) or (nfkd and any(_has_value(p) for p in unicodedata.normalize("NFKD", char)))
+    if prefixed is not None:
+        text = prefixed.sub(MASK, text)
+    out, in_run = [], False
+    for char in text:
+        if numeric(char):
+            if not in_run:
+                out.append(MASK)
+            in_run = True
+        else:
+            out.append(char)
+            in_run = False
+    return "".join(out)
+
+
+def mask_without_digit_step(text):
+    """The decided mask without writing Nd characters as ASCII digits before the prefixed rule (revision 2 of r7)."""
+    normal, origin = [], []
+    for index, char in enumerate(text):
+        for part in unicodedata.normalize("NFKC", char):
+            normal.append(part)
+            origin.append(index)
+    hidden = [is_numeric_char(char) for char in text]
+    for match in MASK_MODULE.PREFIXED_NUMBER.finditer("".join(normal)):
+        for position in range(match.start(), match.end()):
+            hidden[origin[position]] = True
+    out, in_run = [], False
+    for char, masked in zip(text, hidden):
+        if masked:
+            if not in_run:
+                out.append(MASK)
+            in_run = True
+        else:
+            out.append(char)
+            in_run = False
+    return "".join(out)
+
+
+def python_reads(text):
+    """Return True when Python's int(text, 0) or float.fromhex(text) reads text as a number."""
+    for reader in (lambda value: int(value, 0), float.fromhex):
+        try:
+            reader(text)
+            return True
+        except ValueError:
+            pass
+    return False
+
+
+def rc_forms():
+    """The fixed result forms of contract §A items 4 and 5, written as they are recorded."""
+    exponents = ["below minus twenty"] + ["minus " + WORDS[e] for e in range(20, 0, -1)] + ["zero"]
+    exponents += ["plus " + WORDS[e] for e in range(1, 6)] + ["above plus five"]
+    forms = ["pass", "fail", "as registered: yes", "as registered: no", "identical", "above the limit: yes",
+             "above the limit: no", "none"]
+    forms += ["largest difference exponent: " + e for e in exponents]
+    forms += ["peak memory band: " + band for band in "ABCDEFG"]
+    return forms + [letter_code(n) for n in range(1, 20001)]
+
+
+PREFIXED_CASES = {
+    "value 0xFACE end": "value <N> end", "0XABCDE": "<N>", "0xc350": "<N>", "0x_dead_beef": "<N>",
+    "0XDEAD_BEEF": "<N>", "0o17": "<N>", "0O7_7": "<N>", "0b101": "<N>", "0B1_0": "<N>",
+    "0xface_0xbeef": "<N>", "0xFACE0XABCD": "<N>", "0xFF_0b1010": "<N>", "0o17_0x1F": "<N>",
+    "path_0XBEEF": "path_<N>", "helper_0o17": "helper_<N>", "test_case_0b1010": "test_case_<N>",
+    "tests.test_low_0xface_0xbeef": "tests.test_low_<N>", "log 0xface and 0XFACE": "log <N> and <N>",
+    "０ｘ１Ｆ": "<N>", "wide ０ｘ１Ｆ end": "wide <N> end", "path_０ｘ１Ｆ": "path_<N>", "test_wide_０ｘ１Ｆ": "test_wide_<N>",
+    "0x1.Fp3": "<N>", "0x.Fp1": "<N>", "0X1.8P-1": "<N>", "value 0x1.Fp3 end": "value <N> end",
+    "test_float_0x1.Fp3_0x.Fp1_0X1.8P-1": "test_float_<N>", "log 0x.Fp1 and 0X1.8P-1": "log <N> and <N>",
+    "tests.test_float_0x1.Fp3": "tests.test_float_<N>", "path_0x.Fp1": "path_<N>",
+    "٠x١F": "<N>", "०x1F": "<N>", "0x١F": "<N>", "0o١7": "<N>", "0b١0": "<N>", "value 0x١F end": "value <N> end",
+    "test_arabic_٠x١F": "test_arabic_<N>", "tests.test_devanagari_०x1F": "tests.test_devanagari_<N>",
+    "test_mixed_0x١F_0o١7_0b١0": "test_mixed_<N>", "log ٠x١F and ०x1F": "log <N> and <N>",
+}
+NATIVE = ("٠x١F", "०x1F", "0x١F", "0o١7", "0b١0", "value 0x١F end", "test_arabic_٠x١F", "tests.test_devanagari_०x1F",
+          "test_mixed_0x١F_0o١7_0b١0", "log ٠x١F and ०x1F")
+# Whole tokens added to the cases for the comparison with Python's own readers.
+WHOLE_TOKENS = ("0x1F", "0XABCDE", "0xc350", "0x_dead_beef", "0o17", "0O7_7", "0b101", "0B1_0", "0x1.Fp3", "0x.Fp1",
+                "0X1.8P-1", "0x1.8p-1", "0X.0P+0", "٠x١F", "०x1F", "0x١F", "0o١7", "0b١0")
+WIDE = ("０ｘ１Ｆ", "wide ０ｘ１Ｆ end", "path_０ｘ１Ｆ", "test_wide_０ｘ１Ｆ")
+FLOATS = ("0x1.Fp3", "0x.Fp1", "0X1.8P-1", "value 0x1.Fp3 end", "test_float_0x1.Fp3_0x.Fp1_0X1.8P-1",
+          "log 0x.Fp1 and 0X1.8P-1", "tests.test_float_0x1.Fp3", "path_0x.Fp1")
+# Over-masking that the Owner accepted as expected and safe.
+OVER_MASKING = {"test_0xABC_case": "test_<N>se", "file_0xABC.txt": "file_<N>txt"}
+
+
+def test_mask():
+    every = "".join(chr(code) for code in range(0x110000))
+    numeric = [c for c in every if is_numeric_char(c)]
+    by_category = {key: sum(1 for c in numeric if unicodedata.category(c) == key) for key in ("Nd", "No", "Nl")}
+    value_only = sum(1 for c in numeric if unicodedata.category(c) not in ("Nd", "No", "Nl") and _has_value(c))
+    nfkd_only = [c for c in numeric if not _has_value(c)]
+    nfkc_only = [c for c in nfkd_only if any(_has_value(p) for p in unicodedata.normalize("NFKC", c))]
+    masked = mask(every)
+    kept = "".join(c for c in every if not is_numeric_char(c))
+    check("mask / every code point scanned, no numeric character left", not any_numeric(masked),
+          f"code points {len(every)}; numeric found: Nd {by_category['Nd']}, No {by_category['No']}, "
+          f"Nl {by_category['Nl']}, other categories with a numeric value {value_only}, "
+          f"numeric only through NFKD or NFKC {len(nfkd_only)}, of them through NFKC {len(nfkc_only)}")
+    check("mask / every other character kept in order", masked.replace(MASK, "") == kept)
+    check("mask / every character numeric only through NFKD or NFKC is masked alone",
+          all(mask(c) == MASK for c in nfkd_only),
+          f"{len(nfkd_only)} characters")
+    decimal_left = sum(1 for c in reference_mask(every, decimal_only=True) if is_numeric_char(c))
+    check("mask / a reference mask that removes only decimal digits, run on the scan, leaves numeric characters",
+          decimal_left > 0, f"left: {decimal_left}")
+    nfkd_left = sum(1 for c in reference_mask(every, nfkd=False) if is_numeric_char(c))
+    check("mask / a reference mask without the NFKD rule, run on the scan, leaves numeric characters",
+          nfkd_left == len(nfkd_only) and nfkd_left > 0, f"left: {nfkd_left}")
+    exact = [mask(text) == expected for text, expected in PREFIXED_CASES.items()]
+    check("mask / prefixed numbers (full-width, native-digit and hexadecimal floating forms included) in strings, "
+          "names, test names and logs, both cases, with and without _", all(exact),
+          f"{sum(exact)} of {len(exact)} cases exact")
+    over = [mask(text) == expected for text, expected in OVER_MASKING.items()]
+    check("mask / over-masking stays as expected", all(over), f"{sum(over)} of {len(over)} cases exact")
+    first_version = re.compile(r"0[xX](?:[1-9A-Fa-f_]|0(?![xXoO]))+|0[oO](?:[1-7_]|0(?![xXoObB]))+"
+                               r"|0[bB](?:[1_]|0(?![xXoObB]))+")
+    no_nfkc = re.compile(MASK_MODULE.PREFIXED_NUMBER.pattern)
+    float_leaks = sum(1 for text in FLOATS if reference_mask(text, prefixed=first_version) != PREFIXED_CASES[text])
+    wide_leaks = sum(1 for text in WIDE if reference_mask(text, prefixed=no_nfkc) != PREFIXED_CASES[text])
+    check("mask / the integer-only rule of the first version of r7 fails the hexadecimal floating forms",
+          float_leaks == len(FLOATS), f"{float_leaks} of {len(FLOATS)} cases differ")
+    check("mask / the same rule without the NFKC step fails the full-width forms", wide_leaks == len(WIDE),
+          f"{wide_leaks} of {len(WIDE)} cases differ")
+    native_leaks = sum(1 for text in NATIVE if mask_without_digit_step(text) != PREFIXED_CASES[text])
+    check("mask / a mask without the Nd to ASCII step fails the native-digit forms", native_leaks == len(NATIVE),
+          f"{native_leaks} of {len(NATIVE)} cases differ")
+    candidates = list(dict.fromkeys(list(PREFIXED_CASES) + list(OVER_MASKING) + list(WHOLE_TOKENS)))
+    readable = [text for text in candidates if python_reads(text)]
+    check("mask / every case that Python's int(s, 0) or float.fromhex(s) reads is masked to exactly the mask",
+          bool(readable) and all(mask(text) == MASK for text in readable),
+          f"{len(readable)} of {len(candidates)} cases read by Python, all masked")
+    unprefixed = sum(1 for text, expected in PREFIXED_CASES.items()
+                     if reference_mask(text) != expected)
+    literal = re.compile(r"0[xX][0-9A-Fa-f_]+|0[oO][0-7_]+|0[bB][01_]+")
+    adjacent = ("0xface_0xbeef", "0xFACE0XABCD", "0o17_0x1F", "tests.test_low_0xface_0xbeef")
+    literal_leaks = sum(1 for text in adjacent if reference_mask(text, prefixed=literal) != PREFIXED_CASES[text])
+    check("mask / a reference without the prefixed-integer rule fails these cases", unprefixed == len(PREFIXED_CASES),
+          f"{unprefixed} of {len(PREFIXED_CASES)} cases differ")
+    check("mask / the rule as first written leaves letters of adjacent tokens; the decided rule does not",
+          literal_leaks == len(adjacent) and all(mask(t) == PREFIXED_CASES[t] for t in adjacent),
+          f"{literal_leaks} of {len(adjacent)} adjacent cases differ under the first wording")
+    forms = rc_forms()
+    check("mask / the fixed result forms pass unchanged", all(mask(f) == f for f in forms), f"{len(forms)} forms")
+    log = run_tool("mask_numeric_r7.py", "synthetic_log_r7.txt")
+    expected_log = ["INFO run <N> lower <N> upper <N> mixed <N>",
+                    "INFO with underscores <N> <N> octal <N> <N> binary <N> <N>",
+                    "INFO adjacent <N> and <N> and <N>",
+                    "INFO plain <N> rows, <N> <N> rows, <N>.<N>e<N>, <N>.<N>%, <N> <N> <N> <N> <N> <N>",
+                    "INFO words stay: pass fail identical none band A",
+                    "INFO wide <N> float <N> <N> <N> values <N> <N>",
+                    "INFO over-masking test_<N>se and file_<N>txt",
+                    "INFO native digits <N> <N> <N> <N> <N> in test_arabic_<N>"]
+    check("mask / a synthetic log through the command form: exact lines, standard error empty",
+          succeeded(log) and log[1].splitlines() == expected_log)
+    closed = [run_tool("mask_numeric_r7.py", "synthetic_bad_encoding_r7.txt"),
+              run_tool("mask_numeric_r7.py", "synthetic_file_that_does_not_exist.txt"),
+              run_tool("mask_numeric_r7.py")]
+    check("mask / fails closed on invalid UTF-8, a missing file and a wrong call, with its fixed line only",
+          all(failed_closed("mask_numeric_r7.py", result) for result in closed))
+
+
+def test_structure_view():
+    before = [name for name in NEVER_CREATED if os.path.exists(os.path.join(HERE, name))]
+    full = run_tool("structure_view_r7.py", "synthetic_module_r7.py")
+    expected = [
+        "structure view (full)", "Import", "ImportFrom", "FunctionDef", "ClassDef", "pathlib: Path (as P)",
+        "pandas (as pd)", "os: replace", "[import time] open('selftest_marker_module_level.txt', 'w')",
+        "pathlib.Path('data/raw') (written as P)", "os.replace('synthetic_a_<N>.txt', 'synthetic_b_<N>.txt')",
+        "os.replace('synthetic_c.txt', 'synthetic_d.txt') (written as replace)",
+        "shutil.copy('synthetic_e.txt', 'synthetic_f.txt') (written as copy)", "sqlite<N>.connect('synthetic.db')",
+        "os.walk('data')", "open('data/part_<N>_<N>_<N>_<N>_<N>.csv')", "open('data/compat_<N>_<N>_<N>_<N>_<N>.csv')",
+        "open('data/hex_<N>sv')", "open('data/adjacent_<N>sv')", "open('data/oct_<N>bin_<N>.csv')",
+        "open('data/wide_<N>sv')", "open('data/float_<N>.csv')", "open('data/over_test_<N>se.csv')",
+        "open('data/arabic_<N>sv')", "open('data/devanagari_<N>sv')", "open('data/mixed_<N>.csv')",
+        "open(path_<N>)", "helper_<N>", "[in a function] open('inside_decorator_factory.txt')",
+        "[import time] pathlib.Path('decorator_arg.txt') (written as P)",
+        "[import time] pathlib.Path('artifacts/splits_<N>.json') (written as P)", "json.load(handle)",
+        "pandas.read_csv(TABLE, nrows=<int>) (written as pd.read_csv)",
+        "pathlib.Path().touch() (written as P().touch)", "[in a function] open('inside_nested.txt')",
+        "[import time] pathlib.Path('method_default.txt') (written as P)", "[in a function] open('inside_method.txt')",
+        "[in a function] open('inside_lambda.txt')", "[PROPOSED] process and environment calls:",
+        "os.getenv('SYNTH_TIMEOUT', '<N>')", "os.environ['SYNTH_KEY_<N>']",
+        "os.getenv('SYNTH_FROM_IMPORT') (written as getenv)", "os.environ['SYNTH_ENV_KEY']",
+        "[import time] subprocess.run(<expr>) (written as run)", "[in a function] subprocess.run(<expr>)",
+        "os.environ.get('SYNTH_HOME')"]
+    forbidden = ["DOCSTRING_MARKER", "COMMENT_MARKER", "STRING_MARKER", " rows", "NOTE.replace(", "ast.walk(",
+                 "FACE", "face", "ABCD", "BEEF", "beef", "DEAD", "dead", "xc", "ｘ", "Ｆ", "Fp", "8P", "ABC",
+                 "<N>x<N>", "<N>F", "<N>o<N>", "<N>b<N>"]
+    missing = [item for item in expected if item not in full[1]]
+    present = [item for item in forbidden if item in full[1]]
+    check("structure view / full mode: expected items, from-imports resolved, markers and hexadecimal letters absent",
+          succeeded(full) and not missing and not present, f"missing {len(missing)}, forbidden present {len(present)}")
+    check("structure view / full mode: no numeric character in the output",
+          succeeded(full) and not any_numeric(full[1]))
+    module = run_tool("structure_view_r7.py", "--module-level", "synthetic_module_r7.py")
+    expected = ["structure view (module level only)", "[import time] open('selftest_marker_module_level.txt', 'w')",
+                "pathlib.Path('data/raw') (written as P)", "pathlib.Path('decorator_arg.txt') (written as P)",
+                "pathlib.Path('artifacts/splits_<N>.json') (written as P)",
+                "pathlib.Path('method_default.txt') (written as P)", "os.getenv('SYNTH_TIMEOUT', '<N>')",
+                "os.environ['SYNTH_KEY_<N>']", "open('data/hex_<N>sv')", "open('data/wide_<N>sv')",
+                "open('data/float_<N>.csv')", "open('data/mixed_<N>.csv')", "open(path_<N>)", "deco", "staticmethod"]
+    forbidden = ["in a function", "inside_", "json.load(", "pandas.read_csv(", "Path().touch(", "os.environ.get(",
+                 "encoding=", "nrows=", "FACE", "BEEF", "beef"]
+    missing = [item for item in expected if item not in module[1]]
+    present = [item for item in forbidden if item in module[1]]
+    check("structure view / module-level mode: nothing from a function, method, nested function, lambda or decorator "
+          "body", succeeded(module) and not missing and not present and not any_numeric(module[1]),
+          f"missing {len(missing)}, forbidden present {len(present)}")
+    escapes = [run_tool("structure_view_r7.py", "synthetic_escape_r7.py"),
+               run_tool("structure_view_r7.py", "--module-level", "synthetic_escape_r7.py")]
+    escape_ok = (all(succeeded(result) for result in escapes)
+                 and "[import time] open('data/escape_\\<N>.csv')" in escapes[0][1]
+                 and "[in a function] open('data/escape_\\<N>\\d.csv')" in escapes[0][1]
+                 and "in a function" not in escapes[1][1])
+    check("structure view / invalid escapes at module level and in a function body: view shown, standard error empty",
+          escape_ok)
+    reference = subprocess.run([sys.executable, "-I", "-B", "-c",
+                                "import ast, sys; ast.parse(open(sys.argv[1], encoding='utf-8').read())",
+                                os.path.join(HERE, "synthetic_escape_r7.py")],
+                               capture_output=True, text=True, cwd=HERE, timeout=120)
+    check("structure view / a reference parse without the filter writes warnings for the same file",
+          "SyntaxWarning" in reference.stderr, f"warning lines: {reference.stderr.count('SyntaxWarning')}")
+    declared = run_tool("structure_view_r7.py", "synthetic_encoding_r7.py")
+    with open(os.path.join(HERE, "synthetic_encoding_r7.py"), "rb") as handle:
+        source = handle.read()
+
+    def path_constant(tree):
+        return [n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and "part_" in str(n.value)]
+    by_declaration, as_written = path_constant(ast.parse(source)), path_constant(ast.parse(source.decode("utf-8")))
+    check("structure view / refuses a declared encoding other than UTF-8; decoding by it would change the numerals",
+          failed_closed("structure_view_r7.py", declared) and by_declaration != as_written
+          and any_numeric(as_written[0]))
+    closed = [run_tool("structure_view_r7.py", "synthetic_bad_syntax_r7.py"),
+              run_tool("structure_view_r7.py", "--module-level", "synthetic_bad_encoding_r7.py"),
+              run_tool("structure_view_r7.py", "synthetic_file_that_does_not_exist.py")]
+    check("structure view / fails closed on a syntax error, invalid UTF-8 and a missing file, with its fixed line only",
+          all(failed_closed("structure_view_r7.py", result) for result in closed))
+    after = [name for name in NEVER_CREATED if os.path.exists(os.path.join(HERE, name))]
+    check("structure view / the synthetic modules are never executed (their first statement would create a marker)",
+          not before and not after)
+
+
+def test_results_table():
+    expected = ["position | test | outcome",
+                "A | tests.test_alpha::test_ok | passed",
+                "B | tests.test_alpha::test_param | failed",
+                "C | tests.test_alpha.TestBox::test_err | error",
+                "D | tests.test_beta_<N>::test_skip | skipped",
+                "E | tests.test_alpha::test_param | passed",
+                "F | tests.test_gamma::test_out_<N> | passed",
+                "G | tests.test_hex_<N>::test_case_<N> | passed",
+                "H | tests.test_low_<N>::test_mode_<N> | passed",
+                "I | tests.test_compat::test_value_<N>_<N> | passed",
+                "J | tests.test_wide::test_wide_<N> | passed",
+                "K | tests.test_float_<N>::test_float_<N> | passed",
+                "L | tests.test_devanagari_<N>::test_arabic_<N> | passed",
+                "M | tests.test_mixed::test_mixed_<N> | passed",
+                "total: passed J, failed A, error A, skipped A"]
+    tables = [run_tool("test_results_table_r7.py", "synthetic_junit_r7.xml", code) for code in ("0", "1")]
+    check("results table / exit codes 0 and 1: exact rows, no message, no parameter, letter positions and counts, "
+          "standard error empty", all(succeeded(t) and t[1].splitlines() == expected for t in tables))
+    check("results table / no numeric character and no hexadecimal letter digit in the output",
+          not any(any_numeric(t[1]) or any(s in t[1] for s in ("beef", "face", "DEAD", "ｘ", "Ｆ", "Fp", "8P", "<N>x<N>",
+                                                                  "<N>F"))
+                  for t in tables))
+    refused = [run_tool("test_results_table_r7.py", "synthetic_junit_r7.xml", code) for code in ("2", "5", "")]
+    malformed = run_tool("test_results_table_r7.py", "synthetic_junit_malformed_r7.xml", "0")
+    missing = run_tool("test_results_table_r7.py", "synthetic_file_that_does_not_exist.xml", "0")
+    check("results table / refuses other exit codes and fails closed on a malformed or missing report, with its "
+          "fixed line only", all(failed_closed("test_results_table_r7.py", r) for r in refused + [malformed, missing]))
+
+
+def main():
+    print("self-test of tools/ (mask_numeric_r7.py, structure_view_r7.py, test_results_table_r7.py), synthetic inputs "
+          "only")
+    print("interpreter: Python " + sys.version.split()[0] + "; Unicode " + unicodedata.unidata_version)
+    test_mask()
+    test_structure_view()
+    test_results_table()
+    passed = all(RESULTS)
+    print("SELF-TEST RESULT: " + ("PASS" if passed else "FAIL"))
+    return 0 if passed else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

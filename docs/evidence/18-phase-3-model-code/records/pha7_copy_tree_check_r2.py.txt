@@ -1,0 +1,56 @@
+"""Compare the extracted tree of a test copy with its archive, by names only.
+
+Usage: pha7_copy_tree_check_r2.py <copy folder>
+
+Reads the member headers of <copy>/archive.tar, opened as an uncompressed tar, and the entry names under <copy>/tree;
+opens no file content. Prints the counts of regular files, directories (the tree itself included), symlinks and other
+entries (neither a regular file, a directory nor a symlink) under the tree, then whether the regular files of the tree
+carry exactly the names of the archive's members that are not directories. Exits with status 0 after printing both
+lines; on any error, a directory that cannot be listed or a missing tree included, prints one fixed line on standard
+error, nothing more, and exits with status 2.
+"""
+import os
+import sys
+import tarfile
+
+FIXED_ERROR = "pha7_copy_tree_check_r2: nothing shown (the tree or the archive could not be read)"
+
+
+def _raise(error):
+    raise error
+
+
+def tree_entries(tree):
+    files = directories = symlinks = other = 0
+    names = set()
+    for root, dirnames, filenames in os.walk(tree, onerror=_raise):
+        directories += 1
+        for name in dirnames:
+            if os.path.islink(os.path.join(root, name)):
+                symlinks += 1
+        for name in filenames:
+            path = os.path.join(root, name)
+            if os.path.islink(path):
+                symlinks += 1
+            elif os.path.isfile(path):
+                files += 1
+                names.add(os.path.relpath(path, tree))
+            else:
+                other += 1
+    return files, directories, symlinks, other, names
+
+
+def main(copy):
+    files, directories, symlinks, other, names = tree_entries(os.path.join(copy, "tree"))
+    with tarfile.open(os.path.join(copy, "archive.tar"), mode="r:") as archive:
+        members = {member.name for member in archive.getmembers() if not member.isdir()}
+    print(f"tree: files {files}, directories {directories}, symlinks {symlinks}, other {other}")
+    print("tree names: as the archive" if names == members else "tree names: differ - stop")
+
+
+if __name__ == "__main__":
+    try:
+        main(sys.argv[1])
+    except Exception:
+        print(FIXED_ERROR, file=sys.stderr)
+        sys.exit(2)
