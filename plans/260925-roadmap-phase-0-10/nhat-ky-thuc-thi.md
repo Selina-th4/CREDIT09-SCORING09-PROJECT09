@@ -4130,3 +4130,87 @@ no classification and no recorded gate result, amends no rule, grants no gate an
 approval.
 
 **Status.** Recorded when the Owner has appended and committed this entry.
+
+### 2026-10-29 — STEP 3.2: closure record
+
+**Seal check at closure (§G; M10, last part).** Owner-attested before the closure commits, in the Owner's own
+terminal, with the commands of §G.1 of the STEP 3.1 contract, as at Pha 0: S-1 exit 0; S-2 only the commit that
+created the log in STEP 2.2 (one commit ID, no later commit); S-3 `unlock_count = 0 | events = 0`. No output was
+pasted into the implementer's session.
+
+**Final results of the gates (§D), with their sources.** Evidence 18 and `docs/18` (commit
+`7d04ff9083311658d04c11c0033bc876b2414519`) are the snapshot of Pha 7; the results below are the final ones (row
+`OD32-50`).
+
+| Gate | Result | Source |
+|---|---|---|
+| M1 protocol integrity | PASS at Pha 0, at the start of every Pha and at every merge commit, the last at `9a263c2` | `OD32-18`; `OD32-46`; `OD32-47` |
+| M2 preprocessing | recorded BLOCKED on the two neutrality checks BJ and BK (UD-63 cases 2 and 3); Pha 1 passed by the Owner's decision; D-T12 PASS | `OD32-19`; `OD32-20`; `OD32-32` |
+| M3 WOE; M4 weights and sampling | PASS | `OD32-20` |
+| M5 F1 procedure | PASS | `OD32-21` |
+| M6 runner | PASS | `OD32-22` |
+| M7 library checks | recorded BLOCKED on the two LightGBM checks; Pha 5 passed by the Owner's decision; the specification not changed | `OD32-23`; `OD32-32` |
+| M8 S8 study | PASS; S8 AWAITING EVIDENCE | `OD32-24` |
+| M9 suite | recorded FAIL, the true result, with six exceptions (BJ, BK and LH of run 1; S, T and W of run 3) | `OD32-33`; `OD32-39` |
+| M10 data boundary | PASS at Pha 0, at every copy, at Pha 7 (`access_scan` on the new files) and at closure (the seal check above) | `OD32-18`; `OD32-25`; `OD32-33`; `OD32-47`; `OD32-50` |
+| M11 review S32-b | PASS (PASS WITH CONDITIONS, both conditions met) | `OD32-42`; `OD32-45` |
+| M12 review S32-p | PASS (PASS WITH CONDITIONS, its conditions met) | `OD32-34`; `OD32-39` |
+| M13 merged tree | recorded FAIL, the true result, with the six exceptions of M9, line for line; the comparison part `same` | `OD32-47`; `OD32-48` |
+
+**Exceptions at AG-4.** The Owner decided AG-4 with the exceptions of M2, M7, M9 and M13 and with S8 AWAITING
+EVIDENCE (`OD32-50`), as at AG-1 (`OD32-32`) and AG-2 (`OD32-39`). The six failing tests were known before the full
+suite ran: the two neutrality checks of M2 and the two LightGBM checks of M7 at their Pha gates, and the random-forest
+and LightGBM determinism studies of S8 at Pha 6. The seventeen test files of U-3 were not run in a copy and are never
+counted as PASS; they keep their earlier STEP evidence.
+
+**Access statement (§G).** "Within these controls, no access to `data/` or the Holdout by this STEP's code, tests or
+commands is recorded." The statement does not say that no access is possible.
+
+**S32b-1 (NON-MATERIAL; `OD32-42`, `OD32-44`).** On `src/models/runner.py` and `src/models/artifacts.py`: the runner
+writes the list `storage_violations` into the run manifest after the last job, while a non-empty list neither sets
+`halted` nor gives a job or the run a BLOCKED status. The Owner's reading (2026-10-29 00:40 +07): the runner writes the
+list into the manifest, but a non-empty list neither stops the run nor sets BLOCKED; STEP 3.2 runs no real data and
+every runner test asserts that the list is empty, so no result of STEP 3.2 is affected; protocol §19.7 states the
+storage rule, while the stop list of §19.13 does not yet hold a storage violation. Destinations: to the package of
+protocol version 7, "a non-empty storage check" added to the list of stops and BLOCKED statuses of §19.13; to the STEP
+3.3 contract, a change of the runner, with its test, so that a non-empty `storage_violations` list sets `halted` and
+the status BLOCKED, done and reviewed before the first timing run, with no timing run before it. Its confirmed record
+under OD-P3-107 items (5) and (7) is A.3 of `decision-sheet-2026-10-29-draft-01.md` (AG3-Q2 (a), `OD32-46`). The
+OBSERVATIONs S32b-2 to S32b-5 stay in `plans/reports/step-3-2-shared-review/s32b-initial-review-report.md`, with their
+destinations in `OD32-44`.
+
+**Recorded destinations carried forward.** The destinations of `OD32-31`, `OD32-38` and `OD32-44` stand. To the STEP
+3.3 contract: the clause of R-P1-1 (1), O-1 to O-5, CF-P5-1 with CF-P6-1, the test and wording of the A2 format of
+string predictors, S32b-1 and S32b-2. Before the STEP 3.3 contract, decided by the Owner: the tolerance of UD-17, S8
+being AWAITING EVIDENCE, and the LightGBM options of CF-P5-3 and CF-P6-2. To the STEP 3.4 and STEP 3.6 contracts: O-6.
+Before the STEP 3.4 contract: the `OD-P3-n` row on LightGBM `min_child_samples` (CF-P5-2). Before any Optuna run: the
+UD-50 protocol amendment on the optuna 5.0.0 source readings F-1 to F-5. To the package of protocol version 7: S32b-1
+and S32b-4. To the next version of the evidence: S32b-3. To the thesis: the limitations of R-P1-1 (1), D-P2-2 (a),
+L-P6-1, L4 and O-7, and the file names of S32b-5.
+
+**Command records.** The implementer's proofs, run records and day's decision sheets of STEP 3.2 are in
+`~/CREDIT09-local-drafts/step32-execution/`, backed up under B-1 in the repository `credit09-drafts-backup`, which
+holds drafts only; each one that an `OD32-n` row cites is named there with its SHA-256. Which of them enter the
+repository is the Owner's decision after the closure. Gap of that record: the scripts kept only in the
+temporary folders of the sessions, among them four that the rows pin by their SHA-256 (`p6n1_scan_p7.py`,
+`m1_s17_check_p9.py`, `make_pha9_proof.py` and `compare_m13_with_m9.py`), were lost when the machine restarted on
+2026-10-29 at about 14:31 +07; their recorded SHA-256 values and the outputs of their runs stay as the trace
+(`OD32-49`). From then on every script that a record pins is kept in `step32-execution/` and backed up (R-SCR).
+
+**Copies and the outputs of the `rtk` hook (U-9).** The fourteen folders of `/Users/tranhien/credit09-test-copies/`,
+from `00-synthetic-junitxml` and `01-4cec8b2328ff` to `13-9a263c27e0aa`, are deleted by the Owner after the closure
+commits; the implementer deleted no copy. The outputs that the hook kept under `~/Library/Application Support/rtk/tee/`
+were never read or backed up by the implementer or a reviewer, and are deleted by the Owner.
+
+**Hygiene test before the commits of this closure stage.** Verified from the Owner's pasted outputs: `21 passed`
+before `ed288a1` (set A of AG-3) and before the merge commit `9a263c2` (set B of AG-3). Each closure commit of set C
+runs it first.
+
+**Commits after AG-2.** `ed288a1` (the rows `OD32-40` to `OD32-45` and the report of S32-b); `9a263c2` (the merge of
+`step-3-2-models` into `main`, after AG-3); the commit of the rows `OD32-46` to `OD32-50`, which precedes this entry.
+
+**Effect.** This entry is the closure record of STEP 3.2, with the status lines and the row `OD32-50` (§C AG-4). It
+changes no recorded gate result and no rule. AG-4 is granted only by the Owner, in writing, and is recorded as
+`OD32-50`.
+
+**Status.** Recorded when the Owner has appended and committed this entry, with the status lines, after AG-4.

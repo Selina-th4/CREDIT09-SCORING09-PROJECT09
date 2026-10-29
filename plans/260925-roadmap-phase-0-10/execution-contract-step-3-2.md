@@ -1,6 +1,6 @@
 # STEP 3.2 — Model code and PHASE 3 runner (no real fit): execution contract (approved at AG-0: candidate r7, revision 3)
 
-**Status:** `[APPROVED AT AG-0 — Owner, 2026-10-26 17:10 +07; OD32-1]`. This is candidate r7, revision 3, of the STEP
+**Status:** `[APPROVED AT AG-0 — Owner, 2026-10-26 17:10 +07; OD32-1]` `[CLOSED AT AG-4 — Owner, 2026-10-29; OD32-50]`. This is candidate r7, revision 3, of the STEP
 3.2 execution contract (`step32-contract-r7/execution-contract-candidate-r7-rev3.md`, SHA-256
 `715805b3eba892d781cce9fe8c387ee3b0b8bd016025d4db3c122bb219496cbe`), with the commit of the third out-of-limit entry
 filled (`2af759d6a8c01b5fd92e0f5c12d15ea271b3c01c`), approved at AG-0 after the shared review under OD-P3-115 and its

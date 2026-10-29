@@ -1,6 +1,6 @@
 # STEP 3.2 Execution Plan — Model code and PHASE 3 runner (approved at AG-0: candidate r7, revision 3)
 
-**Status:** `[APPROVED AT AG-0 — Owner, 2026-10-26 17:10 +07; OD32-1]`. This is plan revision 3 of candidate r7
+**Status:** `[APPROVED AT AG-0 — Owner, 2026-10-26 17:10 +07; OD32-1]` `[CLOSED AT AG-4 — Owner, 2026-10-29; OD32-50]`. This is plan revision 3 of candidate r7
 (`step32-contract-r7/execution-plan-candidate-r7-rev3.md`, SHA-256
 `1bd3ee99063bd3653508c12b636db49d9b604c52dea24df75da9e068e66396a0`), approved at AG-0 with the contract
 `execution-contract-step-3-2.md`; only this title and this status paragraph differ from it. The Pha breakdown is that
