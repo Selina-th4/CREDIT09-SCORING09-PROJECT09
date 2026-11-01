@@ -32,6 +32,10 @@ N_MAX = 5000
 PATIENCE = 100
 INNER_VALIDATION_SHARE = 0.1
 N_JOBS = 8
+# A forest sums the probabilities of its trees in the order its threads finish, so it predicts with one thread.
+FOREST_PREDICTION_JOBS = 1
+# The scikit-learn wrapper's default, written out; LightGBM reads it as its bin construction sample size.
+BIN_CONSTRUCTION_SAMPLE = 200000
 STOPPING_METRIC = "auc"
 XGBOOST = "xgboost"
 LIGHTGBM = "lightgbm"
@@ -57,6 +61,13 @@ TUNED = {
     "rf": ("max_features", "min_samples_leaf_share", "max_samples"),
     XGBOOST: ("max_depth", "min_child_weight", "subsample", "colsample_bytree"),
     LIGHTGBM: ("num_leaves", "min_child_samples_share", "colsample_bytree", "subsample"),
+}
+# The parameters whose library default U uses, under the estimator names; LR + WOE takes none from the library.
+U_LIBRARY_PARAMETERS = {
+    "lr": ("C",),
+    "rf": ("max_features", "min_samples_leaf", "max_samples"),
+    XGBOOST: ("max_depth", "min_child_weight", "subsample", "colsample_bytree", "learning_rate"),
+    LIGHTGBM: ("num_leaves", "min_child_samples", "subsample", "colsample_bytree", "learning_rate"),
 }
 
 
@@ -133,11 +144,28 @@ def training_rows(y, weighting=None):
     return resampled_rows(labels, weighting), None
 
 
+def predict_positive(model, X) -> np.ndarray:
+    """Return the probability of class 1 that ``model`` gives each row of ``X``.
+
+    A random forest, alone or as the last step of a pipeline, predicts with one thread; its thread count is
+    restored afterwards, so a later fit keeps its own.
+    """
+    estimator = model.steps[-1][1] if isinstance(model, Pipeline) else model
+    if not isinstance(estimator, RandomForestClassifier):
+        return model.predict_proba(X)[:, 1]
+    threads = estimator.get_params()["n_jobs"]
+    estimator.set_params(n_jobs=FOREST_PREDICTION_JOBS)
+    try:
+        return model.predict_proba(X)[:, 1]
+    finally:
+        estimator.set_params(n_jobs=threads)
+
+
 def fit_once(model, X_train, y_train, X_valid, class_weighting=False):
     """Fit ``model`` once on the whole fold-train and return it with its predictions for the validation rows."""
     weights = class_weights(y_train) if class_weighting else None
     fitted = fit_weighted(model, X_train, y_train, weights)
-    return fitted, fitted.predict_proba(X_valid)[:, 1]
+    return fitted, predict_positive(fitted, X_valid)
 
 
 def _tuned(model, params):
@@ -254,6 +282,9 @@ def lightgbm_classifier(params=None, baseline=False, n_estimators=N_MAX, n_fit_r
         "use_missing": True,
         "zero_as_missing": False,
         "random_state": SEED,
+        # Seeds the row sample that the histogram bins are built from, apart from random_state.
+        "data_random_seed": SEED,
+        "subsample_for_bin": BIN_CONSTRUCTION_SAMPLE,
         "n_jobs": N_JOBS,
         "deterministic": True,
         "force_col_wise": True,
@@ -267,6 +298,24 @@ def lightgbm_classifier(params=None, baseline=False, n_estimators=N_MAX, n_fit_r
     if not baseline:
         settings["learning_rate"] = 0.05
     return LGBMClassifier(**settings)
+
+
+def u_library_defaults(model) -> dict:
+    """Return the values that U of ``model`` takes from the library, read from the estimator that U builds.
+
+    Only the library of ``model`` is imported. A value the XGBoost wrapper leaves unset is None, and the booster
+    then applies its own default; LR + WOE takes no value from the library.
+    """
+    if model not in U_LIBRARY_PARAMETERS:
+        return {}
+    builders = {
+        "lr": logistic_regression,
+        "rf": random_forest,
+        XGBOOST: lambda: xgboost_classifier(baseline=True),
+        LIGHTGBM: lambda: lightgbm_classifier(baseline=True),
+    }
+    params = builders[model]().get_params()
+    return {name: params[name] for name in U_LIBRARY_PARAMETERS[model]}
 
 
 def inner_split(y):

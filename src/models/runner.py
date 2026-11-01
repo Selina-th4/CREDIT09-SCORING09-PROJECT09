@@ -15,10 +15,12 @@ against their assumed form and the identifier check before any fold-job starts.
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import io
 import json
 import os
 import platform
+import re
 import resource
 import signal
 import struct
@@ -101,14 +103,23 @@ STOP_REASONS = {
     fold_procedure.NOT_CONFIRMED: "n-max-without-confirmed-stop",
     fold_procedure.INCONSISTENT: "inconsistent-stop-record",
 }
+STORAGE_VIOLATION = "storage-violation"
+
+# A numeric predictor of the LR branch that is all 1 or entirely missing in the fold-train blocks its fold-job before
+# the estimator is fitted, unless the accepted-case list of the run names that model, fold, predictor and case.
+BLOCKING_CASES = (common.ALL_ONE, common.ALL_MISSING)
+BLOCKED_CASE = "lr-predictor-all-one-or-all-missing"
+ACCEPTED_CASE_FIELDS = ("model", "fold", "predictor", "case", "row")
+_ACCEPTANCE_ROW = re.compile(r"OD33-[1-9][0-9]*")
 
 STAGES = ("preprocessing_fit", "preprocessing_transform", "booster_fit", "main_fit", "predict", "output_write")
 JOB_RECORD_FIELDS = frozenset(
     {
         "status", "reasons", "error_type", "scope", "job_kind", "model", "configuration", "fold",
         "estimator_fit_calls", "n_run", "n_best", "n_max_reached_without_stop", "stop_records",
-        "convergence_warnings", "binary_classification", "unsupported_value_counts", "stages",
-        "fold_train_rows", "fold_train_identifiers_sha256", "fitted_steps", "prediction_dtype", "fold_artifacts",
+        "convergence_warnings", "binary_classification", "clipped_predictor_classes", "blocking_cases",
+        "unsupported_value_counts", "stages", "fold_train_rows", "fold_train_identifiers_sha256", "fitted_steps",
+        "prediction_dtype", "fold_artifacts", "u_library_defaults",
     }
 )
 PROCESS_FIELDS = frozenset(
@@ -216,6 +227,79 @@ def check_development_identifiers(
     return reasons
 
 
+def development_identifiers_bytes(identifiers) -> bytes:
+    """Return the bytes that the pinned hash of the Development identifiers covers.
+
+    They are the UTF-8 text of the identifiers sorted ascending as integers, each written in base 10 and followed by
+    one line feed, the last one included. A repeated identifier raises before any byte is formed.
+    """
+    values = [int(value) for value in identifiers]
+    if len(set(values)) != len(values):
+        raise ValueError("a Development identifier repeats")
+    return "".join(f"{value}\n" for value in sorted(values)).encode("utf-8")
+
+
+def development_identifiers_sha256(identifiers) -> str:
+    """Return the SHA-256 of ``development_identifiers_bytes`` as 64 lowercase hexadecimal characters."""
+    return hashlib.sha256(development_identifiers_bytes(identifiers)).hexdigest()
+
+
+def check_development_identifier_hash(
+    loaded_identifiers, pinned_identifiers_sha256, split_file_sha256, pinned_split_file_sha256
+) -> list:
+    """Return the reasons the loaded Development identifiers fail their pinned hash; an empty list means they pass.
+
+    A repeated identifier is refused before anything is hashed; otherwise the SHA-256 of the identifiers must equal
+    the pinned hash, and the SHA-256 of the split file must equal its pin.
+    """
+    values = [int(value) for value in loaded_identifiers]
+    reasons = []
+    if len(set(values)) != len(values):
+        reasons.append("repeated-loaded-identifier")
+    elif development_identifiers_sha256(values) != pinned_identifiers_sha256:
+        reasons.append("development-identifiers-hash-differs-from-its-pin")
+    if split_file_sha256 != pinned_split_file_sha256:
+        reasons.append("split-file-hash-differs-from-its-pin")
+    return reasons
+
+
+def check_accepted_cases(entries) -> list:
+    """Return the entries of an accepted-case list after checking their form; raise on a malformed list.
+
+    Each entry names the LR model, an outer fold, a predictor, its case (all one or entirely missing in the
+    fold-train) and the decision row that accepted it; no model, fold and predictor is named twice.
+    """
+    if not isinstance(entries, list):
+        raise ValueError("an accepted-case list is a list of entries")
+    seen = set()
+    for entry in entries:
+        if not isinstance(entry, dict) or set(entry) != set(ACCEPTED_CASE_FIELDS):
+            raise ValueError(f"an accepted case has exactly the fields {ACCEPTED_CASE_FIELDS}")
+        fold = entry["fold"]
+        if entry["model"] != LR or isinstance(fold, bool) or fold not in artifacts.FOLDS:
+            raise ValueError("an accepted case names the LR model and one outer fold")
+        if not isinstance(entry["predictor"], str) or entry["case"] not in BLOCKING_CASES:
+            raise ValueError("an accepted case names a predictor and a blocking case")
+        if not isinstance(entry["row"], str) or not _ACCEPTANCE_ROW.fullmatch(entry["row"]):
+            raise ValueError("an accepted case names the decision row that accepted it")
+        key = (entry["model"], fold, entry["predictor"])
+        if key in seen:
+            raise ValueError("an accepted case is named twice")
+        seen.add(key)
+    return [dict(entry) for entry in entries]
+
+
+def load_accepted_cases(path, expected_sha256) -> list:
+    """Return the entries of the accepted-case list file at ``path``, refused unless its SHA-256 is ``expected_sha256``.
+
+    The file holds one JSON list of entries in the form ``check_accepted_cases`` describes.
+    """
+    data = Path(path).read_bytes()
+    if artifacts.sha256_bytes(data) != expected_sha256:
+        raise ValueError("the accepted-case list differs from the SHA-256 given with it")
+    return check_accepted_cases(json.loads(data.decode("utf-8")))
+
+
 def configuration_predictors(configurations) -> tuple:
     """Return the numeric and the string predictors of all configurations, each listed once in first-use order."""
     numeric, string = {}, {}
@@ -267,16 +351,20 @@ def development_form_problems(development, numeric_predictors, string_predictors
     return reasons
 
 
-def load_development_rows(split_file, configurations, feature_table_identifiers,
-                          pinned_split_file_sha256) -> DevelopmentLoad:
+def load_development_rows(split_file, configurations, feature_table_identifiers=None,
+                          pinned_split_file_sha256=None, *, pinned_identifiers_sha256=None) -> DevelopmentLoad:
     """Load the Development rows of a fit run through ``splits.load_development`` and check them before any fit.
 
     ``split_file`` is the path of the split file that the caller of the fit command gives; it is the only
     argument of the call, passed as a ``Path``, and the file is hashed after the call. The rows must have
-    the form that ``development_form_problems`` describes, and their identifiers must pass
-    ``check_development_identifiers`` against ``feature_table_identifiers`` and the pinned hash; otherwise
-    the result is blocked with its reasons and holds no rows. Return a ``DevelopmentLoad``.
+    the form that ``development_form_problems`` describes. Their identifiers must pass
+    ``check_development_identifier_hash`` against ``pinned_identifiers_sha256`` when it is given, or
+    ``check_development_identifiers`` against ``feature_table_identifiers`` otherwise; exactly one of the two
+    is given, with the pinned hash of the split file. A failed check blocks the result with its reasons, and it
+    then holds no rows. Return a ``DevelopmentLoad``.
     """
+    if (feature_table_identifiers is None) == (pinned_identifiers_sha256 is None) or pinned_split_file_sha256 is None:
+        raise ValueError("give the pinned split-file hash and one identifier reference: the pinned hash or the set")
     # Imported here so that a fold-job child, which receives its rows from the parent, never imports it.
     from src.pipeline import splits
 
@@ -287,10 +375,15 @@ def load_development_rows(split_file, configurations, feature_table_identifiers,
     if reasons:
         return DevelopmentLoad(status=BLOCKED, reasons=reasons)
     split_file_sha256 = artifacts.file_sha256(split_file)
-    reasons = check_development_identifiers(
-        development[common.KEY_COLUMN].to_numpy(), feature_table_identifiers, split_file_sha256,
-        pinned_split_file_sha256,
-    )
+    identifiers = development[common.KEY_COLUMN].to_numpy()
+    if pinned_identifiers_sha256 is not None:
+        reasons = check_development_identifier_hash(
+            identifiers, pinned_identifiers_sha256, split_file_sha256, pinned_split_file_sha256
+        )
+    else:
+        reasons = check_development_identifiers(
+            identifiers, feature_table_identifiers, split_file_sha256, pinned_split_file_sha256
+        )
     if reasons:
         return DevelopmentLoad(status=BLOCKED, reasons=reasons, split_file_sha256=split_file_sha256)
     columns = [common.KEY_COLUMN, common.LABEL_COLUMN, *numeric, *string]
@@ -381,13 +474,14 @@ def library_versions() -> dict:
     return versions
 
 
-def fold_job_spec(job, configurations, run_directory, fold_artifacts=False) -> dict:
+def fold_job_spec(job, configurations, run_directory, fold_artifacts=False, accepted_cases=()) -> dict:
     """Return the validated specification that a child receives for one fold-job.
 
     ``job`` names the job kind, the model, the configuration and the outer fold, and may give tuned
     parameters, the baseline learning rate of a booster, a weighting and a smaller N_max. A timing run
     holds only timing jobs and writes no fold artifacts; a run that writes fold artifacts holds no timing
-    job, and only its T and X configuration jobs write them.
+    job, and only its T and X configuration jobs write them. The child receives the entries of the
+    accepted-case list that name its model and fold.
     """
     unknown = sorted(set(job) - set(JOB_FIELDS))
     if unknown:
@@ -418,6 +512,11 @@ def fold_job_spec(job, configurations, run_directory, fold_artifacts=False) -> d
     if set(configuration) != set(CONFIGURATION_FIELDS):
         raise ValueError(f"a configuration has exactly the fields {CONFIGURATION_FIELDS}")
     writes = fold_artifacts and job_kind == "configuration" and name in FOLD_ARTIFACT_CONFIGURATIONS
+    accepted = [
+        {field: case[field] for field in ("predictor", "case", "row")}
+        for case in check_accepted_cases(list(accepted_cases))
+        if case["model"] == model and case["fold"] == fold
+    ]
     return {
         "job_kind": job_kind,
         "context": JOB_CONTEXTS[job_kind],
@@ -430,6 +529,7 @@ def fold_job_spec(job, configurations, run_directory, fold_artifacts=False) -> d
         "n_max": n_max,
         **{field: list(configuration[field]) for field in CONFIGURATION_FIELDS},
         "fold_artifact_directory": str(artifacts.fold_job_directory(run_directory, fold, model)) if writes else None,
+        "accepted_cases": accepted,
     }
 
 
@@ -470,6 +570,8 @@ def _new_record(spec) -> dict:
         "stop_records": [],
         "convergence_warnings": 0,
         "binary_classification": None,
+        "clipped_predictor_classes": None,
+        "blocking_cases": None,
         "unsupported_value_counts": None,
         "stages": {**dict.fromkeys(STAGES), "output_write": 0.0},
         "fold_train_rows": None,
@@ -477,6 +579,7 @@ def _new_record(spec) -> dict:
         "fitted_steps": [],
         "prediction_dtype": None,
         "fold_artifacts": {},
+        "u_library_defaults": None,
     }
 
 
@@ -503,7 +606,7 @@ def _fit_single(spec, estimator, train_matrix, labels, valid_matrix, identifiers
     record["estimator_fit_calls"] = 1
     record["fitted_steps"].append(artifacts.fitted_step("estimator", identifiers))
     clock = time.perf_counter()
-    predictions = estimator.predict_proba(valid_matrix)[:, 1]
+    predictions = fold_procedure.predict_positive(estimator, valid_matrix)
     record["stages"]["predict"] = _seconds_since(clock)
     return predictions
 
@@ -559,6 +662,8 @@ def fit_fold_job(spec, train, valid) -> FoldJobResult:
     record = _new_record(spec)
     record["fold_train_rows"] = int(len(train))
     record["fold_train_identifiers_sha256"] = artifacts.identifiers_sha256(identifiers)
+    if spec["job_kind"] in RERUN_PAIR:
+        record["u_library_defaults"] = fold_procedure.u_library_defaults(model)
     stages = record["stages"]
     clock = time.perf_counter()
     if model == LR_WOE:
@@ -578,12 +683,23 @@ def fit_fold_job(spec, train, valid) -> FoldJobResult:
         estimator = None
     stages["preprocessing_fit"] = _seconds_since(clock)
     record["fitted_steps"] += [artifacts.fitted_step(name, identifiers) for name in preprocessing_steps(preprocessor)]
+    if model == LR:
+        kinds = dict(preprocessor.numeric_kinds_)
+        record["binary_classification"] = kinds
+        record["clipped_predictor_classes"] = {name: kinds[name] for name in common.CLIPPED_PREDICTORS if name in kinds}
+        accepted = {(case["predictor"], case["case"]): case["row"] for case in spec["accepted_cases"]}
+        record["blocking_cases"] = [
+            {"predictor": name, "case": kind, "accepted_row": accepted.get((name, kind))}
+            for name, kind in kinds.items()
+            if kind in BLOCKING_CASES
+        ]
+        if any(case["accepted_row"] is None for case in record["blocking_cases"]):
+            record.update(status=BLOCKED, reasons=[BLOCKED_CASE])
+            return FoldJobResult(record=record, predictions=None)
     clock = time.perf_counter()
     train_matrix = preprocessor.transform(train)
     valid_matrix = preprocessor.transform(valid)
     stages["preprocessing_transform"] = _seconds_since(clock)
-    if model == LR:
-        record["binary_classification"] = dict(preprocessor.numeric_kinds_)
     if model == LR_WOE:
         record["unsupported_value_counts"] = preprocessor.count_unsupported(valid)
     if model in BOOSTERS:
@@ -864,18 +980,21 @@ def _check_fold_data(data) -> None:
 
 
 def run_fold_jobs(jobs, configurations, fold_data, run_directory, *, run_metadata, code_root, fold_artifacts=False,
-                  rerun_tolerance=0.0, python=None, timeout=FOLD_JOB_TIMEOUT_SECONDS, threads=THREADS) -> dict:
+                  rerun_tolerance=0.0, accepted_cases=(), python=None, timeout=FOLD_JOB_TIMEOUT_SECONDS,
+                  threads=THREADS) -> dict:
     """Run fold-jobs one at a time, each in its own child, and write the fold-job log and the run manifest.
 
-    The column guard runs on every configuration before the run directory is created. The run halts at the
-    first fold-job that does not complete, or at a fold-0 U job and re-run job of the same model whose
-    predictions differ by more than ``rerun_tolerance`` or do not cover the same rows. Predictions stay in
-    memory; only their hashes are logged. Return the manifest.
+    The column guard runs on every configuration before the run directory is created. The storage check runs
+    after every fold-job. The run halts at the first fold-job that does not complete, at the first path the
+    storage check lists, which also blocks a completed fold-job, or at a fold-0 U job and re-run job of the
+    same model whose predictions differ by more than ``rerun_tolerance`` or do not cover the same rows.
+    Predictions stay in memory; only their hashes are logged. Return the manifest.
     """
     if set(run_metadata) != set(RUN_METADATA_FIELDS):
         raise ValueError(f"the run metadata has exactly the fields {RUN_METADATA_FIELDS}")
     if not 0.0 <= rerun_tolerance <= MAX_RERUN_TOLERANCE:
         raise ValueError("the re-run tolerance lies between 0 and 1e-9")
+    accepted_cases = check_accepted_cases(list(accepted_cases))
     guard = [
         artifacts.column_guard_record(
             name, configuration["numeric_predictors"], configuration["string_predictors"],
@@ -884,7 +1003,7 @@ def run_fold_jobs(jobs, configurations, fold_data, run_directory, *, run_metadat
         for name, configuration in configurations.items()
     ]
     run_directory = Path(run_directory).absolute()
-    specs = [fold_job_spec(job, configurations, run_directory, fold_artifacts) for job in jobs]
+    specs = [fold_job_spec(job, configurations, run_directory, fold_artifacts, accepted_cases) for job in jobs]
     for spec in specs:
         if spec["fold"] not in fold_data:
             raise ValueError(f"no rows given for fold {spec['fold']}")
@@ -906,9 +1025,14 @@ def run_fold_jobs(jobs, configurations, fold_data, run_directory, *, run_metadat
                 status=BLOCKED, entry={**outcome.entry, "status": BLOCKED, "reasons": ["work-directory-not-empty"]},
                 values=None,
             )
+        violations = artifacts.storage_violations(run_directory, fold_artifacts)
+        if violations and outcome.status == COMPLETED:
+            outcome = FoldJobOutcome(
+                status=BLOCKED, entry={**outcome.entry, "status": BLOCKED, "reasons": [STORAGE_VIOLATION]}, values=None
+            )
         artifacts.append_log_record(log_path, outcome.entry)
         entries.append(outcome.entry)
-        if outcome.status != COMPLETED:
+        if outcome.status != COMPLETED or violations:
             halted = True
             break
         if spec["fold"] == 0 and spec["job_kind"] in RERUN_PAIR:
@@ -930,8 +1054,19 @@ def run_fold_jobs(jobs, configurations, fold_data, run_directory, *, run_metadat
         "schema_version": artifacts.SCHEMA_VERSION,
         **run_metadata,
         "run_kind": FOLD_ARTIFACT_RUN if fold_artifacts else TIMING_RUN,
-        "seeds": {"estimator": fold_procedure.SEED, "inner_split": fold_procedure.SEED, "resampling": fold_procedure.SEED},
+        "seeds": {
+            "estimator": fold_procedure.SEED,
+            "inner_split": fold_procedure.SEED,
+            "resampling": fold_procedure.SEED,
+            "data_random_seed": fold_procedure.SEED,
+        },
         "library_versions": library_versions(),
+        "u_library_defaults": {
+            entry["job"]["model"]: entry["child"]["u_library_defaults"]
+            for entry in entries
+            if isinstance(entry["child"], dict) and entry["child"]["u_library_defaults"] is not None
+        },
+        "accepted_cases": accepted_cases,
         "column_guard": guard,
         "fold_jobs": entries,
         "u_rerun_comparisons": comparisons,
