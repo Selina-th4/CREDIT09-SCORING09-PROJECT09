@@ -22,7 +22,10 @@ from src.models import artifacts, runner  # noqa: E402
 from src.models import pipeline_common as common  # noqa: E402
 
 MODELS_DIRECTORY = TREE_ROOT / "src" / "models"
-FIT_PATH_SOURCES = [MODELS_DIRECTORY / "fold_procedure.py", MODELS_DIRECTORY / "runner.py"]
+RUNNER_SOURCE = MODELS_DIRECTORY / "runner.py"
+NEW_CODE_SOURCES = [
+    MODELS_DIRECTORY / name for name in ("fold_procedure.py", "runner.py", "scorer.py", "artifacts.py", "run_report.py")
+]
 
 KEY = common.KEY_COLUMN
 LABEL = common.LABEL_COLUMN
@@ -409,8 +412,8 @@ def _words(tree):
     return words
 
 
-@pytest.mark.parametrize("path", FIT_PATH_SOURCES)
-def test_fit_path_code_imports_only_the_split_loader_and_names_no_seal_function(path):
+@pytest.mark.parametrize("path", NEW_CODE_SOURCES)
+def test_new_code_imports_only_the_split_loader_and_names_no_seal_function(path):
     tree = ast.parse(path.read_text(encoding="utf-8"))
     imported = _imported_modules(tree)
     pipeline_modules = {name for name in imported if name == "src.pipeline" or name.startswith("src.pipeline.")}
@@ -419,3 +422,178 @@ def test_fit_path_code_imports_only_the_split_loader_and_names_no_seal_function(
     assert not [word for word in _words(tree) if "seal" in word.lower() or "holdout" in word.lower()]
     strings = [node.value for node in ast.walk(tree) if isinstance(node, ast.Constant) and isinstance(node.value, str)]
     assert not [value for value in strings if "data/" in value or "artifacts/" in value]
+
+
+def test_launchers_give_the_loader_the_pinned_hash_and_never_the_identifier_set():
+    tree = ast.parse(RUNNER_SOURCE.read_text(encoding="utf-8"))
+    calls = [
+        node for node in ast.walk(tree)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "load_development_rows"
+    ]
+    assert calls
+    for call in calls:
+        keywords = {keyword.arg for keyword in call.keywords}
+        assert len(call.args) == 2 and "feature_table_identifiers" not in keywords
+        assert keywords == {"pinned_split_file_sha256", "pinned_identifiers_sha256"}
+
+
+PINNED_IDENTIFIERS = hashlib.sha256(b"synthetic pinned identifiers").hexdigest()
+COMMIT = "c" * 40
+
+
+def _stage_arguments(tmp_path, command="timing-stage-1", extra=(), **changes):
+    configuration = _configurations()["U"]
+    data = json.dumps(configuration).encode("utf-8")
+    configuration_path = tmp_path / "configuration-d.json"
+    configuration_path.write_bytes(data)
+    values = {
+        "--split-file": str(tmp_path / "split-file.json"),
+        "--pinned-split-file-sha256": "1" * 64,
+        "--pinned-identifiers-sha256": PINNED_IDENTIFIERS,
+        "--pinned-identifiers-source-sha256": "2" * 64,
+        "--configuration-file": str(configuration_path),
+        "--configuration-sha256": hashlib.sha256(data).hexdigest(),
+        "--artifacts-root": str(tmp_path / "artifacts"),
+        "--run-id": "step33-timing-01",
+        "--code-commit": "f" * 40,
+        "--protocol-version": "7",
+        "--protocol-sha256": "e" * 64,
+        **changes,
+    }
+    return [command, *[item for pair in values.items() for item in pair], *extra]
+
+
+def _loaded():
+    development, folds = _development()
+    columns = [KEY, LABEL, *NUMERIC, *STRING]
+    return runner.DevelopmentLoad(status="loaded", reasons=[], development=development[columns], folds=folds,
+                                  split_file_sha256="1" * 64)
+
+
+def _completed_run_fold_job(spec, fold_data, *, code_root, work_directory, **options):
+    """Complete each job in memory; a U job and its re-run give the same predictions."""
+    values = 0.2 + 0.6 * (fold_data.valid_positions % 7) / 7.0
+    entry = {"job": {field: spec[field] for field in runner.JOB_SUMMARY_FIELDS}, "status": "completed",
+             "reasons": [], "child": None, "prediction": runner.prediction_hash(fold_data.valid_positions, values)}
+    return runner.FoldJobOutcome(status="completed", entry=entry, values=values)
+
+
+def _refuse_loading(*args, **kwargs):
+    raise AssertionError("rows were loaded")
+
+
+def _accepted_list(tmp_path):
+    entries = [_accepted(common.ALL_ONE)]
+    data = json.dumps(entries).encode("utf-8")
+    path = tmp_path / "accepted-cases.json"
+    path.write_bytes(data)
+    return entries, path, hashlib.sha256(data).hexdigest()
+
+
+@pytest.mark.parametrize(
+    "changes, extra",
+    [
+        ({"--run-id": "step33-uscoring-01"}, ()),
+        ({"--pinned-identifiers-sha256": "ABC"}, ()),
+        ({"--pinned-identifiers-source-sha256": "2" * 63}, ()),
+        ({"--configuration-sha256": "0" * 64}, ()),
+        ({"--code-commit": "abc"}, ()),
+        ({}, ("--acceptance", "abc", ROW)),
+        ({}, ("--acceptance", COMMIT, "OD-P3-1")),
+    ],
+)
+def test_timing_launcher_refuses_a_malformed_input_before_any_load(monkeypatch, tmp_path, capsys, changes, extra):
+    monkeypatch.setattr(runner, "load_development_rows", _refuse_loading)
+    assert runner.main(_stage_arguments(tmp_path, extra=extra, **changes)) == 2
+    assert capsys.readouterr().out.startswith("REFUSED: ")
+    assert not (tmp_path / "artifacts").exists()
+
+
+def test_timing_launcher_refuses_an_accepted_case_list_without_its_hash_or_its_acceptance(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(runner, "load_development_rows", _refuse_loading)
+    _, path, digest = _accepted_list(tmp_path)
+    for extra in (("--accepted-cases", str(path)), ("--accepted-cases", str(path), "--accepted-cases-sha256", digest),
+                  ("--accepted-cases", str(path), "--accepted-cases-sha256", "0" * 64, "--acceptance", COMMIT, ROW)):
+        assert runner.main(_stage_arguments(tmp_path, extra=extra)) == 2
+        assert capsys.readouterr().out.startswith("REFUSED: ")
+
+
+def test_timing_launcher_refuses_to_start_without_a_required_input(tmp_path):
+    arguments = _stage_arguments(tmp_path)
+    position = arguments.index("--pinned-identifiers-sha256")
+    with pytest.raises(SystemExit):
+        runner.main(arguments[:position] + arguments[position + 2:])
+
+
+def test_timing_launcher_passes_only_the_pinned_identifier_hash(monkeypatch, tmp_path, capsys):
+    calls = []
+
+    def load(*args, **kwargs):
+        calls.append((args, kwargs))
+        return runner.DevelopmentLoad(status="blocked", reasons=["repeated-loaded-identifier"])
+
+    monkeypatch.setattr(runner, "load_development_rows", load)
+    assert runner.main(_stage_arguments(tmp_path)) == 2
+    assert capsys.readouterr().out == "BLOCKED: repeated-loaded-identifier\n"
+    (_, configurations), keywords = calls[0]
+    assert keywords == {"pinned_split_file_sha256": "1" * 64, "pinned_identifiers_sha256": PINNED_IDENTIFIERS}
+    assert set(configurations) == {"U", "pilot"} and not (tmp_path / "artifacts").exists()
+
+
+def test_stage_one_launches_the_fifteen_fold_jobs_with_the_registered_tolerance(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(runner, "load_development_rows", lambda *args, **kwargs: _loaded())
+    monkeypatch.setattr(runner, "run_fold_job", _completed_run_fold_job)
+    assert runner.main(_stage_arguments(tmp_path)) == 0
+    output = capsys.readouterr().out
+    directory = tmp_path / "artifacts" / "phase3" / "step-3-3" / "step33-timing-01"
+    manifest = json.loads((directory / artifacts.MANIFEST_NAME).read_bytes())
+    assert output == f"TIMING STAGE 1: completed; manifest SHA-256 {artifacts.file_sha256(directory / artifacts.MANIFEST_NAME)}\n"
+    jobs = [(entry["job"]["job_kind"], entry["job"]["model"], entry["job"]["fold"]) for entry in manifest["fold_jobs"]]
+    assert jobs == [(job["job_kind"], job["model"], job["fold"]) for job in runner.timing_jobs(1)] and len(jobs) == 15
+    assert manifest["rerun_tolerance"] == runner.RERUN_TOLERANCE == 1e-15
+    assert [item["comparison"] for item in manifest["u_rerun_comparisons"]] == ["EQUAL"] * 5
+    inputs = manifest["inputs"]
+    assert inputs["stage"] == 1 and inputs["pinned_identifiers_sha256"] == PINNED_IDENTIFIERS
+    assert inputs["pinned_identifiers_source_key"] == "membership.hashes.development_ids"
+    assert inputs["pinned_identifiers_source_file_sha256"] == "2" * 64 and inputs["split_file_pin_sha256"] == "1" * 64
+    pilot = next(entry for entry in manifest["fold_jobs"] if entry["job"]["job_kind"] == "pilot" and entry["job"]["model"] == "lr")
+    assert pilot["job"]["params"] == {"C": 100.0}
+    u_booster = next(entry for entry in manifest["fold_jobs"] if entry["job"]["job_kind"] == "u" and entry["job"]["model"] == "xgboost")
+    assert u_booster["job"]["baseline"] is True and u_booster["job"]["params"] == {}
+    assert PINNED_IDENTIFIERS not in output
+
+
+def test_stage_two_needs_the_completed_stage_one_manifest_that_the_gate_names(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(runner, "load_development_rows", lambda *args, **kwargs: _loaded())
+    monkeypatch.setattr(runner, "run_fold_job", _completed_run_fold_job)
+    assert runner.main(_stage_arguments(tmp_path)) == 0
+    capsys.readouterr()
+    first = tmp_path / "artifacts" / "phase3" / "step-3-3" / "step33-timing-01" / artifacts.MANIFEST_NAME
+    digest = artifacts.file_sha256(first)
+    halted = tmp_path / "halted-manifest.json"
+    halted_data = artifacts.canonical_json({**json.loads(first.read_bytes()), "halted": True})
+    halted.write_bytes(halted_data)
+    for manifest, sha in ((first, "0" * 64), (halted, hashlib.sha256(halted_data).hexdigest())):
+        extra = ("--stage-1-manifest", str(manifest), "--stage-1-manifest-sha256", sha)
+        assert runner.main(_stage_arguments(tmp_path, "timing-stage-2", extra, **{"--run-id": "step33-timing-02"})) == 2
+        assert capsys.readouterr().out.startswith("REFUSED: ")
+    extra = ("--stage-1-manifest", str(first), "--stage-1-manifest-sha256", digest)
+    assert runner.main(_stage_arguments(tmp_path, "timing-stage-2", extra, **{"--run-id": "step33-timing-02"})) == 0
+    second = json.loads((first.parent.parent / "step33-timing-02" / artifacts.MANIFEST_NAME).read_bytes())
+    assert len(second["fold_jobs"]) == 40 and {entry["job"]["fold"] for entry in second["fold_jobs"]} == {1, 2, 3, 4}
+    assert second["inputs"]["stage"] == 2 and second["inputs"]["stage_1_manifest_sha256"] == digest
+
+
+def test_relaunch_records_the_accepted_cases_and_the_commits_of_their_rows(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(runner, "load_development_rows", lambda *args, **kwargs: _loaded())
+    monkeypatch.setattr(runner, "run_fold_job", _completed_run_fold_job)
+    entries, path, digest = _accepted_list(tmp_path)
+    extra = ("--accepted-cases", str(path), "--accepted-cases-sha256", digest, "--acceptance", COMMIT, ROW)
+    assert runner.main(_stage_arguments(tmp_path, extra=extra)) == 0
+    capsys.readouterr()
+    manifest = json.loads(
+        (tmp_path / "artifacts" / "phase3" / "step-3-3" / "step33-timing-01" / artifacts.MANIFEST_NAME).read_bytes()
+    )
+    assert manifest["accepted_cases"] == entries
+    assert manifest["inputs"]["acceptances"] == [{"commit": COMMIT, "row": ROW}]
+    assert manifest["inputs"]["accepted_cases_sha256"] == digest

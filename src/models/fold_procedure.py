@@ -161,6 +161,18 @@ def predict_positive(model, X) -> np.ndarray:
         estimator.set_params(n_jobs=threads)
 
 
+def raw_margin(model, estimator, X):
+    """Return the raw margin, the log-odds before the logistic link, that the fitted ``estimator`` of ``model`` gives
+    each row of ``X``, or None for the forest, which has none."""
+    if model == "rf":
+        return None
+    if model == XGBOOST:
+        return np.asarray(estimator.predict(X, output_margin=True), dtype=np.float64)
+    if model == LIGHTGBM:
+        return np.asarray(estimator.predict(X, raw_score=True), dtype=np.float64)
+    return np.asarray(estimator.decision_function(X), dtype=np.float64)
+
+
 def fit_once(model, X_train, y_train, X_valid, class_weighting=False):
     """Fit ``model`` once on the whole fold-train and return it with its predictions for the validation rows."""
     weights = class_weights(y_train) if class_weighting else None

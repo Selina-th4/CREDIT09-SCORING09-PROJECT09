@@ -1,13 +1,15 @@
 """Records and artifact files of a run: hashes, the column map, the WOE tables, the run manifest and storage checks.
 
 Every file is written once, whole, and never replaced. The WOE tables hold fold-train class counts, so they
-stay in the run directory and only their SHA-256 values enter the run manifest.
+stay in the run directory and only their SHA-256 values enter the run manifest. The out-of-fold predictions of a
+U scoring run and the per-fold records of a later run stay there too.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import pickle
 import re
 from pathlib import Path
 
@@ -33,6 +35,39 @@ WOE_SELECTION_NAME = "woe-selection.parquet"
 FOLD_ARTIFACT_NAMES = (COLUMN_MAP_NAME, WOE_TABLE_NAME, WOE_SELECTION_NAME)
 OOF_PREDICTIONS_NAME = "oof-predictions.parquet"
 OOF_COLUMNS = ("fold", "row_position", "label", "probability")
+# A model with a raw margin writes it beside the probability; the forest has none and writes a null margin.
+MARGIN_AND_PROBABILITY = "margin_and_probability"
+PROBABILITY_ONLY = "probability_only"
+OOF_SCHEMA = pa.schema(
+    [
+        ("fold", pa.int64()),
+        ("row_position", pa.int64()),
+        ("label", pa.int64()),
+        ("output_kind", pa.string()),
+        ("margin", pa.float64()),
+        ("probability", pa.float64()),
+    ]
+)
+FOLD_RECORD_NAME = "fold-record.json"
+FITTED_PREPROCESSING_NAME = "fitted-preprocessing.pickle"
+FITTED_MODEL_NAME = "fitted-model.pickle"
+FOLD_RECORD_FIELDS = ("estimator_fit_calls", "n_run", "n_best", "stop_records", "fitted_steps")
+
+# Job kinds, statuses, outcomes and reason codes of the hash comparison of a U scoring run with the timing record.
+U_JOB = "u"
+U_SCORING_JOB = "u_scoring"
+HASHED_STATUS = "hashed"
+EQUAL = "EQUAL"
+COMPARISON_BLOCKED = "BLOCKED"
+HASH_REASONS = (
+    "missing-timing-hash",
+    "missing-scoring-hash",
+    "row-identity-mismatch",
+    "hash-differs",
+    "cross-version-change",
+)
+OVERRIDABLE_REASONS = ("hash-differs", "cross-version-change")
+_HEX_SHA256 = re.compile(r"[0-9a-f]{64}")
 
 COLUMN_KINDS = (NUMERIC, MISSING_INDICATOR, ONE_HOT, WOE)
 WOE_TOLERANCE = 1e-12
@@ -287,12 +322,13 @@ def write_run_manifest(run_directory_path, manifest) -> str:
     return sha256_bytes(payload)
 
 
-def storage_violations(run_directory_path, fold_artifacts=False) -> list:
+def storage_violations(run_directory_path, fold_artifacts=False, u_scoring=False) -> list:
     """Return the paths under a run directory that the run may not hold, relative to it.
 
     Every run holds its fold-job log, its manifest and an empty work directory. A run that writes fold
-    artifacts also holds the column map and the WOE tables of its fold-job directories. Any other path, a
-    prediction file, a temporary file or a model object included, is a violation, and so is a symlink.
+    artifacts also holds the column map and the WOE tables of its fold-job directories, and a U scoring run, in
+    that run only, the out-of-fold predictions file of each model. Any other path, a prediction file, a
+    temporary file or a model object included, is a violation, and so is a symlink.
     """
     root = Path(run_directory_path)
     allowed_files = {FOLD_JOB_LOG_NAME, MANIFEST_NAME}
@@ -303,6 +339,9 @@ def storage_violations(run_directory_path, fold_artifacts=False) -> list:
             for model in MODELS:
                 allowed_directories.add(f"fold-{fold}/{model}")
                 allowed_files.update(f"fold-{fold}/{model}/{name}" for name in FOLD_ARTIFACT_NAMES)
+    if u_scoring:
+        allowed_directories.update(MODELS)
+        allowed_files.update(oof_predictions_path(model) for model in MODELS)
     violations = []
     for path in sorted(root.rglob("*")):
         relative = path.relative_to(root).as_posix()
@@ -314,3 +353,164 @@ def storage_violations(run_directory_path, fold_artifacts=False) -> list:
         elif not path.is_file() or relative not in allowed_files:
             violations.append(relative)
     return violations
+
+
+def oof_predictions_path(model=None) -> str:
+    """Return the path, relative to its run directory, of the out-of-fold predictions of ``model``.
+
+    A U scoring run writes one file per model, since one file holds one row per Development row; without a model
+    the path is the single file at the root of the run directory.
+    """
+    if model is None:
+        return OOF_PREDICTIONS_NAME
+    if model not in MODELS:
+        raise ValueError(f"model must be one of {MODELS}, got {model!r}")
+    return f"{model}/{OOF_PREDICTIONS_NAME}"
+
+
+def write_oof_predictions(path, folds, row_positions, labels, probabilities, margins=None) -> str:
+    """Write the out-of-fold predictions of one model and return the SHA-256 of the file.
+
+    The file holds one row per Development row of the run, sorted by row position, with its outer fold, its label,
+    the output kind, the raw margin and the probability of class 1. Without ``margins`` every row has the output
+    kind ``probability_only`` and a null margin. Every check runs before the file is written, and the file is never
+    replaced.
+    """
+    path = Path(path)
+    positions = np.asarray(row_positions)
+    folds = np.asarray(folds)
+    labels = np.asarray(labels)
+    probabilities = np.asarray(probabilities, dtype=np.float64)
+    if positions.ndim != 1 or not folds.shape == labels.shape == probabilities.shape == positions.shape:
+        raise ValueError("one fold, row position, label and probability per row is required")
+    if not np.issubdtype(positions.dtype, np.integer) or not np.array_equal(np.sort(positions), np.arange(positions.size)):
+        raise ValueError("the row positions must cover the Development rows of the run, each once")
+    if not np.isin(folds, FOLDS).all() or not np.isin(labels, (0, 1)).all():
+        raise ValueError("folds must lie between 0 and 4 and labels must be 0 or 1")
+    if not (np.isfinite(probabilities).all() and ((probabilities >= 0.0) & (probabilities <= 1.0)).all()):
+        raise ValueError("probabilities must be finite and lie between 0 and 1")
+    if margins is not None:
+        margins = np.asarray(margins, dtype=np.float64)
+        if margins.shape != positions.shape or not np.isfinite(margins).all():
+            raise ValueError("one finite margin per row is required")
+    if path.exists():
+        raise FileExistsError("out-of-fold predictions are never replaced")
+    order = np.argsort(positions, kind="stable")
+    columns = {
+        "fold": folds[order].astype(np.int64),
+        "row_position": positions[order].astype(np.int64),
+        "label": labels[order].astype(np.int64),
+        "output_kind": [PROBABILITY_ONLY if margins is None else MARGIN_AND_PROBABILITY] * positions.size,
+        "margin": [None] * positions.size if margins is None else margins[order],
+        "probability": probabilities[order],
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pq.write_table(pa.Table.from_pydict(columns, schema=OOF_SCHEMA), path)
+    return file_sha256(path)
+
+
+def write_fold_records(directory, record, preprocessor, estimator, weighting=None) -> dict:
+    """Write the per-fold records of one fold-job and return their SHA-256 values by file name.
+
+    The record file holds the estimator fit calls, the rounds and stop records, the rows of each fitted step, the
+    weighting and, for a linear estimator, its coefficients and intercept. The fitted preprocessing and the final
+    estimator are pickled; for a booster the final estimator is the refit, and the inner-fit model is never passed
+    here. Nothing is replaced.
+    """
+    directory = Path(directory)
+    content = {field: record[field] for field in FOLD_RECORD_FIELDS}
+    content["weighting"] = weighting
+    content["coefficients"] = None
+    if hasattr(estimator, "coef_") and hasattr(estimator, "intercept_"):
+        content["coefficients"] = {
+            "coef": np.asarray(estimator.coef_, dtype=np.float64).ravel().tolist(),
+            "intercept": np.asarray(estimator.intercept_, dtype=np.float64).ravel().tolist(),
+        }
+    payloads = {
+        FOLD_RECORD_NAME: canonical_json(content),
+        FITTED_PREPROCESSING_NAME: pickle.dumps(preprocessor, protocol=5),
+        FITTED_MODEL_NAME: pickle.dumps(estimator, protocol=5),
+    }
+    directory.mkdir(parents=True, exist_ok=True)
+    if any((directory / name).exists() for name in payloads):
+        raise FileExistsError("a per-fold record is never replaced")
+    written = {}
+    for name, payload in payloads.items():
+        with open(directory / name, "xb") as handle:
+            handle.write(payload)
+        written[name] = sha256_bytes(payload)
+    return written
+
+
+def job_key(model, fold) -> str:
+    """Return the name of the U job of ``model`` on ``fold`` in a hash comparison."""
+    return f"{model}/fold-{fold}"
+
+
+def is_prediction_hash(prediction) -> bool:
+    """Return whether ``prediction`` is a hash record: status hashed, both hashes and the row count."""
+    return (
+        isinstance(prediction, dict)
+        and prediction.get("status") == HASHED_STATUS
+        and isinstance(prediction.get("prediction_sha256"), str)
+        and _HEX_SHA256.fullmatch(prediction["prediction_sha256"]) is not None
+        and isinstance(prediction.get("key_sha256"), str)
+        and _HEX_SHA256.fullmatch(prediction["key_sha256"]) is not None
+        and isinstance(prediction.get("row_count"), int)
+    )
+
+
+def entries_by_job(manifest) -> dict:
+    """Return the fold-job entries of a manifest grouped by (job kind, model, fold)."""
+    found = {}
+    for entry in manifest["fold_jobs"]:
+        job = entry["job"]
+        found.setdefault((job["job_kind"], job["model"], job["fold"]), []).append(entry)
+    return found
+
+
+def prediction_hashes(manifest, job_kind) -> dict:
+    """Return the hash record of each (model, fold) whose job of ``job_kind`` is recorded once with a hash."""
+    try:
+        found = entries_by_job(manifest)
+    except (KeyError, TypeError, AttributeError):
+        return {}
+    hashes = {}
+    for (kind, model, fold), entries in found.items():
+        if kind == job_kind and len(entries) == 1 and is_prediction_hash(entries[0].get("prediction")):
+            hashes[(model, fold)] = entries[0]["prediction"]
+    return hashes
+
+
+def compare_u_hashes(timing_manifest, scoring_manifest, cross_version_change) -> dict:
+    """Compare the 25 U job hashes of a U scoring run with those of the timing run, for exact equality only.
+
+    Every job gets an outcome: ``EQUAL`` or every reason that applies to it; a cross-version change is
+    recorded beside any other reason. The comparison is ``EQUAL`` only when all 25 pairs exist, are equal
+    and no cross-version change applies; otherwise it is ``BLOCKED``.
+    """
+    timing = prediction_hashes(timing_manifest, U_JOB)
+    scoring = prediction_hashes(scoring_manifest, U_SCORING_JOB)
+    outcomes = {}
+    for model in MODELS:
+        for fold in FOLDS:
+            first, second = timing.get((model, fold)), scoring.get((model, fold))
+            reasons = []
+            if first is None:
+                reasons.append("missing-timing-hash")
+            if second is None:
+                reasons.append("missing-scoring-hash")
+            if first is not None and second is not None:
+                if (first["row_count"], first["key_sha256"]) != (second["row_count"], second["key_sha256"]):
+                    reasons.append("row-identity-mismatch")
+                elif first["prediction_sha256"] != second["prediction_sha256"]:
+                    reasons.append("hash-differs")
+            if cross_version_change:
+                reasons.append("cross-version-change")
+            outcomes[job_key(model, fold)] = {
+                "outcome": reasons or [EQUAL],
+                "timing_sha256": None if first is None else first["prediction_sha256"],
+                "scoring_sha256": None if second is None else second["prediction_sha256"],
+            }
+    equal = all(item["outcome"] == [EQUAL] for item in outcomes.values())
+    return {"hash_comparison": EQUAL if equal else COMPARISON_BLOCKED, "outcomes": outcomes}
