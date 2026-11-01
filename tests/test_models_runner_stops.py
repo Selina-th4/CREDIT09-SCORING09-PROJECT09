@@ -142,7 +142,7 @@ def test_listed_case_lets_the_lr_fold_job_run_and_is_recorded_with_its_row(case)
 )
 def test_case_outside_the_accepted_list_stays_blocked(changes):
     fold = _fold_data(common.ALL_ONE)[0]
-    spec = _spec("lr", accepted_cases=[_accepted(common.ALL_ONE, **changes)])
+    spec = _spec("lr", accepted_cases=[{**_accepted(common.ALL_ONE), **changes}])
     result = runner.fit_fold_job(spec, fold.train, fold.valid)
     assert (result.record["status"], result.record["reasons"]) == ("blocked", [runner.BLOCKED_CASE])
     assert result.record["blocking_cases"] == [{"predictor": CONSTANT, "case": common.ALL_ONE, "accepted_row": None}]
