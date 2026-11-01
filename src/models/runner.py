@@ -1478,11 +1478,13 @@ def launch_timing_record(arguments) -> int:
 
 
 def run_approval_check(repository_root, approval_code, timing_record_directory, scoring_runs_directory, *,
-                       code_root=CODE_ROOT, python=None, timeout=APPROVAL_CHECK_TIMEOUT_SECONDS) -> dict:
+                       code_root=CODE_ROOT, python=None, timeout=APPROVAL_CHECK_TIMEOUT_SECONDS,
+                       work_parent=None) -> dict:
     """Run the scorer's approval check for the launcher in a child process of its own and return its outcome.
 
     The child imports the scoring module in an isolated interpreter and the cleaned environment, in a temporary
-    work directory; a child that times out, fails or answers in another form blocks.
+    work directory made under ``work_parent`` (the system temporary folder when it is None) and removed after the
+    call; a child that times out, fails or answers in another form blocks.
     """
     request = artifacts.canonical_json({
         "repository_root": str(Path(repository_root).absolute()),
@@ -1490,7 +1492,7 @@ def run_approval_check(repository_root, approval_code, timing_record_directory, 
         "timing_record_directory": str(Path(timing_record_directory).absolute()),
         "scoring_runs_directory": str(Path(scoring_runs_directory).absolute()),
     })
-    with tempfile.TemporaryDirectory() as work:
+    with tempfile.TemporaryDirectory(dir=work_parent) as work:
         process = _start_child(
             [python or sys.executable, "-I", "-B", "-c", APPROVAL_CHECK_ENTRY, str(Path(code_root).absolute())], work,
         )

@@ -5,6 +5,8 @@ import hashlib
 import json
 import subprocess
 import sys
+import tempfile
+import types
 from pathlib import Path
 
 import numpy as np
@@ -278,21 +280,39 @@ def _record_directory(tmp_path, manifest):
     return directory
 
 
-def test_approval_check_of_the_launcher_runs_in_a_child_process(tmp_path):
+def test_approval_check_of_the_launcher_runs_in_a_child_process(monkeypatch, tmp_path):
     record = _record_directory(tmp_path, _timing_manifest())
     scoring_runs = record.parent
     root = _repository(tmp_path, [S1_ROW, (APPROVAL_CODE, _approval_token())])
-    outcome = runner.run_approval_check(root, APPROVAL_CODE, record, scoring_runs, code_root=TREE_ROOT)
+    parent = tmp_path / "approval-work"
+    parent.mkdir()
+    created = []
+
+    class Recorded(tempfile.TemporaryDirectory):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            created.append(Path(self.name))
+
+    monkeypatch.setattr(runner, "tempfile", types.SimpleNamespace(TemporaryDirectory=Recorded))
+
+    def check(code, timing_record_directory):
+        return runner.run_approval_check(
+            root, code, timing_record_directory, scoring_runs, code_root=TREE_ROOT, work_parent=parent
+        )
+
+    outcome = check(APPROVAL_CODE, record)
     head = _git(root, "rev-parse", "HEAD").stdout.decode("ascii").strip()
     assert outcome == {
         "status": "approved", "approval_code": APPROVAL_CODE, "run": "NEXT", "commit": head,
         "plan_sha256": hashlib.sha256((root / scorer.PLAN_PATH).read_bytes()).hexdigest(),
         "protocol_sha256": PROTOCOL_SHA256,
     }
-    other = runner.run_approval_check(root, "OD-P3-999", record, scoring_runs, code_root=TREE_ROOT)
-    assert other == {"status": "blocked", "reasons": ["approval-missing"]}
-    unreadable = runner.run_approval_check(root, APPROVAL_CODE, tmp_path / "absent", scoring_runs, code_root=TREE_ROOT)
-    assert unreadable == {"status": "blocked", "reasons": ["unreadable-input"]}
+    assert check("OD-P3-999", record) == {"status": "blocked", "reasons": ["approval-missing"]}
+    assert check(APPROVAL_CODE, tmp_path / "absent") == {"status": "blocked", "reasons": ["unreadable-input"]}
+    # Each call works in a directory of its own under the given parent, removed when the call returns.
+    assert len(created) == len(set(created)) == 3
+    assert all(path.parent == parent for path in created)
+    assert not any(path.exists() for path in created) and not any(parent.iterdir())
 
 
 def _development():
