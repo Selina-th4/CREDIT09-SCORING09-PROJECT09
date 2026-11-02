@@ -48,23 +48,24 @@ _SHA256 = re.compile(r"[0-9a-f]{64}")
 
 # Run kind, job kinds and statuses as the fold-job runner writes them.
 U_SCORING_RUN = "u-scoring"
-U_JOB = "u"
+U_JOB = artifacts.U_JOB
 PILOT_JOB = "pilot"
-U_SCORING_JOB = "u_scoring"
+U_SCORING_JOB = artifacts.U_SCORING_JOB
 COMPLETED_STATUS = "completed"
-HASHED_STATUS = "hashed"
+HASHED_STATUS = artifacts.HASHED_STATUS
 STAGE_TWO_FOLDS = (1, 2, 3, 4)
 
-EQUAL = "EQUAL"
-COMPARISON_BLOCKED = "BLOCKED"
-HASH_REASONS = (
-    "missing-timing-hash",
-    "missing-scoring-hash",
-    "row-identity-mismatch",
-    "hash-differs",
-    "cross-version-change",
-)
-OVERRIDABLE_REASONS = ("hash-differs", "cross-version-change")
+# The hash comparison lives with the run records, so that the U scoring launcher records it too.
+EQUAL = artifacts.EQUAL
+COMPARISON_BLOCKED = artifacts.COMPARISON_BLOCKED
+HASH_REASONS = artifacts.HASH_REASONS
+OVERRIDABLE_REASONS = artifacts.OVERRIDABLE_REASONS
+job_key = artifacts.job_key
+compare_u_hashes = artifacts.compare_u_hashes
+
+# A RUN: <run_id> row also names the SHA-256 of the manifest of the run whose comparison it overrides.
+MANIFEST_MARKER = re.compile(r"\[MANIFEST-SHA256: ([0-9a-f]{64})\]")
+MANIFEST_MARKER_OPENING = "[MANIFEST-SHA256:"
 
 INVESTIGATION_TRIGGER = 0.90
 TRIGGERED = "held"
@@ -213,11 +214,6 @@ def _recorded_approval(manifest):
     return manifest["approval"].get("approval_code")
 
 
-def job_key(model, fold) -> str:
-    """Return the name of the U job of ``model`` on ``fold`` in a hash comparison."""
-    return f"{model}/fold-{fold}"
-
-
 def _has_timing_record(entry) -> bool:
     child = entry.get("child")
     return (
@@ -228,26 +224,6 @@ def _has_timing_record(entry) -> bool:
     )
 
 
-def _is_hash(prediction) -> bool:
-    return (
-        isinstance(prediction, dict)
-        and prediction.get("status") == HASHED_STATUS
-        and isinstance(prediction.get("prediction_sha256"), str)
-        and _SHA256.fullmatch(prediction["prediction_sha256"]) is not None
-        and isinstance(prediction.get("key_sha256"), str)
-        and _SHA256.fullmatch(prediction["key_sha256"]) is not None
-        and isinstance(prediction.get("row_count"), int)
-    )
-
-
-def _entries_by_job(manifest) -> dict:
-    found = {}
-    for entry in manifest["fold_jobs"]:
-        job = entry["job"]
-        found.setdefault((job["job_kind"], job["model"], job["fold"]), []).append(entry)
-    return found
-
-
 def timing_evidence_complete(timing_manifest) -> bool:
     """Return whether the timing run holds every stage-two fold-job and the hash of every U job.
 
@@ -255,7 +231,7 @@ def timing_evidence_complete(timing_manifest) -> bool:
     job of folds 0 to 4 must be recorded once with its prediction hash, row count and key hash.
     """
     try:
-        found = _entries_by_job(timing_manifest)
+        found = artifacts.entries_by_job(timing_manifest)
         for model in artifacts.MODELS:
             for fold in STAGE_TWO_FOLDS:
                 for kind in (U_JOB, PILOT_JOB):
@@ -266,61 +242,36 @@ def timing_evidence_complete(timing_manifest) -> bool:
                         return False
             for fold in artifacts.FOLDS:
                 entries = found.get((U_JOB, model, fold), [])
-                if len(entries) != 1 or not _is_hash(entries[0].get("prediction")):
+                if len(entries) != 1 or not artifacts.is_prediction_hash(entries[0].get("prediction")):
                     return False
     except (KeyError, TypeError, AttributeError):
         return False
     return True
 
 
-def _hashes(manifest, job_kind) -> dict:
-    try:
-        found = _entries_by_job(manifest)
-    except (KeyError, TypeError, AttributeError):
-        return {}
-    hashes = {}
-    for (kind, model, fold), entries in found.items():
-        if kind == job_kind and len(entries) == 1 and _is_hash(entries[0].get("prediction")):
-            hashes[(model, fold)] = entries[0]["prediction"]
-    return hashes
+def manifest_marker(decision, run_manifest_sha256) -> str:
+    """Return how the ``[MANIFEST-SHA256: <h>]`` marker of a decision cell stands against a run manifest's SHA-256.
 
-
-def compare_u_hashes(timing_manifest, scoring_manifest, cross_version_change) -> dict:
-    """Compare the 25 U job hashes of a U scoring run with those of the timing run, for exact equality only.
-
-    Every job gets an outcome: ``EQUAL`` or every reason that applies to it; a cross-version change is
-    recorded beside any other reason. The comparison is ``EQUAL`` only when all 25 pairs exist, are equal
-    and no cross-version change applies; otherwise it is ``BLOCKED``.
+    The answer is ``missing``, ``repeated``, ``malformed``, ``mismatched`` or ``equal``; only ``equal`` means that the
+    marker appears exactly once, well formed, and names the SHA-256 given.
     """
-    timing = _hashes(timing_manifest, U_JOB)
-    scoring = _hashes(scoring_manifest, U_SCORING_JOB)
-    outcomes = {}
-    for model in artifacts.MODELS:
-        for fold in artifacts.FOLDS:
-            first, second = timing.get((model, fold)), scoring.get((model, fold))
-            reasons = []
-            if first is None:
-                reasons.append("missing-timing-hash")
-            if second is None:
-                reasons.append("missing-scoring-hash")
-            if first is not None and second is not None:
-                if (first["row_count"], first["key_sha256"]) != (second["row_count"], second["key_sha256"]):
-                    reasons.append("row-identity-mismatch")
-                elif first["prediction_sha256"] != second["prediction_sha256"]:
-                    reasons.append("hash-differs")
-            if cross_version_change:
-                reasons.append("cross-version-change")
-            outcomes[job_key(model, fold)] = {
-                "outcome": reasons or [EQUAL],
-                "timing_sha256": None if first is None else first["prediction_sha256"],
-                "scoring_sha256": None if second is None else second["prediction_sha256"],
-            }
-    equal = all(item["outcome"] == [EQUAL] for item in outcomes.values())
-    return {"hash_comparison": EQUAL if equal else COMPARISON_BLOCKED, "outcomes": outcomes}
+    openings = decision.count(MANIFEST_MARKER_OPENING)
+    if openings == 0:
+        return "missing"
+    if openings > 1:
+        return "repeated"
+    markers = MANIFEST_MARKER.findall(decision)
+    if len(markers) != 1:
+        return "malformed"
+    return "equal" if markers[0] == run_manifest_sha256 else "mismatched"
 
 
-def _run_approval_reasons(run, caller, run_manifest) -> list:
-    """Return the reasons an approval naming one run cannot authorise scoring that run."""
+def _run_approval_reasons(run, caller, run_manifest, decision="", run_manifest_sha256=None) -> list:
+    """Return the reasons an approval naming one run cannot authorise scoring that run.
+
+    The marker of the decision cell is the means by which the order of the approval row and the BLOCKED comparison
+    is established; even with an equal marker such an approval stays refused, the branch being closed.
+    """
     reasons = []
     if caller == LAUNCHER:
         reasons.append("run-approval-for-launcher")
@@ -342,9 +293,13 @@ def _run_approval_reasons(run, caller, run_manifest) -> list:
             for reason in item.get("outcome", ["missing"])
         ):
             reasons.append("reason-not-overridable")
-    # No record read here shows that the approval row was committed after the BLOCKED comparison, so this
-    # step cannot pass.
-    reasons.append("approval-order-not-established")
+    marker = manifest_marker(decision, run_manifest_sha256)
+    if marker == "equal":
+        reasons.append("run-approval-closed")
+    else:
+        if marker != "missing":
+            reasons.append(f"manifest-marker-{marker}")
+        reasons.append("approval-order-not-established")
     return reasons
 
 
@@ -353,14 +308,14 @@ def _blocked(reasons) -> dict:
 
 
 def approval_check(repository_root, approval_code, *, caller, timing_manifest, scoring_manifests=(),
-                   run_manifest=None) -> dict:
+                   run_manifest=None, run_manifest_sha256=None) -> dict:
     """Run the approval check of a U scoring run and return its outcome.
 
     ``caller`` is ``"launcher"`` before the first fold-job or ``"scorer"`` before any metric;
     ``timing_manifest`` is the manifest of the timing run, ``scoring_manifests`` those of every U scoring run
-    found, and ``run_manifest`` that of the run under check (None before it starts). The outcome is
-    ``{"status": "approved", ...}`` with the approval code, the commit and the SHA-256 of the plan and the
-    protocol at that commit, or ``{"status": "blocked", "reasons": [...]}``.
+    found, and ``run_manifest`` that of the run under check (None before it starts), with the SHA-256 of its
+    file. The outcome is ``{"status": "approved", ...}`` with the approval code, the commit and the SHA-256 of
+    the plan and the protocol at that commit, or ``{"status": "blocked", "reasons": [...]}``.
     """
     if caller not in CALLERS:
         raise ValueError(f"caller must be one of {CALLERS}, got {caller!r}")
@@ -414,7 +369,7 @@ def approval_check(repository_root, approval_code, *, caller, timing_manifest, s
             if code != approval_code and tokens and tokens[0][0] == NEXT and code not in recorded:
                 reasons.append("approval-ambiguous")
     elif run is not None:
-        reasons += _run_approval_reasons(run, caller, run_manifest)
+        reasons += _run_approval_reasons(run, caller, run_manifest, matches[0], run_manifest_sha256)
     if reasons:
         return _blocked(reasons)
     return {
@@ -467,19 +422,22 @@ def investigation_status(mean_roc_auc) -> str:
     return TRIGGERED if mean_roc_auc >= INVESTIGATION_TRIGGER else NOT_TRIGGERED
 
 
-def score_run(run_directory, approval) -> dict:
+def score_run(run_directory, approval, model=None) -> dict:
     """Score the predictions that a U scoring run persisted, once its approval check has passed.
 
     It blocks unless the run manifest records an EQUAL hash comparison under a next-run approval and lists
-    the predictions file with the SHA-256 that the file has. The scores are written once, with the approval.
+    the predictions file with the SHA-256 that the file has. With ``model``, the file is that model's and the
+    scores are written beside it; without it, both lie at the root of the run directory. The scores are written
+    once, with the approval.
     """
     directory = Path(run_directory)
     manifest = json.loads((directory / artifacts.MANIFEST_NAME).read_bytes())
     comparison = manifest.get("u_hash_comparison")
     if approval.get("run") != NEXT or not isinstance(comparison, dict) or comparison.get("hash_comparison") != EQUAL:
         raise _Blocked("comparison-not-equal")
-    listed = (manifest.get("artifacts") or {}).get(artifacts.OOF_PREDICTIONS_NAME)
-    path = directory / artifacts.OOF_PREDICTIONS_NAME
+    relative = artifacts.oof_predictions_path(model)
+    listed = (manifest.get("artifacts") or {}).get(relative)
+    path = directory / relative
     if listed is None or not path.is_file() or artifacts.file_sha256(path) != listed:
         raise _Blocked("predictions-missing-or-changed")
     frame = pd.read_parquet(path, columns=list(artifacts.OOF_COLUMNS))
@@ -489,7 +447,9 @@ def score_run(run_directory, approval) -> dict:
         frame["fold"].to_numpy(), frame["label"].to_numpy(), frame["probability"].to_numpy()
     )
     scores = {"approval": approval, **metrics, "dec060_status": investigation_status(metrics["mean_roc_auc"])}
-    output = directory / SCORES_NAME
+    if model is not None:
+        scores["model"] = model
+    output = path.parent / SCORES_NAME
     if output.exists():
         raise FileExistsError("scores are never replaced")
     output.write_bytes(artifacts.canonical_json(scores))
@@ -518,6 +478,28 @@ def _report_blocked(reasons) -> int:
     return 2
 
 
+def approval_check_main() -> int:
+    """Run the approval check for the U scoring launcher, which calls it in a child process, and write its outcome.
+
+    Standard input holds one JSON object with the repository root, the approval code, the timing-record directory
+    and the directory of the U scoring runs; the outcome goes to standard output as canonical JSON. An unreadable
+    input blocks.
+    """
+    try:
+        request = json.loads(sys.stdin.buffer.read().decode("utf-8"))
+        timing_manifest = _read_manifest(request["timing_record_directory"])
+        scoring_manifests = _scoring_manifests(request["scoring_runs_directory"])
+        outcome = approval_check(
+            request["repository_root"], request["approval_code"], caller=LAUNCHER, timing_manifest=timing_manifest,
+            scoring_manifests=scoring_manifests,
+        )
+    except (OSError, ValueError, KeyError, TypeError):
+        outcome = _blocked(["unreadable-input"])
+    sys.stdout.buffer.write(artifacts.canonical_json(outcome))
+    sys.stdout.buffer.flush()
+    return 0
+
+
 def main(argv=None) -> int:
     """Run the scoring command; print one status line and return 0 when scored or 2 when blocked."""
     parser = argparse.ArgumentParser(prog="scorer", description="Score a U scoring run after its approval check.")
@@ -526,21 +508,23 @@ def main(argv=None) -> int:
     parser.add_argument("--run-directory", required=True, type=Path)
     parser.add_argument("--timing-run-directory", required=True, type=Path)
     parser.add_argument("--scoring-runs-directory", required=True, type=Path)
+    parser.add_argument("--model", choices=artifacts.MODELS, default=None)
     arguments = parser.parse_args(argv)
     try:
         timing_manifest = _read_manifest(arguments.timing_run_directory)
         run_manifest = _read_manifest(arguments.run_directory)
+        run_manifest_sha256 = artifacts.file_sha256(arguments.run_directory / artifacts.MANIFEST_NAME)
         scoring_manifests = _scoring_manifests(arguments.scoring_runs_directory)
     except (OSError, ValueError):
         return _report_blocked(["unreadable-input"])
     approval = approval_check(
         arguments.repository_root, arguments.approval_code, caller=SCORER, timing_manifest=timing_manifest,
-        scoring_manifests=scoring_manifests, run_manifest=run_manifest,
+        scoring_manifests=scoring_manifests, run_manifest=run_manifest, run_manifest_sha256=run_manifest_sha256,
     )
     if approval["status"] != APPROVED:
         return _report_blocked(approval["reasons"])
     try:
-        score_run(arguments.run_directory, approval)
+        score_run(arguments.run_directory, approval, arguments.model)
     except _Blocked as blocked:
         return _report_blocked([blocked.reason])
     except (OSError, ValueError, KeyError):

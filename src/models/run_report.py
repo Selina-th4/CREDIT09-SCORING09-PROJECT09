@@ -1,0 +1,457 @@
+"""Report tool: the published forms of the run records of the timing run and of the U scoring run.
+
+It reads the run manifests one level under a runs directory, selects each by its run kind and the SHA-256 of its
+file, never by the name of its directory, and writes one report in create-new mode. Times appear only as bands or
+as ratios between models and between stages, peak memory only as a band of the machine's physical memory, rounds
+as integers, statuses and stop reasons as words, prediction hash pairs as EQUAL or differs and row counts and key
+hashes as equal or different. No metric value, no absolute count and no pinned input is written.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import statistics
+import sys
+from pathlib import Path
+
+from . import artifacts, scorer
+from . import pipeline_common as common
+
+TIMING_RUN = "timing"
+U_SCORING_RUN = "u-scoring"
+REPORTS = ("gate", "stage-2", "budget", "u-scoring")
+STAGES = ("preprocessing_fit", "preprocessing_transform", "booster_fit", "main_fit", "predict", "output_write")
+STAGE_TWO_FOLDS = (1, 2, 3, 4)
+TWO_HOURS = 2 * 60 * 60
+MINUTE_BANDS = (
+    (60, "below 1 minute"),
+    (120, "1 to below 2 minutes"),
+    (240, "2 to below 4 minutes"),
+    (480, "4 to below 8 minutes"),
+    (960, "8 to below 16 minutes"),
+    (1920, "16 to below 32 minutes"),
+    (3840, "32 to below 64 minutes"),
+    (TWO_HOURS, "64 minutes to below two hours"),
+)
+HOUR_BANDS = (
+    (4 * 3600, "2 to below 4 hours"),
+    (8 * 3600, "4 to below 8 hours"),
+    (16 * 3600, "8 to below 16 hours"),
+    (32 * 3600, "16 to below 32 hours"),
+    (64 * 3600, "32 to below 64 hours"),
+)
+LONGEST_BAND = "64 hours or more"
+TIMEOUT_BAND = "timeout reached"
+NOT_MEASURED = "not measured"
+MEMORY_BANDS = (
+    (0.25, "below a quarter of physical memory"),
+    (0.5, "a quarter to below a half of physical memory"),
+    (0.75, "a half to below three quarters of physical memory"),
+)
+LARGEST_MEMORY_BAND = "three quarters of physical memory or more"
+# Inputs of the budget formula: the trial cap, the preliminary window of each model and the fold-jobs of one trial.
+TRIAL_CAP = 20
+WINDOW_SECONDS = 60 * 60
+FOLDS_PER_TRIAL = 5
+# The configurations of the experiment matrix that run outside the studies, five fold-jobs each, the resampled ones
+# for the boosters only, and the size factor of a fold-job of each against one on D, 1 where none is given.
+MATRIX_CONFIGURATIONS = ("U", "T", "CW", "X", "A", "B", "C")
+RESAMPLED_CONFIGURATIONS = ("OS", "US")
+SIZE_FACTORS = {"OS": 1.15, "US": 0.40}
+BOOSTER_MODELS = ("xgboost", "lightgbm")
+CASE_WORDS = {common.ALL_ONE: "case two, all one", common.ALL_MISSING: "case three, entirely missing"}
+COMPARISON_WORDS = {"EQUAL": "EQUAL", "DIFFERENT": "differs", "ROW-IDENTITY-MISMATCH": "row identity differs"}
+CHECK_WORDS = {"identifier_check": "identifier check", "split_file_check": "split-file check"}
+NOT_RECORDED = "not recorded"
+
+
+def time_band(seconds, fold_job=False) -> str:
+    """Return the published band of a time in seconds; a fold-job of two hours or more has reached its timeout."""
+    if seconds is None:
+        return NOT_MEASURED
+    for upper, words in MINUTE_BANDS:
+        if seconds < upper:
+            return words
+    if fold_job:
+        return TIMEOUT_BAND
+    for upper, words in HOUR_BANDS:
+        if seconds < upper:
+            return words
+    return LONGEST_BAND
+
+
+def memory_band(peak_bytes, physical_bytes) -> str:
+    """Return the band of a peak resident memory as a share of the machine's physical memory."""
+    if peak_bytes is None:
+        return NOT_MEASURED
+    share = peak_bytes / physical_bytes
+    for upper, words in MEMORY_BANDS:
+        if share < upper:
+            return words
+    return LARGEST_MEMORY_BAND
+
+
+def ratio_words(numerator, denominator) -> str:
+    """Return the ratio of two times rounded to one significant figure."""
+    if not denominator or numerator is None:
+        return "not defined"
+    return f"{float(f'{numerator / denominator:.1g}'):g}"
+
+
+def proposed_trials(fold_job_seconds, trial_overhead_seconds, setup_seconds) -> int:
+    """Return the trial count of the budget formula, at most the trial cap and never below zero."""
+    per_trial = FOLDS_PER_TRIAL * fold_job_seconds + trial_overhead_seconds
+    return max(0, min(TRIAL_CAP, math.floor((WINDOW_SECONDS - setup_seconds) / per_trial)))
+
+
+def outside_study_configurations(model) -> tuple:
+    """Return the configurations of the experiment matrix that ``model`` runs outside its study."""
+    return MATRIX_CONFIGURATIONS + (RESAMPLED_CONFIGURATIONS if model in BOOSTER_MODELS else ())
+
+
+def outside_study_seconds(model, fold_job_seconds) -> float:
+    """Return the estimate of the fold-jobs of ``model`` outside its study: count × t_f,m × size factor, summed over
+    its configurations of the experiment matrix, one fold-job on each outer fold."""
+    return sum(
+        len(artifacts.FOLDS) * fold_job_seconds * SIZE_FACTORS.get(name, 1.0)
+        for name in outside_study_configurations(model)
+    )
+
+
+def physical_memory_bytes() -> int:
+    """Return the physical memory of this machine in bytes."""
+    return os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE")
+
+
+def load_runs(runs_directory) -> list:
+    """Return (directory, SHA-256, manifest) for every run manifest one level under ``runs_directory``."""
+    runs = []
+    for directory in sorted(Path(runs_directory).iterdir()):
+        path = directory / artifacts.MANIFEST_NAME
+        if directory.is_dir() and path.is_file():
+            data = path.read_bytes()
+            runs.append((directory, artifacts.sha256_bytes(data), json.loads(data.decode("utf-8"))))
+    return runs
+
+
+def select_run(runs, run_kind, sha256, stage=None) -> tuple:
+    """Return the one run of ``run_kind`` (and of ``stage``) whose manifest has ``sha256``; names play no part."""
+    found = [run for run in runs if run[1] == sha256 and run[2].get("run_kind") == run_kind]
+    if stage is not None:
+        found = [run for run in found if (run[2].get("inputs") or {}).get("stage") == stage]
+    if len(found) != 1:
+        raise ValueError(f"no single {run_kind} run has the manifest SHA-256 given")
+    return found[0]
+
+
+def _child(entry) -> dict:
+    return entry.get("child") if isinstance(entry.get("child"), dict) else {}
+
+
+def _job_words(entry) -> str:
+    job = entry["job"]
+    return f"{job['job_kind']} job, model {job['model']}, fold {job['fold']}"
+
+
+def _total_seconds(manifest, job_kind, model, fold):
+    for entry in manifest["fold_jobs"]:
+        job = entry["job"]
+        if (job["job_kind"], job["model"], job["fold"]) == (job_kind, model, fold):
+            return entry.get("total_seconds")
+    return None
+
+
+def fold_job_lines(manifest, physical_bytes) -> list:
+    """Return the lines of every fold-job: status and reasons, time bands, memory bands, rounds and fit calls."""
+    lines = []
+    for entry in manifest["fold_jobs"]:
+        child = _child(entry)
+        total = TIMEOUT_BAND if entry.get("timed_out") else time_band(entry.get("total_seconds"), fold_job=True)
+        reasons = ", ".join(entry.get("reasons") or []) or "none"
+        stages = child.get("stages") or {}
+        stage_words = "; ".join(
+            f"{name.replace('_', ' ')} {time_band(stages[name], fold_job=True)}"
+            for name in STAGES if stages.get(name) is not None
+        )
+        lines.append(
+            f"- {_job_words(entry)}: status {entry['status']}; stop reasons {reasons}; total {total}; "
+            f"start-up {time_band(entry.get('startup_seconds'), fold_job=True)}"
+        )
+        lines.append(f"  stages: {stage_words or 'none recorded'}")
+        lines.append(
+            f"  peak memory: {memory_band(child.get('peak_memory_bytes'), physical_bytes)} as the child reports it; "
+            f"{memory_band(entry.get('peak_memory_bytes_seen_by_parent'), physical_bytes)} as the parent sees it"
+        )
+        if child.get("n_run") is not None:
+            best = "none" if child.get("n_best") is None else str(int(child["n_best"]))
+            flag = "yes" if child.get("n_max_reached_without_stop") else "no"
+            lines.append(
+                f"  rounds run {int(child['n_run'])}; best rounds {best}; N_max reached without a confirmed stop: {flag}"
+            )
+        lines.append(f"  estimator fit calls {int(child.get('estimator_fit_calls') or 0)}")
+    return lines
+
+
+def clipped_predictor_lines(manifest) -> list:
+    """Return one line for every LR fold-job in which a clipped predictor is not classified as continuous or is not
+    among the numeric predictors of the fold-job."""
+    lines = []
+    for entry in manifest["fold_jobs"]:
+        classes = _child(entry).get("clipped_predictor_classes")
+        if not isinstance(classes, dict):
+            continue
+        for name in common.CLIPPED_PREDICTORS:
+            kind = classes.get(name)
+            if kind is None:
+                lines.append(f"- {_job_words(entry)}: {name} not in the configuration")
+            elif kind != common.CONTINUOUS:
+                lines.append(f"- {_job_words(entry)}: {name} is classified {kind.replace('_', ' ')}, not continuous")
+    return lines or ["- none"]
+
+
+def constant_predictor_lines(manifest) -> list:
+    """Return one line for every LR predictor that is all one or entirely missing in a fold-train, with its decision."""
+    lines = []
+    for entry in manifest["fold_jobs"]:
+        for case in _child(entry).get("blocking_cases") or []:
+            decision = f"accepted by {case['accepted_row']}" if case.get("accepted_row") else "fold-job BLOCKED"
+            lines.append(
+                f"- model {entry['job']['model']}, fold {entry['job']['fold']}, predictor {case['predictor']}, "
+                f"{CASE_WORDS.get(case['case'], case['case'])}: {decision}"
+            )
+    return lines or ["- none"]
+
+
+def rerun_lines(manifest) -> list:
+    """Return the U against U re-run comparison of each model as EQUAL or differs, with the tolerance as yes or no."""
+    lines = []
+    for item in manifest.get("u_rerun_comparisons") or []:
+        words = COMPARISON_WORDS.get(item["comparison"], item["comparison"])
+        if item["comparison"] == "DIFFERENT":
+            within = item["largest_absolute_difference"] <= manifest["rerun_tolerance"]
+            words += f"; within the re-run tolerance: {'yes' if within else 'no'}"
+        lines.append(f"- {item['model']}: {words}")
+    return lines or ["- none"]
+
+
+def _header(title, digests, manifest, checks=False) -> list:
+    lines = [f"# {title}", ""]
+    lines += [f"- source manifest SHA-256 ({label}): {digest}" for label, digest in digests]
+    lines += [
+        f"- run identifier: {manifest.get('run_id')}",
+        f"- halted: {'yes' if manifest.get('halted') else 'no'}",
+        f"- storage check: {'empty' if not manifest.get('storage_violations') else 'paths listed'}",
+    ]
+    if checks:
+        recorded = manifest.get("development_checks") or {}
+        lines += [f"- {words}: {recorded.get(field, NOT_RECORDED)}" for field, words in CHECK_WORDS.items()]
+    return [*lines, ""]
+
+
+def gate_report(manifest, digest, physical_bytes) -> list:
+    """Return the gate report after stage 1, with the stage-2 projection and its assumption."""
+    projection = 0.0
+    for model in artifacts.MODELS:
+        u_time = _total_seconds(manifest, artifacts.U_JOB, model, 0)
+        pilot_time = _total_seconds(manifest, "pilot", model, 0)
+        if u_time is None or pilot_time is None:
+            projection = None
+            break
+        projection += len(STAGE_TWO_FOLDS) * (u_time + pilot_time)
+    lines = _header("Gate report after stage 1 of the timing run", [("stage 1", digest)], manifest, checks=True)
+    lines += ["## Fold-jobs", "", *fold_job_lines(manifest, physical_bytes), ""]
+    lines += ["## U against U re-run", "", *rerun_lines(manifest), ""]
+    lines += ["## Clipped predictors not classified as continuous", "", *clipped_predictor_lines(manifest), ""]
+    lines += ["## LR predictors all one or entirely missing", "", *constant_predictor_lines(manifest), ""]
+    lines += [
+        "## Stage-2 projection",
+        "",
+        f"- {'not available: a fold-0 U or pilot job is missing' if projection is None else time_band(projection)}",
+        "- assumption: each of folds 1 to 4 takes as long as fold 0, for the U job and the pilot job of each model",
+        "",
+        "No AUC or other metric appears in this report.",
+    ]
+    return lines
+
+
+def _stage_seconds(manifest) -> float:
+    return sum(entry.get("total_seconds") or 0.0 for entry in manifest["fold_jobs"])
+
+
+def stage_two_report(first, first_digest, second, second_digest, physical_bytes) -> list:
+    """Return the report after stage 2: its fold-jobs, the stage times and the ratios between stages and models."""
+    first_seconds, second_seconds = _stage_seconds(first), _stage_seconds(second)
+    lines = _header(
+        "Report after stage 2 of the timing run", [("stage 1", first_digest), ("stage 2", second_digest)], second,
+        checks=True,
+    )
+    lines += ["## Fold-jobs of stage 2", "", *fold_job_lines(second, physical_bytes), ""]
+    lines += ["## Clipped predictors not classified as continuous", "", *clipped_predictor_lines(second), ""]
+    lines += ["## LR predictors all one or entirely missing", "", *constant_predictor_lines(second), ""]
+    lines += [
+        "## Stage times",
+        "",
+        f"- stage 1: {time_band(first_seconds)}",
+        f"- stage 2: {time_band(second_seconds)}",
+        f"- stage 2 against stage 1: {ratio_words(second_seconds, first_seconds)}",
+        "",
+        "## Ratios between models (stage 2, mean fold-job time against the fastest model)",
+        "",
+    ]
+    for job_kind in (artifacts.U_JOB, "pilot"):
+        means = {}
+        for model in artifacts.MODELS:
+            times = [_total_seconds(second, job_kind, model, fold) for fold in STAGE_TWO_FOLDS]
+            if all(value is not None for value in times):
+                means[model] = statistics.fmean(times)
+        fastest = min(means.values()) if means else None
+        lines += [f"- {job_kind} job, model {model}: {ratio_words(mean, fastest)}" for model, mean in means.items()]
+    lines += ["", "No AUC or other metric appears in this report."]
+    return lines
+
+
+def budget_report(first, first_digest, second, second_digest) -> list:
+    """Return the budget proposal from all 55 fold-jobs: per model the trial counts, the window, the estimate of the
+    fold-jobs outside the studies and the assumptions."""
+    lines = _header(
+        "Budget proposal from the timing run", [("stage 1", first_digest), ("stage 2", second_digest)], second
+    )
+    lines += [f"- window W_m: {WINDOW_SECONDS // 60} minutes for each model (preliminary limit); trial cap {TRIAL_CAP}", ""]
+    for model in artifacts.MODELS:
+        pilot = [_total_seconds(first, "pilot", model, 0)] + [
+            _total_seconds(second, "pilot", model, fold) for fold in STAGE_TWO_FOLDS
+        ]
+        u_times = [_total_seconds(first, artifacts.U_JOB, model, 0)] + [
+            _total_seconds(second, artifacts.U_JOB, model, fold) for fold in STAGE_TWO_FOLDS
+        ]
+        startups = [
+            entry.get("startup_seconds") for manifest in (first, second) for entry in manifest["fold_jobs"]
+            if entry["job"]["job_kind"] == artifacts.U_JOB and entry["job"]["model"] == model
+        ]
+        lines.append(f"## Model {model}")
+        lines.append("")
+        if any(value is None for value in [*pilot, *u_times, *startups]) or len(startups) != len(artifacts.FOLDS):
+            lines += ["- not available: a fold-job time is missing", ""]
+            continue
+        overhead = statistics.median(startups)
+        pilot_max, u_median = max(pilot), statistics.median(u_times)
+        trials = proposed_trials(pilot_max, overhead, overhead)
+        median_trials = proposed_trials(u_median, overhead, overhead)
+        state = "BLOCKED" if trials == 0 else "below the cap of 20, reported" if trials < TRIAL_CAP else "at the cap"
+        configurations = outside_study_configurations(model)
+        lines += [
+            f"- proposed trial count n_m: {trials} ({state}), from the pilot-job maximum over the five folds, "
+            f"{time_band(pilot_max)}",
+            f"- trial count with the U-job median, {time_band(u_median)}: {median_trials}",
+            f"- assumption o_t,m: the median start-up time of the U jobs of the model, {time_band(overhead)}",
+            f"- assumption o_s,m: o_t,m once, {time_band(overhead)}",
+            f"- fold-jobs outside the studies: {len(configurations) * len(artifacts.FOLDS)}, five for each of "
+            f"{', '.join(configurations)}",
+            f"- their estimate with the pilot-job maximum: {time_band(outside_study_seconds(model, pilot_max))}; "
+            f"with the U-job median: {time_band(outside_study_seconds(model, u_median))}",
+            "- assumption: count × t_f,m × size factor, the size factor OS ≈ 1.15, US ≈ 0.40 and 1 for the other "
+            "configurations; source: the budget formula and the experiment matrix of the protocol",
+            "",
+        ]
+    lines.append("No AUC or other metric enters this proposal.")
+    return lines
+
+
+def u_scoring_report(manifest, digest, run_directory) -> list:
+    """Return the U scoring report: per-job statuses and outcomes, the hash comparison and the scoring status."""
+    comparison = manifest.get("u_hash_comparison") or {}
+    approval = manifest.get("approval") or {}
+    lines = _header("U scoring run report", [("U scoring run", digest)], manifest, checks=True)
+    lines += [f"- approval code: {approval.get('approval_code')}", ""]
+    lines += ["## Fold-jobs", ""]
+    lines += [
+        f"- {_job_words(entry)}: status {entry['status']}; stop reasons {', '.join(entry.get('reasons') or []) or 'none'}"
+        for entry in manifest["fold_jobs"]
+    ]
+    lines += ["", f"## Hash comparison with the timing run: {comparison.get('hash_comparison', 'not recorded')}", ""]
+    for key, item in sorted((comparison.get("outcomes") or {}).items()):
+        lines.append(f"- {key}: {', '.join(item.get('outcome') or [])}")
+    lines += ["", "## Scoring", ""]
+    for model in artifacts.MODELS:
+        path = Path(run_directory) / model / scorer.SCORES_NAME
+        if path.is_file():
+            status = json.loads(path.read_bytes()).get("dec060_status")
+            lines.append(f"- model {model}: scored; dec060_status {status}")
+        else:
+            lines.append(f"- model {model}: not scored")
+    lines += ["", "## Clipped predictors not classified as continuous", "", *clipped_predictor_lines(manifest), ""]
+    lines += ["## LR predictors all one or entirely missing", "", *constant_predictor_lines(manifest), ""]
+    lines.append("No metric value appears in this report.")
+    return lines
+
+
+def forbidden_values(manifests) -> set:
+    """Return the strings that no report may hold: the pinned input and every prediction hash and key hash."""
+    values = set()
+    for manifest in manifests:
+        pinned = (manifest.get("inputs") or {}).get("pinned_identifiers_sha256")
+        if isinstance(pinned, str):
+            values.add(pinned)
+        for entry in manifest.get("fold_jobs") or []:
+            prediction = entry.get("prediction") if isinstance(entry.get("prediction"), dict) else {}
+            values.update(prediction[field] for field in ("prediction_sha256", "key_sha256")
+                          if isinstance(prediction.get(field), str))
+        for item in ((manifest.get("u_hash_comparison") or {}).get("outcomes") or {}).values():
+            values.update(item[field] for field in ("timing_sha256", "scoring_sha256") if isinstance(item.get(field), str))
+    return values
+
+
+def write_report(path, lines, forbidden) -> None:
+    """Write the report once; refuse it if a forbidden value reached its text."""
+    text = "\n".join(lines) + "\n"
+    if any(value in text for value in forbidden):
+        raise ValueError("a value that the published forms exclude reached the report")
+    with open(path, "x", encoding="utf-8") as handle:
+        handle.write(text)
+
+
+def main(argv=None) -> int:
+    """Write one report; print one status line and return 0 when it is written or 2 when it is refused."""
+    parser = argparse.ArgumentParser(
+        prog="run_report", description="Write one report of the timing run or the U scoring run in its published forms."
+    )
+    parser.add_argument("report", choices=REPORTS)
+    parser.add_argument("--runs-directory", required=True, type=Path)
+    parser.add_argument("--manifest-sha256")
+    parser.add_argument("--stage-1-manifest-sha256")
+    parser.add_argument("--stage-2-manifest-sha256")
+    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--physical-memory-bytes", type=int)
+    arguments = parser.parse_args(argv)
+    try:
+        if arguments.output.absolute().is_relative_to(arguments.runs_directory.absolute()):
+            raise ValueError("a report is never written under the runs directory")
+        runs = load_runs(arguments.runs_directory)
+        physical = arguments.physical_memory_bytes or physical_memory_bytes()
+        if arguments.report == "gate":
+            _, digest, manifest = select_run(runs, TIMING_RUN, arguments.manifest_sha256, stage=1)
+            lines, manifests = gate_report(manifest, digest, physical), [manifest]
+        elif arguments.report == "u-scoring":
+            directory, digest, manifest = select_run(runs, U_SCORING_RUN, arguments.manifest_sha256)
+            lines, manifests = u_scoring_report(manifest, digest, directory), [manifest]
+        else:
+            _, first_digest, first = select_run(runs, TIMING_RUN, arguments.stage_1_manifest_sha256, stage=1)
+            _, second_digest, second = select_run(runs, TIMING_RUN, arguments.stage_2_manifest_sha256, stage=2)
+            if arguments.report == "stage-2":
+                lines = stage_two_report(first, first_digest, second, second_digest, physical)
+            else:
+                lines = budget_report(first, first_digest, second, second_digest)
+            manifests = [first, second]
+        write_report(arguments.output, lines, forbidden_values(manifests))
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        print(f"REFUSED: {type(error).__name__}")
+        return 2
+    print(f"REPORT WRITTEN: {arguments.output.name}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

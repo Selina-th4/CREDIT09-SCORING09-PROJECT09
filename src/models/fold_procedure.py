@@ -9,6 +9,7 @@ rounds found; the inner-fit model and its scores never leave ``fit_booster_fold`
 
 from __future__ import annotations
 
+import json
 import math
 
 import numpy as np
@@ -32,6 +33,10 @@ N_MAX = 5000
 PATIENCE = 100
 INNER_VALIDATION_SHARE = 0.1
 N_JOBS = 8
+# A forest sums the probabilities of its trees in the order its threads finish, so it predicts with one thread.
+FOREST_PREDICTION_JOBS = 1
+# The scikit-learn wrapper's default, written out; LightGBM reads it as its bin construction sample size.
+BIN_CONSTRUCTION_SAMPLE = 200000
 STOPPING_METRIC = "auc"
 XGBOOST = "xgboost"
 LIGHTGBM = "lightgbm"
@@ -58,6 +63,17 @@ TUNED = {
     XGBOOST: ("max_depth", "min_child_weight", "subsample", "colsample_bytree"),
     LIGHTGBM: ("num_leaves", "min_child_samples_share", "colsample_bytree", "subsample"),
 }
+# The parameters whose library default U uses, under the estimator names; LR + WOE takes none from the library.
+U_LIBRARY_PARAMETERS = {
+    "lr": ("C",),
+    "rf": ("max_features", "min_samples_leaf", "max_samples"),
+    XGBOOST: ("max_depth", "min_child_weight", "subsample", "colsample_bytree", "learning_rate"),
+    LIGHTGBM: ("num_leaves", "min_child_samples", "subsample", "colsample_bytree", "learning_rate"),
+}
+# The forest's library default max_samples=None draws as many rows as the fit holds for each tree: this share of them.
+FULL_BOOTSTRAP_SHARE = 1.0
+# The other name under which the configuration of an XGBoost booster may hold a parameter.
+XGBOOST_CONFIGURATION_ALIASES = {"learning_rate": "eta"}
 
 
 def _class_counts(y):
@@ -133,11 +149,40 @@ def training_rows(y, weighting=None):
     return resampled_rows(labels, weighting), None
 
 
+def predict_positive(model, X) -> np.ndarray:
+    """Return the probability of class 1 that ``model`` gives each row of ``X``.
+
+    A random forest, alone or as the last step of a pipeline, predicts with one thread; its thread count is
+    restored afterwards, so a later fit keeps its own.
+    """
+    estimator = model.steps[-1][1] if isinstance(model, Pipeline) else model
+    if not isinstance(estimator, RandomForestClassifier):
+        return model.predict_proba(X)[:, 1]
+    threads = estimator.get_params()["n_jobs"]
+    estimator.set_params(n_jobs=FOREST_PREDICTION_JOBS)
+    try:
+        return model.predict_proba(X)[:, 1]
+    finally:
+        estimator.set_params(n_jobs=threads)
+
+
+def raw_margin(model, estimator, X):
+    """Return the raw margin, the log-odds before the logistic link, that the fitted ``estimator`` of ``model`` gives
+    each row of ``X``, or None for the forest, which has none."""
+    if model == "rf":
+        return None
+    if model == XGBOOST:
+        return np.asarray(estimator.predict(X, output_margin=True), dtype=np.float64)
+    if model == LIGHTGBM:
+        return np.asarray(estimator.predict(X, raw_score=True), dtype=np.float64)
+    return np.asarray(estimator.decision_function(X), dtype=np.float64)
+
+
 def fit_once(model, X_train, y_train, X_valid, class_weighting=False):
     """Fit ``model`` once on the whole fold-train and return it with its predictions for the validation rows."""
     weights = class_weights(y_train) if class_weighting else None
     fitted = fit_weighted(model, X_train, y_train, weights)
-    return fitted, fitted.predict_proba(X_valid)[:, 1]
+    return fitted, predict_positive(fitted, X_valid)
 
 
 def _tuned(model, params):
@@ -254,6 +299,9 @@ def lightgbm_classifier(params=None, baseline=False, n_estimators=N_MAX, n_fit_r
         "use_missing": True,
         "zero_as_missing": False,
         "random_state": SEED,
+        # Seeds the row sample that the histogram bins are built from, apart from random_state.
+        "data_random_seed": SEED,
+        "subsample_for_bin": BIN_CONSTRUCTION_SAMPLE,
         "n_jobs": N_JOBS,
         "deterministic": True,
         "force_col_wise": True,
@@ -267,6 +315,48 @@ def lightgbm_classifier(params=None, baseline=False, n_estimators=N_MAX, n_fit_r
     if not baseline:
         settings["learning_rate"] = 0.05
     return LGBMClassifier(**settings)
+
+
+def _booster_configuration_values(estimator, names) -> dict:
+    """Return ``names`` from the saved configuration of a fitted XGBoost booster, which holds each value as text.
+
+    Every part of the configuration that holds all of them must give the same values.
+    """
+    found, pending = [], [json.loads(estimator.get_booster().save_config())]
+    while pending:
+        item = pending.pop()
+        if isinstance(item, list):
+            pending.extend(item)
+        elif isinstance(item, dict):
+            texts = {name: item.get(name, item.get(XGBOOST_CONFIGURATION_ALIASES.get(name, name))) for name in names}
+            if all(isinstance(text, str) for text in texts.values()):
+                found.append(texts)
+            pending.extend(item.values())
+    if not found or any(texts != found[0] for texts in found):
+        raise ValueError("the configuration of the fitted booster does not give one value of each parameter")
+    return {name: int(text) if name == "max_depth" else float(text) for name, text in found[0].items()}
+
+
+def u_library_defaults(model, estimator) -> dict:
+    """Return the values that U of ``model`` takes from the library, read from its fitted ``estimator``.
+
+    XGBoost's come from the configuration of the fitted booster, since its wrapper leaves them unset; the others
+    from the parameters of the fitted estimator, the forest's ``max_samples`` of None as ``FULL_BOOTSTRAP_SHARE``.
+    LR + WOE takes no value from the library. A value that stays unknown raises, so none is recorded as missing.
+    """
+    if model not in U_LIBRARY_PARAMETERS:
+        return {}
+    names = U_LIBRARY_PARAMETERS[model]
+    if model == XGBOOST:
+        values = _booster_configuration_values(estimator, names)
+    else:
+        params = estimator.get_params()
+        values = {name: params[name] for name in names}
+    if model == "rf" and values["max_samples"] is None:
+        values["max_samples"] = FULL_BOOTSTRAP_SHARE
+    if any(value is None for value in values.values()):
+        raise ValueError(f"a value that U of {model} takes from the library is unknown")
+    return values
 
 
 def inner_split(y):

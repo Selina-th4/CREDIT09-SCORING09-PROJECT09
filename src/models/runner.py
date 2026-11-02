@@ -9,21 +9,26 @@ the run's work directory, which must be empty after every fold-job. Results are 
 status, the frames and the record's status field, never from message text.
 
 A fit run takes its Development rows from one call of ``splits.load_development``; the rows are checked
-against their assumed form and the identifier check before any fold-job starts.
+against their assumed form and the identifier check before any fold-job starts. The commands of ``main``
+launch the two stages of the timing run, write its timing record and launch the U scoring run.
 """
 
 from __future__ import annotations
 
+import argparse
 import contextlib
+import hashlib
 import io
 import json
 import os
 import platform
+import re
 import resource
 import signal
 import struct
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import warnings
@@ -39,7 +44,7 @@ from . import artifacts
 from . import fold_procedure
 from . import pipeline_common as common
 from .pipeline_onehot import LINEAR, TREE, OneHotPreprocessor
-from .pipeline_woe import WoePreprocessor
+from .pipeline_woe import ALL, WoePreprocessor
 
 FOLD_JOB_TIMEOUT_SECONDS = 2 * 60 * 60
 TERMINATION_GRACE_SECONDS = 10.0
@@ -59,6 +64,7 @@ MAX_RERUN_TOLERANCE = 1e-9
 LR_WOE, LR, RF = "lr_woe", "lr", "rf"
 BOOSTERS = (fold_procedure.XGBOOST, fold_procedure.LIGHTGBM)
 
+U_SCORING_JOB = artifacts.U_SCORING_JOB
 # The context of each job kind, as the fold procedure names what an unconfirmed stop blocks.
 JOB_CONTEXTS = {
     "u": "timing",
@@ -66,12 +72,17 @@ JOB_CONTEXTS = {
     "u_rerun": "timing",
     "trial": "trial",
     "configuration": "configuration",
+    U_SCORING_JOB: "scoring",
 }
 TIMING_JOB_KINDS = ("u", "pilot", "u_rerun")
 RERUN_PAIR = ("u", "u_rerun")
+U_JOB_KINDS = (*RERUN_PAIR, U_SCORING_JOB)
 FOLD_ARTIFACT_CONFIGURATIONS = ("T", "X")
 TIMING_RUN = "timing"
 FOLD_ARTIFACT_RUN = "fold-artifacts"
+U_SCORING_RUN = "u-scoring"
+TIMING_RECORD = "timing_record"
+APPROVED = "approved"
 
 JOB_FIELDS = ("job_kind", "model", "configuration", "fold", "params", "baseline", "weighting", "n_max")
 CONFIGURATION_FIELDS = ("numeric_predictors", "string_predictors", "eligible_predictors", "excluded_sources")
@@ -90,6 +101,10 @@ CRASHED = "crashed"
 PROTOCOL_ERROR = "protocol-error"
 HASHED = "hashed"
 LOADED = "loaded"
+# The outcomes of the identifier check and of the split-file check of loaded Development rows.
+CHECK_EQUAL = "equal"
+CHECK_DIFFERENT = "different"
+SPLIT_FILE_DIFFERS = "split-file-hash-differs-from-its-pin"
 
 EQUAL = "EQUAL"
 DIFFERENT = "DIFFERENT"
@@ -101,25 +116,34 @@ STOP_REASONS = {
     fold_procedure.NOT_CONFIRMED: "n-max-without-confirmed-stop",
     fold_procedure.INCONSISTENT: "inconsistent-stop-record",
 }
+STORAGE_VIOLATION = "storage-violation"
+
+# A numeric predictor of the LR branch that is all 1 or entirely missing in the fold-train blocks its fold-job before
+# the estimator is fitted, unless the accepted-case list of the run names that model, fold, predictor and case.
+BLOCKING_CASES = (common.ALL_ONE, common.ALL_MISSING)
+BLOCKED_CASE = "lr-predictor-all-one-or-all-missing"
+ACCEPTED_CASE_FIELDS = ("model", "fold", "predictor", "case", "row")
+_ACCEPTANCE_ROW = re.compile(r"OD33-[1-9][0-9]*")
 
 STAGES = ("preprocessing_fit", "preprocessing_transform", "booster_fit", "main_fit", "predict", "output_write")
 JOB_RECORD_FIELDS = frozenset(
     {
         "status", "reasons", "error_type", "scope", "job_kind", "model", "configuration", "fold",
         "estimator_fit_calls", "n_run", "n_best", "n_max_reached_without_stop", "stop_records",
-        "convergence_warnings", "binary_classification", "unsupported_value_counts", "stages",
-        "fold_train_rows", "fold_train_identifiers_sha256", "fitted_steps", "prediction_dtype", "fold_artifacts",
+        "convergence_warnings", "binary_classification", "clipped_predictor_classes", "blocking_cases",
+        "unsupported_value_counts", "stages", "fold_train_rows", "fold_train_identifiers_sha256", "fitted_steps",
+        "prediction_dtype", "fold_artifacts", "u_library_defaults",
     }
 )
 PROCESS_FIELDS = frozenset(
     {
         "process_id", "environment_names", "thread_settings", "isolated_interpreter", "writes_bytecode",
-        "code_root_matches", "peak_memory_bytes", "sent_predictions_sha256",
+        "code_root_matches", "peak_memory_bytes", "sent_predictions_sha256", "sent_margins_sha256",
     }
 )
 CHILD_RECORD_FIELDS = JOB_RECORD_FIELDS | PROCESS_FIELDS
 
-READY, PREDICTIONS, RECORD = b"R", b"P", b"J"
+READY, PREDICTIONS, MARGINS, RECORD = b"R", b"P", b"M", b"J"
 _LENGTH = struct.Struct("<Q")
 # The child takes its environment names before any other import: libraries such as scikit-learn set KMP_*
 # variables in the environment when they are imported.
@@ -127,6 +151,39 @@ CHILD_ENTRY = (
     "import os, sys; names = sorted(os.environ); sys.path.insert(0, sys.argv[1]); "
     "from src.models import runner; sys.exit(runner.child_main(sys.argv[1], names))"
 )
+# The approval check runs in a child of its own, so that the fitting process never imports the scoring module.
+APPROVAL_CHECK_ENTRY = (
+    "import sys; sys.path.insert(0, sys.argv[1]); "
+    "from src.models import scorer; sys.exit(scorer.approval_check_main())"
+)
+APPROVAL_CHECK_TIMEOUT_SECONDS = 600
+CODE_ROOT = Path(__file__).resolve().parents[2]
+
+# Inputs of the launchers: the step of the runs, the forms of their identifiers and the fixed values they pass on.
+RUN_STEP = "step-3-3"
+TIMING_RUN_ID = re.compile(r"step33-timing-[0-9]{2}")
+U_SCORING_RUN_ID = re.compile(r"step33-uscoring-[0-9]{2}")
+TIMING_RECORD_ID = re.compile(r"step33-record-[0-9]{2}")
+_COMMIT = re.compile(r"[0-9a-f]{40}")
+_SHA256_TEXT = re.compile(r"[0-9a-f]{64}")
+# The re-run tolerance of the U job against its re-run, the registered value for every model.
+RERUN_TOLERANCE = 1e-15
+PINNED_IDENTIFIERS_KEY = "membership.hashes.development_ids"
+STAGE_TWO_FOLDS = (1, 2, 3, 4)
+# What both stages of the timing run share: fields of the run manifest, then fields of its inputs.
+SHARED_STAGE_FIELDS = ("code_commit", "protocol_sha256")
+SHARED_STAGE_INPUTS = ("configuration_sha256", "split_file_pin_sha256", "pinned_identifiers_source_file_sha256")
+STAGES_DIFFER = "the two stages differ in their code commit, protocol, configuration or pinned inputs"
+# The pilot corner of each model; its boosters take the registered learning rate, U takes the library's.
+PILOT_PARAMS = {
+    LR_WOE: {"C": 1e2, "woe_bins": 20, "woe_top_k": ALL},
+    LR: {"C": 1e2},
+    RF: {"max_features": 0.5, "max_samples": 1.0, "min_samples_leaf_share": 5e-5},
+    fold_procedure.XGBOOST: {"max_depth": 10, "min_child_weight": 1.0, "subsample": 1.0, "colsample_bytree": 1.0},
+    fold_procedure.LIGHTGBM: {
+        "num_leaves": 255, "min_child_samples_share": 5e-5, "subsample": 1.0, "colsample_bytree": 1.0,
+    },
+}
 
 
 @dataclass(frozen=True)
@@ -143,19 +200,33 @@ class FoldData:
 
 @dataclass
 class FoldJobResult:
-    """What one fold-job fit returns: its record and the predictions of its validation rows, if any."""
+    """What one fold-job fit returns: its record, the predictions of its validation rows, if any, and their raw
+    margins for a U scoring job of a model that has them."""
 
     record: dict
     predictions: np.ndarray | None
+    margins: np.ndarray | None = None
 
 
 @dataclass
 class FoldJobOutcome:
-    """The classified result of one child: its status, its log entry and its predictions, held in memory only."""
+    """The classified result of one child: its status, its log entry, its predictions and margins, in memory only."""
 
     status: str
     entry: dict
     values: np.ndarray | None
+    margins: np.ndarray | None = None
+
+
+@dataclass(frozen=True)
+class UScoringInputs:
+    """What a U scoring run adds to a fit run: the label of each Development row in its pinned order, the timing
+    record its hashes are compared with, whether a cross-version change applies, and the approval it runs under."""
+
+    labels: np.ndarray
+    timing_manifest: dict
+    cross_version_change: bool
+    approval: dict
 
 
 @dataclass(frozen=True)
@@ -171,6 +242,17 @@ class DevelopmentLoad:
     development: pd.DataFrame | None = None
     folds: np.ndarray | None = None
     split_file_sha256: str | None = None
+
+    @property
+    def checks(self) -> dict | None:
+        """The outcome of the identifier check and of the split-file check, each equal or different, or None when the
+        rows failed their form check and neither check ran."""
+        if self.status != LOADED and self.split_file_sha256 is None:
+            return None
+        return {
+            "identifier_check": CHECK_DIFFERENT if set(self.reasons) - {SPLIT_FILE_DIFFERS} else CHECK_EQUAL,
+            "split_file_check": CHECK_DIFFERENT if SPLIT_FILE_DIFFERS in self.reasons else CHECK_EQUAL,
+        }
 
 
 def split_fold(development, folds, fold) -> FoldData:
@@ -212,8 +294,81 @@ def check_development_identifiers(
     if np.setdiff1d(table, loaded).size:
         reasons.append("feature-table-identifier-outside-the-split")
     if split_file_sha256 != pinned_split_file_sha256:
-        reasons.append("split-file-hash-differs-from-its-pin")
+        reasons.append(SPLIT_FILE_DIFFERS)
     return reasons
+
+
+def development_identifiers_bytes(identifiers) -> bytes:
+    """Return the bytes that the pinned hash of the Development identifiers covers.
+
+    They are the UTF-8 text of the identifiers sorted ascending as integers, each written in base 10 and followed by
+    one line feed, the last one included. A repeated identifier raises before any byte is formed.
+    """
+    values = [int(value) for value in identifiers]
+    if len(set(values)) != len(values):
+        raise ValueError("a Development identifier repeats")
+    return "".join(f"{value}\n" for value in sorted(values)).encode("utf-8")
+
+
+def development_identifiers_sha256(identifiers) -> str:
+    """Return the SHA-256 of ``development_identifiers_bytes`` as 64 lowercase hexadecimal characters."""
+    return hashlib.sha256(development_identifiers_bytes(identifiers)).hexdigest()
+
+
+def check_development_identifier_hash(
+    loaded_identifiers, pinned_identifiers_sha256, split_file_sha256, pinned_split_file_sha256
+) -> list:
+    """Return the reasons the loaded Development identifiers fail their pinned hash; an empty list means they pass.
+
+    A repeated identifier is refused before anything is hashed; otherwise the SHA-256 of the identifiers must equal
+    the pinned hash, and the SHA-256 of the split file must equal its pin.
+    """
+    values = [int(value) for value in loaded_identifiers]
+    reasons = []
+    if len(set(values)) != len(values):
+        reasons.append("repeated-loaded-identifier")
+    elif development_identifiers_sha256(values) != pinned_identifiers_sha256:
+        reasons.append("development-identifiers-hash-differs-from-its-pin")
+    if split_file_sha256 != pinned_split_file_sha256:
+        reasons.append(SPLIT_FILE_DIFFERS)
+    return reasons
+
+
+def check_accepted_cases(entries) -> list:
+    """Return the entries of an accepted-case list after checking their form; raise on a malformed list.
+
+    Each entry names the LR model, an outer fold, a predictor, its case (all one or entirely missing in the
+    fold-train) and the decision row that accepted it; no model, fold and predictor is named twice.
+    """
+    if not isinstance(entries, list):
+        raise ValueError("an accepted-case list is a list of entries")
+    seen = set()
+    for entry in entries:
+        if not isinstance(entry, dict) or set(entry) != set(ACCEPTED_CASE_FIELDS):
+            raise ValueError(f"an accepted case has exactly the fields {ACCEPTED_CASE_FIELDS}")
+        fold = entry["fold"]
+        if entry["model"] != LR or isinstance(fold, bool) or fold not in artifacts.FOLDS:
+            raise ValueError("an accepted case names the LR model and one outer fold")
+        if not isinstance(entry["predictor"], str) or entry["case"] not in BLOCKING_CASES:
+            raise ValueError("an accepted case names a predictor and a blocking case")
+        if not isinstance(entry["row"], str) or not _ACCEPTANCE_ROW.fullmatch(entry["row"]):
+            raise ValueError("an accepted case names the decision row that accepted it")
+        key = (entry["model"], fold, entry["predictor"])
+        if key in seen:
+            raise ValueError("an accepted case is named twice")
+        seen.add(key)
+    return [dict(entry) for entry in entries]
+
+
+def load_accepted_cases(path, expected_sha256) -> list:
+    """Return the entries of the accepted-case list file at ``path``, refused unless its SHA-256 is ``expected_sha256``.
+
+    The file holds one JSON list of entries in the form ``check_accepted_cases`` describes.
+    """
+    data = Path(path).read_bytes()
+    if artifacts.sha256_bytes(data) != expected_sha256:
+        raise ValueError("the accepted-case list differs from the SHA-256 given with it")
+    return check_accepted_cases(json.loads(data.decode("utf-8")))
 
 
 def configuration_predictors(configurations) -> tuple:
@@ -267,16 +422,20 @@ def development_form_problems(development, numeric_predictors, string_predictors
     return reasons
 
 
-def load_development_rows(split_file, configurations, feature_table_identifiers,
-                          pinned_split_file_sha256) -> DevelopmentLoad:
+def load_development_rows(split_file, configurations, feature_table_identifiers=None,
+                          pinned_split_file_sha256=None, *, pinned_identifiers_sha256=None) -> DevelopmentLoad:
     """Load the Development rows of a fit run through ``splits.load_development`` and check them before any fit.
 
     ``split_file`` is the path of the split file that the caller of the fit command gives; it is the only
     argument of the call, passed as a ``Path``, and the file is hashed after the call. The rows must have
-    the form that ``development_form_problems`` describes, and their identifiers must pass
-    ``check_development_identifiers`` against ``feature_table_identifiers`` and the pinned hash; otherwise
-    the result is blocked with its reasons and holds no rows. Return a ``DevelopmentLoad``.
+    the form that ``development_form_problems`` describes. Their identifiers must pass
+    ``check_development_identifier_hash`` against ``pinned_identifiers_sha256`` when it is given, or
+    ``check_development_identifiers`` against ``feature_table_identifiers`` otherwise; exactly one of the two
+    is given, with the pinned hash of the split file. A failed check blocks the result with its reasons, and it
+    then holds no rows. Return a ``DevelopmentLoad``.
     """
+    if (feature_table_identifiers is None) == (pinned_identifiers_sha256 is None) or pinned_split_file_sha256 is None:
+        raise ValueError("give the pinned split-file hash and one identifier reference: the pinned hash or the set")
     # Imported here so that a fold-job child, which receives its rows from the parent, never imports it.
     from src.pipeline import splits
 
@@ -287,10 +446,15 @@ def load_development_rows(split_file, configurations, feature_table_identifiers,
     if reasons:
         return DevelopmentLoad(status=BLOCKED, reasons=reasons)
     split_file_sha256 = artifacts.file_sha256(split_file)
-    reasons = check_development_identifiers(
-        development[common.KEY_COLUMN].to_numpy(), feature_table_identifiers, split_file_sha256,
-        pinned_split_file_sha256,
-    )
+    identifiers = development[common.KEY_COLUMN].to_numpy()
+    if pinned_identifiers_sha256 is not None:
+        reasons = check_development_identifier_hash(
+            identifiers, pinned_identifiers_sha256, split_file_sha256, pinned_split_file_sha256
+        )
+    else:
+        reasons = check_development_identifiers(
+            identifiers, feature_table_identifiers, split_file_sha256, pinned_split_file_sha256
+        )
     if reasons:
         return DevelopmentLoad(status=BLOCKED, reasons=reasons, split_file_sha256=split_file_sha256)
     columns = [common.KEY_COLUMN, common.LABEL_COLUMN, *numeric, *string]
@@ -381,13 +545,16 @@ def library_versions() -> dict:
     return versions
 
 
-def fold_job_spec(job, configurations, run_directory, fold_artifacts=False) -> dict:
+def fold_job_spec(job, configurations, run_directory, fold_artifacts=False, accepted_cases=(), *,
+                  u_scoring=False) -> dict:
     """Return the validated specification that a child receives for one fold-job.
 
     ``job`` names the job kind, the model, the configuration and the outer fold, and may give tuned
     parameters, the baseline learning rate of a booster, a weighting and a smaller N_max. A timing run
     holds only timing jobs and writes no fold artifacts; a run that writes fold artifacts holds no timing
-    job, and only its T and X configuration jobs write them.
+    job, and only its T and X configuration jobs write them; a U scoring run holds only U scoring jobs and
+    writes no fold artifacts. The child receives the entries of the accepted-case list that name its model
+    and fold.
     """
     unknown = sorted(set(job) - set(JOB_FIELDS))
     if unknown:
@@ -412,12 +579,20 @@ def fold_job_spec(job, configurations, run_directory, fold_artifacts=False) -> d
         raise ValueError("the baseline learning rate applies to the boosters only")
     if isinstance(n_max, bool) or not isinstance(n_max, int) or not 1 <= n_max <= fold_procedure.N_MAX:
         raise ValueError("N_max must be an integer from 1 to the registered N_max")
-    if (job_kind in TIMING_JOB_KINDS) == fold_artifacts:
+    if u_scoring:
+        if job_kind != U_SCORING_JOB or fold_artifacts:
+            raise ValueError("a U scoring run holds only U scoring jobs and writes no fold artifacts")
+    elif job_kind == U_SCORING_JOB or (job_kind in TIMING_JOB_KINDS) == fold_artifacts:
         raise ValueError("a timing run holds only timing jobs and writes no fold artifacts; another run holds none")
     configuration = configurations[name]
     if set(configuration) != set(CONFIGURATION_FIELDS):
         raise ValueError(f"a configuration has exactly the fields {CONFIGURATION_FIELDS}")
     writes = fold_artifacts and job_kind == "configuration" and name in FOLD_ARTIFACT_CONFIGURATIONS
+    accepted = [
+        {field: case[field] for field in ("predictor", "case", "row")}
+        for case in check_accepted_cases(list(accepted_cases))
+        if case["model"] == model and case["fold"] == fold
+    ]
     return {
         "job_kind": job_kind,
         "context": JOB_CONTEXTS[job_kind],
@@ -430,6 +605,7 @@ def fold_job_spec(job, configurations, run_directory, fold_artifacts=False) -> d
         "n_max": n_max,
         **{field: list(configuration[field]) for field in CONFIGURATION_FIELDS},
         "fold_artifact_directory": str(artifacts.fold_job_directory(run_directory, fold, model)) if writes else None,
+        "accepted_cases": accepted,
     }
 
 
@@ -470,6 +646,8 @@ def _new_record(spec) -> dict:
         "stop_records": [],
         "convergence_warnings": 0,
         "binary_classification": None,
+        "clipped_predictor_classes": None,
+        "blocking_cases": None,
         "unsupported_value_counts": None,
         "stages": {**dict.fromkeys(STAGES), "output_write": 0.0},
         "fold_train_rows": None,
@@ -477,6 +655,7 @@ def _new_record(spec) -> dict:
         "fitted_steps": [],
         "prediction_dtype": None,
         "fold_artifacts": {},
+        "u_library_defaults": None,
     }
 
 
@@ -503,13 +682,14 @@ def _fit_single(spec, estimator, train_matrix, labels, valid_matrix, identifiers
     record["estimator_fit_calls"] = 1
     record["fitted_steps"].append(artifacts.fitted_step("estimator", identifiers))
     clock = time.perf_counter()
-    predictions = estimator.predict_proba(valid_matrix)[:, 1]
+    predictions = fold_procedure.predict_positive(estimator, valid_matrix)
     record["stages"]["predict"] = _seconds_since(clock)
     return predictions
 
 
 def _fit_booster(spec, train_matrix, labels, valid_matrix, identifiers, record):
-    """Fit a booster by early stopping on the inner split and a refit; return None when its stop is not confirmed."""
+    """Fit a booster by early stopping on the inner split and a refit; return its predictions and the refit model,
+    or None twice when its stop is not confirmed."""
     weighting = spec["weighting"]
     clock = time.perf_counter()
     fold = fold_procedure.fit_booster_fold(
@@ -530,7 +710,7 @@ def _fit_booster(spec, train_matrix, labels, valid_matrix, identifiers, record):
     record["fitted_steps"].append(artifacts.fitted_step("booster_inner_fit", identifiers[inner_rows]))
     if fold["status"] != fold_procedure.CONFIRMED:
         record.update(status=BLOCKED, reasons=[STOP_REASONS[fold["status"]]], scope=fold["scope"], estimator_fit_calls=1)
-        return None
+        return None, None
     refit_rows = _training_positions(labels, weighting)
     if refit_rows.size != fold["refit_rows_supplied"]:
         raise RuntimeError("the refit rows differ from the rows the fold procedure supplied")
@@ -541,7 +721,7 @@ def _fit_booster(spec, train_matrix, labels, valid_matrix, identifiers, record):
     record["stages"]["predict"] = _seconds_since(clock)
     if not np.array_equal(predictions, fold["oof"]):
         raise RuntimeError("the refit predictions differ from those of the fold procedure")
-    return predictions
+    return predictions, fold["model"]
 
 
 def fit_fold_job(spec, train, valid) -> FoldJobResult:
@@ -578,31 +758,48 @@ def fit_fold_job(spec, train, valid) -> FoldJobResult:
         estimator = None
     stages["preprocessing_fit"] = _seconds_since(clock)
     record["fitted_steps"] += [artifacts.fitted_step(name, identifiers) for name in preprocessing_steps(preprocessor)]
+    if model == LR:
+        kinds = dict(preprocessor.numeric_kinds_)
+        record["binary_classification"] = kinds
+        record["clipped_predictor_classes"] = {name: kinds[name] for name in common.CLIPPED_PREDICTORS if name in kinds}
+        accepted = {(case["predictor"], case["case"]): case["row"] for case in spec["accepted_cases"]}
+        record["blocking_cases"] = [
+            {"predictor": name, "case": kind, "accepted_row": accepted.get((name, kind))}
+            for name, kind in kinds.items()
+            if kind in BLOCKING_CASES
+        ]
+        if any(case["accepted_row"] is None for case in record["blocking_cases"]):
+            record.update(status=BLOCKED, reasons=[BLOCKED_CASE])
+            return FoldJobResult(record=record, predictions=None)
     clock = time.perf_counter()
     train_matrix = preprocessor.transform(train)
     valid_matrix = preprocessor.transform(valid)
     stages["preprocessing_transform"] = _seconds_since(clock)
-    if model == LR:
-        record["binary_classification"] = dict(preprocessor.numeric_kinds_)
     if model == LR_WOE:
         record["unsupported_value_counts"] = preprocessor.count_unsupported(valid)
     if model in BOOSTERS:
-        predictions = _fit_booster(spec, train_matrix, labels, valid_matrix, identifiers, record)
+        predictions, fitted = _fit_booster(spec, train_matrix, labels, valid_matrix, identifiers, record)
     else:
         if estimator is None:
             params = spec["params"]
             estimator = fold_procedure.logistic_regression(params) if model == LR else fold_procedure.random_forest(params)
         predictions = _fit_single(spec, estimator, train_matrix, labels, valid_matrix, identifiers, record)
+        fitted = estimator
     if predictions is None:
         return FoldJobResult(record=record, predictions=None)
+    if spec["job_kind"] in U_JOB_KINDS:
+        record["u_library_defaults"] = fold_procedure.u_library_defaults(model, fitted)
     record["prediction_dtype"] = str(predictions.dtype)
+    margins = None
+    if spec["job_kind"] == U_SCORING_JOB:
+        margins = fold_procedure.raw_margin(model, fitted, valid_matrix)
     if spec.get("fold_artifact_directory") is not None:
         clock = time.perf_counter()
         record["fold_artifacts"] = artifacts.write_fold_artifacts(
             spec["fold_artifact_directory"], preprocessor, labels, spec["eligible_predictors"], spec["excluded_sources"]
         )
         stages["output_write"] += _seconds_since(clock)
-    return FoldJobResult(record=record, predictions=np.asarray(predictions, dtype=np.float64))
+    return FoldJobResult(record=record, predictions=np.asarray(predictions, dtype=np.float64), margins=margins)
 
 
 def _write_frame(stream, tag, payload=b"") -> None:
@@ -628,10 +825,11 @@ def _read_payload(stream) -> bytes:
     return _read_exact(stream, size)
 
 
-def _process_facts(code_root, sent_predictions_sha256, environment_names) -> dict:
+def _process_facts(code_root, sent_predictions_sha256, environment_names, sent_margins_sha256=None) -> dict:
     import src
 
     return {
+        "sent_margins_sha256": sent_margins_sha256,
         "process_id": os.getpid(),
         "environment_names": list(environment_names),
         "thread_settings": {name: os.environ.get(name) for name in THREAD_VARIABLES},
@@ -648,9 +846,9 @@ def child_main(code_root, environment_names) -> int:
 
     ``environment_names`` are the names of the environment the child received, taken before any import.
     Standard output carries frames only: the file descriptor that libraries write to is pointed at the null
-    device first. The predictions are sent before the record, so that the record holds the time taken to
-    send them and the SHA-256 of the bytes sent. An error record names the exception type only, never its
-    message.
+    device first. The predictions, and the margins of a U scoring job, are sent before the record, so that the
+    record holds the time taken to send them and the SHA-256 of the bytes sent. An error record names the
+    exception type only, never its message.
     """
     frames = os.fdopen(os.dup(1), "wb")
     null = os.open(os.devnull, os.O_WRONLY)
@@ -665,13 +863,17 @@ def child_main(code_root, environment_names) -> int:
         _write_frame(frames, READY)
         result = fit_fold_job(spec, train, valid)
         clock = time.perf_counter()
-        sent_sha256 = None
+        sent_sha256, margins_sha256 = None, None
         if result.predictions is not None:
             payload = result.predictions.astype("<f8").tobytes()
             _write_frame(frames, PREDICTIONS, payload)
             sent_sha256 = artifacts.sha256_bytes(payload)
+        if result.margins is not None:
+            payload = result.margins.astype("<f8").tobytes()
+            _write_frame(frames, MARGINS, payload)
+            margins_sha256 = artifacts.sha256_bytes(payload)
         result.record["stages"]["output_write"] += _seconds_since(clock)
-        record = {**result.record, **_process_facts(code_root, sent_sha256, environment_names)}
+        record = {**result.record, **_process_facts(code_root, sent_sha256, environment_names, margins_sha256)}
         _write_frame(frames, RECORD, artifacts.canonical_json(record))
         return 0
     except Exception as error:
@@ -691,13 +893,13 @@ def classify_fold_job(*, timed_out, exit_code, frames, malformed, expected_rows)
     The status comes from the timeout, the exit code, the frame structure and the record's own status
     field; no message text is read. A completed job needs a ready signal, one prediction frame of
     ``expected_rows`` float64 values whose SHA-256 the record names, a record of exactly the expected fields
-    and exit code 0.
+    and exit code 0; a margin frame, when there is one, is checked in the same way.
     """
     if timed_out:
         return TIMEOUT, ["fold-job-timeout"], None, None
     tags = [tag for tag, _, _ in frames]
     payloads = {tag: payload for tag, payload, _ in frames}
-    if malformed or len(tags) != len(set(tags)) or not set(tags) <= {READY, PREDICTIONS, RECORD}:
+    if malformed or len(tags) != len(set(tags)) or not set(tags) <= {READY, PREDICTIONS, MARGINS, RECORD}:
         return (PROTOCOL_ERROR if exit_code == 0 else CRASHED), ["malformed-output"], None, None
     if RECORD not in payloads:
         return (PROTOCOL_ERROR if exit_code == 0 else CRASHED), ["no-record"], None, None
@@ -718,6 +920,11 @@ def classify_fold_job(*, timed_out, exit_code, frames, malformed, expected_rows)
             return PROTOCOL_ERROR, ["prediction-length-differs"], record, None
         if artifacts.sha256_bytes(predictions) != record["sent_predictions_sha256"]:
             return PROTOCOL_ERROR, ["prediction-bytes-differ"], record, None
+        margins = payloads.get(MARGINS)
+        if margins is not None and (
+            len(margins) != _LENGTH.size * expected_rows or artifacts.sha256_bytes(margins) != record["sent_margins_sha256"]
+        ):
+            return PROTOCOL_ERROR, ["margin-bytes-differ"], record, None
         return COMPLETED, [], record, predictions
     return PROTOCOL_ERROR, ["exit-status-and-record-disagree"], record, None
 
@@ -794,26 +1001,36 @@ def _parquet_bytes(frame) -> bytes:
     return buffer.getvalue()
 
 
-def run_fold_job(spec, fold_data, *, code_root, work_directory, python=None, timeout=FOLD_JOB_TIMEOUT_SECONDS,
-                 threads=THREADS) -> FoldJobOutcome:
-    """Run one fold-job in its own child process and classify its result.
-
-    The child imports the code under ``code_root`` in an isolated interpreter, in the environment of
-    ``child_environment``, in its own process group, with its standard error discarded. Past ``timeout``
-    seconds it is terminated. Completed predictions are hashed against the validation row positions.
-    """
-    # The child works in another directory, so every path it receives is absolute.
-    work_directory = Path(work_directory).absolute()
-    payloads = [artifacts.canonical_json(spec), _parquet_bytes(fold_data.train), _parquet_bytes(fold_data.valid)]
-    started = time.perf_counter()
-    process = subprocess.Popen(
-        [python or sys.executable, "-I", "-B", "-c", CHILD_ENTRY, str(Path(code_root).absolute())],
+def _start_child(arguments, work_directory, threads=THREADS) -> subprocess.Popen:
+    """Start one child with pipes on its standard input and output, its standard error discarded, in its own
+    process group, in ``work_directory`` and in the environment of ``child_environment``."""
+    return subprocess.Popen(
+        arguments,
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
         cwd=work_directory,
         env=child_environment(work_directory, threads),
         start_new_session=True,
+    )
+
+
+def run_fold_job(spec, fold_data, *, code_root, work_directory, python=None, timeout=FOLD_JOB_TIMEOUT_SECONDS,
+                 threads=THREADS) -> FoldJobOutcome:
+    """Run one fold-job in its own child process and classify its result.
+
+    The child imports the code under ``code_root`` in an isolated interpreter, in the environment of
+    ``child_environment``, in its own process group, with its standard error discarded. Past ``timeout``
+    seconds it is terminated. Completed predictions are hashed against the validation row positions. A U
+    scoring job of a model with a raw margin must send its margins, and no other job may.
+    """
+    # The child works in another directory, so every path it receives is absolute.
+    work_directory = Path(work_directory).absolute()
+    payloads = [artifacts.canonical_json(spec), _parquet_bytes(fold_data.train), _parquet_bytes(fold_data.valid)]
+    started = time.perf_counter()
+    process = _start_child(
+        [python or sys.executable, "-I", "-B", "-c", CHILD_ENTRY, str(Path(code_root).absolute())], work_directory,
+        threads,
     )
     writer = threading.Thread(target=_send_payloads, args=(process.stdin, payloads), daemon=True)
     reader = _FrameReader(process.stdout)
@@ -827,12 +1044,19 @@ def run_fold_job(spec, fold_data, *, code_root, work_directory, python=None, tim
         timed_out=timed_out, exit_code=exit_code, frames=reader.frames, malformed=reader.malformed,
         expected_rows=len(fold_data.valid),
     )
-    prediction, values = None, None
+    prediction, values, margins = None, None, None
     if status == COMPLETED:
-        values = np.frombuffer(payload, dtype="<f8").astype(np.float64)
-        prediction = prediction_hash(fold_data.valid_positions, values)
-        if prediction["status"] != HASHED:
-            status, reasons, values = BLOCKED, [prediction["reason"]], None
+        margin_payload = next((frame for tag, frame, _ in reader.frames if tag == MARGINS), None)
+        expects_margins = spec["job_kind"] == U_SCORING_JOB and spec["model"] != RF
+        if expects_margins != (margin_payload is not None):
+            status, reasons = PROTOCOL_ERROR, ["margins-do-not-match-the-job"]
+        else:
+            values = np.frombuffer(payload, dtype="<f8").astype(np.float64)
+            if margin_payload is not None:
+                margins = np.frombuffer(margin_payload, dtype="<f8").astype(np.float64)
+            prediction = prediction_hash(fold_data.valid_positions, values)
+            if prediction["status"] != HASHED:
+                status, reasons, values, margins = BLOCKED, [prediction["reason"]], None, None
     ready = [arrival for tag, _, arrival in reader.frames if tag == READY]
     entry = {
         "job": {field: spec[field] for field in JOB_SUMMARY_FIELDS},
@@ -849,7 +1073,7 @@ def run_fold_job(spec, fold_data, *, code_root, work_directory, python=None, tim
         "child": record,
         "prediction": prediction,
     }
-    return FoldJobOutcome(status=status, entry=entry, values=values)
+    return FoldJobOutcome(status=status, entry=entry, values=values, margins=margins)
 
 
 def _check_fold_data(data) -> None:
@@ -864,18 +1088,26 @@ def _check_fold_data(data) -> None:
 
 
 def run_fold_jobs(jobs, configurations, fold_data, run_directory, *, run_metadata, code_root, fold_artifacts=False,
-                  rerun_tolerance=0.0, python=None, timeout=FOLD_JOB_TIMEOUT_SECONDS, threads=THREADS) -> dict:
+                  rerun_tolerance=0.0, accepted_cases=(), u_scoring=None, development_checks=None, python=None,
+                  timeout=FOLD_JOB_TIMEOUT_SECONDS, threads=THREADS) -> dict:
     """Run fold-jobs one at a time, each in its own child, and write the fold-job log and the run manifest.
 
-    The column guard runs on every configuration before the run directory is created. The run halts at the
-    first fold-job that does not complete, or at a fold-0 U job and re-run job of the same model whose
-    predictions differ by more than ``rerun_tolerance`` or do not cover the same rows. Predictions stay in
-    memory; only their hashes are logged. Return the manifest.
+    The column guard runs on every configuration before the run directory is created. The storage check runs
+    after every fold-job. The run halts at the first fold-job that does not complete, at the first path the
+    storage check lists, which also blocks a completed fold-job, or at a fold-0 U job and re-run job of the
+    same model whose predictions differ by more than ``rerun_tolerance`` or do not cover the same rows.
+    Predictions stay in memory; only their hashes are logged. Return the manifest.
+
+    With ``u_scoring`` (a ``UScoringInputs``) the run is a U scoring run: it holds only U scoring jobs; when it
+    does not halt it writes the out-of-fold predictions of each model whose five folds completed, and its
+    manifest records the approval, the cross-version flag and the hash comparison with the timing record. With
+    ``development_checks`` the manifest records the outcome of the identifier and split-file checks of the loaded rows.
     """
     if set(run_metadata) != set(RUN_METADATA_FIELDS):
         raise ValueError(f"the run metadata has exactly the fields {RUN_METADATA_FIELDS}")
     if not 0.0 <= rerun_tolerance <= MAX_RERUN_TOLERANCE:
         raise ValueError("the re-run tolerance lies between 0 and 1e-9")
+    accepted_cases = check_accepted_cases(list(accepted_cases))
     guard = [
         artifacts.column_guard_record(
             name, configuration["numeric_predictors"], configuration["string_predictors"],
@@ -884,7 +1116,11 @@ def run_fold_jobs(jobs, configurations, fold_data, run_directory, *, run_metadat
         for name, configuration in configurations.items()
     ]
     run_directory = Path(run_directory).absolute()
-    specs = [fold_job_spec(job, configurations, run_directory, fold_artifacts) for job in jobs]
+    scoring = u_scoring is not None
+    specs = [
+        fold_job_spec(job, configurations, run_directory, fold_artifacts, accepted_cases, u_scoring=scoring)
+        for job in jobs
+    ]
     for spec in specs:
         if spec["fold"] not in fold_data:
             raise ValueError(f"no rows given for fold {spec['fold']}")
@@ -894,7 +1130,7 @@ def run_fold_jobs(jobs, configurations, fold_data, run_directory, *, run_metadat
     work_directory = run_directory / artifacts.WORK_DIRECTORY_NAME
     work_directory.mkdir()
     log_path = run_directory / artifacts.FOLD_JOB_LOG_NAME
-    entries, comparisons, held = [], [], {}
+    entries, comparisons, held, scored = [], [], {}, {}
     halted = False
     for spec in specs:
         outcome = run_fold_job(
@@ -906,11 +1142,20 @@ def run_fold_jobs(jobs, configurations, fold_data, run_directory, *, run_metadat
                 status=BLOCKED, entry={**outcome.entry, "status": BLOCKED, "reasons": ["work-directory-not-empty"]},
                 values=None,
             )
+        violations = artifacts.storage_violations(run_directory, fold_artifacts, scoring)
+        if violations and outcome.status == COMPLETED:
+            outcome = FoldJobOutcome(
+                status=BLOCKED, entry={**outcome.entry, "status": BLOCKED, "reasons": [STORAGE_VIOLATION]}, values=None
+            )
         artifacts.append_log_record(log_path, outcome.entry)
         entries.append(outcome.entry)
-        if outcome.status != COMPLETED:
+        if outcome.status != COMPLETED or violations:
             halted = True
             break
+        if scoring:
+            scored.setdefault(spec["model"], {})[spec["fold"]] = (
+                fold_data[spec["fold"]].valid_positions, outcome.values, outcome.margins,
+            )
         if spec["fold"] == 0 and spec["job_kind"] in RERUN_PAIR:
             positions = fold_data[0].valid_positions
             held[(spec["job_kind"], spec["model"])] = (positions, outcome.values, outcome.entry["prediction"])
@@ -926,19 +1171,507 @@ def run_fold_jobs(jobs, configurations, fold_data, run_directory, *, run_metadat
                 if differs or comparison["comparison"] == ROW_IDENTITY_MISMATCH:
                     halted = True
                     break
+    if scoring and not halted:
+        for model, folds in scored.items():
+            if set(folds) == set(artifacts.FOLDS):
+                _write_model_predictions(run_directory, model, folds, u_scoring.labels)
     manifest = {
         "schema_version": artifacts.SCHEMA_VERSION,
         **run_metadata,
-        "run_kind": FOLD_ARTIFACT_RUN if fold_artifacts else TIMING_RUN,
-        "seeds": {"estimator": fold_procedure.SEED, "inner_split": fold_procedure.SEED, "resampling": fold_procedure.SEED},
+        "run_kind": U_SCORING_RUN if scoring else FOLD_ARTIFACT_RUN if fold_artifacts else TIMING_RUN,
+        "seeds": {
+            "estimator": fold_procedure.SEED,
+            "inner_split": fold_procedure.SEED,
+            "resampling": fold_procedure.SEED,
+            "data_random_seed": fold_procedure.SEED,
+        },
         "library_versions": library_versions(),
+        "u_library_defaults": {
+            entry["job"]["model"]: entry["child"]["u_library_defaults"]
+            for entry in entries
+            if isinstance(entry["child"], dict) and entry["child"]["u_library_defaults"] is not None
+        },
+        "accepted_cases": accepted_cases,
         "column_guard": guard,
         "fold_jobs": entries,
         "u_rerun_comparisons": comparisons,
         "rerun_tolerance": rerun_tolerance,
         "halted": halted,
-        "storage_violations": artifacts.storage_violations(run_directory, fold_artifacts),
+        "storage_violations": artifacts.storage_violations(run_directory, fold_artifacts, scoring),
         "artifacts": artifacts.directory_artifacts(run_directory),
     }
+    if development_checks is not None:
+        manifest["development_checks"] = dict(development_checks)
+    if scoring:
+        manifest.update(
+            approval=u_scoring.approval,
+            cross_version_change=bool(u_scoring.cross_version_change),
+            u_hash_comparison=artifacts.compare_u_hashes(
+                u_scoring.timing_manifest, {"fold_jobs": entries}, u_scoring.cross_version_change
+            ),
+        )
     artifacts.write_run_manifest(run_directory, manifest)
     return manifest
+
+
+def _write_model_predictions(run_directory, model, folds, labels) -> None:
+    """Write the out-of-fold predictions of one model of a U scoring run from its five folds held in memory."""
+    order = sorted(folds)
+    positions = np.concatenate([folds[fold][0] for fold in order])
+    values = np.concatenate([folds[fold][1] for fold in order])
+    fold_numbers = np.concatenate([np.full(folds[fold][0].size, fold, dtype=np.int64) for fold in order])
+    margins = None if model == RF else np.concatenate([folds[fold][2] for fold in order])
+    artifacts.write_oof_predictions(
+        Path(run_directory) / artifacts.oof_predictions_path(model), fold_numbers, positions,
+        np.asarray(labels)[positions], values, margins,
+    )
+
+
+class LaunchRefused(ValueError):
+    """A launcher input is missing, malformed or does not match what it must match."""
+
+
+def _u_job(job_kind, model, fold) -> dict:
+    # U takes the library defaults of the tuned parameters and, for the boosters, of the learning rate.
+    return {"job_kind": job_kind, "model": model, "configuration": "U", "fold": fold, "baseline": model in BOOSTERS}
+
+
+def _pilot_job(model, fold) -> dict:
+    return {"job_kind": "pilot", "model": model, "configuration": "pilot", "fold": fold,
+            "params": dict(PILOT_PARAMS[model])}
+
+
+def timing_jobs(stage) -> list:
+    """Return the fold-jobs of one stage of the timing run, in launch order.
+
+    Stage 1 holds, per model, the U job, the U re-run job and the pilot job on fold 0; stage 2 holds, per fold 1 to
+    4 and per model, the U job and the pilot job.
+    """
+    if stage == 1:
+        return [
+            job for model in artifacts.MODELS
+            for job in (_u_job("u", model, 0), _u_job("u_rerun", model, 0), _pilot_job(model, 0))
+        ]
+    if stage == 2:
+        return [
+            job for fold in STAGE_TWO_FOLDS for model in artifacts.MODELS
+            for job in (_u_job("u", model, fold), _pilot_job(model, fold))
+        ]
+    raise ValueError(f"stage must be 1 or 2, got {stage!r}")
+
+
+def u_scoring_jobs() -> list:
+    """Return the 25 U scoring jobs: the U job of each model on each outer fold."""
+    return [_u_job(U_SCORING_JOB, model, fold) for fold in artifacts.FOLDS for model in artifacts.MODELS]
+
+
+def _require_sha256(value, name) -> str:
+    if not isinstance(value, str) or not _SHA256_TEXT.fullmatch(value):
+        raise LaunchRefused(f"{name} must be 64 lowercase hexadecimal characters")
+    return value
+
+
+def load_configuration(path, expected_sha256) -> dict:
+    """Return configuration D, the predictor lists of the U and pilot jobs, from the JSON file at ``path``.
+
+    The file is refused unless its SHA-256 is ``expected_sha256`` and it holds exactly the configuration fields,
+    each a list of names.
+    """
+    data = Path(path).read_bytes()
+    if artifacts.sha256_bytes(data) != expected_sha256:
+        raise LaunchRefused("the configuration file differs from the SHA-256 given with it")
+    configuration = json.loads(data.decode("utf-8"))
+    if not isinstance(configuration, dict) or set(configuration) != set(CONFIGURATION_FIELDS) or not all(
+        isinstance(configuration[field], list) and all(isinstance(name, str) for name in configuration[field])
+        for field in CONFIGURATION_FIELDS
+    ):
+        raise LaunchRefused(f"a configuration file holds exactly the lists {CONFIGURATION_FIELDS}")
+    return configuration
+
+
+def _acceptances(pairs) -> list:
+    acceptances = []
+    for commit, row in pairs or []:
+        if not _COMMIT.fullmatch(commit) or not _ACCEPTANCE_ROW.fullmatch(row):
+            raise LaunchRefused("an acceptance names a 40-character commit and the decision row it holds")
+        acceptances.append({"commit": commit, "row": row})
+    if len({acceptance["row"] for acceptance in acceptances}) != len(acceptances):
+        raise LaunchRefused("an acceptance row is named twice")
+    return acceptances
+
+
+def _accepted_inputs(arguments) -> tuple:
+    """Return the accepted-case list and the acceptances of a launch; every listed case needs the commit of its row."""
+    if (arguments.accepted_cases is None) != (arguments.accepted_cases_sha256 is None):
+        raise LaunchRefused("the accepted-case list and its SHA-256 are given together")
+    accepted = []
+    if arguments.accepted_cases is not None:
+        try:
+            accepted = load_accepted_cases(arguments.accepted_cases, arguments.accepted_cases_sha256)
+        except ValueError as error:
+            raise LaunchRefused(str(error)) from None
+    acceptances = _acceptances(arguments.acceptance)
+    rows = {acceptance["row"] for acceptance in acceptances}
+    if any(case["row"] not in rows for case in accepted):
+        raise LaunchRefused("each accepted case needs the commit of the row that accepted it")
+    return accepted, acceptances
+
+
+def _check_fit_arguments(arguments, run_id_form) -> None:
+    if not run_id_form.fullmatch(arguments.run_id):
+        raise LaunchRefused("the run identifier does not have the form of its run")
+    for name in ("pinned_split_file_sha256", "pinned_identifiers_sha256", "pinned_identifiers_source_sha256",
+                 "configuration_sha256", "protocol_sha256"):
+        _require_sha256(getattr(arguments, name), name)
+    if arguments.accepted_cases_sha256 is not None:
+        _require_sha256(arguments.accepted_cases_sha256, "accepted_cases_sha256")
+    if not _COMMIT.fullmatch(arguments.code_commit):
+        raise LaunchRefused("the code commit must be 40 lowercase hexadecimal characters")
+
+
+def _fit_inputs(arguments, acceptances) -> dict:
+    """Return the inputs of a launch as the run manifest records them, each with its source."""
+    return {
+        "split_file": str(Path(arguments.split_file).absolute()),
+        "split_file_pin_sha256": arguments.pinned_split_file_sha256,
+        "pinned_identifiers_sha256": arguments.pinned_identifiers_sha256,
+        "pinned_identifiers_source_key": PINNED_IDENTIFIERS_KEY,
+        "pinned_identifiers_source_file_sha256": arguments.pinned_identifiers_source_sha256,
+        "configuration_file": str(Path(arguments.configuration_file).absolute()),
+        "configuration_sha256": arguments.configuration_sha256,
+        "accepted_cases_sha256": arguments.accepted_cases_sha256,
+        "acceptances": acceptances,
+    }
+
+
+def _run_metadata(arguments, inputs) -> dict:
+    return {
+        "run_id": arguments.run_id,
+        "code_commit": arguments.code_commit,
+        "protocol_version": arguments.protocol_version,
+        "protocol_sha256": arguments.protocol_sha256,
+        "inputs": inputs,
+    }
+
+
+def _load_for_launch(arguments, configurations) -> DevelopmentLoad:
+    # The launchers give the pinned hash of the Development identifiers, never a set of identifiers.
+    return load_development_rows(
+        arguments.split_file, configurations, pinned_split_file_sha256=arguments.pinned_split_file_sha256,
+        pinned_identifiers_sha256=arguments.pinned_identifiers_sha256,
+    )
+
+
+def _verified_manifest(path, expected_sha256) -> dict:
+    data = Path(path).read_bytes()
+    if artifacts.sha256_bytes(data) != _require_sha256(expected_sha256, "the stage-1 manifest SHA-256"):
+        raise LaunchRefused("the stage-1 manifest differs from the one the gate decision names")
+    return json.loads(data.decode("utf-8"))
+
+
+def _shared_stage_values(manifest) -> tuple:
+    inputs = manifest.get("inputs") if isinstance(manifest.get("inputs"), dict) else {}
+    return (*(manifest.get(name) for name in SHARED_STAGE_FIELDS), *(inputs.get(name) for name in SHARED_STAGE_INPUTS))
+
+
+def _report(word, reasons) -> int:
+    print(f"{word}: " + ", ".join(dict.fromkeys(reasons)))
+    return 2
+
+
+def launch_timing_stage(arguments, stage) -> int:
+    """Launch one stage of the timing run and print one status line with the SHA-256 of its manifest.
+
+    The Development rows are loaded once and checked against their pinned hash before any fold-job; stage 2 needs
+    the stage-1 manifest that the gate decision names, completed with an empty storage check, and the code commit,
+    protocol, configuration and pinned inputs of stage 1.
+    """
+    _check_fit_arguments(arguments, TIMING_RUN_ID)
+    configuration = load_configuration(arguments.configuration_file, arguments.configuration_sha256)
+    accepted, acceptances = _accepted_inputs(arguments)
+    inputs = {"stage": stage, **_fit_inputs(arguments, acceptances)}
+    if stage == 2:
+        first = _verified_manifest(arguments.stage_1_manifest, arguments.stage_1_manifest_sha256)
+        first_inputs = first.get("inputs") if isinstance(first.get("inputs"), dict) else {}
+        if (first.get("run_kind") != TIMING_RUN or first_inputs.get("stage") != 1 or first.get("halted") is not False
+                or first.get("storage_violations") != []):
+            raise LaunchRefused("stage 2 needs a completed stage-1 manifest with an empty storage check")
+        if _shared_stage_values(first) != _shared_stage_values(_run_metadata(arguments, inputs)):
+            raise LaunchRefused(STAGES_DIFFER)
+        inputs["stage_1_manifest_sha256"] = arguments.stage_1_manifest_sha256
+    configurations = {"U": configuration, "pilot": configuration}
+    load = _load_for_launch(arguments, configurations)
+    if load.status != LOADED:
+        return _report("BLOCKED", load.reasons)
+    folds = (0,) if stage == 1 else STAGE_TWO_FOLDS
+    fold_data = {fold: split_fold(load.development, load.folds, fold) for fold in folds}
+    directory = artifacts.run_directory(arguments.artifacts_root, RUN_STEP, arguments.run_id)
+    manifest = run_fold_jobs(
+        timing_jobs(stage), configurations, fold_data, directory, run_metadata=_run_metadata(arguments, inputs),
+        code_root=CODE_ROOT, rerun_tolerance=RERUN_TOLERANCE, accepted_cases=accepted, development_checks=load.checks,
+    )
+    digest = artifacts.file_sha256(directory / artifacts.MANIFEST_NAME)
+    print(f"TIMING STAGE {stage}: {'halted' if manifest['halted'] else 'completed'}; manifest SHA-256 {digest}")
+    return 2 if manifest["halted"] else 0
+
+
+def _record_entry(entry, source_sha256, timed, hashed) -> dict:
+    job = entry["job"]
+    record = {"job": {"job_kind": job["job_kind"], "model": job["model"], "fold": job["fold"]}}
+    if timed:
+        record.update(
+            status=entry["status"],
+            total_seconds=entry["total_seconds"],
+            child={"stages": {"preprocessing_fit": entry["child"]["stages"]["preprocessing_fit"]}},
+        )
+    if hashed:
+        record["prediction"] = {
+            field: entry["prediction"][field] for field in ("status", "prediction_sha256", "row_count", "key_sha256")
+        }
+    record["source_manifest_sha256"] = source_sha256
+    return record
+
+
+def build_timing_record(stage_1_manifest, stage_1_sha256, stage_2_manifest, stage_2_sha256, acceptances=()) -> dict:
+    """Return the timing record that joins the two stages of the timing run in the form the scorer reads.
+
+    It holds exactly one entry for each of the 25 U jobs, fold 0 from stage 1 and folds 1 to 4 from stage 2, with
+    its prediction hash, and for each of the 20 pilot jobs of folds 1 to 4; each stage-2 entry carries its status
+    and timing record, and every entry the SHA-256 of the manifest it comes from. Refused: the same manifest for
+    both stages, a manifest of another kind or stage, a halted one, one whose storage check lists a path, a
+    relaunched stage without the commit of each of its acceptance rows, a stage-2 manifest that names another stage-1
+    manifest, stages that differ in their code commit, protocol, configuration or pinned inputs, a job given twice
+    and a missing job.
+    """
+    if stage_1_sha256 == stage_2_sha256:
+        raise ValueError("the two stages are given the same manifest")
+    given = {acceptance["row"]: acceptance["commit"] for acceptance in acceptances}
+    for manifest, stage in ((stage_1_manifest, 1), (stage_2_manifest, 2)):
+        inputs = manifest.get("inputs") if isinstance(manifest.get("inputs"), dict) else {}
+        if manifest.get("run_kind") != TIMING_RUN or inputs.get("stage") != stage:
+            raise ValueError(f"the stage-{stage} manifest is not a timing run of stage {stage}")
+        if manifest.get("halted") is not False:
+            raise ValueError(f"the stage-{stage} manifest is halted")
+        if manifest.get("storage_violations") != []:
+            raise ValueError(f"the storage check of the stage-{stage} manifest lists a path")
+        recorded = {item["row"]: item["commit"] for item in inputs.get("acceptances") or []}
+        for case in manifest.get("accepted_cases") or []:
+            if given.get(case["row"]) is None or given[case["row"]] != recorded.get(case["row"]):
+                raise ValueError(f"the relaunched stage {stage} needs the commit of its acceptance row")
+    if stage_2_manifest["inputs"].get("stage_1_manifest_sha256") != stage_1_sha256:
+        raise ValueError("the stage-2 manifest names another stage-1 manifest")
+    if _shared_stage_values(stage_1_manifest) != _shared_stage_values(stage_2_manifest):
+        raise ValueError(STAGES_DIFFER)
+    wanted = {(artifacts.U_JOB, model, 0): (stage_1_sha256, False) for model in artifacts.MODELS}
+    for fold in STAGE_TWO_FOLDS:
+        for model in artifacts.MODELS:
+            wanted[(artifacts.U_JOB, model, fold)] = (stage_2_sha256, True)
+            wanted[("pilot", model, fold)] = (stage_2_sha256, True)
+    entries, seen = [], set()
+    try:
+        for manifest, digest in ((stage_1_manifest, stage_1_sha256), (stage_2_manifest, stage_2_sha256)):
+            for entry in manifest["fold_jobs"]:
+                job = entry["job"]
+                key = (job["job_kind"], job["model"], job["fold"])
+                if key not in wanted or wanted[key][0] != digest:
+                    continue
+                if key in seen:
+                    raise ValueError("a job is given twice")
+                seen.add(key)
+                entries.append(_record_entry(entry, digest, timed=wanted[key][1], hashed=key[0] == artifacts.U_JOB))
+    except (KeyError, TypeError) as error:
+        raise ValueError("a fold-job entry lacks a field that the timing record needs") from error
+    if seen != set(wanted):
+        raise ValueError("the stages do not hold every job that the timing record needs")
+    return {"run_kind": TIMING_RECORD, "fold_jobs": entries}
+
+
+def write_timing_record(record_directory, record) -> str:
+    """Write the timing record as the only file of its new directory, under the manifest name; return its SHA-256."""
+    directory = Path(record_directory)
+    directory.mkdir(parents=True, exist_ok=False)
+    return artifacts.write_run_manifest(directory, record)
+
+
+def launch_timing_record(arguments) -> int:
+    """Write the timing record from the stage-1 manifest the gate decision names and the stage-2 manifest."""
+    if not TIMING_RECORD_ID.fullmatch(arguments.record_id):
+        raise LaunchRefused("the record identifier does not have the form of a timing record")
+    first = _verified_manifest(arguments.stage_1_manifest, arguments.stage_1_manifest_sha256)
+    second_bytes = Path(arguments.stage_2_manifest).read_bytes()
+    try:
+        record = build_timing_record(
+            first, arguments.stage_1_manifest_sha256, json.loads(second_bytes.decode("utf-8")),
+            artifacts.sha256_bytes(second_bytes), _acceptances(arguments.acceptance),
+        )
+    except LaunchRefused:
+        raise
+    except ValueError as error:
+        raise LaunchRefused(str(error)) from None
+    digest = write_timing_record(artifacts.run_directory(arguments.artifacts_root, RUN_STEP, arguments.record_id), record)
+    print(f"TIMING RECORD: written; SHA-256 {digest}")
+    return 0
+
+
+def run_approval_check(repository_root, approval_code, timing_record_directory, scoring_runs_directory, *,
+                       code_root=CODE_ROOT, python=None, timeout=APPROVAL_CHECK_TIMEOUT_SECONDS,
+                       work_parent=None) -> dict:
+    """Run the scorer's approval check for the launcher in a child process of its own and return its outcome.
+
+    The child imports the scoring module in an isolated interpreter and the cleaned environment, in a temporary
+    work directory made under ``work_parent`` (the system temporary folder when it is None) and removed after the
+    call; a child that times out, fails or answers in another form blocks.
+    """
+    request = artifacts.canonical_json({
+        "repository_root": str(Path(repository_root).absolute()),
+        "approval_code": approval_code,
+        "timing_record_directory": str(Path(timing_record_directory).absolute()),
+        "scoring_runs_directory": str(Path(scoring_runs_directory).absolute()),
+    })
+    with tempfile.TemporaryDirectory(dir=work_parent) as work:
+        process = _start_child(
+            [python or sys.executable, "-I", "-B", "-c", APPROVAL_CHECK_ENTRY, str(Path(code_root).absolute())], work,
+        )
+        try:
+            output, _ = process.communicate(request, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            _signal_group(process.pid, signal.SIGKILL)
+            process.communicate()
+            return {"status": BLOCKED, "reasons": ["approval-check-timeout"]}
+    try:
+        outcome = json.loads(output.decode("utf-8"))
+    except ValueError:
+        outcome = None
+    if process.returncode != 0 or not isinstance(outcome, dict) or outcome.get("status") not in (APPROVED, BLOCKED):
+        return {"status": BLOCKED, "reasons": ["approval-check-failed"]}
+    return outcome
+
+
+def launch_u_scoring(arguments) -> int:
+    """Launch the U scoring run after the approval check and print one status line with its hash comparison.
+
+    Nothing is loaded or fitted unless the approval check, run in its own child, approves; the run then persists
+    one out-of-fold file per model and records the hash comparison with the timing record.
+    """
+    _check_fit_arguments(arguments, U_SCORING_RUN_ID)
+    configuration = load_configuration(arguments.configuration_file, arguments.configuration_sha256)
+    accepted, acceptances = _accepted_inputs(arguments)
+    record_path = Path(arguments.timing_record_directory) / artifacts.MANIFEST_NAME
+    record_bytes = record_path.read_bytes()
+    timing_manifest = json.loads(record_bytes.decode("utf-8"))
+    if not isinstance(timing_manifest, dict) or timing_manifest.get("run_kind") != TIMING_RECORD:
+        raise LaunchRefused("the timing-record directory holds no timing record")
+    approval = run_approval_check(
+        arguments.repository_root, arguments.approval_code, arguments.timing_record_directory,
+        arguments.scoring_runs_directory,
+    )
+    if approval.get("status") != APPROVED:
+        return _report("BLOCKED", approval.get("reasons") or ["approval-check-failed"])
+    configurations = {"U": configuration}
+    load = _load_for_launch(arguments, configurations)
+    if load.status != LOADED:
+        return _report("BLOCKED", load.reasons)
+    cross_version_change = arguments.cross_version_change == "yes"
+    inputs = {
+        **_fit_inputs(arguments, acceptances),
+        "approval_code": arguments.approval_code,
+        "timing_record_sha256": artifacts.sha256_bytes(record_bytes),
+        "cross_version_change": cross_version_change,
+    }
+    scoring = UScoringInputs(
+        labels=load.development[common.LABEL_COLUMN].to_numpy(), timing_manifest=timing_manifest,
+        cross_version_change=cross_version_change, approval=approval,
+    )
+    fold_data = {fold: split_fold(load.development, load.folds, fold) for fold in artifacts.FOLDS}
+    directory = artifacts.run_directory(arguments.artifacts_root, RUN_STEP, arguments.run_id)
+    manifest = run_fold_jobs(
+        u_scoring_jobs(), configurations, fold_data, directory, run_metadata=_run_metadata(arguments, inputs),
+        code_root=CODE_ROOT, accepted_cases=accepted, u_scoring=scoring, development_checks=load.checks,
+    )
+    comparison = manifest["u_hash_comparison"]["hash_comparison"]
+    digest = artifacts.file_sha256(directory / artifacts.MANIFEST_NAME)
+    state = "halted" if manifest["halted"] else "completed"
+    print(f"U SCORING RUN: {state}; hash_comparison {comparison}; manifest SHA-256 {digest}")
+    return 0 if comparison == artifacts.EQUAL and not manifest["halted"] else 2
+
+
+INVALID_ARGUMENTS = "REFUSED: invalid arguments"
+
+
+class _LauncherParser(argparse.ArgumentParser):
+    """An argument parser that takes no abbreviated option and answers every argument error with one fixed line, which
+    never repeats an argument or its value, and exit status 2."""
+
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("allow_abbrev", False)
+        super().__init__(*args, **kwargs)
+
+    def error(self, message):
+        print(INVALID_ARGUMENTS)
+        raise SystemExit(2)
+
+
+def _add_fit_arguments(command) -> None:
+    command.add_argument("--split-file", required=True, type=Path)
+    command.add_argument("--pinned-split-file-sha256", required=True)
+    command.add_argument("--pinned-identifiers-sha256", required=True)
+    command.add_argument("--pinned-identifiers-source-sha256", required=True)
+    command.add_argument("--configuration-file", required=True, type=Path)
+    command.add_argument("--configuration-sha256", required=True)
+    command.add_argument("--artifacts-root", required=True, type=Path)
+    command.add_argument("--run-id", required=True)
+    command.add_argument("--code-commit", required=True)
+    command.add_argument("--protocol-version", required=True, type=int)
+    command.add_argument("--protocol-sha256", required=True)
+    command.add_argument("--accepted-cases", type=Path)
+    command.add_argument("--accepted-cases-sha256")
+    command.add_argument("--acceptance", nargs=2, action="append", metavar=("COMMIT", "ROW"))
+
+
+def main(argv=None) -> int:
+    """Run one launcher command and print one status line; return 0 when it ended as required and 2 otherwise.
+
+    An argument error prints ``INVALID_ARGUMENTS`` and exits with status 2 before any command runs.
+    """
+    parser = _LauncherParser(
+        prog="runner", description="Launch a stage of the timing run, write the timing record or launch the U scoring run."
+    )
+    commands = parser.add_subparsers(dest="command", required=True)
+    first = commands.add_parser("timing-stage-1", help="the 15 fold-jobs on fold 0; the run then stops for the gate")
+    second = commands.add_parser("timing-stage-2", help="the 40 fold-jobs on folds 1 to 4, after the gate")
+    scoring = commands.add_parser("u-scoring", help="the 25 U scoring jobs, after the approval check")
+    record = commands.add_parser("timing-record", help="the timing record that joins the two stages")
+    for command in (first, second, scoring):
+        _add_fit_arguments(command)
+    for command in (second, record):
+        command.add_argument("--stage-1-manifest", required=True, type=Path)
+        command.add_argument("--stage-1-manifest-sha256", required=True)
+    scoring.add_argument("--repository-root", required=True, type=Path)
+    scoring.add_argument("--approval-code", required=True)
+    scoring.add_argument("--timing-record-directory", required=True, type=Path)
+    scoring.add_argument("--scoring-runs-directory", required=True, type=Path)
+    scoring.add_argument("--cross-version-change", required=True, choices=("yes", "no"))
+    record.add_argument("--stage-2-manifest", required=True, type=Path)
+    record.add_argument("--artifacts-root", required=True, type=Path)
+    record.add_argument("--record-id", required=True)
+    record.add_argument("--acceptance", nargs=2, action="append", metavar=("COMMIT", "ROW"))
+    arguments = parser.parse_args(argv)
+    try:
+        if arguments.command == "timing-stage-1":
+            return launch_timing_stage(arguments, 1)
+        if arguments.command == "timing-stage-2":
+            return launch_timing_stage(arguments, 2)
+        if arguments.command == "timing-record":
+            return launch_timing_record(arguments)
+        return launch_u_scoring(arguments)
+    except LaunchRefused as refusal:
+        print(f"REFUSED: {refusal}")
+        return 2
+    except Exception as error:  # noqa: BLE001
+        # Only the type is shown: the message of an error raised while the rows are read could quote a data value.
+        print(f"ERROR: {type(error).__name__}")
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
