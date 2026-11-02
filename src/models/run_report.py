@@ -56,8 +56,16 @@ LARGEST_MEMORY_BAND = "three quarters of physical memory or more"
 TRIAL_CAP = 20
 WINDOW_SECONDS = 60 * 60
 FOLDS_PER_TRIAL = 5
+# The configurations of the experiment matrix that run outside the studies, five fold-jobs each, the resampled ones
+# for the boosters only, and the size factor of a fold-job of each against one on D, 1 where none is given.
+MATRIX_CONFIGURATIONS = ("U", "T", "CW", "X", "A", "B", "C")
+RESAMPLED_CONFIGURATIONS = ("OS", "US")
+SIZE_FACTORS = {"OS": 1.15, "US": 0.40}
+BOOSTER_MODELS = ("xgboost", "lightgbm")
 CASE_WORDS = {common.ALL_ONE: "case two, all one", common.ALL_MISSING: "case three, entirely missing"}
 COMPARISON_WORDS = {"EQUAL": "EQUAL", "DIFFERENT": "differs", "ROW-IDENTITY-MISMATCH": "row identity differs"}
+CHECK_WORDS = {"identifier_check": "identifier check", "split_file_check": "split-file check"}
+NOT_RECORDED = "not recorded"
 
 
 def time_band(seconds, fold_job=False) -> str:
@@ -97,6 +105,20 @@ def proposed_trials(fold_job_seconds, trial_overhead_seconds, setup_seconds) -> 
     """Return the trial count of the budget formula, at most the trial cap and never below zero."""
     per_trial = FOLDS_PER_TRIAL * fold_job_seconds + trial_overhead_seconds
     return max(0, min(TRIAL_CAP, math.floor((WINDOW_SECONDS - setup_seconds) / per_trial)))
+
+
+def outside_study_configurations(model) -> tuple:
+    """Return the configurations of the experiment matrix that ``model`` runs outside its study."""
+    return MATRIX_CONFIGURATIONS + (RESAMPLED_CONFIGURATIONS if model in BOOSTER_MODELS else ())
+
+
+def outside_study_seconds(model, fold_job_seconds) -> float:
+    """Return the estimate of the fold-jobs of ``model`` outside its study: count × t_f,m × size factor, summed over
+    its configurations of the experiment matrix, one fold-job on each outer fold."""
+    return sum(
+        len(artifacts.FOLDS) * fold_job_seconds * SIZE_FACTORS.get(name, 1.0)
+        for name in outside_study_configurations(model)
+    )
 
 
 def physical_memory_bytes() -> int:
@@ -174,13 +196,18 @@ def fold_job_lines(manifest, physical_bytes) -> list:
 
 
 def clipped_predictor_lines(manifest) -> list:
-    """Return one line for every LR fold-job in which a clipped predictor is not classified as continuous."""
+    """Return one line for every LR fold-job in which a clipped predictor is not classified as continuous or is not
+    among the numeric predictors of the fold-job."""
     lines = []
     for entry in manifest["fold_jobs"]:
-        classes = _child(entry).get("clipped_predictor_classes") or {}
+        classes = _child(entry).get("clipped_predictor_classes")
+        if not isinstance(classes, dict):
+            continue
         for name in common.CLIPPED_PREDICTORS:
             kind = classes.get(name)
-            if kind is not None and kind != common.CONTINUOUS:
+            if kind is None:
+                lines.append(f"- {_job_words(entry)}: {name} not in the configuration")
+            elif kind != common.CONTINUOUS:
                 lines.append(f"- {_job_words(entry)}: {name} is classified {kind.replace('_', ' ')}, not continuous")
     return lines or ["- none"]
 
@@ -210,16 +237,18 @@ def rerun_lines(manifest) -> list:
     return lines or ["- none"]
 
 
-def _header(title, digests, manifest) -> list:
+def _header(title, digests, manifest, checks=False) -> list:
     lines = [f"# {title}", ""]
     lines += [f"- source manifest SHA-256 ({label}): {digest}" for label, digest in digests]
     lines += [
         f"- run identifier: {manifest.get('run_id')}",
         f"- halted: {'yes' if manifest.get('halted') else 'no'}",
         f"- storage check: {'empty' if not manifest.get('storage_violations') else 'paths listed'}",
-        "",
     ]
-    return lines
+    if checks:
+        recorded = manifest.get("development_checks") or {}
+        lines += [f"- {words}: {recorded.get(field, NOT_RECORDED)}" for field, words in CHECK_WORDS.items()]
+    return [*lines, ""]
 
 
 def gate_report(manifest, digest, physical_bytes) -> list:
@@ -232,7 +261,7 @@ def gate_report(manifest, digest, physical_bytes) -> list:
             projection = None
             break
         projection += len(STAGE_TWO_FOLDS) * (u_time + pilot_time)
-    lines = _header("Gate report after stage 1 of the timing run", [("stage 1", digest)], manifest)
+    lines = _header("Gate report after stage 1 of the timing run", [("stage 1", digest)], manifest, checks=True)
     lines += ["## Fold-jobs", "", *fold_job_lines(manifest, physical_bytes), ""]
     lines += ["## U against U re-run", "", *rerun_lines(manifest), ""]
     lines += ["## Clipped predictors not classified as continuous", "", *clipped_predictor_lines(manifest), ""]
@@ -256,7 +285,8 @@ def stage_two_report(first, first_digest, second, second_digest, physical_bytes)
     """Return the report after stage 2: its fold-jobs, the stage times and the ratios between stages and models."""
     first_seconds, second_seconds = _stage_seconds(first), _stage_seconds(second)
     lines = _header(
-        "Report after stage 2 of the timing run", [("stage 1", first_digest), ("stage 2", second_digest)], second
+        "Report after stage 2 of the timing run", [("stage 1", first_digest), ("stage 2", second_digest)], second,
+        checks=True,
     )
     lines += ["## Fold-jobs of stage 2", "", *fold_job_lines(second, physical_bytes), ""]
     lines += ["## Clipped predictors not classified as continuous", "", *clipped_predictor_lines(second), ""]
@@ -284,7 +314,8 @@ def stage_two_report(first, first_digest, second, second_digest, physical_bytes)
 
 
 def budget_report(first, first_digest, second, second_digest) -> list:
-    """Return the budget proposal from all 55 fold-jobs: per model the trial counts, the window and the assumptions."""
+    """Return the budget proposal from all 55 fold-jobs: per model the trial counts, the window, the estimate of the
+    fold-jobs outside the studies and the assumptions."""
     lines = _header(
         "Budget proposal from the timing run", [("stage 1", first_digest), ("stage 2", second_digest)], second
     )
@@ -310,12 +341,19 @@ def budget_report(first, first_digest, second, second_digest) -> list:
         trials = proposed_trials(pilot_max, overhead, overhead)
         median_trials = proposed_trials(u_median, overhead, overhead)
         state = "BLOCKED" if trials == 0 else "below the cap of 20, reported" if trials < TRIAL_CAP else "at the cap"
+        configurations = outside_study_configurations(model)
         lines += [
             f"- proposed trial count n_m: {trials} ({state}), from the pilot-job maximum over the five folds, "
             f"{time_band(pilot_max)}",
             f"- trial count with the U-job median, {time_band(u_median)}: {median_trials}",
             f"- assumption o_t,m: the median start-up time of the U jobs of the model, {time_band(overhead)}",
             f"- assumption o_s,m: o_t,m once, {time_band(overhead)}",
+            f"- fold-jobs outside the studies: {len(configurations) * len(artifacts.FOLDS)}, five for each of "
+            f"{', '.join(configurations)}",
+            f"- their estimate with the pilot-job maximum: {time_band(outside_study_seconds(model, pilot_max))}; "
+            f"with the U-job median: {time_band(outside_study_seconds(model, u_median))}",
+            "- assumption: count × t_f,m × size factor, the size factor OS ≈ 1.15, US ≈ 0.40 and 1 for the other "
+            "configurations; source: the budget formula and the experiment matrix of the protocol",
             "",
         ]
     lines.append("No AUC or other metric enters this proposal.")
@@ -326,7 +364,7 @@ def u_scoring_report(manifest, digest, run_directory) -> list:
     """Return the U scoring report: per-job statuses and outcomes, the hash comparison and the scoring status."""
     comparison = manifest.get("u_hash_comparison") or {}
     approval = manifest.get("approval") or {}
-    lines = _header("U scoring run report", [("U scoring run", digest)], manifest)
+    lines = _header("U scoring run report", [("U scoring run", digest)], manifest, checks=True)
     lines += [f"- approval code: {approval.get('approval_code')}", ""]
     lines += ["## Fold-jobs", ""]
     lines += [

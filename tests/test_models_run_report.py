@@ -71,11 +71,15 @@ def _entry(job_kind, model, fold):
 
 def _stage(stage, **changes):
     jobs = runner.timing_jobs(stage)
+    inputs = {"stage": stage, "pinned_identifiers_sha256": PINNED, "acceptances": []}
+    if stage == 2:
+        # A stage-2 manifest names the stage-1 manifest it follows.
+        inputs["stage_1_manifest_sha256"] = _sha(_stage(1))
     manifest = {
         "schema_version": "1",
         "run_id": f"step33-timing-0{stage}",
         "run_kind": "timing",
-        "inputs": {"stage": stage, "pinned_identifiers_sha256": PINNED, "acceptances": []},
+        "inputs": inputs,
         "accepted_cases": [],
         "fold_jobs": [_entry(job["job_kind"], job["model"], job["fold"]) for job in jobs],
         "u_rerun_comparisons": [
@@ -309,7 +313,8 @@ def test_relaunched_stage_enters_the_record_only_with_the_commit_of_its_acceptan
     case = {"model": "lr", "fold": 2, "predictor": "FLAG_CONSTANT", "case": "all_one", "row": "OD33-7"}
     first = _stage(1)
     second = _stage(2, accepted_cases=[case], inputs={"stage": 2, "pinned_identifiers_sha256": PINNED,
-                                                      "acceptances": [{"commit": COMMIT, "row": "OD33-7"}]})
+                                                      "acceptances": [{"commit": COMMIT, "row": "OD33-7"}],
+                                                      "stage_1_manifest_sha256": _sha(first)})
     with pytest.raises(ValueError):
         runner.build_timing_record(first, _sha(first), second, _sha(second))
     with pytest.raises(ValueError):
@@ -351,3 +356,83 @@ def test_timing_record_command_refuses_a_stage_one_manifest_other_than_the_one_t
     assert runner.main(arguments) == 2
     assert capsys.readouterr().out == "REFUSED: the stage-1 manifest differs from the one the gate decision names\n"
     assert not (runs / "step33-record-01").exists()
+
+
+def test_timing_record_refuses_a_stage_two_manifest_that_names_another_stage_one_manifest():
+    first, second = _stage(1), _stage(2)
+    second["inputs"]["stage_1_manifest_sha256"] = "0" * 64
+    with pytest.raises(ValueError):
+        runner.build_timing_record(first, _sha(first), second, _sha(second))
+
+
+@pytest.mark.parametrize(
+    "field",
+    ["code_commit", "protocol_sha256", "configuration_sha256", "split_file_pin_sha256",
+     "pinned_identifiers_source_file_sha256"],
+)
+def test_timing_record_refuses_stages_that_differ_in_a_shared_input(field):
+    def stage(number, value, first=None):
+        manifest = _stage(number)
+        target = manifest if field in runner.SHARED_STAGE_FIELDS else manifest["inputs"]
+        target[field] = value
+        if first is not None:
+            manifest["inputs"]["stage_1_manifest_sha256"] = _sha(first)
+        return manifest
+
+    first = stage(1, "a" * 64)
+    other = stage(2, "b" * 64, first)
+    with pytest.raises(ValueError):
+        runner.build_timing_record(first, _sha(first), other, _sha(other))
+    same = stage(2, "a" * 64, first)
+    assert runner.build_timing_record(first, _sha(first), same, _sha(same))["run_kind"] == "timing_record"
+
+
+def test_gate_stage_two_and_u_scoring_reports_print_the_identifier_and_split_file_checks(tmp_path):
+    checks = {"identifier_check": "equal", "split_file_check": "equal"}
+    runs = tmp_path / "runs"
+    _, first_digest = _write_run(runs, "step33-timing-01", _stage(1, development_checks=checks))
+    _, second_digest = _write_run(runs, "step33-timing-02", _stage(2, development_checks=checks))
+    _, scoring_digest = _write_run(runs, "step33-uscoring-01", {**_u_scoring_manifest(), "development_checks": checks})
+    selections = {
+        "gate": ["--manifest-sha256", first_digest],
+        "stage-2": ["--stage-1-manifest-sha256", first_digest, "--stage-2-manifest-sha256", second_digest],
+        "u-scoring": ["--manifest-sha256", scoring_digest],
+    }
+    for report, selection in selections.items():
+        output = tmp_path / f"{report}.md"
+        assert run_report.main([report, "--runs-directory", str(runs), *selection, "--output", str(output),
+                                "--physical-memory-bytes", str(PHYSICAL)]) == 0
+        assert "- identifier check: equal\n- split-file check: equal\n" in output.read_text(encoding="utf-8")
+
+
+def test_clipped_predictor_outside_the_configuration_is_named_as_such():
+    manifest = _stage(1)
+    lr_entries = [entry for entry in manifest["fold_jobs"] if entry["job"]["model"] == "lr"]
+    for entry in lr_entries:
+        entry["child"]["clipped_predictor_classes"] = {}
+    lines = run_report.clipped_predictor_lines(manifest)
+    assert len(lines) == len(lr_entries) * len(common.CLIPPED_PREDICTORS)
+    assert "- u job, model lr, fold 0: BUR_DAYS_CREDIT_UPDATE_MAX not in the configuration" in lines
+    for entry in lr_entries:
+        entry["child"]["clipped_predictor_classes"] = {name: common.CONTINUOUS for name in common.CLIPPED_PREDICTORS}
+    assert run_report.clipped_predictor_lines(manifest) == ["- none"]
+
+
+def test_budget_proposal_estimates_the_fold_jobs_outside_the_studies(tmp_path):
+    runs = tmp_path / "runs"
+    first, second = _stage(1), _stage(2)
+    _, first_digest = _write_run(runs, "step33-timing-01", first)
+    _, second_digest = _write_run(runs, "step33-timing-02", second)
+    output = tmp_path / "budget.md"
+    assert run_report.main(["budget", "--runs-directory", str(runs), "--stage-1-manifest-sha256", first_digest,
+                            "--stage-2-manifest-sha256", second_digest, "--output", str(output)]) == 0
+    text = output.read_text(encoding="utf-8")
+    assert text.count("- fold-jobs outside the studies: 35, five for each of U, T, CW, X, A, B, C\n") == 3
+    assert text.count("- fold-jobs outside the studies: 45, five for each of U, T, CW, X, A, B, C, OS, US\n") == 2
+    # 35 fold-jobs, or 5 × 8.55 for a booster, of the pilot-job maximum and of the U-job median.
+    estimate = ("- their estimate with the pilot-job maximum: 32 to below 64 minutes; with the U-job median: 16 to "
+                "below 32 minutes\n")
+    assert text.count(estimate) == len(artifacts.MODELS)
+    assert run_report.outside_study_seconds("lr", 1.0) == 35.0
+    assert run_report.outside_study_seconds("xgboost", 1.0) == pytest.approx(5 * (7 + 1.15 + 0.40))
+    _assert_published_forms_only(output, [first, second])

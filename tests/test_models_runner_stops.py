@@ -1,5 +1,6 @@
 """Synthetic tests of the runner's stops: constant LR predictors and the accepted-case list, the storage check after
-each fold-job, the clipped-predictor record and the pinned hash of the Development identifiers."""
+each fold-job, the clipped-predictor record, the pinned hash of the Development identifiers and the record of its
+checks, the inputs that the two stages share and the launcher's answer to an argument error."""
 
 import ast
 import hashlib
@@ -597,3 +598,96 @@ def test_relaunch_records_the_accepted_cases_and_the_commits_of_their_rows(monke
     assert manifest["accepted_cases"] == entries
     assert manifest["inputs"]["acceptances"] == [{"commit": COMMIT, "row": ROW}]
     assert manifest["inputs"]["accepted_cases_sha256"] == digest
+
+
+def test_load_gives_the_identifier_check_and_the_split_file_check_as_equal_or_different(monkeypatch, tmp_path):
+    loaded, _ = _loaded_development()
+    pin = runner.development_identifiers_sha256(loaded[KEY].to_numpy())
+    result, _, _ = _load(monkeypatch, tmp_path, loaded, pinned_identifiers_sha256=pin, **_split_pin())
+    assert result.checks == {"identifier_check": "equal", "split_file_check": "equal"}
+    result, _, _ = _load(monkeypatch, tmp_path, loaded, pinned_identifiers_sha256=pin, pinned_split_file_sha256=PIN)
+    assert result.status == "blocked"
+    assert result.checks == {"identifier_check": "equal", "split_file_check": "different"}
+    result, _, _ = _load(monkeypatch, tmp_path, loaded, pinned_identifiers_sha256=PIN, pinned_split_file_sha256=PIN)
+    assert result.checks == {"identifier_check": "different", "split_file_check": "different"}
+    keyless = loaded.drop(columns=[KEY])
+    result, _, _ = _load(monkeypatch, tmp_path, keyless, pinned_identifiers_sha256=pin, **_split_pin())
+    assert result.status == "blocked" and result.checks is None
+
+
+def _stage_one_manifest(tmp_path):
+    return tmp_path / "artifacts" / "phase3" / "step-3-3" / "step33-timing-01" / artifacts.MANIFEST_NAME
+
+
+def test_launched_run_records_the_identifier_check_and_the_split_file_check(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(runner, "load_development_rows", lambda *args, **kwargs: _loaded())
+    monkeypatch.setattr(runner, "run_fold_job", _completed_run_fold_job)
+    assert runner.main(_stage_arguments(tmp_path)) == 0
+    capsys.readouterr()
+    manifest = json.loads(_stage_one_manifest(tmp_path).read_bytes())
+    assert manifest["development_checks"] == {"identifier_check": "equal", "split_file_check": "equal"}
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"--code-commit": "d" * 40},
+        {"--protocol-sha256": "d" * 64},
+        {"--pinned-split-file-sha256": "3" * 64},
+        {"--pinned-identifiers-source-sha256": "4" * 64},
+    ],
+)
+def test_stage_two_refuses_inputs_that_differ_from_those_of_stage_one(monkeypatch, tmp_path, capsys, changes):
+    monkeypatch.setattr(runner, "load_development_rows", lambda *args, **kwargs: _loaded())
+    monkeypatch.setattr(runner, "run_fold_job", _completed_run_fold_job)
+    assert runner.main(_stage_arguments(tmp_path)) == 0
+    capsys.readouterr()
+    first = _stage_one_manifest(tmp_path)
+    extra = ("--stage-1-manifest", str(first), "--stage-1-manifest-sha256", artifacts.file_sha256(first))
+    arguments = _stage_arguments(tmp_path, "timing-stage-2", extra, **{"--run-id": "step33-timing-02", **changes})
+    assert runner.main(arguments) == 2
+    assert capsys.readouterr().out == f"REFUSED: {runner.STAGES_DIFFER}\n"
+    assert not (first.parent.parent / "step33-timing-02").exists()
+
+
+def test_stage_two_refuses_a_stage_one_manifest_of_another_configuration(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(runner, "load_development_rows", lambda *args, **kwargs: _loaded())
+    monkeypatch.setattr(runner, "run_fold_job", _completed_run_fold_job)
+    assert runner.main(_stage_arguments(tmp_path)) == 0
+    capsys.readouterr()
+    manifest = json.loads(_stage_one_manifest(tmp_path).read_bytes())
+    manifest["inputs"]["configuration_sha256"] = "5" * 64
+    other = tmp_path / "other-stage-one.json"
+    data = artifacts.canonical_json(manifest)
+    other.write_bytes(data)
+    extra = ("--stage-1-manifest", str(other), "--stage-1-manifest-sha256", hashlib.sha256(data).hexdigest())
+    arguments = _stage_arguments(tmp_path, "timing-stage-2", extra, **{"--run-id": "step33-timing-02"})
+    assert runner.main(arguments) == 2
+    assert capsys.readouterr().out == f"REFUSED: {runner.STAGES_DIFFER}\n"
+
+
+def _abbreviated(arguments):
+    position = arguments.index("--pinned-identifiers-sha256")
+    return [*arguments[:position], "--pinned-identifiers-sha", *arguments[position + 1:]]
+
+
+def _abbreviated_with_its_value(arguments):
+    position = arguments.index("--pinned-identifiers-sha256")
+    return [*arguments[:position], f"--pinned-identifiers-sha={arguments[position + 1]}", *arguments[position + 2:]]
+
+
+def _unknown_option(arguments):
+    return [*arguments, "--pinned-identifier", PINNED_IDENTIFIERS]
+
+
+@pytest.mark.parametrize("change", [_abbreviated, _abbreviated_with_its_value, _unknown_option])
+def test_launcher_argument_error_prints_one_fixed_line_and_never_an_argument_value(monkeypatch, tmp_path, capsys,
+                                                                                   change):
+    monkeypatch.setattr(runner, "load_development_rows", _refuse_loading)
+    with pytest.raises(SystemExit) as stop:
+        runner.main(change(_stage_arguments(tmp_path)))
+    assert stop.value.code == 2
+    captured = capsys.readouterr()
+    assert captured.out == f"{runner.INVALID_ARGUMENTS}\n" == "REFUSED: invalid arguments\n"
+    assert captured.err == "" and PINNED_IDENTIFIERS not in captured.out
+    assert not (tmp_path / "artifacts").exists()

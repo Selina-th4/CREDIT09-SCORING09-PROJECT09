@@ -101,6 +101,10 @@ CRASHED = "crashed"
 PROTOCOL_ERROR = "protocol-error"
 HASHED = "hashed"
 LOADED = "loaded"
+# The outcomes of the identifier check and of the split-file check of loaded Development rows.
+CHECK_EQUAL = "equal"
+CHECK_DIFFERENT = "different"
+SPLIT_FILE_DIFFERS = "split-file-hash-differs-from-its-pin"
 
 EQUAL = "EQUAL"
 DIFFERENT = "DIFFERENT"
@@ -166,6 +170,10 @@ _SHA256_TEXT = re.compile(r"[0-9a-f]{64}")
 RERUN_TOLERANCE = 1e-15
 PINNED_IDENTIFIERS_KEY = "membership.hashes.development_ids"
 STAGE_TWO_FOLDS = (1, 2, 3, 4)
+# What both stages of the timing run share: fields of the run manifest, then fields of its inputs.
+SHARED_STAGE_FIELDS = ("code_commit", "protocol_sha256")
+SHARED_STAGE_INPUTS = ("configuration_sha256", "split_file_pin_sha256", "pinned_identifiers_source_file_sha256")
+STAGES_DIFFER = "the two stages differ in their code commit, protocol, configuration or pinned inputs"
 # The pilot corner of each model; its boosters take the registered learning rate, U takes the library's.
 PILOT_PARAMS = {
     LR_WOE: {"C": 1e2, "woe_bins": 20, "woe_top_k": ALL},
@@ -235,6 +243,17 @@ class DevelopmentLoad:
     folds: np.ndarray | None = None
     split_file_sha256: str | None = None
 
+    @property
+    def checks(self) -> dict | None:
+        """The outcome of the identifier check and of the split-file check, each equal or different, or None when the
+        rows failed their form check and neither check ran."""
+        if self.status != LOADED and self.split_file_sha256 is None:
+            return None
+        return {
+            "identifier_check": CHECK_DIFFERENT if set(self.reasons) - {SPLIT_FILE_DIFFERS} else CHECK_EQUAL,
+            "split_file_check": CHECK_DIFFERENT if SPLIT_FILE_DIFFERS in self.reasons else CHECK_EQUAL,
+        }
+
 
 def split_fold(development, folds, fold) -> FoldData:
     """Split the Development rows, in their pinned order, into the fold-train and the validation rows of ``fold``.
@@ -275,7 +294,7 @@ def check_development_identifiers(
     if np.setdiff1d(table, loaded).size:
         reasons.append("feature-table-identifier-outside-the-split")
     if split_file_sha256 != pinned_split_file_sha256:
-        reasons.append("split-file-hash-differs-from-its-pin")
+        reasons.append(SPLIT_FILE_DIFFERS)
     return reasons
 
 
@@ -311,7 +330,7 @@ def check_development_identifier_hash(
     elif development_identifiers_sha256(values) != pinned_identifiers_sha256:
         reasons.append("development-identifiers-hash-differs-from-its-pin")
     if split_file_sha256 != pinned_split_file_sha256:
-        reasons.append("split-file-hash-differs-from-its-pin")
+        reasons.append(SPLIT_FILE_DIFFERS)
     return reasons
 
 
@@ -720,8 +739,6 @@ def fit_fold_job(spec, train, valid) -> FoldJobResult:
     record = _new_record(spec)
     record["fold_train_rows"] = int(len(train))
     record["fold_train_identifiers_sha256"] = artifacts.identifiers_sha256(identifiers)
-    if spec["job_kind"] in U_JOB_KINDS:
-        record["u_library_defaults"] = fold_procedure.u_library_defaults(model)
     stages = record["stages"]
     clock = time.perf_counter()
     if model == LR_WOE:
@@ -770,6 +787,8 @@ def fit_fold_job(spec, train, valid) -> FoldJobResult:
         fitted = estimator
     if predictions is None:
         return FoldJobResult(record=record, predictions=None)
+    if spec["job_kind"] in U_JOB_KINDS:
+        record["u_library_defaults"] = fold_procedure.u_library_defaults(model, fitted)
     record["prediction_dtype"] = str(predictions.dtype)
     margins = None
     if spec["job_kind"] == U_SCORING_JOB:
@@ -1069,7 +1088,7 @@ def _check_fold_data(data) -> None:
 
 
 def run_fold_jobs(jobs, configurations, fold_data, run_directory, *, run_metadata, code_root, fold_artifacts=False,
-                  rerun_tolerance=0.0, accepted_cases=(), u_scoring=None, python=None,
+                  rerun_tolerance=0.0, accepted_cases=(), u_scoring=None, development_checks=None, python=None,
                   timeout=FOLD_JOB_TIMEOUT_SECONDS, threads=THREADS) -> dict:
     """Run fold-jobs one at a time, each in its own child, and write the fold-job log and the run manifest.
 
@@ -1081,7 +1100,8 @@ def run_fold_jobs(jobs, configurations, fold_data, run_directory, *, run_metadat
 
     With ``u_scoring`` (a ``UScoringInputs``) the run is a U scoring run: it holds only U scoring jobs; when it
     does not halt it writes the out-of-fold predictions of each model whose five folds completed, and its
-    manifest records the approval, the cross-version flag and the hash comparison with the timing record.
+    manifest records the approval, the cross-version flag and the hash comparison with the timing record. With
+    ``development_checks`` the manifest records the outcome of the identifier and split-file checks of the loaded rows.
     """
     if set(run_metadata) != set(RUN_METADATA_FIELDS):
         raise ValueError(f"the run metadata has exactly the fields {RUN_METADATA_FIELDS}")
@@ -1180,6 +1200,8 @@ def run_fold_jobs(jobs, configurations, fold_data, run_directory, *, run_metadat
         "storage_violations": artifacts.storage_violations(run_directory, fold_artifacts, scoring),
         "artifacts": artifacts.directory_artifacts(run_directory),
     }
+    if development_checks is not None:
+        manifest["development_checks"] = dict(development_checks)
     if scoring:
         manifest.update(
             approval=u_scoring.approval,
@@ -1347,6 +1369,11 @@ def _verified_manifest(path, expected_sha256) -> dict:
     return json.loads(data.decode("utf-8"))
 
 
+def _shared_stage_values(manifest) -> tuple:
+    inputs = manifest.get("inputs") if isinstance(manifest.get("inputs"), dict) else {}
+    return (*(manifest.get(name) for name in SHARED_STAGE_FIELDS), *(inputs.get(name) for name in SHARED_STAGE_INPUTS))
+
+
 def _report(word, reasons) -> int:
     print(f"{word}: " + ", ".join(dict.fromkeys(reasons)))
     return 2
@@ -1356,7 +1383,8 @@ def launch_timing_stage(arguments, stage) -> int:
     """Launch one stage of the timing run and print one status line with the SHA-256 of its manifest.
 
     The Development rows are loaded once and checked against their pinned hash before any fold-job; stage 2 needs
-    the stage-1 manifest that the gate decision names, completed with an empty storage check.
+    the stage-1 manifest that the gate decision names, completed with an empty storage check, and the code commit,
+    protocol, configuration and pinned inputs of stage 1.
     """
     _check_fit_arguments(arguments, TIMING_RUN_ID)
     configuration = load_configuration(arguments.configuration_file, arguments.configuration_sha256)
@@ -1368,6 +1396,8 @@ def launch_timing_stage(arguments, stage) -> int:
         if (first.get("run_kind") != TIMING_RUN or first_inputs.get("stage") != 1 or first.get("halted") is not False
                 or first.get("storage_violations") != []):
             raise LaunchRefused("stage 2 needs a completed stage-1 manifest with an empty storage check")
+        if _shared_stage_values(first) != _shared_stage_values(_run_metadata(arguments, inputs)):
+            raise LaunchRefused(STAGES_DIFFER)
         inputs["stage_1_manifest_sha256"] = arguments.stage_1_manifest_sha256
     configurations = {"U": configuration, "pilot": configuration}
     load = _load_for_launch(arguments, configurations)
@@ -1378,7 +1408,7 @@ def launch_timing_stage(arguments, stage) -> int:
     directory = artifacts.run_directory(arguments.artifacts_root, RUN_STEP, arguments.run_id)
     manifest = run_fold_jobs(
         timing_jobs(stage), configurations, fold_data, directory, run_metadata=_run_metadata(arguments, inputs),
-        code_root=CODE_ROOT, rerun_tolerance=RERUN_TOLERANCE, accepted_cases=accepted,
+        code_root=CODE_ROOT, rerun_tolerance=RERUN_TOLERANCE, accepted_cases=accepted, development_checks=load.checks,
     )
     digest = artifacts.file_sha256(directory / artifacts.MANIFEST_NAME)
     print(f"TIMING STAGE {stage}: {'halted' if manifest['halted'] else 'completed'}; manifest SHA-256 {digest}")
@@ -1409,7 +1439,9 @@ def build_timing_record(stage_1_manifest, stage_1_sha256, stage_2_manifest, stag
     its prediction hash, and for each of the 20 pilot jobs of folds 1 to 4; each stage-2 entry carries its status
     and timing record, and every entry the SHA-256 of the manifest it comes from. Refused: the same manifest for
     both stages, a manifest of another kind or stage, a halted one, one whose storage check lists a path, a
-    relaunched stage without the commit of each of its acceptance rows, a job given twice and a missing job.
+    relaunched stage without the commit of each of its acceptance rows, a stage-2 manifest that names another stage-1
+    manifest, stages that differ in their code commit, protocol, configuration or pinned inputs, a job given twice
+    and a missing job.
     """
     if stage_1_sha256 == stage_2_sha256:
         raise ValueError("the two stages are given the same manifest")
@@ -1426,6 +1458,10 @@ def build_timing_record(stage_1_manifest, stage_1_sha256, stage_2_manifest, stag
         for case in manifest.get("accepted_cases") or []:
             if given.get(case["row"]) is None or given[case["row"]] != recorded.get(case["row"]):
                 raise ValueError(f"the relaunched stage {stage} needs the commit of its acceptance row")
+    if stage_2_manifest["inputs"].get("stage_1_manifest_sha256") != stage_1_sha256:
+        raise ValueError("the stage-2 manifest names another stage-1 manifest")
+    if _shared_stage_values(stage_1_manifest) != _shared_stage_values(stage_2_manifest):
+        raise ValueError(STAGES_DIFFER)
     wanted = {(artifacts.U_JOB, model, 0): (stage_1_sha256, False) for model in artifacts.MODELS}
     for fold in STAGE_TWO_FOLDS:
         for model in artifacts.MODELS:
@@ -1550,13 +1586,29 @@ def launch_u_scoring(arguments) -> int:
     directory = artifacts.run_directory(arguments.artifacts_root, RUN_STEP, arguments.run_id)
     manifest = run_fold_jobs(
         u_scoring_jobs(), configurations, fold_data, directory, run_metadata=_run_metadata(arguments, inputs),
-        code_root=CODE_ROOT, accepted_cases=accepted, u_scoring=scoring,
+        code_root=CODE_ROOT, accepted_cases=accepted, u_scoring=scoring, development_checks=load.checks,
     )
     comparison = manifest["u_hash_comparison"]["hash_comparison"]
     digest = artifacts.file_sha256(directory / artifacts.MANIFEST_NAME)
     state = "halted" if manifest["halted"] else "completed"
     print(f"U SCORING RUN: {state}; hash_comparison {comparison}; manifest SHA-256 {digest}")
     return 0 if comparison == artifacts.EQUAL and not manifest["halted"] else 2
+
+
+INVALID_ARGUMENTS = "REFUSED: invalid arguments"
+
+
+class _LauncherParser(argparse.ArgumentParser):
+    """An argument parser that takes no abbreviated option and answers every argument error with one fixed line, which
+    never repeats an argument or its value, and exit status 2."""
+
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("allow_abbrev", False)
+        super().__init__(*args, **kwargs)
+
+    def error(self, message):
+        print(INVALID_ARGUMENTS)
+        raise SystemExit(2)
 
 
 def _add_fit_arguments(command) -> None:
@@ -1577,8 +1629,11 @@ def _add_fit_arguments(command) -> None:
 
 
 def main(argv=None) -> int:
-    """Run one launcher command and print one status line; return 0 when it ended as required and 2 otherwise."""
-    parser = argparse.ArgumentParser(
+    """Run one launcher command and print one status line; return 0 when it ended as required and 2 otherwise.
+
+    An argument error prints ``INVALID_ARGUMENTS`` and exits with status 2 before any command runs.
+    """
+    parser = _LauncherParser(
         prog="runner", description="Launch a stage of the timing run, write the timing record or launch the U scoring run."
     )
     commands = parser.add_subparsers(dest="command", required=True)

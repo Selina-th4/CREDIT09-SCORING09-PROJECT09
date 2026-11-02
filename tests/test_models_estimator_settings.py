@@ -203,25 +203,80 @@ def test_forest_fold_job_predicts_with_one_thread(monkeypatch):
     assert seen == [("fit", fold_procedure.N_JOBS), ("predict", fold_procedure.FOREST_PREDICTION_JOBS)]
 
 
+def _fitted_u_estimator(model):
+    """Return the estimator that U of ``model`` builds, fitted on synthetic rows, with fewer trees than U grows."""
+    train, labels = _matrix(300, 51)
+    if model == "lr":
+        return fold_procedure.logistic_regression().fit(train, labels)
+    if model == "rf":
+        return fold_procedure.random_forest().set_params(n_estimators=20).fit(train, labels)
+    if model == "xgboost":
+        return fold_procedure.xgboost_classifier(baseline=True, n_estimators=20).fit(train, labels, verbose=False)
+    return fold_procedure.lightgbm_classifier(baseline=True, n_estimators=20).fit(train, labels, categorical_feature=[])
+
+
+@pytest.mark.parametrize("model", ["lr", "rf", "xgboost", "lightgbm"])
+def test_u_library_defaults_are_read_from_the_fitted_estimator_and_never_missing(model):
+    defaults = fold_procedure.u_library_defaults(model, _fitted_u_estimator(model))
+    assert list(defaults) == list(fold_procedure.U_LIBRARY_PARAMETERS[model])
+    assert all(value is not None for value in defaults.values())
+
+
+def test_u_library_defaults_refuse_a_value_that_stays_unknown():
+    class Unset:
+        def get_params(self):
+            return {"num_leaves": None, "min_child_samples": 20, "subsample": 1.0, "colsample_bytree": 1.0,
+                    "learning_rate": 0.1}
+
+    with pytest.raises(ValueError):
+        fold_procedure.u_library_defaults("lightgbm", Unset())
+
+
 def test_u_library_defaults_of_lr_and_the_forest_are_the_library_defaults():
-    assert fold_procedure.u_library_defaults("lr") == {"C": LogisticRegression().get_params()["C"]}
-    defaults = RandomForestClassifier().get_params()
-    assert fold_procedure.u_library_defaults("rf") == {
-        name: defaults[name] for name in ("max_features", "min_samples_leaf", "max_samples")
+    assert fold_procedure.u_library_defaults("lr", _fitted_u_estimator("lr")) == {
+        "C": LogisticRegression().get_params()["C"]
     }
-    assert fold_procedure.u_library_defaults("lr_woe") == {}
+    defaults = RandomForestClassifier().get_params()
+    # The library default None draws as many rows as the fit holds for each tree.
+    assert defaults["max_samples"] is None
+    assert fold_procedure.u_library_defaults("rf", _fitted_u_estimator("rf")) == {
+        "max_features": defaults["max_features"],
+        "min_samples_leaf": defaults["min_samples_leaf"],
+        "max_samples": fold_procedure.FULL_BOOTSTRAP_SHARE,
+    }
+    assert fold_procedure.u_library_defaults("lr_woe", None) == {}
 
 
 @pytest.mark.parametrize("model", ["xgboost", "lightgbm"])
 def test_u_library_defaults_of_a_booster_keep_its_library_learning_rate(model):
-    if model == "xgboost":
-        from xgboost import XGBClassifier as estimator_class
-    else:
-        from lightgbm import LGBMClassifier as estimator_class
-    defaults = estimator_class().get_params()
     names = fold_procedure.U_LIBRARY_PARAMETERS[model]
     assert "learning_rate" in names
-    assert fold_procedure.u_library_defaults(model) == {name: defaults[name] for name in names}
+    defaults = fold_procedure.u_library_defaults(model, _fitted_u_estimator(model))
+    if model == "lightgbm":
+        from lightgbm import LGBMClassifier
+
+        library = LGBMClassifier().get_params()
+        assert defaults == {name: library[name] for name in names}
+    else:
+        # The wrapper leaves them unset; the values come from the configuration of the fitted booster.
+        assert isinstance(defaults["max_depth"], int) and defaults["max_depth"] > 0
+        assert all(isinstance(defaults[name], float) and defaults[name] > 0 for name in names if name != "max_depth")
+
+
+def test_u_fold_job_reads_the_library_defaults_from_its_fitted_estimator(monkeypatch):
+    seen = []
+    read = fold_procedure.u_library_defaults
+
+    def spy(model, estimator):
+        seen.append((model, hasattr(estimator, "estimators_")))
+        return read(model, estimator)
+
+    monkeypatch.setattr(fold_procedure, "u_library_defaults", spy)
+    fold = _fold()
+    record = runner.fit_fold_job(_spec("rf"), fold.train, fold.valid).record
+    assert seen == [("rf", True)]
+    assert record["u_library_defaults"]["max_samples"] == fold_procedure.FULL_BOOTSTRAP_SHARE
+    assert all(value is not None for value in record["u_library_defaults"].values())
 
 
 def test_run_manifest_records_the_bin_sample_seed_and_the_u_library_defaults(tmp_path):

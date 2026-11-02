@@ -446,3 +446,17 @@ def test_u_scoring_launcher_refuses_a_directory_without_a_timing_record(monkeypa
     monkeypatch.setattr(runner, "run_approval_check", _approved)
     assert runner.main(_launch_arguments(tmp_path, record)) == 2
     assert capsys.readouterr().out.startswith("REFUSED: ")
+
+
+def test_u_scoring_run_records_the_identifier_check_and_the_split_file_check(monkeypatch, tmp_path, capsys):
+    development, folds = _development()
+    record = _record_directory(tmp_path, _matching_timing_record(development, folds))
+    load = runner.DevelopmentLoad(status="loaded", reasons=[], development=development[[KEY, LABEL, *NUMERIC, *STRING]],
+                                  folds=folds, split_file_sha256="1" * 64)
+    monkeypatch.setattr(runner, "run_approval_check", _approved)
+    monkeypatch.setattr(runner, "load_development_rows", lambda *args, **kwargs: load)
+    monkeypatch.setattr(runner, "run_fold_job", _fake_run_fold_job)
+    assert runner.main(_launch_arguments(tmp_path, record)) == 0
+    capsys.readouterr()
+    manifest = json.loads((record.parent / "step33-uscoring-01" / artifacts.MANIFEST_NAME).read_bytes())
+    assert manifest["development_checks"] == {"identifier_check": "equal", "split_file_check": "equal"}

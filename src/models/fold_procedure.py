@@ -9,6 +9,7 @@ rounds found; the inner-fit model and its scores never leave ``fit_booster_fold`
 
 from __future__ import annotations
 
+import json
 import math
 
 import numpy as np
@@ -69,6 +70,10 @@ U_LIBRARY_PARAMETERS = {
     XGBOOST: ("max_depth", "min_child_weight", "subsample", "colsample_bytree", "learning_rate"),
     LIGHTGBM: ("num_leaves", "min_child_samples", "subsample", "colsample_bytree", "learning_rate"),
 }
+# The forest's library default max_samples=None draws as many rows as the fit holds for each tree: this share of them.
+FULL_BOOTSTRAP_SHARE = 1.0
+# The other name under which the configuration of an XGBoost booster may hold a parameter.
+XGBOOST_CONFIGURATION_ALIASES = {"learning_rate": "eta"}
 
 
 def _class_counts(y):
@@ -312,22 +317,46 @@ def lightgbm_classifier(params=None, baseline=False, n_estimators=N_MAX, n_fit_r
     return LGBMClassifier(**settings)
 
 
-def u_library_defaults(model) -> dict:
-    """Return the values that U of ``model`` takes from the library, read from the estimator that U builds.
+def _booster_configuration_values(estimator, names) -> dict:
+    """Return ``names`` from the saved configuration of a fitted XGBoost booster, which holds each value as text.
 
-    Only the library of ``model`` is imported. A value the XGBoost wrapper leaves unset is None, and the booster
-    then applies its own default; LR + WOE takes no value from the library.
+    Every part of the configuration that holds all of them must give the same values.
+    """
+    found, pending = [], [json.loads(estimator.get_booster().save_config())]
+    while pending:
+        item = pending.pop()
+        if isinstance(item, list):
+            pending.extend(item)
+        elif isinstance(item, dict):
+            texts = {name: item.get(name, item.get(XGBOOST_CONFIGURATION_ALIASES.get(name, name))) for name in names}
+            if all(isinstance(text, str) for text in texts.values()):
+                found.append(texts)
+            pending.extend(item.values())
+    if not found or any(texts != found[0] for texts in found):
+        raise ValueError("the configuration of the fitted booster does not give one value of each parameter")
+    return {name: int(text) if name == "max_depth" else float(text) for name, text in found[0].items()}
+
+
+def u_library_defaults(model, estimator) -> dict:
+    """Return the values that U of ``model`` takes from the library, read from its fitted ``estimator``.
+
+    XGBoost's come from the configuration of the fitted booster, since its wrapper leaves them unset; the others
+    from the parameters of the fitted estimator, the forest's ``max_samples`` of None as ``FULL_BOOTSTRAP_SHARE``.
+    LR + WOE takes no value from the library. A value that stays unknown raises, so none is recorded as missing.
     """
     if model not in U_LIBRARY_PARAMETERS:
         return {}
-    builders = {
-        "lr": logistic_regression,
-        "rf": random_forest,
-        XGBOOST: lambda: xgboost_classifier(baseline=True),
-        LIGHTGBM: lambda: lightgbm_classifier(baseline=True),
-    }
-    params = builders[model]().get_params()
-    return {name: params[name] for name in U_LIBRARY_PARAMETERS[model]}
+    names = U_LIBRARY_PARAMETERS[model]
+    if model == XGBOOST:
+        values = _booster_configuration_values(estimator, names)
+    else:
+        params = estimator.get_params()
+        values = {name: params[name] for name in names}
+    if model == "rf" and values["max_samples"] is None:
+        values["max_samples"] = FULL_BOOTSTRAP_SHARE
+    if any(value is None for value in values.values()):
+        raise ValueError(f"a value that U of {model} takes from the library is unknown")
+    return values
 
 
 def inner_split(y):
