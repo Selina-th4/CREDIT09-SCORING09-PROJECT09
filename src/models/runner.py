@@ -8,8 +8,9 @@ interpreter in an environment built from an allow-list, with its home, temporary
 the run's work directory, which must be empty after every fold-job. Results are classified from the exit
 status, the frames and the record's status field, never from message text.
 
-A fit run takes its Development rows from one call of ``splits.load_development``; the rows are checked
-against their assumed form and the identifier check before any fold-job starts. The commands of ``main``
+A fit run takes its Development membership and folds from one call of ``splits.load_development`` and its
+feature rows from the pinned Development feature table, joined on the key; the rows are checked against their
+pins, the identifier checks and their assumed form before any fold-job starts. The commands of ``main``
 launch the two stages of the timing run, write its timing record and launch the U scoring run.
 """
 
@@ -38,6 +39,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pyarrow.parquet as pq
 from sklearn.exceptions import ConvergenceWarning
 
 from . import artifacts
@@ -92,6 +94,9 @@ RUN_METADATA_FIELDS = ("run_id", "code_commit", "protocol_version", "protocol_sh
 LIBRARIES = ("numpy", "pandas", "scikit-learn", "scipy", "xgboost", "lightgbm", "pyarrow")
 # The outer-fold column of the rows that ``splits.load_development`` is assumed to return.
 FOLD_COLUMN = "fold"
+# The two Development inputs of a fit run, under the repository root that its launcher is given.
+SPLIT_FILE_PATH = Path("artifacts/splits.json")
+FEATURE_TABLE_PATH = Path("data/processed/feature_table.parquet")
 
 COMPLETED = "completed"
 BLOCKED = "blocked"
@@ -101,10 +106,11 @@ CRASHED = "crashed"
 PROTOCOL_ERROR = "protocol-error"
 HASHED = "hashed"
 LOADED = "loaded"
-# The outcomes of the identifier check and of the split-file check of loaded Development rows.
+# The outcomes of the checks of loaded Development rows, and the reasons that name a pinned file.
 CHECK_EQUAL = "equal"
 CHECK_DIFFERENT = "different"
 SPLIT_FILE_DIFFERS = "split-file-hash-differs-from-its-pin"
+FEATURE_TABLE_DIFFERS = "feature-table-hash-differs-from-its-pin"
 
 EQUAL = "EQUAL"
 DIFFERENT = "DIFFERENT"
@@ -172,7 +178,8 @@ PINNED_IDENTIFIERS_KEY = "membership.hashes.development_ids"
 STAGE_TWO_FOLDS = (1, 2, 3, 4)
 # What both stages of the timing run share: fields of the run manifest, then fields of its inputs.
 SHARED_STAGE_FIELDS = ("code_commit", "protocol_sha256")
-SHARED_STAGE_INPUTS = ("configuration_sha256", "split_file_pin_sha256", "pinned_identifiers_source_file_sha256")
+SHARED_STAGE_INPUTS = ("configuration_sha256", "split_file_pin_sha256", "feature_table_pin_sha256",
+                       "pinned_identifiers_source_file_sha256")
 STAGES_DIFFER = "the two stages differ in their code commit, protocol, configuration or pinned inputs"
 # The pilot corner of each model; its boosters take the registered learning rate, U takes the library's.
 PILOT_PARAMS = {
@@ -235,6 +242,8 @@ class DevelopmentLoad:
 
     ``development`` holds the key, the label and the predictors of the run's configurations, in the order of
     the loaded rows, and ``folds`` the outer fold of each row; both are None when the load is blocked.
+    ``checks`` holds the outcome of each check that ran, equal or different, in the order they ran: the
+    split-file check, the identifier check, the feature-table check and the feature-identifier check.
     """
 
     status: str
@@ -242,17 +251,8 @@ class DevelopmentLoad:
     development: pd.DataFrame | None = None
     folds: np.ndarray | None = None
     split_file_sha256: str | None = None
-
-    @property
-    def checks(self) -> dict | None:
-        """The outcome of the identifier check and of the split-file check, each equal or different, or None when the
-        rows failed their form check and neither check ran."""
-        if self.status != LOADED and self.split_file_sha256 is None:
-            return None
-        return {
-            "identifier_check": CHECK_DIFFERENT if set(self.reasons) - {SPLIT_FILE_DIFFERS} else CHECK_EQUAL,
-            "split_file_check": CHECK_DIFFERENT if SPLIT_FILE_DIFFERS in self.reasons else CHECK_EQUAL,
-        }
+    feature_table_sha256: str | None = None
+    checks: dict | None = None
 
 
 def split_fold(development, folds, fold) -> FoldData:
@@ -422,48 +422,116 @@ def development_form_problems(development, numeric_predictors, string_predictors
     return reasons
 
 
-def load_development_rows(split_file, configurations, feature_table_identifiers=None,
-                          pinned_split_file_sha256=None, *, pinned_identifiers_sha256=None) -> DevelopmentLoad:
-    """Load the Development rows of a fit run through ``splits.load_development`` and check them before any fit.
+def membership_form_problems(membership) -> list:
+    """Return how the Development membership differs from its assumed form; an empty list means it matches it.
 
-    ``split_file`` is the path of the split file that the caller of the fit command gives; it is the only
-    argument of the call, passed as a ``Path``, and the file is hashed after the call. The rows must have
-    the form that ``development_form_problems`` describes. Their identifiers must pass
-    ``check_development_identifier_hash`` against ``pinned_identifiers_sha256`` when it is given, or
-    ``check_development_identifiers`` against ``feature_table_identifiers`` otherwise; exactly one of the two
-    is given, with the pinned hash of the split file. A failed check blocks the result with its reasons, and it
-    then holds no rows. Return a ``DevelopmentLoad``.
+    The assumed form is a pandas DataFrame with exactly two columns, the key and the outer fold column, both with
+    an integer dtype and no missing value; no key repeats, and the folds take the values 0 to 4 only, each of them
+    present. Nothing is converted.
     """
-    if (feature_table_identifiers is None) == (pinned_identifiers_sha256 is None) or pinned_split_file_sha256 is None:
-        raise ValueError("give the pinned split-file hash and one identifier reference: the pinned hash or the set")
+    if not isinstance(membership, pd.DataFrame):
+        return ["membership-not-a-data-frame"]
+    if len(membership.columns) != 2 or set(membership.columns) != {common.KEY_COLUMN, FOLD_COLUMN}:
+        return ["membership-columns-differ"]
+    reasons = []
+    key = membership[common.KEY_COLUMN]
+    if not _integer_without_missing(key):
+        reasons.append("membership-key-not-integer")
+    elif key.duplicated().any():
+        reasons.append("repeated-loaded-identifier")
+    folds = membership[FOLD_COLUMN]
+    if not (_integer_without_missing(folds) and set(folds.unique().tolist()) == set(artifacts.FOLDS)):
+        reasons.append("membership-fold-not-zero-to-four")
+    return reasons
+
+
+def _handle_sha256(handle) -> str:
+    # Hashing the open handle lets the same bytes be compared with the pin and then parsed.
+    digest = hashlib.sha256()
+    for block in iter(lambda: handle.read(1 << 20), b""):
+        digest.update(block)
+    return digest.hexdigest()
+
+
+def load_development_rows(repository_root, configurations, *, pinned_split_file_sha256=None,
+                          pinned_identifiers_sha256=None, pinned_feature_table_sha256=None) -> DevelopmentLoad:
+    """Load the Development rows of a fit run from the two Development inputs under ``repository_root`` and check
+    them before any fit.
+
+    The split file must equal its pin before and after the one call of ``splits.load_development``, whose only
+    argument is the root as a ``Path``. The membership it returns must have the form that
+    ``membership_form_problems`` describes and pass ``check_development_identifier_hash``. The feature table is
+    opened once and its bytes compared with its pin before any row is parsed; then only the key, the label and the
+    predictors of the configurations are read, and their identifiers must pass ``check_development_identifiers``
+    against the membership. The feature rows are put in the membership order by their key, with the folds of the
+    membership, and must have the form that ``development_form_problems`` describes. A failed check blocks the
+    result with its reasons, and it then holds no rows. Return a ``DevelopmentLoad``.
+    """
+    pins = (pinned_split_file_sha256, pinned_identifiers_sha256, pinned_feature_table_sha256)
+    if any(pin is None for pin in pins):
+        raise ValueError("give the pinned hashes of the split file, of the identifiers and of the feature table")
     # Imported here so that a fold-job child, which receives its rows from the parent, never imports it.
     from src.pipeline import splits
 
-    split_file = Path(split_file)
-    development = splits.load_development(split_file)
+    root = Path(repository_root)
+    split_file = root / SPLIT_FILE_PATH
+    checks, split_file_sha256, feature_table_sha256 = {}, None, None
+
+    def blocked(reasons) -> DevelopmentLoad:
+        return DevelopmentLoad(status=BLOCKED, reasons=list(reasons), split_file_sha256=split_file_sha256,
+                               feature_table_sha256=feature_table_sha256, checks=dict(checks))
+
+    split_file_sha256 = artifacts.file_sha256(split_file)
+    if split_file_sha256 != pinned_split_file_sha256:
+        checks["split_file_check"] = CHECK_DIFFERENT
+        return blocked([SPLIT_FILE_DIFFERS])
+    checks["split_file_check"] = CHECK_EQUAL
+    membership = splits.load_development(root)
+    reasons = membership_form_problems(membership)
+    if reasons:
+        return blocked(reasons)
+    split_file_sha256 = artifacts.file_sha256(split_file)
+    identifiers = membership[common.KEY_COLUMN].to_numpy()
+    reasons = check_development_identifier_hash(
+        identifiers, pinned_identifiers_sha256, split_file_sha256, pinned_split_file_sha256
+    )
+    checks["split_file_check"] = CHECK_DIFFERENT if SPLIT_FILE_DIFFERS in reasons else CHECK_EQUAL
+    checks["identifier_check"] = CHECK_DIFFERENT if set(reasons) - {SPLIT_FILE_DIFFERS} else CHECK_EQUAL
+    if reasons:
+        return blocked(reasons)
     numeric, string = configuration_predictors(configurations)
+    columns = [common.KEY_COLUMN, common.LABEL_COLUMN, *numeric, *string]
+    with open(root / FEATURE_TABLE_PATH, "rb") as handle:
+        feature_table_sha256 = _handle_sha256(handle)
+        if feature_table_sha256 != pinned_feature_table_sha256:
+            checks["feature_table_check"] = CHECK_DIFFERENT
+            return blocked([FEATURE_TABLE_DIFFERS])
+        checks["feature_table_check"] = CHECK_EQUAL
+        handle.seek(0)
+        parquet = pq.ParquetFile(handle)
+        if not set(columns) <= set(parquet.schema_arrow.names):
+            return blocked(["feature-table-column-missing"])
+        rows = parquet.read(columns=columns).to_pandas()
+    if not _integer_without_missing(rows[common.KEY_COLUMN]):
+        return blocked(["feature-table-key-not-integer"])
+    reasons = check_development_identifiers(
+        identifiers, rows[common.KEY_COLUMN].to_numpy(), split_file_sha256, pinned_split_file_sha256
+    )
+    checks["feature_identifiers_check"] = CHECK_DIFFERENT if reasons else CHECK_EQUAL
+    if reasons:
+        return blocked(reasons)
+    development = membership.merge(rows, on=common.KEY_COLUMN, how="left", validate="one_to_one")
     reasons = development_form_problems(development, numeric, string)
     if reasons:
-        return DevelopmentLoad(status=BLOCKED, reasons=reasons)
-    split_file_sha256 = artifacts.file_sha256(split_file)
-    identifiers = development[common.KEY_COLUMN].to_numpy()
-    if pinned_identifiers_sha256 is not None:
-        reasons = check_development_identifier_hash(
-            identifiers, pinned_identifiers_sha256, split_file_sha256, pinned_split_file_sha256
-        )
-    else:
-        reasons = check_development_identifiers(
-            identifiers, feature_table_identifiers, split_file_sha256, pinned_split_file_sha256
-        )
-    if reasons:
-        return DevelopmentLoad(status=BLOCKED, reasons=reasons, split_file_sha256=split_file_sha256)
-    columns = [common.KEY_COLUMN, common.LABEL_COLUMN, *numeric, *string]
+        return blocked(reasons)
     return DevelopmentLoad(
         status=LOADED,
         reasons=[],
         development=development[columns].reset_index(drop=True),
         folds=development[FOLD_COLUMN].to_numpy(dtype=np.int64),
         split_file_sha256=split_file_sha256,
+        feature_table_sha256=feature_table_sha256,
+        checks=checks,
     )
 
 
@@ -1101,7 +1169,7 @@ def run_fold_jobs(jobs, configurations, fold_data, run_directory, *, run_metadat
     With ``u_scoring`` (a ``UScoringInputs``) the run is a U scoring run: it holds only U scoring jobs; when it
     does not halt it writes the out-of-fold predictions of each model whose five folds completed, and its
     manifest records the approval, the cross-version flag and the hash comparison with the timing record. With
-    ``development_checks`` the manifest records the outcome of the identifier and split-file checks of the loaded rows.
+    ``development_checks`` the manifest records the outcome of each check of the loaded rows.
     """
     if set(run_metadata) != set(RUN_METADATA_FIELDS):
         raise ValueError(f"the run metadata has exactly the fields {RUN_METADATA_FIELDS}")
@@ -1320,13 +1388,25 @@ def _accepted_inputs(arguments) -> tuple:
 def _check_fit_arguments(arguments, run_id_form) -> None:
     if not run_id_form.fullmatch(arguments.run_id):
         raise LaunchRefused("the run identifier does not have the form of its run")
-    for name in ("pinned_split_file_sha256", "pinned_identifiers_sha256", "pinned_identifiers_source_sha256",
-                 "configuration_sha256", "protocol_sha256"):
+    for name in ("pinned_split_file_sha256", "pinned_feature_table_sha256", "pinned_identifiers_sha256",
+                 "pinned_identifiers_source_sha256", "configuration_sha256", "protocol_sha256"):
         _require_sha256(getattr(arguments, name), name)
     if arguments.accepted_cases_sha256 is not None:
         _require_sha256(arguments.accepted_cases_sha256, "accepted_cases_sha256")
     if not _COMMIT.fullmatch(arguments.code_commit):
         raise LaunchRefused("the code commit must be 40 lowercase hexadecimal characters")
+    _check_development_paths(arguments)
+
+
+def _check_development_paths(arguments) -> None:
+    # Only the two Development inputs under the repository root may be given; no file is opened here.
+    root = Path(arguments.repository_root)
+    if not root.is_dir():
+        raise LaunchRefused("the repository root is not a directory")
+    for given, path, words in ((arguments.split_file, SPLIT_FILE_PATH, "split file"),
+                               (arguments.feature_table, FEATURE_TABLE_PATH, "feature table")):
+        if Path(given).resolve() != (root / path).resolve():
+            raise LaunchRefused(f"the {words} is not the one under the repository root")
 
 
 def _fit_inputs(arguments, acceptances) -> dict:
@@ -1334,6 +1414,8 @@ def _fit_inputs(arguments, acceptances) -> dict:
     return {
         "split_file": str(Path(arguments.split_file).absolute()),
         "split_file_pin_sha256": arguments.pinned_split_file_sha256,
+        "feature_table": str(Path(arguments.feature_table).absolute()),
+        "feature_table_pin_sha256": arguments.pinned_feature_table_sha256,
         "pinned_identifiers_sha256": arguments.pinned_identifiers_sha256,
         "pinned_identifiers_source_key": PINNED_IDENTIFIERS_KEY,
         "pinned_identifiers_source_file_sha256": arguments.pinned_identifiers_source_sha256,
@@ -1355,10 +1437,10 @@ def _run_metadata(arguments, inputs) -> dict:
 
 
 def _load_for_launch(arguments, configurations) -> DevelopmentLoad:
-    # The launchers give the pinned hash of the Development identifiers, never a set of identifiers.
     return load_development_rows(
-        arguments.split_file, configurations, pinned_split_file_sha256=arguments.pinned_split_file_sha256,
+        arguments.repository_root, configurations, pinned_split_file_sha256=arguments.pinned_split_file_sha256,
         pinned_identifiers_sha256=arguments.pinned_identifiers_sha256,
+        pinned_feature_table_sha256=arguments.pinned_feature_table_sha256,
     )
 
 
@@ -1382,7 +1464,7 @@ def _report(word, reasons) -> int:
 def launch_timing_stage(arguments, stage) -> int:
     """Launch one stage of the timing run and print one status line with the SHA-256 of its manifest.
 
-    The Development rows are loaded once and checked against their pinned hash before any fold-job; stage 2 needs
+    The Development rows are loaded once and checked against their pins before any fold-job; stage 2 needs
     the stage-1 manifest that the gate decision names, completed with an empty storage check, and the code commit,
     protocol, configuration and pinned inputs of stage 1.
     """
@@ -1612,8 +1694,11 @@ class _LauncherParser(argparse.ArgumentParser):
 
 
 def _add_fit_arguments(command) -> None:
+    command.add_argument("--repository-root", required=True, type=Path)
     command.add_argument("--split-file", required=True, type=Path)
     command.add_argument("--pinned-split-file-sha256", required=True)
+    command.add_argument("--feature-table", required=True, type=Path)
+    command.add_argument("--pinned-feature-table-sha256", required=True)
     command.add_argument("--pinned-identifiers-sha256", required=True)
     command.add_argument("--pinned-identifiers-source-sha256", required=True)
     command.add_argument("--configuration-file", required=True, type=Path)
@@ -1646,7 +1731,6 @@ def main(argv=None) -> int:
     for command in (second, record):
         command.add_argument("--stage-1-manifest", required=True, type=Path)
         command.add_argument("--stage-1-manifest-sha256", required=True)
-    scoring.add_argument("--repository-root", required=True, type=Path)
     scoring.add_argument("--approval-code", required=True)
     scoring.add_argument("--timing-record-directory", required=True, type=Path)
     scoring.add_argument("--scoring-runs-directory", required=True, type=Path)

@@ -42,6 +42,9 @@ APPROVAL_CODE = "OD-P3-902"
 RUN_ID = "u-scoring-run"
 MANIFEST_SHA256 = hashlib.sha256(b"synthetic run manifest").hexdigest()
 PINNED = hashlib.sha256(b"synthetic pinned identifiers").hexdigest()
+FEATURE_TABLE_PIN = "3" * 64
+LOADED_CHECKS = {"split_file_check": "equal", "identifier_check": "equal", "feature_table_check": "equal",
+                 "feature_identifiers_check": "equal"}
 
 
 def _approval_token(run="NEXT"):
@@ -360,9 +363,14 @@ def _launch_arguments(tmp_path, record, **changes):
     data = json.dumps(configuration).encode("utf-8")
     configuration_path = tmp_path / "configuration-d.json"
     configuration_path.write_bytes(data)
+    root = tmp_path / "repository"
+    root.mkdir(exist_ok=True)
     values = {
-        "--split-file": str(tmp_path / "split-file.json"),
+        "--repository-root": str(root),
+        "--split-file": str(root / runner.SPLIT_FILE_PATH),
         "--pinned-split-file-sha256": "1" * 64,
+        "--feature-table": str(root / runner.FEATURE_TABLE_PATH),
+        "--pinned-feature-table-sha256": FEATURE_TABLE_PIN,
         "--pinned-identifiers-sha256": PINNED,
         "--pinned-identifiers-source-sha256": "2" * 64,
         "--configuration-file": str(configuration_path),
@@ -372,7 +380,6 @@ def _launch_arguments(tmp_path, record, **changes):
         "--code-commit": "f" * 40,
         "--protocol-version": "8",
         "--protocol-sha256": "e" * 64,
-        "--repository-root": str(tmp_path / "repository"),
         "--approval-code": APPROVAL_CODE,
         "--timing-record-directory": str(record),
         "--scoring-runs-directory": str(record.parent),
@@ -414,8 +421,10 @@ def test_u_scoring_launcher_passes_only_the_pinned_identifier_hash(monkeypatch, 
     assert runner.main(_launch_arguments(tmp_path, record)) == 2
     assert capsys.readouterr().out == "BLOCKED: development-identifiers-hash-differs-from-its-pin\n"
     assert len(calls) == 1
-    (split_file, configurations), keywords = calls[0]
-    assert keywords == {"pinned_split_file_sha256": "1" * 64, "pinned_identifiers_sha256": PINNED}
+    (root, configurations), keywords = calls[0]
+    assert root == tmp_path / "repository"
+    assert keywords == {"pinned_split_file_sha256": "1" * 64, "pinned_identifiers_sha256": PINNED,
+                        "pinned_feature_table_sha256": FEATURE_TABLE_PIN}
     assert "feature_table_identifiers" not in keywords and set(configurations) == {"U"}
 
 
@@ -448,15 +457,28 @@ def test_u_scoring_launcher_refuses_a_directory_without_a_timing_record(monkeypa
     assert capsys.readouterr().out.startswith("REFUSED: ")
 
 
-def test_u_scoring_run_records_the_identifier_check_and_the_split_file_check(monkeypatch, tmp_path, capsys):
+def test_u_scoring_run_records_the_checks_of_the_loaded_rows(monkeypatch, tmp_path, capsys):
     development, folds = _development()
     record = _record_directory(tmp_path, _matching_timing_record(development, folds))
     load = runner.DevelopmentLoad(status="loaded", reasons=[], development=development[[KEY, LABEL, *NUMERIC, *STRING]],
-                                  folds=folds, split_file_sha256="1" * 64)
+                                  folds=folds, split_file_sha256="1" * 64, checks=LOADED_CHECKS)
     monkeypatch.setattr(runner, "run_approval_check", _approved)
     monkeypatch.setattr(runner, "load_development_rows", lambda *args, **kwargs: load)
     monkeypatch.setattr(runner, "run_fold_job", _fake_run_fold_job)
     assert runner.main(_launch_arguments(tmp_path, record)) == 0
     capsys.readouterr()
     manifest = json.loads((record.parent / "step33-uscoring-01" / artifacts.MANIFEST_NAME).read_bytes())
-    assert manifest["development_checks"] == {"identifier_check": "equal", "split_file_check": "equal"}
+    assert manifest["development_checks"] == LOADED_CHECKS
+
+
+def test_u_scoring_launcher_refuses_a_feature_table_outside_the_root_before_the_approval(monkeypatch, tmp_path, capsys):
+    record = _record_directory(tmp_path, _timing_manifest())
+
+    def refuse(*args, **kwargs):
+        raise AssertionError("the approval check or the load ran")
+
+    monkeypatch.setattr(runner, "run_approval_check", refuse)
+    monkeypatch.setattr(runner, "load_development_rows", refuse)
+    arguments = _launch_arguments(tmp_path, record, **{"--feature-table": str(tmp_path / "feature_table.parquet")})
+    assert runner.main(arguments) == 2
+    assert capsys.readouterr().out == "REFUSED: the feature table is not the one under the repository root\n"

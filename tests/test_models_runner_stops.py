@@ -1,6 +1,7 @@
 """Synthetic tests of the runner's stops: constant LR predictors and the accepted-case list, the storage check after
-each fold-job, the clipped-predictor record, the pinned hash of the Development identifiers and the record of its
-checks, the inputs that the two stages share and the launcher's answer to an argument error."""
+each fold-job, the clipped-predictor record, the pinned hash of the Development identifiers, the read of the pinned
+feature table and the record of their checks, the inputs that the two stages share and the launcher's answer to an
+argument error."""
 
 import ast
 import hashlib
@@ -39,6 +40,11 @@ FIRST_IDENTIFIER = 100000
 ROW = "OD33-7"
 PIN = "a" * 64
 SPLIT_FILE_BYTES = b"synthetic split file\n"
+# The only data paths that the new code may name: the two Development inputs of the runner.
+DEVELOPMENT_INPUT_PATHS = ["artifacts/splits.json", "data/processed/feature_table.parquet"]
+FEATURE_TABLE_PIN = "7" * 64
+LOADED_CHECKS = {"split_file_check": "equal", "identifier_check": "equal", "feature_table_check": "equal",
+                 "feature_identifiers_check": "equal"}
 RUN_METADATA = {
     "run_id": "synthetic-run",
     "code_commit": "f" * 40,
@@ -309,19 +315,23 @@ def test_numpy_and_python_integers_give_the_same_identifier_hash():
     assert runner.development_identifiers_sha256([np.int64(value) for value in values]) == digest
 
 
-def _loaded_development():
-    """Return synthetic Development rows in the form the loader is assumed to return, and their folds."""
+def _inputs():
+    """Return synthetic Development rows, the membership that the split loader is assumed to return for them (the key
+    and the outer fold of each row), their folds and the pinned hash of their identifiers."""
     development, folds = _development()
-    return development.assign(**{runner.FOLD_COLUMN: folds}), folds
+    membership = pd.DataFrame({KEY: development[KEY].to_numpy(), runner.FOLD_COLUMN: folds.astype(np.int64)})
+    return development, membership, folds, runner.development_identifiers_sha256(development[KEY].to_numpy())
 
 
-def _stand_in(monkeypatch, returned):
+def _stand_in(monkeypatch, returned, during=None):
     """Put in-memory stand-ins of the pipeline package and its split module in place, so that neither real module is
-    imported; return the calls of the stand-in loader."""
+    imported; return the calls of the stand-in loader, which runs ``during`` with its arguments when it is given."""
     calls = []
 
     def load_development(*args, **kwargs):
         calls.append((args, kwargs))
+        if during is not None:
+            during(*args)
         return returned
 
     splits = types.ModuleType("src.pipeline.splits")
@@ -334,62 +344,124 @@ def _stand_in(monkeypatch, returned):
     return calls
 
 
-def _load(monkeypatch, tmp_path, returned, **references):
-    """Load through the stand-in of the split module; return the result, the loader calls and the split file."""
-    split_file = tmp_path / "split-file.json"
+def _write_inputs(root, feature_rows):
+    """Write a synthetic split file and ``feature_rows`` as the feature table under ``root``; return their pins."""
+    split_file = root / runner.SPLIT_FILE_PATH
+    split_file.parent.mkdir(parents=True, exist_ok=True)
     split_file.write_bytes(SPLIT_FILE_BYTES)
+    table = root / runner.FEATURE_TABLE_PATH
+    table.parent.mkdir(parents=True, exist_ok=True)
+    feature_rows.to_parquet(table, index=False)
+    return {"pinned_split_file_sha256": hashlib.sha256(SPLIT_FILE_BYTES).hexdigest(),
+            "pinned_feature_table_sha256": artifacts.file_sha256(table)}
+
+
+def _load(monkeypatch, tmp_path, returned, feature_rows=None, **references):
+    """Load through the stand-in of the split module from synthetic inputs under ``tmp_path``; return the result and
+    the loader calls. ``references`` add the identifier pin and replace the pins of the written files."""
+    pins = _write_inputs(tmp_path, _development()[0] if feature_rows is None else feature_rows)
     calls = _stand_in(monkeypatch, returned)
-    result = runner.load_development_rows(str(split_file), _configurations(), **references)
-    return result, calls, split_file
+    result = runner.load_development_rows(tmp_path, _configurations(), **{**pins, **references})
+    return result, calls
 
 
-def _split_pin():
-    return {"pinned_split_file_sha256": hashlib.sha256(SPLIT_FILE_BYTES).hexdigest()}
-
-
-def test_rows_of_the_assumed_form_pass_the_pinned_identifier_hash(monkeypatch, tmp_path):
-    loaded, folds = _loaded_development()
-    pin = runner.development_identifiers_sha256(loaded[KEY].to_numpy())
-    result, calls, split_file = _load(monkeypatch, tmp_path, loaded, pinned_identifiers_sha256=pin, **_split_pin())
-    assert calls == [((split_file,), {})] and isinstance(calls[0][0][0], Path)
+def test_rows_joined_from_the_membership_and_the_feature_table_pass_their_checks(monkeypatch, tmp_path):
+    development, membership, folds, pin = _inputs()
+    shuffled = development.sample(frac=1.0, random_state=7)
+    result, calls = _load(monkeypatch, tmp_path, membership, shuffled, pinned_identifiers_sha256=pin)
+    assert calls == [((tmp_path,), {})] and isinstance(calls[0][0][0], Path)
     assert (result.status, result.reasons) == ("loaded", [])
-    pd.testing.assert_frame_equal(result.development, loaded[[KEY, LABEL, *NUMERIC, *STRING]])
+    # The string dtype that a Parquet round trip gives depends on the pandas version; the loader checks the dtypes.
+    pd.testing.assert_frame_equal(result.development, development[[KEY, LABEL, *NUMERIC, *STRING]], check_dtype=False)
     np.testing.assert_array_equal(result.folds, folds)
+    assert result.checks == LOADED_CHECKS
 
 
 def test_rows_whose_identifiers_differ_from_the_pinned_hash_are_refused(monkeypatch, tmp_path):
-    loaded, _ = _loaded_development()
-    pin = runner.development_identifiers_sha256(loaded[KEY].to_numpy()[1:])
-    result, calls, _ = _load(monkeypatch, tmp_path, loaded, pinned_identifiers_sha256=pin, **_split_pin())
+    development, membership, _, _ = _inputs()
+    pin = runner.development_identifiers_sha256(development[KEY].to_numpy()[1:])
+    result, calls = _load(monkeypatch, tmp_path, membership, pinned_identifiers_sha256=pin)
     assert len(calls) == 1
     assert (result.status, result.reasons) == ("blocked", ["development-identifiers-hash-differs-from-its-pin"])
     assert result.development is None and result.folds is None
 
 
 def test_rows_with_a_repeated_identifier_are_refused_before_hashing(monkeypatch, tmp_path):
-    loaded, _ = _loaded_development()
-    repeated = pd.concat([loaded, loaded.iloc[[0]]], ignore_index=True)
-    pin = runner.development_identifiers_sha256(loaded[KEY].to_numpy())
-    result, _, _ = _load(monkeypatch, tmp_path, repeated, pinned_identifiers_sha256=pin, **_split_pin())
+    _, membership, _, pin = _inputs()
+    repeated = pd.concat([membership, membership.iloc[[0]]], ignore_index=True)
+    result, _ = _load(monkeypatch, tmp_path, repeated, pinned_identifiers_sha256=pin)
     assert (result.status, result.reasons) == ("blocked", ["repeated-loaded-identifier"])
 
 
 @pytest.mark.parametrize(
-    "references",
+    "missing", ["pinned_split_file_sha256", "pinned_identifiers_sha256", "pinned_feature_table_sha256"]
+)
+def test_loader_is_never_called_without_the_three_pins(monkeypatch, tmp_path, missing):
+    _, membership, _, _ = _inputs()
+    calls = _stand_in(monkeypatch, membership)
+    pins = {"pinned_split_file_sha256": PIN, "pinned_identifiers_sha256": PIN, "pinned_feature_table_sha256": PIN}
+    with pytest.raises(ValueError):
+        runner.load_development_rows(tmp_path, _configurations(), **{**pins, missing: None})
+    assert calls == []
+
+
+def test_split_file_that_differs_from_its_pin_is_refused_before_the_loader_is_called(monkeypatch, tmp_path):
+    _, membership, _, pin = _inputs()
+    result, calls = _load(monkeypatch, tmp_path, membership, pinned_identifiers_sha256=pin, pinned_split_file_sha256=PIN)
+    assert calls == []
+    assert (result.status, result.reasons) == ("blocked", ["split-file-hash-differs-from-its-pin"])
+    assert result.checks == {"split_file_check": "different"}
+
+
+def test_split_file_that_changes_during_the_call_is_refused(monkeypatch, tmp_path):
+    development, membership, _, pin = _inputs()
+    pins = _write_inputs(tmp_path, development)
+    _stand_in(monkeypatch, membership, during=lambda root: (root / runner.SPLIT_FILE_PATH).write_bytes(b"changed\n"))
+    result = runner.load_development_rows(tmp_path, _configurations(), pinned_identifiers_sha256=pin, **pins)
+    assert (result.status, result.reasons) == ("blocked", ["split-file-hash-differs-from-its-pin"])
+    assert result.checks == {"split_file_check": "different", "identifier_check": "equal"}
+
+
+def test_feature_table_that_differs_from_its_pin_is_never_parsed(monkeypatch, tmp_path):
+    development, membership, _, pin = _inputs()
+    pins = _write_inputs(tmp_path, development)
+    _stand_in(monkeypatch, membership)
+
+    def refuse(*args, **kwargs):
+        raise AssertionError("the feature table was parsed")
+
+    monkeypatch.setattr(runner.pq, "ParquetFile", refuse)
+    references = {**pins, "pinned_identifiers_sha256": pin, "pinned_feature_table_sha256": PIN}
+    result = runner.load_development_rows(tmp_path, _configurations(), **references)
+    assert (result.status, result.reasons) == ("blocked", ["feature-table-hash-differs-from-its-pin"])
+    assert result.checks == {"split_file_check": "equal", "identifier_check": "equal",
+                             "feature_table_check": "different"}
+    assert result.development is None and result.folds is None
+
+
+@pytest.mark.parametrize(
+    "change, reason",
     [
-        {"pinned_split_file_sha256": PIN},
-        {"pinned_split_file_sha256": PIN, "pinned_identifiers_sha256": PIN, "feature_table_identifiers": [1, 2]},
-        {"pinned_identifiers_sha256": PIN},
+        (lambda rows: pd.concat([rows, rows.iloc[[0]].assign(**{KEY: FIRST_IDENTIFIER - 1})], ignore_index=True),
+         "feature-table-identifier-outside-the-split"),
+        (lambda rows: rows.iloc[1:], "loaded-identifier-missing-from-the-feature-table"),
+        (lambda rows: pd.concat([rows, rows.iloc[[0]]], ignore_index=True), "repeated-feature-table-identifier"),
     ],
 )
-def test_loader_is_never_called_without_one_identifier_reference_and_the_split_pin(monkeypatch, tmp_path, references):
-    loaded, _ = _loaded_development()
-    split_file = tmp_path / "split-file.json"
-    split_file.write_bytes(SPLIT_FILE_BYTES)
-    calls = _stand_in(monkeypatch, loaded)
-    with pytest.raises(ValueError):
-        runner.load_development_rows(str(split_file), _configurations(), **references)
-    assert calls == []
+def test_feature_rows_whose_identifiers_differ_from_the_membership_are_refused(monkeypatch, tmp_path, change, reason):
+    development, membership, _, pin = _inputs()
+    result, _ = _load(monkeypatch, tmp_path, membership, change(development), pinned_identifiers_sha256=pin)
+    assert (result.status, result.reasons) == ("blocked", [reason])
+    assert result.checks["feature_identifiers_check"] == "different"
+    assert result.development is None and result.folds is None
+
+
+def test_feature_table_without_a_needed_column_is_refused(monkeypatch, tmp_path):
+    development, membership, _, pin = _inputs()
+    rows = development.drop(columns=["NAME_CONTRACT_TYPE"])
+    result, _ = _load(monkeypatch, tmp_path, membership, rows, pinned_identifiers_sha256=pin)
+    assert (result.status, result.reasons) == ("blocked", ["feature-table-column-missing"])
+    assert result.checks == {"split_file_check": "equal", "identifier_check": "equal", "feature_table_check": "equal"}
 
 
 def _imported_modules(tree, package="src.models"):
@@ -422,7 +494,8 @@ def test_new_code_imports_only_the_split_loader_and_names_no_seal_function(path)
     assert not any(name == "src.loading" or name.startswith("src.loading.") for name in imported)
     assert not [word for word in _words(tree) if "seal" in word.lower() or "holdout" in word.lower()]
     strings = [node.value for node in ast.walk(tree) if isinstance(node, ast.Constant) and isinstance(node.value, str)]
-    assert not [value for value in strings if "data/" in value or "artifacts/" in value]
+    named = sorted(value for value in strings if "data/" in value or "artifacts/" in value)
+    assert named == (DEVELOPMENT_INPUT_PATHS if path == RUNNER_SOURCE else [])
 
 
 def test_launchers_give_the_loader_the_pinned_hash_and_never_the_identifier_set():
@@ -435,7 +508,7 @@ def test_launchers_give_the_loader_the_pinned_hash_and_never_the_identifier_set(
     for call in calls:
         keywords = {keyword.arg for keyword in call.keywords}
         assert len(call.args) == 2 and "feature_table_identifiers" not in keywords
-        assert keywords == {"pinned_split_file_sha256", "pinned_identifiers_sha256"}
+        assert keywords == {"pinned_split_file_sha256", "pinned_identifiers_sha256", "pinned_feature_table_sha256"}
 
 
 PINNED_IDENTIFIERS = hashlib.sha256(b"synthetic pinned identifiers").hexdigest()
@@ -448,8 +521,11 @@ def _stage_arguments(tmp_path, command="timing-stage-1", extra=(), **changes):
     configuration_path = tmp_path / "configuration-d.json"
     configuration_path.write_bytes(data)
     values = {
-        "--split-file": str(tmp_path / "split-file.json"),
+        "--repository-root": str(tmp_path),
+        "--split-file": str(tmp_path / runner.SPLIT_FILE_PATH),
         "--pinned-split-file-sha256": "1" * 64,
+        "--feature-table": str(tmp_path / runner.FEATURE_TABLE_PATH),
+        "--pinned-feature-table-sha256": FEATURE_TABLE_PIN,
         "--pinned-identifiers-sha256": PINNED_IDENTIFIERS,
         "--pinned-identifiers-source-sha256": "2" * 64,
         "--configuration-file": str(configuration_path),
@@ -468,7 +544,8 @@ def _loaded():
     development, folds = _development()
     columns = [KEY, LABEL, *NUMERIC, *STRING]
     return runner.DevelopmentLoad(status="loaded", reasons=[], development=development[columns], folds=folds,
-                                  split_file_sha256="1" * 64)
+                                  split_file_sha256="1" * 64, feature_table_sha256=FEATURE_TABLE_PIN,
+                                  checks=LOADED_CHECKS)
 
 
 def _completed_run_fold_job(spec, fold_data, *, code_root, work_directory, **options):
@@ -501,6 +578,10 @@ def _accepted_list(tmp_path):
         ({"--code-commit": "abc"}, ()),
         ({}, ("--acceptance", "abc", ROW)),
         ({}, ("--acceptance", COMMIT, "OD-P3-1")),
+        ({"--pinned-feature-table-sha256": "7" * 63}, ()),
+        ({"--repository-root": "missing-repository-root"}, ()),
+        ({"--split-file": "elsewhere/splits.json"}, ()),
+        ({"--feature-table": "elsewhere/feature_table.parquet"}, ()),
     ],
 )
 def test_timing_launcher_refuses_a_malformed_input_before_any_load(monkeypatch, tmp_path, capsys, changes, extra):
@@ -536,8 +617,10 @@ def test_timing_launcher_passes_only_the_pinned_identifier_hash(monkeypatch, tmp
     monkeypatch.setattr(runner, "load_development_rows", load)
     assert runner.main(_stage_arguments(tmp_path)) == 2
     assert capsys.readouterr().out == "BLOCKED: repeated-loaded-identifier\n"
-    (_, configurations), keywords = calls[0]
-    assert keywords == {"pinned_split_file_sha256": "1" * 64, "pinned_identifiers_sha256": PINNED_IDENTIFIERS}
+    (root, configurations), keywords = calls[0]
+    assert root == tmp_path and keywords == {"pinned_split_file_sha256": "1" * 64,
+                                             "pinned_identifiers_sha256": PINNED_IDENTIFIERS,
+                                             "pinned_feature_table_sha256": FEATURE_TABLE_PIN}
     assert set(configurations) == {"U", "pilot"} and not (tmp_path / "artifacts").exists()
 
 
@@ -557,6 +640,8 @@ def test_stage_one_launches_the_fifteen_fold_jobs_with_the_registered_tolerance(
     assert inputs["stage"] == 1 and inputs["pinned_identifiers_sha256"] == PINNED_IDENTIFIERS
     assert inputs["pinned_identifiers_source_key"] == "membership.hashes.development_ids"
     assert inputs["pinned_identifiers_source_file_sha256"] == "2" * 64 and inputs["split_file_pin_sha256"] == "1" * 64
+    assert inputs["feature_table_pin_sha256"] == FEATURE_TABLE_PIN
+    assert inputs["feature_table"] == str((tmp_path / runner.FEATURE_TABLE_PATH).absolute())
     pilot = next(entry for entry in manifest["fold_jobs"] if entry["job"]["job_kind"] == "pilot" and entry["job"]["model"] == "lr")
     assert pilot["job"]["params"] == {"C": 100.0}
     u_booster = next(entry for entry in manifest["fold_jobs"] if entry["job"]["job_kind"] == "u" and entry["job"]["model"] == "xgboost")
@@ -600,32 +685,29 @@ def test_relaunch_records_the_accepted_cases_and_the_commits_of_their_rows(monke
     assert manifest["inputs"]["accepted_cases_sha256"] == digest
 
 
-def test_load_gives_the_identifier_check_and_the_split_file_check_as_equal_or_different(monkeypatch, tmp_path):
-    loaded, _ = _loaded_development()
-    pin = runner.development_identifiers_sha256(loaded[KEY].to_numpy())
-    result, _, _ = _load(monkeypatch, tmp_path, loaded, pinned_identifiers_sha256=pin, **_split_pin())
-    assert result.checks == {"identifier_check": "equal", "split_file_check": "equal"}
-    result, _, _ = _load(monkeypatch, tmp_path, loaded, pinned_identifiers_sha256=pin, pinned_split_file_sha256=PIN)
-    assert result.status == "blocked"
-    assert result.checks == {"identifier_check": "equal", "split_file_check": "different"}
-    result, _, _ = _load(monkeypatch, tmp_path, loaded, pinned_identifiers_sha256=PIN, pinned_split_file_sha256=PIN)
-    assert result.checks == {"identifier_check": "different", "split_file_check": "different"}
-    keyless = loaded.drop(columns=[KEY])
-    result, _, _ = _load(monkeypatch, tmp_path, keyless, pinned_identifiers_sha256=pin, **_split_pin())
-    assert result.status == "blocked" and result.checks is None
+def test_load_gives_each_check_that_ran_as_equal_or_different(monkeypatch, tmp_path):
+    development, membership, _, pin = _inputs()
+    result, _ = _load(monkeypatch, tmp_path, membership, pinned_identifiers_sha256=pin)
+    assert result.checks == LOADED_CHECKS
+    result, _ = _load(monkeypatch, tmp_path, membership.drop(columns=[KEY]), pinned_identifiers_sha256=pin)
+    assert result.status == "blocked" and result.checks == {"split_file_check": "equal"}
+    result, _ = _load(monkeypatch, tmp_path, membership, pinned_identifiers_sha256=PIN)
+    assert result.checks == {"split_file_check": "equal", "identifier_check": "different"}
+    result, _ = _load(monkeypatch, tmp_path, membership, development.iloc[1:], pinned_identifiers_sha256=pin)
+    assert result.checks == {**LOADED_CHECKS, "feature_identifiers_check": "different"}
 
 
 def _stage_one_manifest(tmp_path):
     return tmp_path / "artifacts" / "phase3" / "step-3-3" / "step33-timing-01" / artifacts.MANIFEST_NAME
 
 
-def test_launched_run_records_the_identifier_check_and_the_split_file_check(monkeypatch, tmp_path, capsys):
+def test_launched_run_records_the_checks_of_the_loaded_rows(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(runner, "load_development_rows", lambda *args, **kwargs: _loaded())
     monkeypatch.setattr(runner, "run_fold_job", _completed_run_fold_job)
     assert runner.main(_stage_arguments(tmp_path)) == 0
     capsys.readouterr()
     manifest = json.loads(_stage_one_manifest(tmp_path).read_bytes())
-    assert manifest["development_checks"] == {"identifier_check": "equal", "split_file_check": "equal"}
+    assert manifest["development_checks"] == LOADED_CHECKS
 
 
 @pytest.mark.parametrize(
@@ -634,6 +716,7 @@ def test_launched_run_records_the_identifier_check_and_the_split_file_check(monk
         {"--code-commit": "d" * 40},
         {"--protocol-sha256": "d" * 64},
         {"--pinned-split-file-sha256": "3" * 64},
+        {"--pinned-feature-table-sha256": "6" * 64},
         {"--pinned-identifiers-source-sha256": "4" * 64},
     ],
 )

@@ -378,50 +378,81 @@ def test_development_identifier_check_needs_equal_sets_and_the_pinned_split_hash
 
 SPLIT_FILE_BYTES = b"synthetic split file\n"
 LOADED_COLUMNS = [KEY, LABEL, *NUMERIC, *STRING]
+# The only data paths that the new code may name: the two Development inputs of the runner.
+DEVELOPMENT_INPUT_PATHS = ["artifacts/splits.json", "data/processed/feature_table.parquet"]
 
 
-def _loaded_development():
-    """Return synthetic Development rows in the assumed form of the loader's return, and their folds."""
-    development, folds = _development()
-    return development.assign(**{runner.FOLD_COLUMN: folds}), folds
+def _membership(development, folds):
+    """Return the key and the outer fold of each row, the two columns that the split loader is assumed to return."""
+    return pd.DataFrame({KEY: development[KEY].to_numpy(), runner.FOLD_COLUMN: np.asarray(folds, dtype=np.int64)})
 
 
-def _load(monkeypatch, tmp_path, returned, identifiers=None, pin=None):
+def _load(monkeypatch, tmp_path, membership, feature_rows, **pins):
     """Load through an in-memory stand-in of the split module, whose ``load_development`` records its arguments and
-    returns ``returned``; the real split module is never imported.
+    returns ``membership``, with ``feature_rows`` written as the feature table under ``tmp_path``; the real split
+    module is never imported. ``pins`` replace the pins of the written files and of the identifiers.
     """
-    split_file = tmp_path / "split-file.json"
+    split_file = tmp_path / runner.SPLIT_FILE_PATH
+    split_file.parent.mkdir(parents=True, exist_ok=True)
     split_file.write_bytes(SPLIT_FILE_BYTES)
+    table = tmp_path / runner.FEATURE_TABLE_PATH
+    table.parent.mkdir(parents=True, exist_ok=True)
+    feature_rows.to_parquet(table, index=False)
     calls = []
 
     def load_development(*args, **kwargs):
         calls.append((args, kwargs))
-        return returned
+        return membership
 
     stand_in = types.ModuleType("src.pipeline.splits")
     stand_in.load_development = load_development
     monkeypatch.setitem(sys.modules, "src.pipeline.splits", stand_in)
     monkeypatch.setattr(src.pipeline, "splits", stand_in, raising=False)
-    result = runner.load_development_rows(
-        str(split_file), _configurations(),
-        feature_table_identifiers=_development()[0][KEY].to_numpy() if identifiers is None else identifiers,
-        pinned_split_file_sha256=hashlib.sha256(SPLIT_FILE_BYTES).hexdigest() if pin is None else pin,
-    )
-    return result, calls, split_file
+    references = {
+        "pinned_split_file_sha256": hashlib.sha256(SPLIT_FILE_BYTES).hexdigest(),
+        "pinned_identifiers_sha256": runner.development_identifiers_sha256(_development()[0][KEY].to_numpy()),
+        "pinned_feature_table_sha256": artifacts.file_sha256(table),
+        **pins,
+    }
+    return runner.load_development_rows(tmp_path, _configurations(), **references), calls
 
 
-def test_development_rows_come_from_one_load_development_call_and_pass_their_checks(monkeypatch, tmp_path):
-    loaded, folds = _loaded_development()
-    result, calls, split_file = _load(monkeypatch, tmp_path, loaded)
-    assert calls == [((split_file,), {})] and isinstance(calls[0][0][0], Path)
+def test_development_rows_come_from_one_load_development_call_and_the_feature_table(monkeypatch, tmp_path):
+    development, folds = _development()
+    result, calls = _load(monkeypatch, tmp_path, _membership(development, folds), development.iloc[::-1])
+    assert calls == [((tmp_path,), {})] and isinstance(calls[0][0][0], Path)
     assert (result.status, result.reasons) == ("loaded", [])
     assert result.split_file_sha256 == hashlib.sha256(SPLIT_FILE_BYTES).hexdigest()
-    pd.testing.assert_frame_equal(result.development, loaded[LOADED_COLUMNS])
+    assert result.feature_table_sha256 == artifacts.file_sha256(tmp_path / runner.FEATURE_TABLE_PATH)
+    # The string dtype that a Parquet round trip gives depends on the pandas version; the loader checks the dtypes.
+    pd.testing.assert_frame_equal(result.development, development[LOADED_COLUMNS], check_dtype=False)
     np.testing.assert_array_equal(result.folds, folds)
     fold = runner.split_fold(result.development, result.folds, 0)
     assert LABEL not in fold.valid.columns
     source_calls = _module_calls(_source_tree(RUNNER_SOURCE), "splits")
     assert [(call.func.attr, len(call.args), call.keywords) for call in source_calls] == [("load_development", 1, [])]
+
+
+def test_development_rows_load_through_the_real_split_module_from_synthetic_files(tmp_path):
+    development, folds = _development()
+    split_file = tmp_path / "artifacts" / "splits.json"
+    split_file.parent.mkdir(parents=True)
+    split_file.write_text(
+        json.dumps({"development": {"ids": development[KEY].tolist(), "folds": folds.tolist()}}), encoding="utf-8"
+    )
+    table = tmp_path / runner.FEATURE_TABLE_PATH
+    table.parent.mkdir(parents=True)
+    development.iloc[::-1].to_parquet(table, index=False)
+    result = runner.load_development_rows(
+        tmp_path, _configurations(), pinned_split_file_sha256=artifacts.file_sha256(split_file),
+        pinned_identifiers_sha256=runner.development_identifiers_sha256(development[KEY].to_numpy()),
+        pinned_feature_table_sha256=artifacts.file_sha256(table),
+    )
+    real = sys.modules["src.pipeline.splits"]
+    assert Path(real.__file__).resolve() == (TREE_ROOT / "src" / "pipeline" / "splits.py").resolve()
+    assert (result.status, result.reasons) == ("loaded", [])
+    pd.testing.assert_frame_equal(result.development, development[LOADED_COLUMNS], check_dtype=False)
+    np.testing.assert_array_equal(result.folds, folds)
 
 
 @pytest.mark.parametrize(
@@ -441,25 +472,63 @@ def test_development_rows_come_from_one_load_development_call_and_pass_their_che
         (lambda frame: frame.assign(NAME_CONTRACT_TYPE=np.arange(len(frame))), ["development-predictor-dtype-differs"]),
     ],
 )
-def test_development_rows_of_another_form_are_refused_before_any_fit(monkeypatch, tmp_path, change, reasons):
-    loaded, _ = _loaded_development()
-    result, calls, _ = _load(monkeypatch, tmp_path, change(loaded))
+def test_development_rows_of_another_form_are_refused_before_any_fit(change, reasons):
+    development, folds = _development()
+    joined = development.assign(**{runner.FOLD_COLUMN: folds})
+    assert runner.development_form_problems(change(joined), NUMERIC, STRING) == reasons
+
+
+@pytest.mark.parametrize(
+    "change, reasons",
+    [
+        (lambda frame: frame.to_dict("list"), ["membership-not-a-data-frame"]),
+        (lambda frame: frame.drop(columns=[runner.FOLD_COLUMN]), ["membership-columns-differ"]),
+        (lambda frame: frame.assign(**{LABEL: 0}), ["membership-columns-differ"]),
+        (lambda frame: frame.assign(**{KEY: frame[KEY].astype(np.float64)}), ["membership-key-not-integer"]),
+        (lambda frame: pd.concat([frame, frame.iloc[[0]]], ignore_index=True), ["repeated-loaded-identifier"]),
+        (lambda frame: frame.assign(**{runner.FOLD_COLUMN: frame[runner.FOLD_COLUMN] + 1}),
+         ["membership-fold-not-zero-to-four"]),
+        (lambda frame: frame.assign(**{runner.FOLD_COLUMN: np.zeros(len(frame), dtype=np.int64)}),
+         ["membership-fold-not-zero-to-four"]),
+    ],
+)
+def test_membership_of_another_form_is_refused_before_its_identifiers_are_hashed(monkeypatch, tmp_path, change,
+                                                                                 reasons):
+    development, folds = _development()
+    result, calls = _load(monkeypatch, tmp_path, change(_membership(development, folds)), development)
     assert len(calls) == 1
+    assert (result.status, result.reasons) == ("blocked", reasons)
+    assert result.development is None and result.folds is None and "identifier_check" not in result.checks
+
+
+@pytest.mark.parametrize(
+    "change, reasons",
+    [
+        (lambda frame: frame.drop(columns=["NAME_CONTRACT_TYPE"]), ["feature-table-column-missing"]),
+        (lambda frame: frame.assign(**{KEY: frame[KEY].astype(np.float64)}), ["feature-table-key-not-integer"]),
+        (lambda frame: frame.assign(**{LABEL: frame[LABEL] * 2}), ["development-label-not-zero-or-one"]),
+        (lambda frame: frame.assign(AMT_CREDIT=frame["AMT_CREDIT"].astype(str)), ["development-predictor-dtype-differs"]),
+        (lambda frame: frame.assign(NAME_CONTRACT_TYPE=np.arange(len(frame))), ["development-predictor-dtype-differs"]),
+    ],
+)
+def test_feature_rows_of_another_form_are_refused_before_any_fit(monkeypatch, tmp_path, change, reasons):
+    development, folds = _development()
+    result, _ = _load(monkeypatch, tmp_path, _membership(development, folds), change(development))
     assert (result.status, result.reasons) == ("blocked", reasons)
     assert result.development is None and result.folds is None
 
 
 @pytest.mark.parametrize(
-    "drop_first, pin, reasons",
+    "drop_first, pins, reasons",
     [
-        (True, None, ["loaded-identifier-missing-from-the-feature-table"]),
-        (False, "0" * 64, ["split-file-hash-differs-from-its-pin"]),
+        (True, {}, ["loaded-identifier-missing-from-the-feature-table"]),
+        (False, {"pinned_split_file_sha256": "0" * 64}, ["split-file-hash-differs-from-its-pin"]),
     ],
 )
-def test_development_rows_that_fail_the_identifier_check_are_refused(monkeypatch, tmp_path, drop_first, pin, reasons):
-    loaded, _ = _loaded_development()
-    identifiers = loaded[KEY].to_numpy()[1:] if drop_first else None
-    result, _, _ = _load(monkeypatch, tmp_path, loaded, identifiers=identifiers, pin=pin)
+def test_development_rows_that_fail_the_identifier_check_are_refused(monkeypatch, tmp_path, drop_first, pins, reasons):
+    development, folds = _development()
+    rows = development.iloc[1:] if drop_first else development
+    result, _ = _load(monkeypatch, tmp_path, _membership(development, folds), rows, **pins)
     assert (result.status, result.reasons) == ("blocked", reasons)
     assert result.development is None and result.folds is None
 
@@ -804,7 +873,8 @@ def test_new_code_calls_no_data_loader_and_no_seal_function(path):
     assert all(name == "src.pipeline.splits.load_development" for name in imported if name.startswith("src.pipeline.splits."))
     assert not [word for word in _words(tree) if "seal" in word.lower() or "holdout" in word.lower()]
     strings = [node.value for node in ast.walk(tree) if isinstance(node, ast.Constant) and isinstance(node.value, str)]
-    assert not [value for value in strings if "data/" in value or "artifacts/" in value]
+    named = sorted(value for value in strings if "data/" in value or "artifacts/" in value)
+    assert named == (DEVELOPMENT_INPUT_PATHS if path == RUNNER_SOURCE else [])
     splits_attributes = {
         node.attr for node in ast.walk(tree)
         if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "splits"
