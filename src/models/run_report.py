@@ -64,7 +64,12 @@ SIZE_FACTORS = {"OS": 1.15, "US": 0.40}
 BOOSTER_MODELS = ("xgboost", "lightgbm")
 CASE_WORDS = {common.ALL_ONE: "case two, all one", common.ALL_MISSING: "case three, entirely missing"}
 COMPARISON_WORDS = {"EQUAL": "EQUAL", "DIFFERENT": "differs", "ROW-IDENTITY-MISMATCH": "row identity differs"}
-CHECK_WORDS = {"identifier_check": "identifier check", "split_file_check": "split-file check"}
+CHECK_WORDS = {
+    "identifier_check": "identifier check",
+    "split_file_check": "split-file check",
+    "feature_table_check": "feature-table check",
+    "feature_identifiers_check": "feature-identifier check",
+}
 NOT_RECORDED = "not recorded"
 
 

@@ -367,7 +367,7 @@ def test_timing_record_refuses_a_stage_two_manifest_that_names_another_stage_one
 
 @pytest.mark.parametrize(
     "field",
-    ["code_commit", "protocol_sha256", "configuration_sha256", "split_file_pin_sha256",
+    ["code_commit", "protocol_sha256", "configuration_sha256", "split_file_pin_sha256", "feature_table_pin_sha256",
      "pinned_identifiers_source_file_sha256"],
 )
 def test_timing_record_refuses_stages_that_differ_in_a_shared_input(field):
@@ -403,6 +403,19 @@ def test_gate_stage_two_and_u_scoring_reports_print_the_identifier_and_split_fil
         assert run_report.main([report, "--runs-directory", str(runs), *selection, "--output", str(output),
                                 "--physical-memory-bytes", str(PHYSICAL)]) == 0
         assert "- identifier check: equal\n- split-file check: equal\n" in output.read_text(encoding="utf-8")
+
+
+def test_gate_report_prints_the_four_check_lines_of_the_loaded_rows(tmp_path):
+    checks = {"split_file_check": "equal", "identifier_check": "equal", "feature_table_check": "equal",
+              "feature_identifiers_check": "equal"}
+    runs = tmp_path / "runs"
+    _, digest = _write_run(runs, "step33-timing-01", _stage(1, development_checks=checks))
+    output = tmp_path / "gate.md"
+    assert run_report.main(["gate", "--runs-directory", str(runs), "--manifest-sha256", digest, "--output", str(output),
+                            "--physical-memory-bytes", str(PHYSICAL)]) == 0
+    lines = ("- identifier check: equal\n- split-file check: equal\n- feature-table check: equal\n"
+             "- feature-identifier check: equal\n")
+    assert lines in output.read_text(encoding="utf-8")
 
 
 def test_clipped_predictor_outside_the_configuration_is_named_as_such():
