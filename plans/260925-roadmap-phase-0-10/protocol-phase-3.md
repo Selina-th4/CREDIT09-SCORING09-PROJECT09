@@ -5,9 +5,9 @@
 | Item | Value |
 |---|---|
 | Document | `plans/260925-roadmap-phase-0-10/protocol-phase-3.md`, the registered protocol of PHASE 3, a separate file (DQ1, OD-P3-13) |
-| Version | 7 |
-| Written | version 1 on 2026-10-19 (STEP 3.0 Pha 3); version 2 on 2026-10-19 (STEP 3.0 Pha 4), after the independent review of version 1 (`plans/reports/code-review-20261019-step-3-0-protocol-v1-report.md`); version 3 on 2026-10-19 (STEP 3.0 Pha 4), after the re-check of version 2 recorded in the same report; version 4 on 2026-10-19 (STEP 3.0 Pha 4), after the second re-check recorded in the same report; version 5 on 2026-10-26, before the STEP 3.2 contract, with the DS-1 decisions and slot S3 (OD-P3-121); version 6 on 2026-10-27, during STEP 3.2 Pha 3, with the LightGBM source of n_run (OD-P3-129); version 7 on 2026-10-31, before the STEP 3.3 contract, with the Owner's decisions on the STEP 3.2 results that bear on STEP 3.3 (OD-P3-131); versions 2 and 3 were never approved, committed or in force |
-| Changes from version 1 | §28; the amendment rows are OD-P3-98 (version 2), OD-P3-101 (version 3), OD-P3-103 (version 4), OD-P3-121 (version 5), OD-P3-129 (version 6) and OD-P3-131 (version 7) |
+| Version | 8 |
+| Written | version 1 on 2026-10-19 (STEP 3.0 Pha 3); version 2 on 2026-10-19 (STEP 3.0 Pha 4), after the independent review of version 1 (`plans/reports/code-review-20261019-step-3-0-protocol-v1-report.md`); version 3 on 2026-10-19 (STEP 3.0 Pha 4), after the re-check of version 2 recorded in the same report; version 4 on 2026-10-19 (STEP 3.0 Pha 4), after the second re-check recorded in the same report; version 5 on 2026-10-26, before the STEP 3.2 contract, with the DS-1 decisions and slot S3 (OD-P3-121); version 6 on 2026-10-27, during STEP 3.2 Pha 3, with the LightGBM source of n_run (OD-P3-129); version 7 on 2026-10-31, before the STEP 3.3 contract, with the Owner's decisions on the STEP 3.2 results that bear on STEP 3.3 (OD-P3-131); version 8 on 2026-11-04, during STEP 3.3 Pha 6, with the values of slot S1 that the Owner set from the budget proposal of the STEP 3.3 timing run (OD-P3-139); versions 2 and 3 were never approved, committed or in force |
+| Changes from version 1 | §28; the amendment rows are OD-P3-98 (version 2), OD-P3-101 (version 3), OD-P3-103 (version 4), OD-P3-121 (version 5), OD-P3-129 (version 6), OD-P3-131 (version 7) and OD-P3-139 (version 8) |
 | Approval and commit | not recorded in this file (STEP 3.0 contract, C3): the approval of version 1 is the AG-4 record, and that of a later version its approval row in the decision record, each carrying the SHA-256 of the approved file (C2); the commit, the SHA-256 of this file in that commit and the `OD-P3-n` row that created the version are in the version register, `execution-plan-phase-3.md` §17 (OD-P3-55, OD-P3-56) |
 | Authority | the DECs; the decision record of `execution-plan-phase-3.md` §16; this protocol for the details the decision record delegates to it |
 | Data | no file under `data/` was read to write this protocol, and it contains no Development or Holdout data value. During STEP 3.0 Pha 3 a Development figure was exposed while the DEC-060 key was read (`OD-P3-77`); it is not used in or reproduced by this protocol |
@@ -1163,6 +1163,27 @@ memory only in the forms of §22; the absolute values reach only the Owner (UD-7
 slot S1, n_m and W_m, are limits, not measurements, and are written as values; the forms of §22 apply to measurements
 only (OD-P3-131).
 
+Slot S1 [OWNER-DECIDED] (OD-P3-139): the values below, from the budget proposal of the STEP 3.3 timing run, made
+under version 7 from all 55 fold-jobs, with o_t,m (the median start-up time of the U jobs of model m) and o_s,m (that
+value once) taken as the proposal states them; no AUC or other metric entered them. Rule: a model whose proposed
+trial count, from the pilot-job maximum, is above zero takes that count; a model whose proposed count is zero takes
+the count with the U-job median. W_m is 3 600 seconds for every model.
+
+| Model | n_m | W_m (seconds) | Basis |
+|---|---|---|---|
+| LR + WOE (`lr_woe`) | 20 | 3 600 | the proposed count, at the limit of 20 trials |
+| LR (`lr`) | 16 | 3 600 | the proposed count, a shortfall below 20 |
+| RF (`rf`) | 6 | 3 600 | the proposed count is 0 (BLOCKED); the count with the U-job median |
+| XGBoost (`xgboost`) | 7 | 3 600 | the proposed count, a shortfall below 20 |
+| LightGBM (`lightgbm`) | 6 | 3 600 | the proposed count, a shortfall below 20 |
+
+With `n_startup_trials=10` (§11), every trial of the RF, XGBoost and LightGBM studies is a random start-up draw. One
+RF trial near its pilot corner can take longer than W_m, so the RF study may end by its window with fewer complete
+trials than n_m and be labelled "budget-limited" (§11); if the window ends the RF study, the number of RF trials
+started, and with it T, depends on the elapsed time, and a repeat of the study may start a different number. A trial
+of XGBoost or LightGBM can also take longer than the pilot-job maximum, so the window can still end those studies.
+These are recorded in advance as limitations of the STEP 3.4 studies and of the thesis; §11 is not changed.
+
 ### 19.13 Stop and BLOCKED in the timing run
 
 A fold-job error; N_max reached without a confirmed stop or an inconsistent stop record; the 2-hour timeout reached; a
@@ -1334,7 +1355,7 @@ Development count (OD-P3-131).
 
 | Slot | Question | Status | Evidence allowed | Deadline | BLOCKED while open |
 |---|---|---|---|---|---|
-| S1 | budget values within the preliminary limits | option B decided; values [AWAITING EVIDENCE] (UD-13) | the registered timing run: time and resources only | before STEP 3.3 scoring and the STEP 3.4 contract | no scoring; no STEP 3.4 contract |
+| S1 | budget values within the preliminary limits | decided: option B; the values n_m and W_m of §19.12 (OD-P3-139) | the registered timing run: time and resources only | before STEP 3.3 scoring and the STEP 3.4 contract | — |
 | S2 | handling of the value 365243 | decided: replaced by missing, with an indicator (§6.4; OD-P3-116) | STEP 3.1 A.6 | before the STEP 3.2 contract | — |
 | S3 | `c_min` | decided: `c_min` = 50 (OD-P3-118) | STEP 3.1 A.7 | before the STEP 3.2 contract | — |
 | S4 | CF-H-6.r4 handling | decided for the four named predictors (§6.4; OD-P3-117); CF-H-8.D5 open, a thesis limitation | STEP 3.1 A.4 | before the STEP 3.2 contract | — |
@@ -1358,7 +1379,7 @@ Every open item of this protocol, with its deadline, the evidence allowed to res
 
 | UD | Item | Status | Deadline | Evidence allowed | BLOCKED while open |
 |---|---|---|---|---|---|
-| UD-13 | S1 values (trial counts n_m, windows W_m) | [AWAITING EVIDENCE] | after the STEP 3.3 timing run, before STEP 3.3 scoring and the STEP 3.4 contract | STEP 3.3 timing report (time and resources only); Owner decision; amendment | STEP 3.3 scoring; STEP 3.4 contract |
+| UD-13 | S1 values (trial counts n_m, windows W_m) | decided: the values of §19.12, from the STEP 3.3 timing run: OD-P3-139 | — | — | — |
 | UD-14 | S2 handling of 365243 | decided: replaced by missing, with an indicator (§6.4): OD-P3-116 | — | — | — |
 | UD-15 | S3 `c_min` | decided: `c_min` = 50: OD-P3-118 | — | — | — |
 | UD-16 | S4 CF-H-6.r4 handling | decided for the four named predictors (§6.4): OD-P3-117; CF-H-8.D5 open, a thesis limitation | — | — | — |
@@ -1392,9 +1413,10 @@ Other open items referenced in this protocol, each owned by its STEP or PHASE:
 
 ## 26. Deviation log
 
-No deviation from this protocol has occurred: each version is in force from its commit (PHASE 3 plan §17), no run of the
-PHASE 3 runner (fit, tuning or scoring) under it has taken place, and the recorded process deviations of STEP 3.1
-breached no rule of this protocol, §22 included, as nothing was published. Nor did the process deviations recorded in
+No deviation from this protocol occurred up to the approval of version 7 (OD-P3-132): each version is
+in force from its commit (PHASE 3 plan §17), no run of the PHASE 3 runner (fit, tuning or scoring)
+under it had taken place by then, and the recorded process deviations of STEP 3.1 breached no rule of
+this protocol, §22 included, as nothing was published. Nor did the process deviations recorded in
 STEP 3.2, before the approval of version 6 (OD-P3-130) and after it up to the closure of STEP 3.2 at its gate AG-4:
 as the rows OD32-30, OD32-37, OD32-43 and OD32-49 of the STEP 3.2 contract record them, none read a data file, ran a
 test outside an accepted proof or changed a result, a copy or a proof, and, in OD32-43 and OD32-49, an output of
@@ -1410,6 +1432,12 @@ that OD-P3-132 names, not here. Deviations of STEP 3.0 itself (P0-D1, P0-D2, P3-
 to P3-D3) are recorded in the decision record (`OD-P3-63`, `OD-P3-77`, `OD-P3-78`; the C5 event closed on conditions by
 `OD-P3-105`, P3-D3 by `OD-P3-106`) and in the STEP 3.0 records, and the process deviations of STEP 3.1 in its journal
 entries; neither is entered here. A deviation from this protocol is entered here only through a new protocol version.
+
+STEP 3.3 lies outside the statement above, and version 8 makes none on it: the process deviations of STEP 3.3 up to
+the approval of version 8 (OD-P3-140) are recorded in the STEP 3.3 records, in its day's decision sheets and in the
+`OD33-n` rows of the STEP 3.3 execution contract, not here, and are checked against this protocol in the next protocol
+version, the one that takes the wording of OD32-38, together with question OD33-160 of AG-2 of that contract, whose
+subject the statement above does not cover.
 
 ## 27. Provenance and approval status
 
@@ -1466,7 +1494,7 @@ code.
 | 3 | LR step of LR + WOE with the §10.1 settings | §7, §10.2 | OD-P3-95 | Owner decision | results: the LR + WOE fit | APPROVED |
 | 4 | U settings: only tuned parameters differ, the booster learning rate the one exception | §5.2, §12 | OD-P3-21, OD-P3-87, OD-P3-92; plan §10 | Owner decision | results: the U references of CMP-01 to CMP-05 | APPROVED |
 | 5 | Optuna parameter names and the order of the suggestion calls | §10.6 | none | proposal | execution: fixed so that a study can be repeated exactly | APPROVED at AG-4 (OD-P3-97) |
-| 6 | `study.optimize` arguments, `IncompleteTrial`, `stop_at_n_m`; window and trial behaviour | §11 | Pha 3 card; OD-P3-22, OD-P3-38 | proposal | execution: which trials run and which are eligible as T | APPROVED WITH VERIFICATION GATE at AG-4 (OD-P3-97); library behaviour read in the optuna 5.0.0 source and stated in §11 (UD-50 decided, OD-P3-131), pending approval of version 7 (OD-P3-132) |
+| 6 | `study.optimize` arguments, `IncompleteTrial`, `stop_at_n_m`; window and trial behaviour | §11 | Pha 3 card; OD-P3-22, OD-P3-38 | proposal | execution: which trials run and which are eligible as T | APPROVED WITH VERIFICATION GATE at AG-4 (OD-P3-97); library behaviour read in the optuna 5.0.0 source and stated in §11 (UD-50 decided, OD-P3-131), approved with version 7 (OD-P3-132) |
 | 7 | approved metrics only; Brier and log loss per fold; no pooled-OOF ROC-AUC | §13 | OD-P3-11, OD-P3-15, OD-P3-86, OD-P3-94 | Owner decisions | reporting only; no selection | APPROVED |
 | 8 | prediction-hash canonicalisation, serialisation, comparison and mismatch rule | §19.9 | Pha 3 card; OD-P3-86; OD-P3-96 | proposal under an approved principle and safeguards | execution: EQUAL, BLOCKED or a prediction difference | principle and safeguards APPROVED; exact definition APPROVED at AG-4 (OD-P3-97), with its registered definition and fail-closed behaviour |
 | 9 | approval and S1 tokens; the fail-closed approval check of the launcher and the scorer | §19.10, §19.14 | OD-P3-41, OD-P3-46, OD-P3-85, OD-P3-90, OD-P3-96 | proposal under approved rules and safeguards | execution: whether U is fitted and scored | rules and safeguards APPROVED; tokens and routine APPROVED at AG-4 (OD-P3-97), with their registered definition and fail-closed behaviour |
@@ -1485,7 +1513,7 @@ code.
 | 22 | the optimism of the tuned-CV readings | §14 | review N-08; re-check R-05; plan §14; design draft §4 | proposal | reporting wording only | approved as written in version 4 (OD-P3-104) |
 | 23 | the `[UNVERIFIED]` label of option (d), verbatim, and the open item UD-73 | §16 item 2, §25 | review N-07 (i); re-check R-04; AG-3 methodology note §4 | proposal | none | approved as written in version 4 (OD-P3-104) |
 | 24 | an outcome for each of the 25 U jobs, several reasons per job, one list of five reason codes, `cross-version-change` beside other reasons; the positive check of a `RUN: <run_id>` approval: never a launch, the run under check, all 25 outcomes, overridable reasons only, committed after the BLOCKED comparison | §19.10 items 4, 5, 6 | re-check S-01; OD-P3-102 | Owner decision (a non-overridable reason is never overridden, item 6 or not); the rest proposed | execution: whether a run with a BLOCKED comparison can be scored | the S-01 reading APPROVED (OD-P3-102); wording approved as written in version 4 (OD-P3-104), not by AG-4, the conditions of §19.10 item 4 step 9 for a `RUN: <run_id>` approval included |
-| 25 | a UD-63 treatment whose neutrality check differs is BLOCKED and goes to the Owner | §6.2 | change list C3; DS-1 decision 7 | proposal | execution: when STEP 3.2 stops | approved as written in version 5 (OD-P3-122); cases 2 and 3 decided by the Owner under it (OD-P3-128); the result and the stop recorded in §6.2 by version 7 (OD-P3-131), pending approval of version 7 (OD-P3-132) |
+| 25 | a UD-63 treatment whose neutrality check differs is BLOCKED and goes to the Owner | §6.2 | change list C3; DS-1 decision 7 | proposal | execution: when STEP 3.2 stops | approved as written in version 5 (OD-P3-122); cases 2 and 3 decided by the Owner under it (OD-P3-128); the result and the stop recorded in §6.2 by version 7 (OD-P3-131), approved with version 7 (OD-P3-132) |
 | 26 | the S2 replacement applied inside the preprocessing pipeline of every branch before any step fitted on F, to F and V alike, fitted on nothing | §6.4 | change list C4; DS-1 decision 3 | proposal | results: the input of every branch | approved as written in version 5 (OD-P3-122) |
 | 27 | the value 365243 detected by exact match only | §6.4 | change list C4; SB-7 (an OBSERVATION of the STEP 3.1 output review) | proposal | results: which rows are replaced | approved as written in version 5 (OD-P3-122) |
 | 28 | in the LR branch the S2 indicator is the missing indicator of §6.2 for `DAYS_EMPLOYED`, not a second column | §6.4 | change list C4; DS-1 decision 3 | proposal | results: the LR columns | approved as written in version 5 (OD-P3-122) |
@@ -1496,20 +1524,20 @@ code.
 | 33 | the quantile method of the S4 clip fixed in the STEP 3.2 contract and tested on synthetic data | §6.4 | change list C5 | proposal | results: as item 31 | approved as written in version 5 (OD-P3-122) |
 | 34 | the S4 clip bounds computed on F applied to F and V alike | §6.4 | change list C5; DS-1 decision 4 | proposal | results: as item 31 | approved as written in version 5 (OD-P3-122) |
 | 35 | the LightGBM n_run of the stop confirmation read from the length of the inner-validation list of the stopping metric in `evals_result_`, not from `booster_.current_iteration()` | §9.3 | STEP 3.2 Pha 3 synthetic tests; lightgbm 4.7.0 source; B-P3-1 (a) (Owner, 2026-10-27 00:23 +07); OD-P3-129 | proposal | execution: whether a LightGBM stop is confirmed and the fold-job refit | approved as written in version 6 (OD-P3-130) |
-| 36 | the LightGBM `data_random_seed=42`, a seeded component kept at 42 in S8 check 5, and `subsample_for_bin` at the wrapper default written out | §9.6, §10.5, §17.2 | STEP 3.2 Pha 5 library check and Pha 6 setting S-i (G-P5-3, CF-P5-3, CF-P6-2); lightgbm 4.7.0, C++ sources of the tag; V7-Q1 (a); OD-P3-131 | Owner decision; wording proposed | results: the bins of a LightGBM fit with more rows than the bin sample | pending approval of version 7 (OD-P3-132) |
-| 37 | the S8 tolerance 1e-15 for every model | §17.3, §23 | proof P6-R (STEP 3.2 Pha 6), setting S-d; CF-P5-1; scikit-learn 1.9.0 source; V7-Q2 (b); OD-P3-131 | Owner decision | execution: which re-run differences are BLOCKED | pending approval of version 7 (OD-P3-132) |
-| 38 | the random forest's prediction with one thread, its fit keeping 8 | §10.3, §17.2, §19.6 | CF-P5-1, CF-P6-1; V7-Q2 (b); OD-P3-131 | Owner decision; wording proposed | results: the last bits of the forest's predictions; execution: the prediction time | pending approval of version 7 (OD-P3-132) |
-| 39 | LightGBM `min_child_samples` described as a leaf count estimated from the hessians | §10.6, §25 | STEP 3.2 Pha 5 library check (G-P5-2, CF-P5-2); lightgbm 4.7.0, C++ sources of the tag; V7-Q3 (a); OD-P3-131 | Owner decision; wording proposed | none (a description) | pending approval of version 7 (OD-P3-132) |
-| 40 | a non-empty storage check among the stops and BLOCKED statuses of the timing run | §19.13 | review S32-b, S32b-1; OD32-44; V7-Q4 (a); OD-P3-131 | Owner decision | execution: when the timing run stops | pending approval of version 7 (OD-P3-132) |
-| 41 | in the LR branch the clip of slot S4 before the binary classification, which reads the clipped values; the gate report, the report after stage 2 and the report of the U scoring run list a clipped predictor not classified as continuous | §6.2, §6.4, §19.5 | review S32-b, S32b-4; OD32-44; V7-Q5 (a); review PV7, PV7-8; OD-P3-131 | Owner decision; wording proposed | results: the class of the three clipped predictors; execution: the reports | pending approval of version 7 (OD-P3-132) |
-| 42 | the mapping of the Optuna behaviours of UD-50 | §10.7, §11, §25 | STEP 3.2 Pha 5 readings F-1 to F-5; optuna 5.0.0 source; U50-P5 (a); V7-Q6 (a); OD-P3-131 | Owner decision; wording proposed | execution: which trials run and how they count | pending approval of version 7 (OD-P3-132) |
-| 43 | a predictor of the LR branch in UD-63 case 2 or case 3 makes the fold-job reported and BLOCKED, the Owner deciding, as the execution contract states beforehand | §6.2, §19.13, §25 | OD-P3-128; V7-Q7 (a); OD-P3-131 | Owner decision | execution: when a fold-job of the LR branch stops | pending approval of version 7 (OD-P3-132) |
-| 44 | every comparison that uses a result held under DEC-060, of T, CW, OS or US as well as of U, X, A, B or C, as the new configuration or as the reference, neither reported nor used until the investigation report and the Owner's decision; a flagged result of U, X, A, B or C held | §14, §18.3, §25 | review N-09; V7-Q8 (a); review PV7, PV7-3 (b); OD-P3-131 | Owner decision; wording proposed | execution: which comparisons are reported and used | pending approval of version 7 (OD-P3-132) |
-| 45 | peak memory, times and rounds published only as bands, ratios and integers, the absolute values only in the untracked output files of the run and to the Owner for S1; the band edges fixed in the STEP 3.3 contract before the timing run | §19.5, §19.12, §22, §25 | review N-10; V7-Q9 (a); W-5 (a); OD-P3-131 | Owner decision | reporting only | pending approval of version 7 (OD-P3-132) |
-| 46 | an S8 check that does not behave as expected after version 7 is BLOCKED and goes to the Owner before the next run of the PHASE 3 runner | §17.2 | AQ-1 (a); OD-P3-131 | Owner decision | execution: when the PHASE 3 runner stops | pending approval of version 7 (OD-P3-132) |
-| 47 | UD-71 left open: its deadline the STEP 3.3 contract, before the first fit (the timing run); decided by an `OD-P3-n` row after the items O-1 to O-5 of OD32-31 are settled; every fit BLOCKED while it is open | §25 | review PV7, PV7-6 (b); OD-P3-131 | Owner decision | execution: whether the timing run may start | pending approval of version 7 (OD-P3-132) |
-| 48 | the run manifest and the timing records enter committed STEP evidence only by their SHA-256 or in the forms of §22, with no absolute Development count; §21.1 points to §22 | §21.1, §22 | review PV7, PV7-4, PV7-19; OD-P3-131 | Owner decision; wording proposed | reporting only | pending approval of version 7 (OD-P3-132) |
-| 49 | the registered values of slot S1, n_m and W_m, are limits written as values; the forms of §22 apply to measurements only | §19.12 | A3-1 (a), raised by the advisory session and read by the review PV7 (F.9); OD-P3-131 | Owner decision | reporting only | pending approval of version 7 (OD-P3-132) |
+| 36 | the LightGBM `data_random_seed=42`, a seeded component kept at 42 in S8 check 5, and `subsample_for_bin` at the wrapper default written out | §9.6, §10.5, §17.2 | STEP 3.2 Pha 5 library check and Pha 6 setting S-i (G-P5-3, CF-P5-3, CF-P6-2); lightgbm 4.7.0, C++ sources of the tag; V7-Q1 (a); OD-P3-131 | Owner decision; wording proposed | results: the bins of a LightGBM fit with more rows than the bin sample | approved as written in version 7 (OD-P3-132) |
+| 37 | the S8 tolerance 1e-15 for every model | §17.3, §23 | proof P6-R (STEP 3.2 Pha 6), setting S-d; CF-P5-1; scikit-learn 1.9.0 source; V7-Q2 (b); OD-P3-131 | Owner decision | execution: which re-run differences are BLOCKED | approved as written in version 7 (OD-P3-132) |
+| 38 | the random forest's prediction with one thread, its fit keeping 8 | §10.3, §17.2, §19.6 | CF-P5-1, CF-P6-1; V7-Q2 (b); OD-P3-131 | Owner decision; wording proposed | results: the last bits of the forest's predictions; execution: the prediction time | approved as written in version 7 (OD-P3-132) |
+| 39 | LightGBM `min_child_samples` described as a leaf count estimated from the hessians | §10.6, §25 | STEP 3.2 Pha 5 library check (G-P5-2, CF-P5-2); lightgbm 4.7.0, C++ sources of the tag; V7-Q3 (a); OD-P3-131 | Owner decision; wording proposed | none (a description) | approved as written in version 7 (OD-P3-132) |
+| 40 | a non-empty storage check among the stops and BLOCKED statuses of the timing run | §19.13 | review S32-b, S32b-1; OD32-44; V7-Q4 (a); OD-P3-131 | Owner decision | execution: when the timing run stops | approved as written in version 7 (OD-P3-132) |
+| 41 | in the LR branch the clip of slot S4 before the binary classification, which reads the clipped values; the gate report, the report after stage 2 and the report of the U scoring run list a clipped predictor not classified as continuous | §6.2, §6.4, §19.5 | review S32-b, S32b-4; OD32-44; V7-Q5 (a); review PV7, PV7-8; OD-P3-131 | Owner decision; wording proposed | results: the class of the three clipped predictors; execution: the reports | approved as written in version 7 (OD-P3-132) |
+| 42 | the mapping of the Optuna behaviours of UD-50 | §10.7, §11, §25 | STEP 3.2 Pha 5 readings F-1 to F-5; optuna 5.0.0 source; U50-P5 (a); V7-Q6 (a); OD-P3-131 | Owner decision; wording proposed | execution: which trials run and how they count | approved as written in version 7 (OD-P3-132) |
+| 43 | a predictor of the LR branch in UD-63 case 2 or case 3 makes the fold-job reported and BLOCKED, the Owner deciding, as the execution contract states beforehand | §6.2, §19.13, §25 | OD-P3-128; V7-Q7 (a); OD-P3-131 | Owner decision | execution: when a fold-job of the LR branch stops | approved as written in version 7 (OD-P3-132) |
+| 44 | every comparison that uses a result held under DEC-060, of T, CW, OS or US as well as of U, X, A, B or C, as the new configuration or as the reference, neither reported nor used until the investigation report and the Owner's decision; a flagged result of U, X, A, B or C held | §14, §18.3, §25 | review N-09; V7-Q8 (a); review PV7, PV7-3 (b); OD-P3-131 | Owner decision; wording proposed | execution: which comparisons are reported and used | approved as written in version 7 (OD-P3-132) |
+| 45 | peak memory, times and rounds published only as bands, ratios and integers, the absolute values only in the untracked output files of the run and to the Owner for S1; the band edges fixed in the STEP 3.3 contract before the timing run | §19.5, §19.12, §22, §25 | review N-10; V7-Q9 (a); W-5 (a); OD-P3-131 | Owner decision | reporting only | approved as written in version 7 (OD-P3-132) |
+| 46 | an S8 check that does not behave as expected after version 7 is BLOCKED and goes to the Owner before the next run of the PHASE 3 runner | §17.2 | AQ-1 (a); OD-P3-131 | Owner decision | execution: when the PHASE 3 runner stops | approved as written in version 7 (OD-P3-132) |
+| 47 | UD-71 left open: its deadline the STEP 3.3 contract, before the first fit (the timing run); decided by an `OD-P3-n` row after the items O-1 to O-5 of OD32-31 are settled; every fit BLOCKED while it is open | §25 | review PV7, PV7-6 (b); OD-P3-131 | Owner decision | execution: whether the timing run may start | approved as written in version 7 (OD-P3-132) |
+| 48 | the run manifest and the timing records enter committed STEP evidence only by their SHA-256 or in the forms of §22, with no absolute Development count; §21.1 points to §22 | §21.1, §22 | review PV7, PV7-4, PV7-19; OD-P3-131 | Owner decision; wording proposed | reporting only | approved as written in version 7 (OD-P3-132) |
+| 49 | the registered values of slot S1, n_m and W_m, are limits written as values; the forms of §22 apply to measurements only | §19.12 | A3-1 (a), raised by the advisory session and read by the review PV7 (F.9); OD-P3-131 | Owner decision | reporting only | approved as written in version 7 (OD-P3-132) |
 
 ## 28. Changes from version 1
 
@@ -1526,7 +1554,11 @@ Owner's decisions, before the STEP 3.3 contract, on the STEP 3.2 results that be
 LightGBM bin seed, the forest's prediction threads, `min_child_samples`, the Optuna mapping, the storage stop, the clip
 order, the UD-63 stop and the stop on an S8 check run again) and on the two open items due before STEP 3.3 (UD-69, the
 DEC-060 hold of the comparisons; UD-70, the publication forms of peak memory, times and rounds), with the remedies of
-the review PV7, and it replaces version 6. The table lists the changes from version 1 to version 7; "Review item"
+the review PV7, and it replaces version 6. Version 8 (amendment row OD-P3-139) fills slot S1 with the values that the Owner set from the budget proposal of the
+STEP 3.3 timing run (§19.12, §23, §25), limits the statement of §26 to the time up to the approval of version 7 and
+leaves the process deviations of STEP 3.3 to the next version, and records in §27.2 the approval of the items of
+version 7; the timing run ran under version 7, none of these sections touches what enters a U job (§19.10 item 6), no
+run is re-run, and it replaces version 7. The table lists the changes from version 1 to version 8; "Review item"
 names a finding of the review (F-, N-), of the first re-check (R-), of the second re-check (S-), of the third re-check
 (T-), of the review of version 5 (PV5-), of the review of version 6 (PV6-), of the review S32-b of the STEP 3.2 outputs
 (S32b-) or of the review of version 7 (PV7-).
@@ -1579,6 +1611,10 @@ names a finding of the review (F-, N-), of the first re-check (R-), of the secon
 | §26: the process deviations of STEP 3.2 after the approval of version 6, in the words of the contract rows and with OD32-34, and those up to the approval of version 7, ER-1 as its record states it | §26 | PV7-11, PV7-18 | OD-P3-131 |
 | the rows "Version", "Written" and "Changes from version 1"; the §27.2 introduction, the statuses of items 6, 25 and 35, the kinds of items 39 and 42, and items 36 to 49 for version 7 | document control, §27.2 | PV7-9 | OD-P3-131 |
 | line breaks of two paragraphs | §6.2, §26 | PV7-13 | OD-P3-131 |
+| slot S1 filled: n_m and W_m of each model, the rule that sets them and the limitations of the STEP 3.4 studies recorded in advance; the status of S1 and of UD-13 | §19.12, §23, §25 | — | OD-P3-139 |
+| §26: the statement limited to the time up to the approval of version 7; the process deviations of STEP 3.3 recorded in the STEP 3.3 records and checked in the next protocol version | §26 | — | OD-P3-139 |
+| the statuses of §27.2 items 6, 25 and 36 to 49 after the approval of version 7 | §27.2 | — | OD-P3-132, OD-P3-139 |
+| the rows "Version", "Written" and "Changes from version 1" for version 8 | document control | — | OD-P3-139 |
 
 Not changed: F-03 (recorded in the decision record, OD-P3-99); N-05 (the STEP 3.4 contract); N-07 (ii) (the
 registration of the UD-58 analysis); N-13 (informational); R-02 and R-03 (settled in the decision record, OD-P3-101);
