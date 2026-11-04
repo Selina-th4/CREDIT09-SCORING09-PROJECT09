@@ -1,6 +1,6 @@
 # STEP 3.3 Execution Plan — Baseline, pilot, measured times (approved at AG-0: draft 09)
 
-**Status:** `[APPROVED AT AG-0 — Owner, 2026-11-01 02:43 +07; OD33-1]`. This is plan draft 09
+**Status:** `[APPROVED AT AG-0 — Owner, 2026-11-01 02:43 +07; OD33-1]` `[CLOSED AT AG-4 — Owner, 2026-11-05 06:12 +07; OD33-632]`. This is plan draft 09
 (`execution-plan-step-3-3-draft-09.md`, SHA-256 `6cafdf15e285c602a4ecbebb403e3c36b6094d9b14e3adcf7ae67599108cee0b`),
 approved at AG-0 with the contract `execution-contract-step-3-3.md`; only this title and this status paragraph differ
 from it. The Pha breakdown is that of the Pha table `step33-pha-breakdown-draft-01.md` (SHA-256

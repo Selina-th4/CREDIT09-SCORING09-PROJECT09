@@ -4321,3 +4321,81 @@ them; their bytes are unchanged, and the Source column gives the original name.
 changes no recorded result.
 
 **Status.** Recorded when the Owner has appended and committed this entry.
+
+### 2026-11-05 — STEP 3.3: closure record
+
+**Checks S-1 to S-3 at closure (§G; M2 and M16).** Owner-attested on 2026-11-05 before 06:12 +07, in the Owner's own
+terminal, from `pha10-s-checks-checklist-draft-01.md`, with the commands of §G.1 of the STEP 3.1 contract: `cd` and
+`pwd` exit 0; S-1 exit 0; S-2 one line, the commit that created the log in STEP 2.2, as on 2026-11-03; S-3 no unlock
+and no event recorded. The Owner stated the results in words (sheet 2026-11-05 draft 19, §A; row OD33-625).
+
+**Final results of the gates (§D), with their rows.** Every row is in the STEP 3.3 contract; the rows from OD33-563
+enter with this entry.
+
+| Gate | Result | Rows (contract line) |
+|---|---|---|
+| M1 protocol integrity | PASS at Pha 0 and at every Pha start; equal at every start check of Pha 10, the last at D-C | OD33-13 (602); OD33-428 (1017); OD33-477 (1066) |
+| M2 data boundary | PASS at Pha 0, Pha 1 and for the fix branch (scan part); Pha 10 part PASS | OD33-13 (602); OD33-47 (636); OD33-207 (796); OD33-631 (1220, new) |
+| M3 fit path | PASS | OD33-47 (636); OD33-207 (796) |
+| M4 scoring path and report tool | PASS | OD33-47 (636); OD33-207 (796) |
+| M5 full suite | PASS | OD33-47 (636); OD33-207 (796) |
+| M6 S8 run again | PASS | OD33-47 (636); OD33-207 (796) |
+| M7 code and run-proof review | PASS | OD33-128 (717) |
+| M8 merged tree | same at every point; at Pha 10 in M16 | OD33-141 (730); OD33-428 (1017); OD33-477 (1066); OD33-630 (1219, new) |
+| M9 run readiness | PASS, attested by the Owner | OD33-256 (845) |
+| M10 stage 1 | PASS, first and relaunched stage 1 | OD33-260 (849); OD33-282 (871) |
+| M11 stage 2 | PASS | OD33-287 (876) |
+| M12 slot S1 | PASS | OD33-337 (926) |
+| M13 U scoring run | PASS | OD33-427 (1016) |
+| M14 scorer and DEC-060 | PASS | OD33-476 (1065) |
+| M15 output review | PASS | OD33-557 (1146) |
+| M16 closure | PASS | OD33-630 (1219, new) |
+
+**Gates and commits.** AG-0 granted on 2026-11-01 (OD33-1); AG-1 on 2026-11-02 (OD33-137); AG-2 on 2026-11-04
+(OD33-362), its commit `7ce2ec8e6859b45b8b57c5f827570d16d058a2cd`; AG-3 on 2026-11-05 (OD33-562), its commit
+`b05f19d6a01550285a682e9d01462880da14fc1a`; AG-4 on 2026-11-05 at 06:12 +07 (OD33-632). The code of STEP 3.3 was
+checked at the base `924bf8ba582a9ef7c74fcef46c464734274778f7`, at Pha 1 on
+`80554763335bca4677ddeb9c6f9ee170eb62ed23`, merged at `a834b3b32b55a06bc3077ff81340a4611ff8023e`, and fixed by F-1
+`3ebb4167d04bf5b73a567460520b72435edfe755`. Protocol version 8 was committed at
+`749bb7e475c75514ed8c6ebdc9dc74c852f606cc` and registered at `941bc3c5d675edd88e7bfde1948482e94a538985`; the
+approval of the U scoring run is recorded at `d9000a918d8ab09ae8a06e2fd1ee5eb7d9f5c885`; the docs commit of Pha 10,
+adding `docs/19-phase-3-timing-and-baseline.md` and evidence 19, is `bed17915ef86b17f6ddf37f2eb42837390e61853`. The
+record-only commit that holds this entry, the two status lines and the rows OD33-563 to OD33-632 follows it.
+
+**Reviews.** S33-a before AG-0, with its two re-checks; S33-c and S33-p at Pha 2 (M7, OD33-128), with their re-checks,
+re-check 2 for the fix branch (OD33-224); S33-b at Pha 9 (M15, OD33-557), with re-checks 1 and 2. Their reports are in
+the review folder `step-3-3-shared-review` of the plans folder, entered with the AG commits.
+
+**Deviations recorded in the turn reports.** D-P1-3 to D-P1-5 (`turn-report-09.md`: `git show` used for T6-6, a stray
+file written by the editor tool, a stop on an exit 1 of the session's own script); D-P2-4 (`turn-report-23.md`,
+proposed as minor, no effect); D-P8-1 (`pha8-turn-report-01.md`: a `date` run before its expected exit was stated);
+D-P9-3 to D-P9-5 (`pha9-turn-report-07.md` and `pha9-turn-report-08.md`: an `ls` of names only with its purpose stated
+in part, a compaction inside a turn, the git file-mode line given as expected output); D-P10-1 to D-P10-7 (Pha 10:
+short codes in a push line, answered by report r2; an old line quoted with its short codes; a placeholder `python3 -c`
+and an empty `echo`, after which the rest of Pha 10 moved to session "Step 3.3 Pha 10b"; a reading script's assumption
+on the column form of `ls`, stopped and replaced by script r3b; an `ls` before its purpose was stated and a
+placeholder `echo`). The Owner's answers to the deviations of Pha 10 are rows of this entry (sheets 2026-11-05
+drafts 13 to 18).
+
+**Copies and the outputs of the `rtk` hook (§E; §G).** The seventeen folders of `/Users/tranhien/credit09-test-copies/`,
+`01-924bf8ba582a`, `02-a361865678dd`, `03-fe9459b87d55`, `04-80554763335b`, `05-d6607713a183`, `06-a834b3b32b55`,
+`07-f143276f14ac`, `08-3ebb4167d04b`, `09-4d5fc4bf2227`, `10-4d5fc4bf2227`, `11-4d5fc4bf2227`, `12-b68a1e511ae4`,
+`13-b68a1e511ae4`, `14-b68a1e511ae4`, `15-d9000a918d8a`, `16-d9000a918d8a` and `17-bed17915ef86`, are deleted by the
+Owner after the record-only commit is pushed (Q-P10-5); the implementer deleted no copy. The outputs that the `rtk`
+hook kept were never read or backed up by the implementer; the Owner deletes them at closure (§G), as for STEP 3.2.
+
+**Access statement (§G).** The closure statement, in the words of the contract:
+
+"within these controls, no access to the sealed split by this STEP's code, tests, runs or commands is recorded".
+
+The statement does not say that no access is possible.
+
+**Records.** The implementer's proofs, day's sheets, turn reports and command sets of STEP 3.3 are in
+`~/CREDIT09-local-drafts/step33-execution/`, backed up under B-1 in the repository `credit09-drafts-backup`, which
+holds drafts only; each turn report names the manifest of its backup. Which of them enter the repository is the
+Owner's decision after the closure.
+
+**Effect.** This entry is the closure record of STEP 3.3, with the status lines of the contract and the plan and the
+rows OD33-563 to OD33-632 (§C AG-4; OD33-632). It changes no recorded gate result and no rule.
+
+**Status.** Recorded when the Owner has appended and committed this entry, with the status lines, after AG-4.
