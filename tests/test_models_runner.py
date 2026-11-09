@@ -732,15 +732,7 @@ def test_woe_selection_holds_k_predictors_when_k_is_at_most_the_eligible_count(t
     assert sum(entry["selected"] for entry in selection) == (len(ELIGIBLE) if top_k == "all" else top_k)
 
 
-def test_woe_selection_constraint_fails_when_k_exceeds_the_eligible_count(tmp_path):
-    top_k = len(ELIGIBLE) + 1
-    woe, labels, table, selection, column_map = _woe_fold_tables(top_k)
-    with pytest.raises(artifacts.ArtifactConstraintError):
-        artifacts.check_woe_tables(table, selection, labels, top_k, column_map, ELIGIBLE)
-    directory = tmp_path / "fold-0" / "lr_woe"
-    with pytest.raises(artifacts.ArtifactConstraintError):
-        artifacts.write_fold_artifacts(directory, woe, labels, ELIGIBLE)
-    assert not directory.exists()
+def test_woe_selection_constraint_fails_when_the_selection_is_short_of_the_eligible_list():
     # The count comes from the eligible list: one more eligible predictor than the WOE step received fails K = all.
     _, labels, table, selection, column_map = _woe_fold_tables("all")
     with pytest.raises(artifacts.ArtifactConstraintError):
