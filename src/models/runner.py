@@ -130,6 +130,7 @@ BLOCKING_CASES = (common.ALL_ONE, common.ALL_MISSING)
 BLOCKED_CASE = "lr-predictor-all-one-or-all-missing"
 ACCEPTED_CASE_FIELDS = ("model", "fold", "predictor", "case", "row")
 _ACCEPTANCE_ROW = re.compile(r"OD33-[1-9][0-9]*")
+_TUNING_ACCEPTANCE_ROW = re.compile(r"OD33-[1-9][0-9]*|OD-P3-[1-9][0-9]*")
 
 STAGES = ("preprocessing_fit", "preprocessing_transform", "booster_fit", "main_fit", "predict", "output_write")
 JOB_RECORD_FIELDS = frozenset(
@@ -208,7 +209,7 @@ class FoldData:
 @dataclass
 class FoldJobResult:
     """What one fold-job fit returns: its record, the predictions of its validation rows, if any, and their raw
-    margins for a U scoring job of a model that has them."""
+    margins for a job that returns them, of a model that has them."""
 
     record: dict
     predictions: np.ndarray | None
@@ -334,11 +335,16 @@ def check_development_identifier_hash(
     return reasons
 
 
-def check_accepted_cases(entries) -> list:
+def _acceptance_row(allow_plan_rows):
+    return _TUNING_ACCEPTANCE_ROW if allow_plan_rows else _ACCEPTANCE_ROW
+
+
+def check_accepted_cases(entries, *, allow_plan_rows=False) -> list:
     """Return the entries of an accepted-case list after checking their form; raise on a malformed list.
 
     Each entry names the LR model, an outer fold, a predictor, its case (all one or entirely missing in the
-    fold-train) and the decision row that accepted it; no model, fold and predictor is named twice.
+    fold-train) and the decision row that accepted it; no model, fold and predictor is named twice. The tuning
+    launchers set ``allow_plan_rows`` to take a row of the plan's decision record as well.
     """
     if not isinstance(entries, list):
         raise ValueError("an accepted-case list is a list of entries")
@@ -351,7 +357,7 @@ def check_accepted_cases(entries) -> list:
             raise ValueError("an accepted case names the LR model and one outer fold")
         if not isinstance(entry["predictor"], str) or entry["case"] not in BLOCKING_CASES:
             raise ValueError("an accepted case names a predictor and a blocking case")
-        if not isinstance(entry["row"], str) or not _ACCEPTANCE_ROW.fullmatch(entry["row"]):
+        if not isinstance(entry["row"], str) or not _acceptance_row(allow_plan_rows).fullmatch(entry["row"]):
             raise ValueError("an accepted case names the decision row that accepted it")
         key = (entry["model"], fold, entry["predictor"])
         if key in seen:
@@ -360,7 +366,7 @@ def check_accepted_cases(entries) -> list:
     return [dict(entry) for entry in entries]
 
 
-def load_accepted_cases(path, expected_sha256) -> list:
+def load_accepted_cases(path, expected_sha256, *, allow_plan_rows=False) -> list:
     """Return the entries of the accepted-case list file at ``path``, refused unless its SHA-256 is ``expected_sha256``.
 
     The file holds one JSON list of entries in the form ``check_accepted_cases`` describes.
@@ -368,7 +374,7 @@ def load_accepted_cases(path, expected_sha256) -> list:
     data = Path(path).read_bytes()
     if artifacts.sha256_bytes(data) != expected_sha256:
         raise ValueError("the accepted-case list differs from the SHA-256 given with it")
-    return check_accepted_cases(json.loads(data.decode("utf-8")))
+    return check_accepted_cases(json.loads(data.decode("utf-8")), allow_plan_rows=allow_plan_rows)
 
 
 def configuration_predictors(configurations) -> tuple:
@@ -614,7 +620,7 @@ def library_versions() -> dict:
 
 
 def fold_job_spec(job, configurations, run_directory, fold_artifacts=False, accepted_cases=(), *,
-                  u_scoring=False) -> dict:
+                  u_scoring=False, returns_margins=False, writes_fold_records=False, allow_plan_rows=False) -> dict:
     """Return the validated specification that a child receives for one fold-job.
 
     ``job`` names the job kind, the model, the configuration and the outer fold, and may give tuned
@@ -622,7 +628,9 @@ def fold_job_spec(job, configurations, run_directory, fold_artifacts=False, acce
     holds only timing jobs and writes no fold artifacts; a run that writes fold artifacts holds no timing
     job, and only its T and X configuration jobs write them; a U scoring run holds only U scoring jobs and
     writes no fold artifacts. The child receives the entries of the accepted-case list that name its model
-    and fold.
+    and fold. With ``returns_margins`` the child also sends the raw margins of its validation rows, and with
+    ``writes_fold_records`` it writes the per-fold records beside its fold artifacts; each adds one key to the
+    specification, absent otherwise. ``allow_plan_rows`` only widens the check of the list and adds no key.
     """
     unknown = sorted(set(job) - set(JOB_FIELDS))
     if unknown:
@@ -656,12 +664,14 @@ def fold_job_spec(job, configurations, run_directory, fold_artifacts=False, acce
     if set(configuration) != set(CONFIGURATION_FIELDS):
         raise ValueError(f"a configuration has exactly the fields {CONFIGURATION_FIELDS}")
     writes = fold_artifacts and job_kind == "configuration" and name in FOLD_ARTIFACT_CONFIGURATIONS
+    if writes_fold_records and not writes:
+        raise ValueError("per-fold records are written only beside the fold artifacts of a T or X configuration job")
     accepted = [
         {field: case[field] for field in ("predictor", "case", "row")}
-        for case in check_accepted_cases(list(accepted_cases))
+        for case in check_accepted_cases(list(accepted_cases), allow_plan_rows=allow_plan_rows)
         if case["model"] == model and case["fold"] == fold
     ]
-    return {
+    specification = {
         "job_kind": job_kind,
         "context": JOB_CONTEXTS[job_kind],
         "model": model,
@@ -675,6 +685,11 @@ def fold_job_spec(job, configurations, run_directory, fold_artifacts=False, acce
         "fold_artifact_directory": str(artifacts.fold_job_directory(run_directory, fold, model)) if writes else None,
         "accepted_cases": accepted,
     }
+    if returns_margins:
+        specification["returns_margins"] = True
+    if writes_fold_records:
+        specification["writes_fold_records"] = True
+    return specification
 
 
 def preprocessing_steps(preprocessor) -> list:
@@ -859,13 +874,19 @@ def fit_fold_job(spec, train, valid) -> FoldJobResult:
         record["u_library_defaults"] = fold_procedure.u_library_defaults(model, fitted)
     record["prediction_dtype"] = str(predictions.dtype)
     margins = None
-    if spec["job_kind"] == U_SCORING_JOB:
+    if spec["job_kind"] == U_SCORING_JOB or spec.get("returns_margins"):
         margins = fold_procedure.raw_margin(model, fitted, valid_matrix)
     if spec.get("fold_artifact_directory") is not None:
         clock = time.perf_counter()
         record["fold_artifacts"] = artifacts.write_fold_artifacts(
             spec["fold_artifact_directory"], preprocessor, labels, spec["eligible_predictors"], spec["excluded_sources"]
         )
+        if spec.get("writes_fold_records"):
+            record["fold_artifacts"].update(
+                artifacts.write_fold_records(
+                    spec["fold_artifact_directory"], record, preprocessor, fitted, spec["weighting"]
+                )
+            )
         stages["output_write"] += _seconds_since(clock)
     return FoldJobResult(record=record, predictions=np.asarray(predictions, dtype=np.float64), margins=margins)
 
@@ -914,7 +935,7 @@ def child_main(code_root, environment_names) -> int:
 
     ``environment_names`` are the names of the environment the child received, taken before any import.
     Standard output carries frames only: the file descriptor that libraries write to is pointed at the null
-    device first. The predictions, and the margins of a U scoring job, are sent before the record, so that the
+    device first. The predictions, and the margins of a job that returns them, are sent before the record, so that the
     record holds the time taken to send them and the SHA-256 of the bytes sent. An error record names the
     exception type only, never its message.
     """
@@ -1090,7 +1111,8 @@ def run_fold_job(spec, fold_data, *, code_root, work_directory, python=None, tim
     The child imports the code under ``code_root`` in an isolated interpreter, in the environment of
     ``child_environment``, in its own process group, with its standard error discarded. Past ``timeout``
     seconds it is terminated. Completed predictions are hashed against the validation row positions. A U
-    scoring job of a model with a raw margin must send its margins, and no other job may.
+    scoring job, or a job whose specification asks for them, of a model with a raw margin must send its margins, and
+    no other job may.
     """
     # The child works in another directory, so every path it receives is absolute.
     work_directory = Path(work_directory).absolute()
@@ -1115,7 +1137,7 @@ def run_fold_job(spec, fold_data, *, code_root, work_directory, python=None, tim
     prediction, values, margins = None, None, None
     if status == COMPLETED:
         margin_payload = next((frame for tag, frame, _ in reader.frames if tag == MARGINS), None)
-        expects_margins = spec["job_kind"] == U_SCORING_JOB and spec["model"] != RF
+        expects_margins = (spec["job_kind"] == U_SCORING_JOB or bool(spec.get("returns_margins"))) and spec["model"] != RF
         if expects_margins != (margin_payload is not None):
             status, reasons = PROTOCOL_ERROR, ["margins-do-not-match-the-job"]
         else:
@@ -1357,10 +1379,10 @@ def load_configuration(path, expected_sha256) -> dict:
     return configuration
 
 
-def _acceptances(pairs) -> list:
+def _acceptances(pairs, *, allow_plan_rows=False) -> list:
     acceptances = []
     for commit, row in pairs or []:
-        if not _COMMIT.fullmatch(commit) or not _ACCEPTANCE_ROW.fullmatch(row):
+        if not _COMMIT.fullmatch(commit) or not _acceptance_row(allow_plan_rows).fullmatch(row):
             raise LaunchRefused("an acceptance names a 40-character commit and the decision row it holds")
         acceptances.append({"commit": commit, "row": row})
     if len({acceptance["row"] for acceptance in acceptances}) != len(acceptances):
@@ -1368,17 +1390,19 @@ def _acceptances(pairs) -> list:
     return acceptances
 
 
-def _accepted_inputs(arguments) -> tuple:
+def _accepted_inputs(arguments, *, allow_plan_rows=False) -> tuple:
     """Return the accepted-case list and the acceptances of a launch; every listed case needs the commit of its row."""
     if (arguments.accepted_cases is None) != (arguments.accepted_cases_sha256 is None):
         raise LaunchRefused("the accepted-case list and its SHA-256 are given together")
     accepted = []
     if arguments.accepted_cases is not None:
         try:
-            accepted = load_accepted_cases(arguments.accepted_cases, arguments.accepted_cases_sha256)
+            accepted = load_accepted_cases(
+                arguments.accepted_cases, arguments.accepted_cases_sha256, allow_plan_rows=allow_plan_rows
+            )
         except ValueError as error:
             raise LaunchRefused(str(error)) from None
-    acceptances = _acceptances(arguments.acceptance)
+    acceptances = _acceptances(arguments.acceptance, allow_plan_rows=allow_plan_rows)
     rows = {acceptance["row"] for acceptance in acceptances}
     if any(case["row"] not in rows for case in accepted):
         raise LaunchRefused("each accepted case needs the commit of the row that accepted it")

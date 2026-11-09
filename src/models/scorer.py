@@ -3,7 +3,8 @@
 The approval check reads the decision record and the version register from the committed plan, and the
 committed protocol, of the repository whose root it is given; every git command runs as ``git -C <root>``
 in an environment built from an allow-list. Any failed or undecidable step blocks, and nothing is scored.
-The command prints one status line and never a metric value.
+The command prints one status line and never a metric value. The two tuning tokens have an approval check of their
+own, and the ROC-AUC of a trial is computed in memory under the study token.
 """
 
 from __future__ import annotations
@@ -70,7 +71,25 @@ MANIFEST_MARKER_OPENING = "[MANIFEST-SHA256:"
 INVESTIGATION_TRIGGER = 0.90
 TRIGGERED = "held"
 NOT_TRIGGERED = "not-flagged"
-SCORES_NAME = "scores.json"
+SCORES_NAME = artifacts.SCORES_NAME
+
+# The two tuning tokens, each approving one run of its own kind, and who checks each.
+STUDY_TOKEN = "study"
+TUNED_TOKEN = "tuned"
+METRIC = "metric"
+TUNING_CALLERS = {STUDY_TOKEN: (LAUNCHER, METRIC), TUNED_TOKEN: (LAUNCHER, SCORER)}
+TOKEN_RUN_KINDS = {STUDY_TOKEN: artifacts.STUDY_RUN, TUNED_TOKEN: artifacts.TUNED_MAIN_RUN}
+TOKEN_OPENINGS = {STUDY_TOKEN: "[TUNING APPROVAL:", TUNED_TOKEN: "[TUNED RUN APPROVAL:"}
+TOKEN_PATTERNS = {
+    STUDY_TOKEN: re.compile(r"\[TUNING APPROVAL: OWNER-APPROVED; RUN: (NEXT); PROTOCOL-SHA256: ([0-9a-f]{64})\]"),
+    TUNED_TOKEN: re.compile(
+        r"\[TUNED RUN APPROVAL: OWNER-APPROVED; STUDY-RUN: ([A-Za-z0-9][A-Za-z0-9._-]*); PROTOCOL-SHA256: ([0-9a-f]{64})\]"
+    ),
+}
+TUNING_REVOCATION_TOKEN = re.compile(r"\[TUNING APPROVAL REVOKED: ([^\]]*)\]")
+# The first word of the command line of the scoring of a tuned main run, and the outcome it requires of every model.
+TUNED_MAIN_COMMAND = "tuned-main-run"
+WITHIN_TOLERANCE = "WITHIN-TOLERANCE"
 
 
 class _Blocked(Exception):
@@ -79,6 +98,14 @@ class _Blocked(Exception):
     def __init__(self, reason):
         super().__init__(reason)
         self.reason = reason
+
+
+class TuningApprovalBlocked(Exception):
+    """The approval check of a tuning run did not approve it; only its reason codes are carried."""
+
+    def __init__(self, reasons):
+        super().__init__(", ".join(reasons))
+        self.reasons = list(reasons)
 
 
 def git_environment() -> dict:
@@ -382,12 +409,13 @@ def approval_check(repository_root, approval_code, *, caller, timing_manifest, s
     }
 
 
-def registered_metrics(folds, labels, probabilities) -> dict:
-    """Return the ROC-AUC, the Brier score and the log loss of each outer fold's predictions, and their means.
+def fold_roc_auc(y_true, y_score) -> float:
+    """Return the ROC-AUC of the predictions of one outer fold."""
+    return float(roc_auc_score(y_true, y_score))
 
-    Each metric is computed from one fold's rows only; the mean of the five ROC-AUC values is the statistic
-    that the investigation trigger reads.
-    """
+
+def _metric_arrays(folds, labels, probabilities) -> tuple:
+    """Return the fold, label and probability of each row as arrays, refused unless every outer fold holds rows."""
     folds = np.asarray(folds)
     labels = np.asarray(labels)
     probabilities = np.asarray(probabilities, dtype=np.float64)
@@ -397,6 +425,16 @@ def registered_metrics(folds, labels, probabilities) -> dict:
         raise ValueError("each of the five outer folds must hold rows, and no other fold may")
     if not np.isin(labels, (0, 1)).all() or not np.isfinite(probabilities).all():
         raise ValueError("labels must be 0 or 1 and probabilities finite")
+    return folds, labels, probabilities
+
+
+def registered_metrics(folds, labels, probabilities) -> dict:
+    """Return the ROC-AUC, the Brier score and the log loss of each outer fold's predictions, and their means.
+
+    Each metric is computed from one fold's rows only; the mean of the five ROC-AUC values is the statistic
+    that the investigation trigger reads.
+    """
+    folds, labels, probabilities = _metric_arrays(folds, labels, probabilities)
     per_fold = []
     for fold in artifacts.FOLDS:
         rows = folds == fold
@@ -404,7 +442,7 @@ def registered_metrics(folds, labels, probabilities) -> dict:
         per_fold.append(
             {
                 "fold": fold,
-                "roc_auc": float(roc_auc_score(y_true, y_score)),
+                "roc_auc": fold_roc_auc(y_true, y_score),
                 "brier_score": float(brier_score_loss(y_true, y_score)),
                 "log_loss": float(log_loss(y_true, y_score, labels=[0, 1])),
             }
@@ -473,6 +511,167 @@ def _scoring_manifests(runs_directory) -> list:
     return manifests
 
 
+def run_manifests_under(runs_directory) -> list:
+    """Return the manifest of every run one level under ``runs_directory``, which holds none when it is absent.
+
+    A manifest that cannot be read raises ``OSError`` or ``ValueError``, so that its caller blocks.
+    """
+    root = Path(runs_directory)
+    if not root.exists():
+        return []
+    return [_read_manifest(path) for path in sorted(root.iterdir()) if (path / artifacts.MANIFEST_NAME).is_file()]
+
+
+def _tuning_tokens(decision, token_kind) -> list:
+    """Return the token of ``token_kind`` of a decision cell as a one-element list of (run, protocol SHA-256) pairs.
+
+    The list is empty when the cell holds no approval token of that kind; None marks a cell with more than one approval
+    token of any kind or with a malformed one.
+    """
+    openings = {kind: decision.count(opening) for kind, opening in TOKEN_OPENINGS.items()}
+    if sum(openings.values()) + decision.count(APPROVAL_OPENING) == 0:
+        return []
+    if sum(openings.values()) + decision.count(APPROVAL_OPENING) != 1:
+        return None
+    if openings[token_kind] == 0:
+        return []
+    tokens = TOKEN_PATTERNS[token_kind].findall(decision)
+    return tokens if len(tokens) == 1 else None
+
+
+def _study_run_reasons(named_run, study_run_id, run_manifests, decisions) -> list:
+    """Return why a tuned-run token naming the study ``named_run`` cannot approve a run of the study ``study_run_id``."""
+    reasons = [] if study_run_id == named_run else ["study-run-mismatch"]
+    found = [
+        manifest for manifest in run_manifests
+        if isinstance(manifest, dict) and manifest.get("run_kind") == artifacts.STUDY_RUN and _run_id(manifest) == named_run
+    ]
+    if len(found) != 1:
+        return [*reasons, "study-manifest-missing"]
+    recorded = _recorded_approval(found[0])
+    if not any(code == recorded and _tuning_tokens(decision, STUDY_TOKEN) for code, decision, _ in decisions):
+        reasons.append("study-manifest-without-token")
+    return reasons
+
+
+def tuning_approval_check(repository_root, approval_code, *, token_kind, caller, run_manifests=(), run_id=None,
+                          study_run_id=None, run_manifest=None, marker_present=False) -> dict:
+    """Run the approval check of a tuning run and return its outcome; any failed or undecidable step blocks.
+
+    ``token_kind`` is the study token, checked by its launcher and by the metric function, or the tuned-run token,
+    checked by its launcher and by the scorer. ``run_manifests`` are the manifests of the runs found, ``run_id`` is the
+    run under check, which is never an earlier run, and ``study_run_id`` is the study run that a tuned main run names.
+    The scorer also gives the ``run_manifest`` of the run under check and whether the run directory holds the marker of a
+    scoring command that ended blocked. The outcome is ``{"status": "approved", ...}`` or
+    ``{"status": "blocked", "reasons": [...]}``.
+    """
+    if caller not in TUNING_CALLERS.get(token_kind, ()):
+        raise ValueError(f"caller {caller!r} does not check a token of kind {token_kind!r}")
+    try:
+        state = committed_state(repository_root)
+        plan_text = state["plan"].decode("utf-8")
+        decisions = decision_rows(plan_text)
+        register = register_rows(plan_text)
+    except UnicodeDecodeError:
+        return _blocked(["malformed-plan"])
+    except _Blocked as blocked:
+        return _blocked([blocked.reason])
+    protocol_sha256 = artifacts.sha256_bytes(state["protocol"])
+    reasons, token = [], None
+    matches = [decision for code, decision, _ in decisions if code == approval_code]
+    if not matches:
+        reasons.append("approval-missing")
+    elif len(matches) > 1:
+        reasons.append("approval-ambiguous")
+    else:
+        tokens = _tuning_tokens(matches[0], token_kind)
+        if tokens is None:
+            reasons.append("approval-ambiguous")
+        elif not tokens:
+            reasons.append("approval-missing")
+        else:
+            token = tokens[0]
+    if approval_code in {code.strip() for _, _, line in decisions for code in TUNING_REVOCATION_TOKEN.findall(line)}:
+        reasons.append("approval-revoked")
+    latest_sha256 = max(register, key=lambda row: row[0])[1]
+    if token is not None and (token[1] != protocol_sha256 or latest_sha256 != protocol_sha256):
+        reasons.append("approval-stale")
+    s1_codes = [code for code, decision, _ in decisions if S1_TOKEN in decision]
+    if not any(_names(created_by, code) for code in s1_codes for _, _, created_by in register):
+        reasons.append("s1-open")
+    same_kind = [
+        manifest for manifest in run_manifests
+        if isinstance(manifest, dict) and manifest.get("run_kind") == TOKEN_RUN_KINDS[token_kind]
+    ]
+    consumed = {_recorded_approval(manifest) for manifest in same_kind}
+    if approval_code in {_recorded_approval(manifest) for manifest in same_kind if _run_id(manifest) != run_id}:
+        reasons.append("approval-consumed")
+    for code, decision, _ in decisions:
+        other = _tuning_tokens(decision, token_kind)
+        if code == approval_code or not other or code in consumed:
+            continue
+        if token_kind == STUDY_TOKEN or (token is not None and other[0][0] == token[0]):
+            reasons.append("approval-ambiguous")
+    if token_kind == TUNED_TOKEN and token is not None:
+        reasons += _study_run_reasons(token[0], study_run_id, run_manifests, decisions)
+    if caller == SCORER:
+        if _recorded_approval(run_manifest) != approval_code:
+            reasons.append("run-manifest-code-differs")
+        if not artifacts.run_end_is_clean(run_manifest):
+            reasons.append("run-end-not-clean")
+        if marker_present:
+            reasons.append("scorer-marker-present")
+    if reasons:
+        return _blocked(reasons)
+    return {
+        "status": APPROVED,
+        "approval_code": approval_code,
+        "token_kind": token_kind,
+        "run": token[0],
+        "commit": state["commit"],
+        "plan_sha256": artifacts.sha256_bytes(state["plan"]),
+        "protocol_sha256": protocol_sha256,
+    }
+
+
+class TrialMetric:
+    """The ROC-AUC of each outer fold of a trial, computed in memory under the study token.
+
+    The approval check runs once, before the first ROC-AUC of the launch; a check that does not approve raises
+    ``TuningApprovalBlocked`` and nothing is scored. The object writes nothing.
+    """
+
+    def __init__(self, repository_root, approval_code, *, run_id, runs_directory):
+        self._repository_root = repository_root
+        self._approval_code = approval_code
+        self._run_id = run_id
+        self._runs_directory = runs_directory
+        self._approved = False
+
+    def per_fold_roc_auc(self, folds, labels, probabilities) -> list:
+        """Return the ROC-AUC of the outer folds, in the order of the folds, from one prediction per row."""
+        self._require_approval()
+        folds, labels, probabilities = _metric_arrays(folds, labels, probabilities)
+        return [
+            fold_roc_auc(labels[folds == fold].astype(np.int64), probabilities[folds == fold]) for fold in artifacts.FOLDS
+        ]
+
+    def _require_approval(self) -> None:
+        if self._approved:
+            return
+        try:
+            manifests = run_manifests_under(self._runs_directory)
+        except (OSError, ValueError):
+            raise TuningApprovalBlocked(["unreadable-input"]) from None
+        outcome = tuning_approval_check(
+            self._repository_root, self._approval_code, token_kind=STUDY_TOKEN, caller=METRIC, run_manifests=manifests,
+            run_id=self._run_id,
+        )
+        if outcome["status"] != APPROVED:
+            raise TuningApprovalBlocked(outcome["reasons"])
+        self._approved = True
+
+
 def _report_blocked(reasons) -> int:
     print("BLOCKED: " + ", ".join(dict.fromkeys(reasons)))
     return 2
@@ -492,6 +691,27 @@ def approval_check_main() -> int:
         outcome = approval_check(
             request["repository_root"], request["approval_code"], caller=LAUNCHER, timing_manifest=timing_manifest,
             scoring_manifests=scoring_manifests,
+        )
+    except (OSError, ValueError, KeyError, TypeError):
+        outcome = _blocked(["unreadable-input"])
+    sys.stdout.buffer.write(artifacts.canonical_json(outcome))
+    sys.stdout.buffer.flush()
+    return 0
+
+
+def tuning_approval_check_main() -> int:
+    """Run the approval check for a tuning launcher, which calls it in a child process, and write its outcome.
+
+    Standard input holds one JSON object with the repository root, the approval code, the kind of token, the directory
+    of the runs of the step, the identifier of the run and, for a tuned main run, of its study run; the outcome goes to
+    standard output as canonical JSON. An unreadable input or an unreadable earlier manifest blocks.
+    """
+    try:
+        request = json.loads(sys.stdin.buffer.read().decode("utf-8"))
+        outcome = tuning_approval_check(
+            request["repository_root"], request["approval_code"], token_kind=request["token_kind"], caller=LAUNCHER,
+            run_manifests=run_manifests_under(request["runs_directory"]), run_id=request["run_id"],
+            study_run_id=request.get("study_run_id"),
         )
     except (OSError, ValueError, KeyError, TypeError):
         outcome = _blocked(["unreadable-input"])
@@ -533,5 +753,109 @@ def main(argv=None) -> int:
     return 0
 
 
+def write_scorer_blocked_marker(run_directory) -> None:
+    """Write the marker of a scoring command that ended blocked, when the run directory exists; an earlier marker stays."""
+    directory = Path(run_directory)
+    if directory.is_dir():
+        try:
+            with open(directory / artifacts.SCORER_BLOCKED_NAME, "xb"):
+                pass
+        except FileExistsError:
+            pass
+
+
+def _comparison_reasons(manifest) -> list:
+    """Return why the comparisons of a tuned main run do not allow its scoring; every model of the run must be within."""
+    models = manifest.get("models")
+    comparisons = manifest.get("t_comparison")
+    if not isinstance(models, list) or not models or not isinstance(comparisons, dict) or set(comparisons) != set(models):
+        return ["comparison-missing"]
+    return [] if all(comparisons[model] == WITHIN_TOLERANCE for model in models) else ["comparison-not-within-tolerance"]
+
+
+def _tuned_model_metrics(directory, manifest, model) -> dict:
+    """Return the registered metrics of one model of a tuned main run, from the file that its manifest lists."""
+    relative = artifacts.oof_predictions_path(model)
+    listed = (manifest.get("artifacts") or {}).get(relative)
+    path = directory / relative
+    if listed is None or not path.is_file() or artifacts.file_sha256(path) != listed:
+        raise _Blocked("predictions-missing-or-changed")
+    frame = pd.read_parquet(path, columns=list(artifacts.OOF_COLUMNS))
+    if frame["row_position"].duplicated().any():
+        raise _Blocked("repeated-row-position")
+    return registered_metrics(frame["fold"].to_numpy(), frame["label"].to_numpy(), frame["probability"].to_numpy())
+
+
+def score_tuned_run(repository_root, approval_code, run_directory) -> None:
+    """Score every model of a tuned main run, or none, once the approval check and the comparisons allow it.
+
+    The scores of each model are written once beside its out-of-fold file, with the approval and the investigation
+    status that follows them. A refusal raises ``TuningApprovalBlocked`` with its reason codes.
+    """
+    directory = Path(run_directory)
+    try:
+        marker_present = os.path.lexists(directory / artifacts.SCORER_BLOCKED_NAME)
+        manifest = _read_manifest(directory)
+        manifests = run_manifests_under(directory.parent)
+    except (OSError, ValueError):
+        raise TuningApprovalBlocked(["unreadable-input"]) from None
+    approval = tuning_approval_check(
+        repository_root, approval_code, token_kind=TUNED_TOKEN, caller=SCORER, run_manifests=manifests,
+        run_id=_run_id(manifest), study_run_id=manifest.get("study_run_id"), run_manifest=manifest,
+        marker_present=marker_present,
+    )
+    if approval["status"] != APPROVED:
+        raise TuningApprovalBlocked(approval["reasons"])
+    reasons = _comparison_reasons(manifest)
+    if manifest.get("halted") is not False:
+        reasons.append("run-halted")
+    if reasons:
+        raise TuningApprovalBlocked(reasons)
+    models = manifest["models"]
+    if any((directory / model / SCORES_NAME).exists() for model in models):
+        raise TuningApprovalBlocked(["already-scored"])
+    try:
+        scored = {model: _tuned_model_metrics(directory, manifest, model) for model in models}
+    except _Blocked as blocked:
+        raise TuningApprovalBlocked([blocked.reason]) from None
+    for model, metrics in scored.items():
+        scores = {
+            "approval": approval, "model": model, **metrics, "dec060_status": investigation_status(metrics["mean_roc_auc"]),
+        }
+        with open(directory / model / SCORES_NAME, "xb") as handle:
+            handle.write(artifacts.canonical_json(scores))
+
+
+def score_tuned_main_run(argv=None) -> int:
+    """Run the scoring command of a tuned main run; print one status line, never a metric, and return 0 or 2.
+
+    A command that ends blocked writes the marker that every later command on that run refuses.
+    """
+    parser = argparse.ArgumentParser(prog=f"scorer {TUNED_MAIN_COMMAND}", description="Score a tuned main run.")
+    parser.add_argument("--repository-root", required=True, type=Path)
+    parser.add_argument("--approval-code", required=True)
+    parser.add_argument("--run-directory", required=True, type=Path)
+    arguments = parser.parse_args(argv)
+    try:
+        score_tuned_run(arguments.repository_root, arguments.approval_code, arguments.run_directory)
+    except TuningApprovalBlocked as blocked:
+        reasons = blocked.reasons
+    except (OSError, ValueError, KeyError):
+        reasons = ["unscorable-predictions"]
+    else:
+        print("SCORED")
+        return 0
+    write_scorer_blocked_marker(arguments.run_directory)
+    return _report_blocked(reasons)
+
+
+def dispatch(argv=None) -> int:
+    """Route the command line: the scoring of a tuned main run when it names it, the U scoring command otherwise."""
+    arguments = sys.argv[1:] if argv is None else list(argv)
+    if arguments[:1] == [TUNED_MAIN_COMMAND]:
+        return score_tuned_main_run(arguments[1:])
+    return main(arguments)
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(dispatch())

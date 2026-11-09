@@ -1,6 +1,7 @@
 """Records and artifact files of a run: hashes, the column map, the WOE tables, the run manifest and storage checks.
 
-Every file is written once, whole, and never replaced. The WOE tables hold fold-train class counts, so they
+Every file is written once, whole, and never replaced, but for the run manifest of a tuning run, which is written
+before its first fold-job and replaced once when the run ends. The WOE tables hold fold-train class counts, so they
 stay in the run directory and only their SHA-256 values enter the run manifest. The out-of-fold predictions of a
 U scoring run and the per-fold records of a later run stay there too.
 """
@@ -9,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import pickle
 import re
 from pathlib import Path
@@ -52,6 +54,23 @@ FOLD_RECORD_NAME = "fold-record.json"
 FITTED_PREPROCESSING_NAME = "fitted-preprocessing.pickle"
 FITTED_MODEL_NAME = "fitted-model.pickle"
 FOLD_RECORD_FIELDS = ("estimator_fit_calls", "n_run", "n_best", "stop_records", "fitted_steps")
+FOLD_RECORD_NAMES = (FOLD_RECORD_NAME, FITTED_PREPROCESSING_NAME, FITTED_MODEL_NAME)
+
+# Run kinds and outputs of the tuning runs.
+STUDY_RUN = "tuning-study"
+TUNED_MAIN_RUN = "tuned-main"
+TRIAL_LOG_NAME = "trial-log.jsonl"
+T_RECORD_NAME = "t-record.json"
+BEST_PARAMS_NAME = "best_params.json"
+SCORES_NAME = "scores.json"
+SCORER_BLOCKED_NAME = "scorer-blocked"
+RUN_END_FIELD = "run_end"
+# The states of a run manifest that is written at the start of its run and replaced once at its end.
+MANIFEST_STATE = "manifest_state"
+MANIFEST_STARTED = "started"
+MANIFEST_FINAL = "final"
+_TRIAL_FOLDER = re.compile(rf"(?:{'|'.join(MODELS)})/trial-(?:0|[1-9][0-9]*)")
+_TRIAL_OOF = re.compile(_TRIAL_FOLDER.pattern + "/" + re.escape(OOF_PREDICTIONS_NAME))
 
 # Job kinds, statuses, outcomes and reason codes of the hash comparison of a U scoring run with the timing record.
 U_JOB = "u"
@@ -228,8 +247,8 @@ def check_woe_tables(table, selection, labels, top_k, column_map, eligible_predi
 
     Per predictor the bin counts sum to the fold-train class counts and reproduce the WOE values and the
     information value; the selection holds K predictors, or as many as the configuration's eligible
-    predictors when K is ``"all"``, and a K above that number fails; no continuous predictor has more bins
-    than requested; and the WOE columns of the column map are exactly the selected predictors, one column each.
+    predictors when K is ``"all"`` or above that number; no continuous predictor has more bins than
+    requested; and the WOE columns of the column map are exactly the selected predictors, one column each.
     """
     labels = np.asarray(labels)
     n_good, n_bad = int((labels == 0).sum()), int((labels == 1).sum())
@@ -256,9 +275,7 @@ def check_woe_tables(table, selection, labels, top_k, column_map, eligible_predi
     selected = [entry["source_predictor"] for entry in selection if entry["selected"]]
     # The expected count comes from the configuration's eligible list, never from the selection table itself.
     eligible = len(set(eligible_predictors))
-    if top_k != ALL and top_k > eligible:
-        raise ArtifactConstraintError("K exceeds the number of eligible predictors of the configuration")
-    expected = eligible if top_k == ALL else top_k
+    expected = eligible if top_k == ALL or top_k > eligible else top_k
     if len(selected) != expected:
         raise ArtifactConstraintError("the number of selected predictors differs from K")
     woe_sources = [row["source_predictor"] for row in column_map if row["kind"] == WOE]
@@ -322,6 +339,95 @@ def write_run_manifest(run_directory_path, manifest) -> str:
     return sha256_bytes(payload)
 
 
+def finalise_run_manifest(run_directory_path, manifest) -> str:
+    """Replace a run manifest in state ``started`` by ``manifest`` in state ``final``; return its SHA-256.
+
+    Every field recorded at the start must keep its value, and a manifest already final is refused, so that a manifest
+    is replaced at most once. The new bytes are written in the work directory of the run and moved over the manifest
+    in one step, so that a reader finds the old manifest or the new one and never a part of either.
+    """
+    directory = Path(run_directory_path)
+    path = directory / MANIFEST_NAME
+    started = json.loads(path.read_bytes())
+    if not isinstance(started, dict) or started.get(MANIFEST_STATE) != MANIFEST_STARTED:
+        raise FileExistsError("only a manifest in state started is replaced, and only once")
+    if manifest.get(MANIFEST_STATE) != MANIFEST_FINAL:
+        raise ValueError("the replacing manifest must be in state final")
+    if any(field not in manifest or manifest[field] != started[field] for field in started if field != MANIFEST_STATE):
+        raise ValueError("a final manifest changes a field recorded at the start")
+    payload = canonical_json(manifest)
+    temporary = directory / WORK_DIRECTORY_NAME / f"{MANIFEST_NAME}.new"
+    with open(temporary, "xb") as handle:
+        handle.write(payload)
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.replace(temporary, path)
+    return sha256_bytes(payload)
+
+
+def run_end_record() -> dict:
+    """Return the record that the launcher of a tuned main run writes last, when no stop occurred and all work is done."""
+    return {"stopped": False, "fold_jobs_done": True, "comparisons_done": True}
+
+
+def run_end_is_clean(manifest) -> bool:
+    """Return whether ``manifest`` holds the run-end record of a tuned main run that ended with no stop."""
+    return isinstance(manifest, dict) and manifest.get(RUN_END_FIELD) == run_end_record()
+
+
+def _paths_outside(run_directory_path, file_allowed, directory_allowed) -> list:
+    """Return the paths under a run directory, relative to it, that the two predicates do not allow; a symlink never is."""
+    root = Path(run_directory_path)
+    violations = []
+    for path in sorted(root.rglob("*")):
+        relative = path.relative_to(root).as_posix()
+        if path.is_symlink():
+            violations.append(relative)
+        elif path.is_dir():
+            if not directory_allowed(relative):
+                violations.append(relative)
+        elif not path.is_file() or not file_allowed(relative):
+            violations.append(relative)
+    return violations
+
+
+def study_storage_violations(run_directory_path) -> list:
+    """Return the paths under the run directory of a study launch that the launch may not hold, relative to it.
+
+    A study launch holds its manifest, ``best_params.json``, an empty work directory and, per model, its trial log, its
+    T record and the out-of-fold file of each complete trial.
+    """
+    files = {MANIFEST_NAME, BEST_PARAMS_NAME}
+    files.update(f"{model}/{name}" for model in MODELS for name in (TRIAL_LOG_NAME, T_RECORD_NAME))
+    directories = {WORK_DIRECTORY_NAME, *MODELS}
+    return _paths_outside(
+        run_directory_path,
+        lambda path: path in files or _TRIAL_OOF.fullmatch(path) is not None,
+        lambda path: path in directories or _TRIAL_FOLDER.fullmatch(path) is not None,
+    )
+
+
+def tuned_run_storage_violations(run_directory_path, after_scoring=False) -> list:
+    """Return the paths under the run directory of a tuned main run that the run may not hold, relative to it.
+
+    The run holds its manifest, an empty work directory, the out-of-fold file of each model and, per fold and model, the
+    column map, the WOE tables and the per-fold records. With ``after_scoring`` it also holds the scores file of each
+    model and the marker of a scoring command that ended blocked.
+    """
+    files = {MANIFEST_NAME}
+    directories = {WORK_DIRECTORY_NAME, *MODELS}
+    names = (*FOLD_ARTIFACT_NAMES, *FOLD_RECORD_NAMES)
+    for model in MODELS:
+        files.add(oof_predictions_path(model))
+        for fold in FOLDS:
+            directories.update((f"fold-{fold}", f"fold-{fold}/{model}"))
+            files.update(f"fold-{fold}/{model}/{name}" for name in names)
+    if after_scoring:
+        files.add(SCORER_BLOCKED_NAME)
+        files.update(f"{model}/{SCORES_NAME}" for model in MODELS)
+    return _paths_outside(run_directory_path, files.__contains__, directories.__contains__)
+
+
 def storage_violations(run_directory_path, fold_artifacts=False, u_scoring=False) -> list:
     """Return the paths under a run directory that the run may not hold, relative to it.
 
@@ -366,6 +472,15 @@ def oof_predictions_path(model=None) -> str:
     if model not in MODELS:
         raise ValueError(f"model must be one of {MODELS}, got {model!r}")
     return f"{model}/{OOF_PREDICTIONS_NAME}"
+
+
+def trial_oof_path(model, number) -> str:
+    """Return the path, relative to its run directory, of the out-of-fold predictions of one complete trial of ``model``."""
+    if model not in MODELS:
+        raise ValueError(f"model must be one of {MODELS}, got {model!r}")
+    if isinstance(number, bool) or not isinstance(number, int) or number < 0:
+        raise ValueError(f"a trial number is an integer from 0, got {number!r}")
+    return f"{model}/trial-{number}/{OOF_PREDICTIONS_NAME}"
 
 
 def write_oof_predictions(path, folds, row_positions, labels, probabilities, margins=None) -> str:

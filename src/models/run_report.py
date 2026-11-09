@@ -1,4 +1,4 @@
-"""Report tool: the published forms of the run records of the timing run and of the U scoring run.
+"""Report tool: the published forms of the run records of the timing run, the U scoring run and the tuning runs.
 
 It reads the run manifests one level under a runs directory, selects each by its run kind and the SHA-256 of its
 file, never by the name of its directory, and writes one report in create-new mode. Times appear only as bands or
@@ -22,7 +22,9 @@ from . import pipeline_common as common
 
 TIMING_RUN = "timing"
 U_SCORING_RUN = "u-scoring"
-REPORTS = ("gate", "stage-2", "budget", "u-scoring")
+REPORTS = ("gate", "stage-2", "budget", "u-scoring", "study", "tuned-main")
+METRIC_FIELDS = ("roc_auc", "brier_score", "log_loss")
+MEAN_METRIC_FIELDS = ("mean_roc_auc", "mean_brier_score", "mean_log_loss")
 STAGES = ("preprocessing_fit", "preprocessing_transform", "booster_fit", "main_fit", "predict", "output_write")
 STAGE_TWO_FOLDS = (1, 2, 3, 4)
 TWO_HOURS = 2 * 60 * 60
@@ -242,13 +244,14 @@ def rerun_lines(manifest) -> list:
     return lines or ["- none"]
 
 
-def _header(title, digests, manifest, checks=False) -> list:
+def _header(title, digests, manifest, checks=False, storage_words=None) -> list:
+    storage = storage_words or ("empty" if not manifest.get("storage_violations") else "paths listed")
     lines = [f"# {title}", ""]
     lines += [f"- source manifest SHA-256 ({label}): {digest}" for label, digest in digests]
     lines += [
         f"- run identifier: {manifest.get('run_id')}",
         f"- halted: {'yes' if manifest.get('halted') else 'no'}",
-        f"- storage check: {'empty' if not manifest.get('storage_violations') else 'paths listed'}",
+        f"- storage check: {storage}",
     ]
     if checks:
         recorded = manifest.get("development_checks") or {}
@@ -393,6 +396,97 @@ def u_scoring_report(manifest, digest, run_directory) -> list:
     return lines
 
 
+def _tuning_stop_lines(manifest) -> list:
+    """Return the state of a tuning run: whether its manifest is final, its stop reasons and its approval code."""
+    final = manifest.get(artifacts.MANIFEST_STATE) == artifacts.MANIFEST_FINAL
+    approval = manifest.get("approval") or {}
+    return [
+        f"- manifest state: {'final' if final else 'started, the run has no final manifest'}",
+        f"- stop reasons: {', '.join(manifest.get('stop_reasons') or []) or 'none'}",
+        f"- approval code: {approval.get('approval_code')}",
+    ]
+
+
+def _case_lines(manifest) -> list:
+    """Return each LR predictor case of a tuning run once; the trials of one model repeat the same fold and predictor."""
+    return list(dict.fromkeys(constant_predictor_lines({"fold_jobs": manifest.get("fold_jobs") or []})))
+
+
+def study_report(manifest, digest) -> list:
+    """Return the study report: per model the trial counts and the statuses; no trial log is read."""
+    lines = _header("Study launch report", [("study launch", digest)], manifest, checks=True)
+    lines += [*_tuning_stop_lines(manifest), f"- launch status: {manifest.get('launch_status', NOT_RECORDED)}", ""]
+    lines += ["## Studies", ""]
+    lines += [
+        f"- model {study['model']}: trials started {study['n_trials_started']}; trials complete "
+        f"{study['n_trials_complete']}; trials opened after the window {study['trials_opened_after_window']}; "
+        f"study_status {study['study_status']}; t_status {study['t_status']}; dec060_status {study['dec060_status']}"
+        for study in manifest.get("studies") or []
+    ] or ["- none recorded"]
+    lines += ["", "## LR predictors all one or entirely missing", "", *_case_lines(manifest), ""]
+    lines.append("No metric value appears in this report.")
+    return lines
+
+
+def _scorer_has_run(directory) -> bool:
+    """Return whether a scoring command left its marker or a scores file in the directory of a tuned main run."""
+    paths = [directory / artifacts.SCORER_BLOCKED_NAME, *(directory / model / scorer.SCORES_NAME for model in artifacts.MODELS)]
+    return any(os.path.lexists(path) for path in paths)
+
+
+def tuned_main_report(manifest, digest, run_directory) -> list:
+    """Return the report of a tuned main run: fold-job statuses, the comparison of each model and its scoring status.
+
+    The manifest is final before the scorer runs, so once the scorer has run the storage check is made here, on the
+    directory as it stands, and only its conclusion is written.
+    """
+    directory = Path(run_directory)
+    comparisons = manifest.get("t_comparison") or {}
+    storage_words = None
+    if _scorer_has_run(directory):
+        storage_words = "paths listed" if artifacts.tuned_run_storage_violations(directory, after_scoring=True) else "empty"
+    lines = _header("Tuned main run report", [("tuned main run", digest)], manifest, checks=True, storage_words=storage_words)
+    lines += [
+        *_tuning_stop_lines(manifest),
+        f"- study run: {manifest.get('study_run_id')}",
+        f"- run-end record: {'present, no stop' if artifacts.run_end_is_clean(manifest) else 'absent'}",
+        f"- marker of a blocked scoring command: {'present' if (directory / artifacts.SCORER_BLOCKED_NAME).exists() else 'absent'}",
+        "",
+        "## Fold-jobs",
+        "",
+    ]
+    lines += [
+        f"- {_job_words(entry)}: status {entry['status']}; stop reasons {', '.join(entry.get('reasons') or []) or 'none'}"
+        for entry in manifest.get("fold_jobs") or []
+    ] or ["- none recorded"]
+    lines += ["", "## Comparison with the trial selected", ""]
+    lines += [f"- model {model}: {comparisons.get(model, NOT_RECORDED)}" for model in manifest.get("models") or []]
+    lines += ["", "## Scoring", ""]
+    for model in manifest.get("models") or []:
+        path = directory / model / scorer.SCORES_NAME
+        if path.is_file():
+            lines.append(f"- model {model}: scored; dec060_status {json.loads(path.read_bytes()).get('dec060_status')}")
+        else:
+            lines.append(f"- model {model}: not scored")
+    lines += ["", "## LR predictors all one or entirely missing", "", *_case_lines(manifest), ""]
+    lines.append("No metric value appears in this report.")
+    return lines
+
+
+def scored_metric_values(manifest, run_directory) -> set:
+    """Return the text of every metric value in the scores files of a tuned main run, which no report may hold."""
+    values = set()
+    for model in manifest.get("models") or []:
+        path = Path(run_directory) / model / scorer.SCORES_NAME
+        if path.is_file():
+            scores = json.loads(path.read_bytes())
+            items = [*(scores.get("per_fold") or []), scores]
+            values.update(
+                str(item[name]) for item in items for name in (*METRIC_FIELDS, *MEAN_METRIC_FIELDS) if name in item
+            )
+    return values
+
+
 def forbidden_values(manifests) -> set:
     """Return the strings that no report may hold: the pinned input and every prediction hash and key hash."""
     values = set()
@@ -421,7 +515,7 @@ def write_report(path, lines, forbidden) -> None:
 def main(argv=None) -> int:
     """Write one report; print one status line and return 0 when it is written or 2 when it is refused."""
     parser = argparse.ArgumentParser(
-        prog="run_report", description="Write one report of the timing run or the U scoring run in its published forms."
+        prog="run_report", description="Write one report of a run in its published forms."
     )
     parser.add_argument("report", choices=REPORTS)
     parser.add_argument("--runs-directory", required=True, type=Path)
@@ -436,12 +530,20 @@ def main(argv=None) -> int:
             raise ValueError("a report is never written under the runs directory")
         runs = load_runs(arguments.runs_directory)
         physical = arguments.physical_memory_bytes or physical_memory_bytes()
+        extra_forbidden = set()
         if arguments.report == "gate":
             _, digest, manifest = select_run(runs, TIMING_RUN, arguments.manifest_sha256, stage=1)
             lines, manifests = gate_report(manifest, digest, physical), [manifest]
         elif arguments.report == "u-scoring":
             directory, digest, manifest = select_run(runs, U_SCORING_RUN, arguments.manifest_sha256)
             lines, manifests = u_scoring_report(manifest, digest, directory), [manifest]
+        elif arguments.report == "study":
+            _, digest, manifest = select_run(runs, artifacts.STUDY_RUN, arguments.manifest_sha256)
+            lines, manifests = study_report(manifest, digest), [manifest]
+        elif arguments.report == "tuned-main":
+            directory, digest, manifest = select_run(runs, artifacts.TUNED_MAIN_RUN, arguments.manifest_sha256)
+            lines, manifests = tuned_main_report(manifest, digest, directory), [manifest]
+            extra_forbidden = scored_metric_values(manifest, directory)
         else:
             _, first_digest, first = select_run(runs, TIMING_RUN, arguments.stage_1_manifest_sha256, stage=1)
             _, second_digest, second = select_run(runs, TIMING_RUN, arguments.stage_2_manifest_sha256, stage=2)
@@ -450,7 +552,7 @@ def main(argv=None) -> int:
             else:
                 lines = budget_report(first, first_digest, second, second_digest)
             manifests = [first, second]
-        write_report(arguments.output, lines, forbidden_values(manifests))
+        write_report(arguments.output, lines, forbidden_values(manifests) | extra_forbidden)
     except (OSError, ValueError, KeyError, TypeError) as error:
         print(f"REFUSED: {type(error).__name__}")
         return 2
