@@ -1,6 +1,7 @@
 """The accepted-case list of the tuning runs: the form of its rows and its effect on a fold-job of the linear branch."""
 
 import json
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -43,11 +44,11 @@ def _fold():
 
 def _spec(tmp_path, job_kind, configuration, accepted):
     job = {"job_kind": job_kind, "model": "lr", "configuration": configuration, "fold": 0}
-    return runner.fold_job_spec(job, CONFIGURATIONS, tmp_path / "run", True, accepted)
+    return runner.fold_job_spec(job, CONFIGURATIONS, tmp_path / "run", True, accepted, allow_plan_rows=True)
 
 
 def test_accepted_case_row_accepts_the_plan_decision_row_form():
-    assert runner.check_accepted_cases([_entry()])[0]["row"] == ROW
+    assert runner.check_accepted_cases([_entry()], allow_plan_rows=True)[0]["row"] == ROW
 
 
 def test_accepted_case_row_still_accepts_the_earlier_form():
@@ -61,7 +62,7 @@ def test_accepted_case_row_refuses_another_form(row):
 
 
 def test_acceptance_of_a_launch_accepts_the_plan_decision_row_form():
-    assert runner._acceptances([("a" * 40, ROW)]) == [{"commit": "a" * 40, "row": ROW}]
+    assert runner._acceptances([("a" * 40, ROW)], allow_plan_rows=True) == [{"commit": "a" * 40, "row": ROW}]
 
 
 def test_list_whose_sha256_differs_is_refused(tmp_path):
@@ -69,7 +70,7 @@ def test_list_whose_sha256_differs_is_refused(tmp_path):
     path.write_text(json.dumps([_entry()]), encoding="utf-8")
     with pytest.raises(ValueError, match="differs from the SHA-256"):
         runner.load_accepted_cases(path, "0" * 64)
-    assert runner.load_accepted_cases(path, artifacts.file_sha256(path))[0]["row"] == ROW
+    assert runner.load_accepted_cases(path, artifacts.file_sha256(path), allow_plan_rows=True)[0]["row"] == ROW
 
 
 def test_listed_case_is_recorded_as_accepted_with_its_row(tmp_path):
@@ -95,7 +96,7 @@ def test_listed_entry_reaches_every_fold_job_of_its_model_and_fold(tmp_path):
 
     def received(model, fold):
         job = {"job_kind": "trial", "model": model, "configuration": "D", "fold": fold}
-        return runner.fold_job_spec(job, CONFIGURATIONS, tmp_path, True, accepted)["accepted_cases"]
+        return runner.fold_job_spec(job, CONFIGURATIONS, tmp_path, True, accepted, allow_plan_rows=True)["accepted_cases"]
 
     assert received("lr", 3) == expected
     assert received("lr", 2) == []
@@ -192,3 +193,71 @@ def test_unlisted_case_is_blocked_for_each_launcher(tmp_path, monkeypatch, comma
     assert manifest["halted"] is True
     assert manifest["stop_reasons"] == [runner.BLOCKED_CASE]
     assert artifacts.RUN_END_FIELD not in manifest
+
+
+PLAN_ROW = "OD-P3-1"
+
+
+def _list_file(tmp_path):
+    path = tmp_path / "plan-row-list.json"
+    path.write_text(json.dumps([_entry(PLAN_ROW)]), encoding="utf-8")
+    return path
+
+
+def test_case_check_takes_a_plan_row_only_on_the_tuning_path():
+    with pytest.raises(ValueError, match="decision row"):
+        runner.check_accepted_cases([_entry(PLAN_ROW)])
+    assert runner.check_accepted_cases([_entry(PLAN_ROW)], allow_plan_rows=True)[0]["row"] == PLAN_ROW
+
+
+def test_list_file_takes_a_plan_row_only_on_the_tuning_path(tmp_path):
+    path = _list_file(tmp_path)
+    digest = artifacts.file_sha256(path)
+    with pytest.raises(ValueError, match="decision row"):
+        runner.load_accepted_cases(path, digest)
+    assert runner.load_accepted_cases(path, digest, allow_plan_rows=True)[0]["row"] == PLAN_ROW
+
+
+def test_fold_job_spec_takes_a_plan_row_only_on_the_tuning_path(tmp_path):
+    job = {"job_kind": "trial", "model": "lr", "configuration": "D", "fold": 0}
+    with pytest.raises(ValueError, match="decision row"):
+        runner.fold_job_spec(job, CONFIGURATIONS, tmp_path / "run", True, [_entry(PLAN_ROW)])
+    spec = runner.fold_job_spec(job, CONFIGURATIONS, tmp_path / "run", True, [_entry(PLAN_ROW)], allow_plan_rows=True)
+    assert spec["accepted_cases"][0]["row"] == PLAN_ROW
+    assert "allow_plan_rows" not in spec
+
+
+def test_acceptance_pair_takes_a_plan_row_only_on_the_tuning_path():
+    pairs = [("a" * 40, PLAN_ROW)]
+    with pytest.raises(runner.LaunchRefused, match="decision row"):
+        runner._acceptances(pairs)
+    assert runner._acceptances(pairs, allow_plan_rows=True) == [{"commit": "a" * 40, "row": PLAN_ROW}]
+
+
+def test_launch_inputs_take_a_plan_row_only_on_the_tuning_path(tmp_path):
+    path = _list_file(tmp_path)
+    arguments = SimpleNamespace(accepted_cases=path, accepted_cases_sha256=artifacts.file_sha256(path), acceptance=[("a" * 40, PLAN_ROW)])
+    with pytest.raises(runner.LaunchRefused, match="decision row"):
+        runner._accepted_inputs(arguments)
+    accepted, acceptances = runner._accepted_inputs(arguments, allow_plan_rows=True)
+    assert accepted[0]["row"] == PLAN_ROW and acceptances == [{"commit": "a" * 40, "row": PLAN_ROW}]
+
+
+@pytest.mark.parametrize("command, run_id, extra", LAUNCHER_CASES)
+def test_each_tuning_launcher_asks_for_plan_rows_at_every_check(tmp_path, monkeypatch, command, run_id, extra):
+    _patch_launch(monkeypatch)
+    real_inputs, real_spec = runner._accepted_inputs, runner.fold_job_spec
+    seen = []
+
+    def inputs(arguments, **options):
+        seen.append(options.get("allow_plan_rows"))
+        return real_inputs(arguments, **options)
+
+    def spec(*args, **options):
+        seen.append(options.get("allow_plan_rows"))
+        return real_spec(*args, **options)
+
+    monkeypatch.setattr(runner, "_accepted_inputs", inputs)
+    monkeypatch.setattr(runner, "fold_job_spec", spec)
+    assert tuning.main(_launch_argv(tmp_path, command, run_id, extra)) == 2
+    assert len(seen) >= 2 and all(value is True for value in seen)

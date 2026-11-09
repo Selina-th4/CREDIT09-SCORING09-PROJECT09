@@ -258,7 +258,8 @@ def run_trial_fold_jobs(model, params, context) -> tuple:
     for fold in artifacts.FOLDS:
         job = {"job_kind": TRIAL_JOB, "model": model, "configuration": STUDY_CONFIGURATION, "fold": fold, "params": params}
         spec = runner.fold_job_spec(
-            job, context.configurations, context.run_directory, True, context.accepted_cases, returns_margins=True
+            job, context.configurations, context.run_directory, True, context.accepted_cases, returns_margins=True,
+            allow_plan_rows=True,
         )
         outcome = _checked_fold_job(spec, context, artifacts.study_storage_violations)
         summaries.append(_fold_summary(fold, outcome))
@@ -554,7 +555,7 @@ def prepare_launch(arguments, run_id_form, token_kind, study_run_id=None) -> Pre
     """Check the inputs of a launch, the directory of its run and its token, in that order."""
     runner._check_fit_arguments(arguments, run_id_form)
     configuration = runner.load_configuration(arguments.configuration_file, arguments.configuration_sha256)
-    accepted, acceptances = runner._accepted_inputs(arguments)
+    accepted, acceptances = runner._accepted_inputs(arguments, allow_plan_rows=True)
     directory = artifacts.run_directory(arguments.artifacts_root, STEP, arguments.run_id).absolute()
     check_run_directory_free(directory)
     approval = run_launcher_approval_check(
@@ -745,7 +746,7 @@ def run_tuned_model(model, record, context, study_directory) -> tuple:
         }
         spec = runner.fold_job_spec(
             job, context.configurations, context.run_directory, True, context.accepted_cases, returns_margins=True,
-            writes_fold_records=True,
+            writes_fold_records=True, allow_plan_rows=True,
         )
         outcome = _checked_fold_job(spec, context, artifacts.tuned_run_storage_violations)
         if outcome.status != runner.COMPLETED:
