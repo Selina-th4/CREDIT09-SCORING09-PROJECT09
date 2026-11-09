@@ -5,9 +5,9 @@
 | Item | Value |
 |---|---|
 | Document | `plans/260925-roadmap-phase-0-10/protocol-phase-3.md`, the registered protocol of PHASE 3, a separate file (DQ1, OD-P3-13) |
-| Version | 8 |
-| Written | version 1 on 2026-10-19 (STEP 3.0 Pha 3); version 2 on 2026-10-19 (STEP 3.0 Pha 4), after the independent review of version 1 (`plans/reports/code-review-20261019-step-3-0-protocol-v1-report.md`); version 3 on 2026-10-19 (STEP 3.0 Pha 4), after the re-check of version 2 recorded in the same report; version 4 on 2026-10-19 (STEP 3.0 Pha 4), after the second re-check recorded in the same report; version 5 on 2026-10-26, before the STEP 3.2 contract, with the DS-1 decisions and slot S3 (OD-P3-121); version 6 on 2026-10-27, during STEP 3.2 Pha 3, with the LightGBM source of n_run (OD-P3-129); version 7 on 2026-10-31, before the STEP 3.3 contract, with the Owner's decisions on the STEP 3.2 results that bear on STEP 3.3 (OD-P3-131); version 8 on 2026-11-04, during STEP 3.3 Pha 6, with the values of slot S1 that the Owner set from the budget proposal of the STEP 3.3 timing run (OD-P3-139); versions 2 and 3 were never approved, committed or in force |
-| Changes from version 1 | §28; the amendment rows are OD-P3-98 (version 2), OD-P3-101 (version 3), OD-P3-103 (version 4), OD-P3-121 (version 5), OD-P3-129 (version 6), OD-P3-131 (version 7) and OD-P3-139 (version 8) |
+| Version | 9 |
+| Written | version 1 on 2026-10-19 (STEP 3.0 Pha 3); version 2 on 2026-10-19 (STEP 3.0 Pha 4), after the independent review of version 1 (`plans/reports/code-review-20261019-step-3-0-protocol-v1-report.md`); version 3 on 2026-10-19 (STEP 3.0 Pha 4), after the re-check of version 2 recorded in the same report; version 4 on 2026-10-19 (STEP 3.0 Pha 4), after the second re-check recorded in the same report; version 5 on 2026-10-26, before the STEP 3.2 contract, with the DS-1 decisions and slot S3 (OD-P3-121); version 6 on 2026-10-27, during STEP 3.2 Pha 3, with the LightGBM source of n_run (OD-P3-129); version 7 on 2026-10-31, before the STEP 3.3 contract, with the Owner's decisions on the STEP 3.2 results that bear on STEP 3.3 (OD-P3-131); version 8 on 2026-11-04, during STEP 3.3 Pha 6, with the values of slot S1 that the Owner set from the budget proposal of the STEP 3.3 timing run (OD-P3-139); version 9 on 2026-11-09, before the STEP 3.4 contract, with the A2 wording of OD32-38 and O-6, the scoring of the objective inside a study, the scoring of the tuned main run by the scorer, the two tuning approval tokens and the out-of-fold predictions kept per trial (OD-P3-146); versions 2 and 3 were never approved, committed or in force |
+| Changes from version 1 | §28; the amendment rows are OD-P3-98 (version 2), OD-P3-101 (version 3), OD-P3-103 (version 4), OD-P3-121 (version 5), OD-P3-129 (version 6), OD-P3-131 (version 7), OD-P3-139 (version 8) and OD-P3-146 (version 9) |
 | Approval and commit | not recorded in this file (STEP 3.0 contract, C3): the approval of version 1 is the AG-4 record, and that of a later version its approval row in the decision record, each carrying the SHA-256 of the approved file (C2); the commit, the SHA-256 of this file in that commit and the `OD-P3-n` row that created the version are in the version register, `execution-plan-phase-3.md` §17 (OD-P3-55, OD-P3-56) |
 | Authority | the DECs; the decision record of `execution-plan-phase-3.md` §16; this protocol for the details the decision record delegates to it |
 | Data | no file under `data/` was read to write this protocol, and it contains no Development or Holdout data value. During STEP 3.0 Pha 3 a Development figure was exposed while the DEC-060 key was read (`OD-P3-77`); it is not used in or reproduced by this protocol |
@@ -607,6 +607,13 @@ is not raised without an Owner decision.
   study [EVIDENCE: optuna 5.0.0 source].
 - Objective: the mean of the five per-fold ROC-AUC values of a trial on Development (DEC-046); the per-fold values are
   recorded in the trial log.
+- Scoring inside a study [OWNER-DECIDED] (OD-P3-146): the per-fold ROC-AUC of a trial is computed by the parent
+  process of the study launch, in memory, from the predictions that its fold-job children return through the pipe,
+  with the metric function that the scorer uses (§13); the values are written only to the trial log (§21.4), in the
+  untracked run directory, and are never printed, on standard output, on standard error or through the logger of
+  Optuna, or written to any other output. This scores the objective; it is not a run of the scoring command of plan
+  §11 item 1. The study launch starts and a trial is scored only under the study token of §11.1: the launcher runs
+  its check before the first fold-job, and the metric function runs it again before the first ROC-AUC of the launch.
 - `study.optimize(objective, n_trials=n_m, timeout=W_m, n_jobs=1, catch=(IncompleteTrial,), callbacks=[stop_at_n_m])`
   [PROTOCOL; UD-66]: n_m is the trial count of S1, at most 20 (UD-13); W_m is the S1 window in seconds, preliminary 3 600;
   `IncompleteTrial` is a project exception raised by the objective when a fold-job of the trial times out, errors or is
@@ -633,8 +640,77 @@ is not raised without an Owner decision.
   the Owner.
 - The tuned main run T = D runs the T parameters on the five folds; its predictions are compared with the best trial's
   OOF (§17.6).
-- Outputs: the trial log, the T record, `best_params.json` (§21.6) and the run manifest.
+- Outputs: the trial log, the T record, `best_params.json` (§21.6), the out-of-fold file of each complete trial (§21.2; version 9) and the run manifest.
 - Not done: per-configuration tuning; pruning; raising the budget; the Holdout.
+
+### 11.1 Tuning approval records and checks [OWNER-DECIDED] (OD-P3-146)
+
+1. Study token: an `OD-P3-n` row of the decision record, `execution-plan-phase-3.md` §16, whose decision cell contains
+   exactly one token `[TUNING APPROVAL: OWNER-APPROVED; RUN: NEXT; PROTOCOL-SHA256: <h>]`, which approves the next
+   study launch of STEP 3.4, that one launch only, under the protocol version whose file has SHA-256 `<h>`, 64 lowercase
+   hexadecimal characters; the row is committed before that launch.
+2. T token: an `OD-P3-n` row of the same record whose decision cell contains exactly one token
+   `[TUNED RUN APPROVAL: OWNER-APPROVED; STUDY-RUN: <run_id>; PROTOCOL-SHA256: <h>]`, which approves one tuned main run
+   T = D from the study launch `<run_id>`, and the scoring of that run (§11.2), under that protocol version; the row is
+   committed after gate G-s of the STEP 3.4 execution contract and before that run is launched.
+3. Recognition and revocation: a revocation is a later committed row that contains `[TUNING APPROVAL REVOKED: <code of
+   the approval row>]`, for either token. A token is recognised only when it matches its form exactly, inside the
+   decision cell of a §16 row whose ID cell is the code; any other text is ignored, and a row without such a token is
+   not an approval. A study token never approves a tuned main run, nor a T token a study launch; the token of §19.10
+   never approves a run of this section, nor a token of this section a U scoring run.
+4. Approval check: one routine, run for the study token by the study launcher before its first fold-job and by the
+   metric function of §11 before the first ROC-AUC of the launch, and for the T token by the launcher of the tuned main
+   run before its first fold-job and by the scorer before the first metric of that run. It fails closed: any failed or
+   undecidable step → BLOCKED, and nothing is fitted or scored. Its steps are numbered 1 to 13. Steps 1 to 7 are steps 1
+   to 7 of §19.10 item 4, read for the token under check (in that step 4 the other approval that no run has consumed
+   is, for a study token, another study token and, for a T token, another T token naming the same study run), and then:
+   8. Earlier run: an earlier run is a run of the same kind with a different `run_id`; the run under check is never an
+      earlier run, even when its own manifest already records the code (§19.10 item 4 step 9).
+   9. Study token consumed: the manifest of an earlier study launch records the same approval code.
+   10. T token consumed or mismatched: the manifest of an earlier tuned main run records the same approval code; or the
+       run under check names a study run other than the one its token names; or the manifest of that study run does
+       not exist or records no study token.
+   11. Scorer on a tuned main run, not clean: the run manifest does not record exactly the approval code given to the
+       scorer; or the run-end record of §21.4, written last by the launcher, is missing or does not show that no stop
+       occurred and that every fold-job and every comparison of the run is done; or the run directory holds the marker
+       of item 5.
+   12. Launcher, run directory: a launcher is BLOCKED before its first fold-job when the directory of its `run_id`
+       already exists; it makes this test before it creates that directory.
+   13. When every step passes, a launcher writes the approval code, the commit id and the SHA-256 of the plan and
+       protocol files at that commit to the run manifest before its first fold-job, so that the manifest of a run that
+       ends early records the code; the scorer records them in its scores file (§21.4); the metric function records
+       nothing.
+5. Loss of a token: a run is BLOCKED when a step of its contract records that status; stopped when the Owner or a stop
+   condition of its contract ends it; halted when it ends before its last fold-job has finished for any other cause
+   or with no record of the cause (an outside kill of its process, an interpreter crash, a power failure). A run that
+   ends in any of the three loses the token it ran under: step 9 or step 10 of item 4 refuses that token to a later
+   run, through the manifest of that run, step 12 refuses a launch again under the same `run_id`, and step 11 refuses the
+   scorer on that run itself, through its run-end record.
+   A command of the scorer on the tuned main run that ends BLOCKED writes a marker in the run directory, which every
+   later command of the scorer on that run reads and refuses (step 11), and that command loses the T token in the same
+   way. A new study launch needs a new row with a new study token. A new tuned main run needs a new row
+   with a new T token that names the same study run; the study is not launched again.
+
+### 11.2 Scoring of the tuned main run [OWNER-DECIDED] (OD-P3-146)
+
+The tuned main run T = D is not scored in memory: its parent process computes no metric of T, its fold-job children
+return predictions only, and the parent writes the out-of-fold file (§21.2), the per-fold records (§21.3), A1 and A2
+(§21.5) and the run manifest.
+
+1. The comparison comes first, as in a U scoring run: for each model, when its five fold-jobs have ended, the launcher
+   compares the predictions of T with the out-of-fold file of the trial selected as T (§17.6 row 2; §17.5) and records
+   the outcome in the run manifest as `t_comparison`: `WITHIN-TOLERANCE`, or `BLOCKED` when a vector is missing, only
+   hashes exist or a difference exceeds the tolerance. A BLOCKED comparison of any model stops the tuned main run for
+   every model. When every fold-job and every comparison of the run is done with no stop, the launcher writes the
+   run-end record (§21.4), last.
+2. T is then scored by the scorer, by a separate command launched by the Owner (plan §11 item 1). The scorer runs the
+   check of §11.1 for the T token, step 11 included, before its first metric, and scores the models of the run only when
+   the run manifest records `t_comparison: WITHIN-TOLERANCE` for every model of the run. No model is scored on its own:
+   a run with a BLOCKED comparison keeps its predictions unscored, and the Owner decides.
+3. The scorer computes the metrics that §13 registers per outer fold, ROC-AUC, Brier score and log loss, with the
+   metric function of §13, and writes them once to its scores file (§21.4); it prints one status line and never a
+   metric. After scoring it runs the DEC-060 check of §18 on T. §19.10 applies to this scoring only as §11.1 takes its
+   steps.
 
 ## 12. U and the pilot corner (STEP 3.3)
 
@@ -853,7 +929,7 @@ scoring run with the timing run has hashes only and follows §19.10.
 | Comparison | STEP | Rule |
 |---|---|---|
 | U job against U re-run job, fold 0, five models | 3.3 (timing run) | hashes (§19.9) for exact equality; when they differ, the largest absolute difference computed in memory by the orchestrating parent, never written as predictions; judged under §17.5 |
-| tuned main run T against the best trial's OOF | 3.4 | both vectors available; §17.5; a difference beyond the tolerance → BLOCKED |
+| tuned main run T against the best trial's OOF | 3.4 | both vectors available: the out-of-fold file that the study kept for the trial selected as T (§21.2) and the predictions of the tuned main run; §17.5; a difference beyond the tolerance → BLOCKED; a vector missing, or hashes only, → BLOCKED (review N-05) [OWNER-DECIDED] (OD-P3-146) |
 | one OS and one US re-run, both on LightGBM, on the fold fixed in the STEP 3.5 contract | 3.5 | §17.5; a STEP 3.5 design choice, not a conclusion about the five model families (OD-P3-47) |
 | each STEP 3.8 refit re-run once against its reference refit | 3.8 | with both prediction vectors, the tolerance registered before the run applies (UD-47, open); within it → PASS on the prediction criterion, a fitted-model hash difference recorded separately; beyond it → BLOCKED, evidence kept, tolerance unchanged; hashes only → exact equality, else BLOCKED; a missing prediction or evidence → BLOCKED; similar predictions never establish identical models (OD-P3-51) |
 
@@ -1236,6 +1312,13 @@ Parquet, one row per Development row of the run: fold, row position in the `spli
 `output_kind`, the raw margin when the model has one (none invented for RF), probability. Not written by the timing run or
 the pilot.
 
+Out-of-fold file of a trial [OWNER-DECIDED] (OD-P3-146; review N-05): each complete Optuna trial of STEP 3.4
+writes, once, after its fifth fold-job returns, one file of the form above holding the predictions of its five
+fold-jobs, `artifacts/phase3/step-3-4/<run_id>/<model>/trial-<number>/oof-predictions.parquet`; its SHA-256 enters
+the trial log (§21.4). An incomplete trial writes none. The files stay in the untracked run directory, are never
+read by an implementer session, and are used only for the comparison of §17.6 row 2 and for a check of the trial
+log that a STEP contract names; they never select, rank or carry a model other than by the rule of §11.
+
 ### 21.3 Per-fold records
 
 Fitted preprocessing and model, coefficients, bin edges and WOE tables, weights or sampling records, best iterations and
@@ -1248,8 +1331,8 @@ written by the timing run, which persists no model object.
 The run manifest lists the SHA-256 of every artifact tied to the code commit, the configuration hash, seed values (42
 for every seeded component; 43 only in S8 check 5), library versions, the pinned Development inputs, the protocol
 version and its SHA-256, the library default values that U uses (§5.2), the `dec060_status` of each covered result
-(§18.3) and, for a U scoring run, the approval code and `hash_comparison` (§19.10). The trial log holds, per trial: model, trial
-number, parameters, status (§11), per-fold ROC-AUC and the objective for a complete trial, `dec060_status` (§18.3), fold-job
+(§18.3) and, for a U scoring run, the approval code and `hash_comparison` (§19.10), and, for a STEP 3.4 run, the code of the approval token it ran under (§11.1; version 9) and, for a tuned main run, the `run_id` of its study run, `t_comparison` and, written last by the launcher, the run-end record `run_end`, which shows that no stop occurred and that every fold-job and every comparison of the run is done (§11.2; version 9). The scorer of a tuned main run writes, once, one scores file beside each out-of-fold file it scores, holding the approval code, the commit id, the SHA-256 of the plan and protocol files at that commit and the metrics of §11.2; the run manifest, complete before that file exists, does not list it, and its SHA-256 enters the STEP evidence (§21.1). A command of that scorer that ends BLOCKED writes the marker `scorer-blocked` in the run directory (§11.1 item 5). The trial log holds, per trial: model, trial
+number, parameters, status (§11), per-fold ROC-AUC and the objective for a complete trial, `dec060_status` (§18.3), the SHA-256 of the out-of-fold file of a complete trial (§21.2; version 9), fold-job
 statuses and times (plan §5, STEP 3.4: every trial logged with its status). It lies in the study's run directory
 (OD-P3-12); its file, `artifacts/phase3/step-3-4/<run_id>/<model>/trial-log.jsonl`, one JSON object per trial in the
 order the trials start, each line in the canonical JSON of §21.6, is [PROTOCOL; UD-66]. The timing record holds the
@@ -1285,10 +1368,10 @@ A2 (LR + WOE only): `woe-table.parquet`, one row per bin of every predictor that
 `missing`), `lower` and `upper` (float or null, interval edges), `category` (str or null), `good_count` (int, fold-train
 rows with `TARGET` 0 in the bin), `bad_count` (int, fold-train rows with `TARGET` 1 in the bin), `woe` (float, §7); and
 `woe-selection.parquet`, one row per predictor, with `source_predictor`, `iv` (float, §7), `iv_rank` (int, 1 = highest IV
-in the fold), `selected` (bool, in the top K of the fold), `bins_requested` (int, B) and `bins_actual` (int). Constraints,
+in the fold), `selected` (bool, in the top K of the fold), `bins_requested` (int, B; null for a string predictor) and `bins_actual` (int: for a numeric predictor its interval bins without the missing bin, for a string predictor its vocabulary counted with the missing token; version 9, OD32-38). Constraints,
 each checked by a STEP 3.2 test on synthetic data: (1) per predictor, the `good_count` and `bad_count` sums equal the
 fold-train class counts; (2) recomputing WOE and IV from the counts with α = 1 reproduces `woe` and `iv` within 1e-12;
-(3) the number of `selected` rows equals K, or the number of eligible predictors when K = all; (4) `bins_actual` ≤
+(3) the number of `selected` rows equals K, or the number of eligible predictors when K = all or when K exceeds that number (version 9, O-6 of OD32-31); (4) `bins_actual` ≤
 `bins_requested` for every continuous predictor; (5) the `woe` columns of A1 for LR + WOE are exactly the predictors
 marked `selected` in A2, one column each.
 
@@ -1439,6 +1522,49 @@ the approval of version 8 (OD-P3-140) are recorded in the STEP 3.3 records, in i
 version, the one that takes the wording of OD32-38, together with question OD33-160 of AG-2 of that contract, whose
 subject the statement above does not cover.
 
+Process deviations of STEP 3.3 (version 9, OD-P3-146): this paragraph is made from the rows of the STEP 3.3 execution
+contract that carry a deviation code of any form or the word "deviation", and from the journal entry of the closure of
+STEP 3.3, which lists those of the turn reports; only those rows, the rows OD33-160 and OD33-341, and that entry were read, and what question OD33-160
+refers to was not opened. The rows that record a deviation are: under a code of the form D-P<n>-<n>, OD33-22 and
+OD33-23 (D-P1-1, D-P1-2), OD33-37 (D-P1-3 to D-P1-5), OD33-47 (D-P1-6, D-P1-7), OD33-60, OD33-84, OD33-88 and OD33-93
+(D-P2-1 to D-P2-4), OD33-448, OD33-474 and OD33-483 (D-P8-1 to D-P8-3), OD33-503, OD33-528, OD33-529, OD33-538,
+OD33-539, OD33-546 and OD33-549 (D-P9-1 to D-P9-5), and OD33-584, OD33-588, OD33-593, OD33-598, OD33-599, OD33-605,
+OD33-606, OD33-612, OD33-613, OD33-618 and OD33-619 (D-P10-1 to D-P10-7); under a code of the form D-<n>, OD33-104,
+OD33-240 and OD33-379 (each a D-1 of its own turn), OD33-148 and OD33-409 (D-2), OD33-152 (D-3), OD33-157, OD33-158
+and OD33-159 (D-4), OD33-185 (D-5), OD33-186 (D-6), OD33-194 and OD33-423 (D-7, D-7-1), OD33-252 (D-8), OD33-266
+(D-9) and OD33-275 (D-10); under a code of the form N-<n>, OD33-200 (N-1) and OD33-210 (N-2); under a code of the form
+S-<n>, for a stop of a working session, OD33-306, OD33-344, OD33-356, OD33-365, OD33-377, OD33-378, OD33-384, OD33-385,
+OD33-395, OD33-402 and OD33-432; under a code of the advisory session, OD33-26 (AD-C3-5, AD-C3-6), OD33-33 (AD-C3-7),
+OD33-86 (AD-C3-8), OD33-90 (AD-C3-9), OD33-102 and OD33-108 (AD-C3-10), OD33-151 (AD-C3-13) and OD33-157 (AD-C3-14);
+under a code of a review session, OD33-323 (RD-PV8-1); and with the word and no code, OD33-49, OD33-63, OD33-110,
+OD33-135, OD33-136, OD33-228, OD33-283 and OD33-394. Other rows use the same letters or the word for something else
+and record no deviation: the notes N-<n> of OD33-25, OD33-67, OD33-91, OD33-222, OD33-296, OD33-313, OD33-338, OD33-339,
+OD33-340, OD33-372, OD33-396 and OD33-404; the seal checks S-1 to S-3 of OD33-8, OD33-13, OD33-141, OD33-241, OD33-256,
+OD33-595, OD33-608, OD33-625, OD33-630 and OD33-631; OD33-149 and OD33-556; and, for the word, OD33-89, OD33-99,
+OD33-225, OD33-257, OD33-308 and OD33-620. Where a row says what the deviation was, it concerns a command, a read, a
+search, a script, a report, a draft, a backup step or a commit proposal of a working, review or advisory session or of the Owner's own command sets,
+accepted or recorded by the Owner; among them, a test file of a commit proposal that imported `src.pipeline` and was
+rewritten before the commit (D-P1-1), a draft proof that held a 64-character value not computed by a script and was
+not accepted (D-P9-2), a read past the body of a function by 20 lines of code holding no data value, hash or real
+identifier (D-3), and a search over all `*.py` under a too-broad permission line, with no data or evidence file opened
+(D-4). OD33-159 records, without its content, what an output of D-4 showed, and question OD33-160 follows from it. Some
+rows name a deviation and do not say what it was (among them OD33-23, OD33-47, OD33-88 and OD33-483); nothing is stated
+here about what those deviations were. Apart from OD33-283, which records a run of blocks in an order other than the one
+its proof states, the condition of each block unchanged, none of the rows listed records a fit or a run of the PHASE 3
+runner outside its gate and proof; none records a read of a data file, a publication under §22 or a change of a gate
+result, and none of those that say what the deviation was is read here as a deviation from this protocol [PROTOCOL;
+the drafter's reading, checked by the review PV9]. OD33-159 is outside this reading and stays with question OD33-160.
+The deviations stay recorded in the STEP 3.3 records, the day's sheets and the rows of that contract, not here.
+The process deviations recorded after AG-4 of STEP 3.3 and up to the approval of this version have no `OD33-n` row and
+are outside the reading above; they stay in their records: D-P10-8 in the records of turn 5 of STEP 3.3 Pha 10b, D1 to
+D10 of the session that drafted this version in its turn reports `turn-report-01.md` to `turn-report-03.md`, and RD-1
+to RD-5 of the review PV9 in section 6 of its report `s34a-pv9-review-report-draft-01.md`. Question OD33-160 of AG-2 of
+that contract stays open, as the Owner decided it on 2026-11-04 (option (C), OD33-341): its deadline, and the rule that
+nobody reads, searches or prints its subject until then, are those of that row; it is an open item of the Owner and
+this version takes no decision on it. OD33-341 says "the next protocol version records the event in its §26 with the
+decision taken at the deadline"; that is read here as the protocol version made after that deadline [PROTOCOL; the
+drafter's reading, not an Owner's decision].
+
 ## 27. Provenance and approval status
 
 ### 27.1 Content transcribed from other documents
@@ -1484,7 +1610,7 @@ independent reader.
 
 No detail below is approved by its `[PROTOCOL]` label. Items 1 to 13 are approved or amended by name at AG-4 (UD-66),
 items 14 onward with the approval of the version that carries them (version 4: UD-72, OD-P3-104; version 5:
-OD-P3-122; version 6: OD-P3-130; version 7: OD-P3-132); otherwise a detail stays OWNER DECISION REQUIRED under its own
+OD-P3-122; version 6: OD-P3-130; version 7: OD-P3-132; version 9: its approval row, OD-P3-147); otherwise a detail stays OWNER DECISION REQUIRED under its own
 code.
 
 | # | Detail | Section | Source and provenance | Kind | Changes results or execution | Status |
@@ -1538,6 +1664,12 @@ code.
 | 47 | UD-71 left open: its deadline the STEP 3.3 contract, before the first fit (the timing run); decided by an `OD-P3-n` row after the items O-1 to O-5 of OD32-31 are settled; every fit BLOCKED while it is open | §25 | review PV7, PV7-6 (b); OD-P3-131 | Owner decision | execution: whether the timing run may start | approved as written in version 7 (OD-P3-132) |
 | 48 | the run manifest and the timing records enter committed STEP evidence only by their SHA-256 or in the forms of §22, with no absolute Development count; §21.1 points to §22 | §21.1, §22 | review PV7, PV7-4, PV7-19; OD-P3-131 | Owner decision; wording proposed | reporting only | approved as written in version 7 (OD-P3-132) |
 | 49 | the registered values of slot S1, n_m and W_m, are limits written as values; the forms of §22 apply to measurements only | §19.12 | A3-1 (a), raised by the advisory session and read by the review PV7 (F.9); OD-P3-131 | Owner decision | reporting only | approved as written in version 7 (OD-P3-132) |
+| 50 | the per-fold ROC-AUC of a trial computed by the parent in memory with the scorer's metric function, as the objective; the values only in the trial log, never printed | §11 | SQ34-4 (b) (Owner, 2026-11-05 22:49 +07); the Owner's decision of 2026-11-09 (09:32 +07); plan §11 item 1 | Owner decision; wording proposed | execution: where the objective is scored | [PROPOSED] for the approval of version 9 |
+| 51 | the two tuning approval tokens, one per run, their revocation, the fail-closed checks by the two launchers, the metric function and the scorer, the consumed clause of each token, the definition of halted, the loss of a token and, for the scorer on a tuned main run, the run-end record and the marker of a BLOCKED command, and the refusal by a launcher of a `run_id` whose directory already exists | §11, §11.1, §21.4 | SQ34-4 (b); the Owner's decisions of 2026-11-09 (09:32 +07, 10:48 +07 and 11:31 +07); §19.10 as the model | Owner decision; tokens and routine proposed | execution: whether a study or the tuned main run starts and is scored | [PROPOSED] for the approval of version 9 |
+| 52 | the out-of-fold file of each complete trial, its SHA-256 in the trial log; the comparison of T with the best trial BLOCKED when a vector is missing or only hashes exist | §11, §17.6, §21.2, §21.4 | review N-05; SQ34-5 (a) | Owner decision; file name and form proposed | execution: whether the comparison of §17.6 row 2 can be made | [PROPOSED] for the approval of version 9 |
+| 53 | A2 values of a string predictor: `bins_requested` null, `bins_actual` the vocabulary counted with the missing token | §21.5 | OD32-38 (P7-BN (a)); OD-P3-139 | Owner decision that the wording enters a later version; wording proposed | none (a description of the format as written) | [PROPOSED] for the approval of version 9 |
+| 54 | A2 constraint (3) when K exceeds the eligible count of the configuration | §21.5 | OD32-31 (O-6) | proposal | execution: whether an LR + WOE fold-job of the T or X run is BLOCKED | [PROPOSED] for the approval of version 9 |
+| 55 | the tuned main run not scored in memory: compared with the best trial first, then scored by the scorer by a separate command, ROC-AUC, Brier score and log loss as §13, which does not change; a BLOCKED comparison stops the run for every model and no model is scored on its own | §11.2, §21.4 | the Owner's decisions of 2026-11-09 (09:32 +07 and 10:48 +07); plan §11 item 1 | Owner decision; field and wording proposed | execution: whether and when T is scored | [PROPOSED] for the approval of version 9 |
 
 ## 28. Changes from version 1
 
@@ -1558,7 +1690,7 @@ the review PV7, and it replaces version 6. Version 8 (amendment row OD-P3-139) f
 STEP 3.3 timing run (§19.12, §23, §25), limits the statement of §26 to the time up to the approval of version 7 and
 leaves the process deviations of STEP 3.3 to the next version, and records in §27.2 the approval of the items of
 version 7; the timing run ran under version 7, none of these sections touches what enters a U job (§19.10 item 6), no
-run is re-run, and it replaces version 7. The table lists the changes from version 1 to version 8; "Review item"
+run is re-run, and it replaces version 7. Version 9 (amendment row OD-P3-146) records, before the STEP 3.4 contract, the A2 wording of OD32-38 and O-6, the scoring of the objective inside a study, the scoring of the tuned main run by the scorer after its comparison with the best trial, the two tuning approval tokens, and the out-of-fold predictions kept per trial; none of these touches what enters a U job or a fold-job of T, no run is re-run, and it replaces version 8. The table lists the changes from version 1 to version 9; "Review item"
 names a finding of the review (F-, N-), of the first re-check (R-), of the second re-check (S-), of the third re-check
 (T-), of the review of version 5 (PV5-), of the review of version 6 (PV6-), of the review S32-b of the STEP 3.2 outputs
 (S32b-) or of the review of version 7 (PV7-).
@@ -1615,8 +1747,13 @@ names a finding of the review (F-, N-), of the first re-check (R-), of the secon
 | §26: the statement limited to the time up to the approval of version 7; the process deviations of STEP 3.3 recorded in the STEP 3.3 records and checked in the next protocol version | §26 | — | OD-P3-139 |
 | the statuses of §27.2 items 6, 25 and 36 to 49 after the approval of version 7 | §27.2 | — | OD-P3-132, OD-P3-139 |
 | the rows "Version", "Written" and "Changes from version 1" for version 8 | document control | — | OD-P3-139 |
+| the scoring of the objective inside a study by the parent in memory; the two tuning approval tokens and their checks; the scoring of the tuned main run by the scorer after its comparison with the best trial | §11, §11.1, §11.2, §21.4 | — | OD-P3-146 |
+| the out-of-fold file of each complete trial kept; the comparison of T with the best trial BLOCKED on a missing vector or hashes only | §17.6, §21.2, §21.4 | N-05 | OD-P3-146 |
+| the A2 values of a string predictor; A2 constraint (3) when K exceeds the eligible count | §21.5 | — | OD-P3-146 |
+| §26: the process deviations of STEP 3.3 that the rows of its contract record, under any code or with the word and no code, and those after AG-4 of STEP 3.3 up to the approval of this version; question OD33-160 recorded as an open item of the Owner (OD33-341) | §26 | — | OD-P3-146 |
+| the rows "Version", "Written" and "Changes from version 1"; the §27.2 introduction and items 50 to 55 for version 9 | document control, §27.2 | — | OD-P3-146 |
 
-Not changed: F-03 (recorded in the decision record, OD-P3-99); N-05 (the STEP 3.4 contract); N-07 (ii) (the
+Not changed: F-03 (recorded in the decision record, OD-P3-99); N-07 (ii) (the
 registration of the UD-58 analysis); N-13 (informational); R-02 and R-03 (settled in the decision record, OD-P3-101);
 S-02 (the approval row cites the report by line count and SHA-256, OD-P3-102); T-02 and T-03 (readings recorded in
 OD-P3-104). No other section changed.
