@@ -148,6 +148,8 @@ def _launch_argv(tmp_path, command, run_id, extra):
     root.mkdir(exist_ok=True)
     configuration = tmp_path / "configuration.json"
     configuration.write_bytes(artifacts.canonical_json(PREDICTORS))
+    accepted = tmp_path / "accepted-cases.json"
+    accepted.write_text("[]", encoding="utf-8")
     return [
         command, "--repository-root", str(root), "--split-file", str(root / runner.SPLIT_FILE_PATH),
         "--pinned-split-file-sha256", "a" * 64, "--feature-table", str(root / runner.FEATURE_TABLE_PATH),
@@ -155,7 +157,7 @@ def _launch_argv(tmp_path, command, run_id, extra):
         "--pinned-identifiers-source-sha256", "f" * 64, "--configuration-file", str(configuration),
         "--configuration-sha256", artifacts.file_sha256(configuration), "--artifacts-root", str(tmp_path / "artifacts"),
         "--run-id", run_id, "--code-commit", "c" * 40, "--protocol-version", "9", "--protocol-sha256", "d" * 64,
-        "--approval-code", "OD-P3-9", *extra,
+        "--approval-code", "OD-P3-9", "--accepted-cases", str(accepted), "--accepted-cases-sha256", artifacts.file_sha256(accepted), *extra,
     ]
 
 
@@ -261,3 +263,38 @@ def test_each_tuning_launcher_asks_for_plan_rows_at_every_check(tmp_path, monkey
     monkeypatch.setattr(runner, "fold_job_spec", spec)
     assert tuning.main(_launch_argv(tmp_path, command, run_id, extra)) == 2
     assert len(seen) >= 2 and all(value is True for value in seen)
+
+
+@pytest.mark.parametrize("row", ["OD34-7", "OD-P3-07", "OD-P3-", "XD-P3-7", "OD-P3-7 "])
+def test_accepted_case_row_refuses_another_form_on_the_tuning_path(row):
+    with pytest.raises(ValueError, match="decision row"):
+        runner.check_accepted_cases([_entry(row)], allow_plan_rows=True)
+
+
+def _with_list(argv, path, digest):
+    argv = list(argv)
+    argv[argv.index("--accepted-cases") + 1] = str(path)
+    argv[argv.index("--accepted-cases-sha256") + 1] = digest
+    return argv
+
+
+def _assert_refused_before_the_run(tmp_path, capsys, run_id):
+    assert not artifacts.run_directory(tmp_path / "artifacts", tuning.STEP, run_id).exists()
+    assert capsys.readouterr().out.splitlines()[-1].startswith("REFUSED")
+
+
+@pytest.mark.parametrize("command, run_id, extra", LAUNCHER_CASES)
+def test_each_tuning_launcher_refuses_a_list_whose_sha256_differs(tmp_path, monkeypatch, capsys, command, run_id, extra):
+    _patch_launch(monkeypatch)
+    argv = _with_list(_launch_argv(tmp_path, command, run_id, extra), _list_file(tmp_path), "0" * 64)
+    assert tuning.main(argv) == 2
+    _assert_refused_before_the_run(tmp_path, capsys, run_id)
+
+
+@pytest.mark.parametrize("command, run_id, extra", LAUNCHER_CASES)
+def test_each_tuning_launcher_refuses_a_listed_case_without_the_commit_of_its_row(tmp_path, monkeypatch, capsys, command, run_id, extra):
+    _patch_launch(monkeypatch)
+    path = _list_file(tmp_path)
+    argv = _with_list(_launch_argv(tmp_path, command, run_id, extra), path, artifacts.file_sha256(path))
+    assert tuning.main(argv) == 2
+    _assert_refused_before_the_run(tmp_path, capsys, run_id)

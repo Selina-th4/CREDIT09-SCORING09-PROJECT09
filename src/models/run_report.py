@@ -244,13 +244,14 @@ def rerun_lines(manifest) -> list:
     return lines or ["- none"]
 
 
-def _header(title, digests, manifest, checks=False) -> list:
+def _header(title, digests, manifest, checks=False, storage_words=None) -> list:
+    storage = storage_words or ("empty" if not manifest.get("storage_violations") else "paths listed")
     lines = [f"# {title}", ""]
     lines += [f"- source manifest SHA-256 ({label}): {digest}" for label, digest in digests]
     lines += [
         f"- run identifier: {manifest.get('run_id')}",
         f"- halted: {'yes' if manifest.get('halted') else 'no'}",
-        f"- storage check: {'empty' if not manifest.get('storage_violations') else 'paths listed'}",
+        f"- storage check: {storage}",
     ]
     if checks:
         recorded = manifest.get("development_checks") or {}
@@ -427,11 +428,24 @@ def study_report(manifest, digest) -> list:
     return lines
 
 
+def _scorer_has_run(directory) -> bool:
+    """Return whether a scoring command left its marker or a scores file in the directory of a tuned main run."""
+    paths = [directory / artifacts.SCORER_BLOCKED_NAME, *(directory / model / scorer.SCORES_NAME for model in artifacts.MODELS)]
+    return any(os.path.lexists(path) for path in paths)
+
+
 def tuned_main_report(manifest, digest, run_directory) -> list:
-    """Return the report of a tuned main run: fold-job statuses, the comparison of each model and its scoring status."""
+    """Return the report of a tuned main run: fold-job statuses, the comparison of each model and its scoring status.
+
+    The manifest is final before the scorer runs, so once the scorer has run the storage check is made here, on the
+    directory as it stands, and only its conclusion is written.
+    """
     directory = Path(run_directory)
     comparisons = manifest.get("t_comparison") or {}
-    lines = _header("Tuned main run report", [("tuned main run", digest)], manifest, checks=True)
+    storage_words = None
+    if _scorer_has_run(directory):
+        storage_words = "paths listed" if artifacts.tuned_run_storage_violations(directory, after_scoring=True) else "empty"
+    lines = _header("Tuned main run report", [("tuned main run", digest)], manifest, checks=True, storage_words=storage_words)
     lines += [
         *_tuning_stop_lines(manifest),
         f"- study run: {manifest.get('study_run_id')}",

@@ -8,7 +8,7 @@ import subprocess
 import numpy as np
 import pytest
 
-from src.models import artifacts, scorer
+from src.models import artifacts, run_report, scorer
 
 CODE = "OD-P3-9"
 STUDY_CODE = "OD-P3-8"
@@ -282,3 +282,46 @@ def test_u_scoring_command_is_unchanged_by_the_routing(monkeypatch):
     monkeypatch.setattr(scorer, "score_tuned_main_run", lambda argv=None: pytest.fail("the U command never reaches it"))
     assert scorer.dispatch(["--repository-root", "x"]) == 0
     assert seen == [["--repository-root", "x"]]
+
+
+def _report_text(tmp_path, directory):
+    output = tmp_path / "report.md"
+    digest = artifacts.file_sha256(directory / artifacts.MANIFEST_NAME)
+    code = run_report.main(
+        ["tuned-main", "--runs-directory", str(directory.parent), "--manifest-sha256", digest, "--output", str(output),
+         "--physical-memory-bytes", "1000"]
+    )
+    assert code == 0
+    return output.read_text(encoding="utf-8")
+
+
+def test_report_after_scoring_says_empty_when_only_the_allowed_files_are_there(tmp_path):
+    root = _repository(tmp_path)
+    directory = _tuned_run(tmp_path)
+    assert _command(root, directory) == 0
+    assert "- storage check: empty" in _report_text(tmp_path, directory)
+
+
+def test_stray_file_after_scoring_is_reported_as_a_word_and_never_by_its_path(tmp_path):
+    root = _repository(tmp_path)
+    directory = _tuned_run(tmp_path)
+    assert _command(root, directory) == 0
+    (directory / "stray-after-scoring.txt").write_text("", encoding="utf-8")
+    text = _report_text(tmp_path, directory)
+    assert "- storage check: paths listed" in text
+    assert "stray-after-scoring" not in text
+
+
+def test_stray_file_beside_the_marker_of_a_blocked_scoring_is_reported(tmp_path):
+    root = _repository(tmp_path)
+    directory = _tuned_run(tmp_path)
+    assert _command(root, directory, "OD-P3-99") == 2
+    assert (directory / artifacts.SCORER_BLOCKED_NAME).is_file()
+    (directory / "stray-after-scoring.txt").write_text("", encoding="utf-8")
+    assert "- storage check: paths listed" in _report_text(tmp_path, directory)
+
+
+def test_report_before_the_scorer_takes_the_storage_line_from_the_manifest(tmp_path):
+    directory = _tuned_run(tmp_path)
+    (directory / "stray-before-scoring.txt").write_text("", encoding="utf-8")
+    assert "- storage check: empty" in _report_text(tmp_path, directory)

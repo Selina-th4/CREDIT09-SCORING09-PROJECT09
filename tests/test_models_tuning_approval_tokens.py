@@ -395,6 +395,8 @@ def _launch_argv(tmp_path, command, run_id, extra):
     root.mkdir(exist_ok=True)
     configuration = tmp_path / "configuration.json"
     configuration.write_bytes(artifacts.canonical_json(LAUNCH_PREDICTORS))
+    accepted = tmp_path / "accepted-cases.json"
+    accepted.write_text("[]", encoding="utf-8")
     return [
         command, "--repository-root", str(root), "--split-file", str(root / runner.SPLIT_FILE_PATH),
         "--pinned-split-file-sha256", "a" * 64, "--feature-table", str(root / runner.FEATURE_TABLE_PATH),
@@ -402,7 +404,7 @@ def _launch_argv(tmp_path, command, run_id, extra):
         "--pinned-identifiers-source-sha256", "f" * 64, "--configuration-file", str(configuration),
         "--configuration-sha256", artifacts.file_sha256(configuration), "--artifacts-root", str(tmp_path / "artifacts"),
         "--run-id", run_id, "--code-commit", "c" * 40, "--protocol-version", "9", "--protocol-sha256", "d" * 64,
-        "--approval-code", CODE, *extra,
+        "--approval-code", CODE, "--accepted-cases", str(accepted), "--accepted-cases-sha256", artifacts.file_sha256(accepted), *extra,
     ]
 
 
@@ -490,3 +492,29 @@ def test_the_token_names_of_the_two_modules_agree():
     assert (tuning.STUDY_TOKEN, tuning.TUNED_TOKEN) == (scorer.STUDY_TOKEN, scorer.TUNED_TOKEN)
     assert tuning.WITHIN_TOLERANCE == scorer.WITHIN_TOLERANCE
     assert tuning.FLAGGED == scorer.TRIGGERED
+
+
+@pytest.mark.parametrize("command, run_id, extra", LAUNCHER_CASES)
+def test_each_launcher_stops_on_a_blocked_token_before_any_directory_or_fold_job(tmp_path, monkeypatch, capsys, command, run_id, extra):
+    calls = []
+
+    def job(spec, data, *, code_root, work_directory):
+        calls.append(spec)
+        raise AssertionError("no fold-job starts")
+
+    _patch_launch(monkeypatch, job)
+    blocked = {"status": runner.BLOCKED, "reasons": ["approval-missing"]}
+    monkeypatch.setattr(tuning, "run_launcher_approval_check", lambda *args, **kwargs: blocked)
+    assert tuning.main(_launch_argv(tmp_path, command, run_id, extra)) == 2
+    assert calls == []
+    assert not artifacts.run_directory(tmp_path / "artifacts", tuning.STEP, run_id).exists()
+    assert "approval-missing" in capsys.readouterr().out
+
+
+def test_launcher_check_approves_from_its_own_child_on_a_temporary_repository(tmp_path):
+    rows, _ = _valid(scorer.STUDY_TOKEN, scorer.LAUNCHER)
+    root = _repository(tmp_path, rows)
+    (tmp_path / "runs").mkdir()
+    outcome = tuning.run_launcher_approval_check(root, CODE, tuning.STUDY_TOKEN, tmp_path / "runs", STUDY_RUN, work_parent=tmp_path)
+    assert outcome["status"] == runner.APPROVED
+    assert outcome["approval_code"] == CODE

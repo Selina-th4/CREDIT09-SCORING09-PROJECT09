@@ -495,6 +495,23 @@ def build_best_params(arguments, results) -> dict:
     }
 
 
+def not_run_study(model) -> dict:
+    """Return what ``best_params.json`` records of a study that never ran because an earlier study ended the launch."""
+    return {
+        "model": model,
+        "study_name": None,
+        "trial_number": None,
+        "trial_log_sha256": None,
+        "params": None,
+        "config_hash": None,
+        "study_status": STUDY_BLOCKED,
+        "t_status": None,
+        "dec060_status": None,
+        "n_trials_started": 0,
+        "n_trials_complete": 0,
+    }
+
+
 def write_best_params(run_directory, content) -> str:
     """Write ``best_params.json`` once and return its SHA-256."""
     return _write_once(Path(run_directory) / artifacts.BEST_PARAMS_NAME, content)
@@ -554,6 +571,8 @@ class PreparedLaunch:
 def prepare_launch(arguments, run_id_form, token_kind, study_run_id=None) -> PreparedLaunch:
     """Check the inputs of a launch, the directory of its run and its token, in that order."""
     runner._check_fit_arguments(arguments, run_id_form)
+    if arguments.accepted_cases is None or arguments.accepted_cases_sha256 is None:
+        raise runner.LaunchRefused("a tuning launch needs the accepted-case list and its SHA-256")
     configuration = runner.load_configuration(arguments.configuration_file, arguments.configuration_sha256)
     accepted, acceptances = runner._accepted_inputs(arguments, allow_plan_rows=True)
     directory = artifacts.run_directory(arguments.artifacts_root, STEP, arguments.run_id).absolute()
@@ -650,7 +669,10 @@ def launch_study(arguments) -> int:
     try:
         for model in artifacts.MODELS:
             results.append(run_study(model, TRIAL_BUDGET[model], WINDOW_SECONDS, context))
-        write_best_params(prepared.directory, build_best_params(arguments, results))
+            if results[-1]["study_status"] == STUDY_BLOCKED:
+                break
+        not_run = [not_run_study(model) for model in artifacts.MODELS[len(results):]]
+        write_best_params(prepared.directory, build_best_params(arguments, [*results, *not_run]))
     except Exception as error:  # noqa: BLE001
         reasons = _stop_reasons(error)
     violations = artifacts.study_storage_violations(prepared.directory)
@@ -776,7 +798,7 @@ def launch_tuned_main(arguments) -> int:
     load = load_rows(arguments, configurations)
     context, started = start_run(
         arguments, prepared, configurations, load, artifacts.TUNED_MAIN_RUN, study_run_id=arguments.study_run_id,
-        models=list(records),
+        models=list(records), rerun_tolerance=runner.RERUN_TOLERANCE,
     )
     comparisons, comparison_reasons, reasons = {}, {}, []
     try:

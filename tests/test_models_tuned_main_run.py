@@ -154,6 +154,8 @@ def _launch_argv(tmp_path, command, run_id, extra=()):
     root.mkdir(exist_ok=True)
     configuration = tmp_path / "configuration.json"
     configuration.write_bytes(artifacts.canonical_json(PREDICTORS))
+    accepted = tmp_path / "accepted-cases.json"
+    accepted.write_text("[]", encoding="utf-8")
     return [
         command, "--repository-root", str(root), "--split-file", str(root / runner.SPLIT_FILE_PATH),
         "--pinned-split-file-sha256", "a" * 64, "--feature-table", str(root / runner.FEATURE_TABLE_PATH),
@@ -161,7 +163,7 @@ def _launch_argv(tmp_path, command, run_id, extra=()):
         "--pinned-identifiers-source-sha256", "f" * 64, "--configuration-file", str(configuration),
         "--configuration-sha256", artifacts.file_sha256(configuration), "--artifacts-root", str(tmp_path / "artifacts"),
         "--run-id", run_id, "--code-commit", "c" * 40, "--protocol-version", "9", "--protocol-sha256", "d" * 64,
-        "--approval-code", CODE, *extra,
+        "--approval-code", CODE, "--accepted-cases", str(accepted), "--accepted-cases-sha256", artifacts.file_sha256(accepted), *extra,
     ]
 
 
@@ -413,3 +415,16 @@ def test_tuned_main_launch_is_blocked_when_the_study_launch_ended_blocked(tmp_pa
     assert _tuned(tmp_path, monkeypatch) == 2
     assert "study-launch-not-ended-cleanly" in capsys.readouterr().out
     assert not _directory(tmp_path, TUNED_ID).exists()
+
+
+def test_difference_just_above_the_tolerance_is_blocked(tmp_path):
+    path, digest, positions, values = _trial_vector(tmp_path)
+    assert tuning.compare_with_best_trial(path, digest, positions, values + 2e-15) == (
+        artifacts.COMPARISON_BLOCKED, ["difference-beyond-the-tolerance"]
+    )
+
+
+def test_manifest_of_the_tuned_main_run_records_the_tolerance(tmp_path, monkeypatch):
+    _study(tmp_path, monkeypatch)
+    assert _tuned(tmp_path, monkeypatch) == 0
+    assert _read_manifest(tmp_path, TUNED_ID)["rerun_tolerance"] == 1e-15

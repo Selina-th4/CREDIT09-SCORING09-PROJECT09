@@ -196,6 +196,8 @@ def _launch(tmp_path, monkeypatch, job=_good_job):
     root.mkdir(exist_ok=True)
     configuration = tmp_path / "configuration.json"
     configuration.write_bytes(artifacts.canonical_json(PREDICTORS))
+    accepted = tmp_path / "accepted-cases.json"
+    accepted.write_text("[]", encoding="utf-8")
     code = tuning.main(
         [
             "study", "--repository-root", str(root), "--split-file", str(root / runner.SPLIT_FILE_PATH),
@@ -204,7 +206,8 @@ def _launch(tmp_path, monkeypatch, job=_good_job):
             "--pinned-identifiers-source-sha256", "f" * 64, "--configuration-file", str(configuration),
             "--configuration-sha256", artifacts.file_sha256(configuration), "--artifacts-root", str(tmp_path / "artifacts"),
             "--run-id", RUN_ID, "--code-commit", "c" * 40, "--protocol-version", "9", "--protocol-sha256", "d" * 64,
-            "--approval-code", "OD-P3-9",
+            "--approval-code", "OD-P3-9", "--accepted-cases", str(accepted),
+            "--accepted-cases-sha256", artifacts.file_sha256(accepted),
         ]
     )
     return code, artifacts.run_directory(tmp_path / "artifacts", tuning.STEP, RUN_ID)
@@ -284,7 +287,7 @@ def test_study_with_no_complete_trial_is_blocked_and_the_launch_ends_blocked(tmp
     assert code == 2
     assert manifest["blocked_studies"] == ["rf"]
     assert manifest["launch_status"] == "BLOCKED" and manifest["halted"] is False
-    assert [study["model"] for study in manifest["studies"]] == list(artifacts.MODELS)
+    assert [study["model"] for study in manifest["studies"]] == ["lr_woe", "lr", "rf"]
     assert "BLOCKED" in capsys.readouterr().out
 
 
@@ -382,3 +385,23 @@ def test_non_empty_study_storage_ends_the_launch_blocked(tmp_path, monkeypatch):
     assert code == 2
     assert manifest["stop_reasons"] == [runner.STORAGE_VIOLATION]
     assert manifest["storage_violations"] == [f"{artifacts.WORK_DIRECTORY_NAME}/left-over"]
+
+
+def test_studies_after_the_first_with_no_complete_trial_do_not_run_and_are_recorded_blocked(tmp_path, monkeypatch):
+    started = []
+
+    def job(spec, data, *, code_root, work_directory):
+        started.append(spec["model"])
+        return _rf_times_out(spec, data, code_root=code_root, work_directory=work_directory)
+
+    _, root = _launch(tmp_path, monkeypatch, job)
+    entries = {item["model"]: item for item in json.loads((root / artifacts.BEST_PARAMS_NAME).read_bytes())["models"]}
+    assert set(started) == {"lr_woe", "lr", "rf"}
+    for model in ("xgboost", "lightgbm"):
+        entry = entries[model]
+        assert entry["study_status"] == "BLOCKED"
+        assert entry["params"] is None
+        assert entry["n_trials_started"] == 0 and entry["n_trials_complete"] == 0
+        for field in ("study_name", "trial_number", "trial_log_sha256", "config_hash", "t_status", "dec060_status"):
+            assert entry[field] is None
+        assert entry["seed"] == 42

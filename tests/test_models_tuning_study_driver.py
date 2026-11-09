@@ -235,6 +235,8 @@ def _launch_argv(tmp_path, command, run_id, extra=()):
     root.mkdir(exist_ok=True)
     configuration = tmp_path / "configuration.json"
     configuration.write_bytes(artifacts.canonical_json(PREDICTOR_LISTS))
+    accepted = tmp_path / "accepted-cases.json"
+    accepted.write_text("[]", encoding="utf-8")
     return [
         command, "--repository-root", str(root), "--split-file", str(root / runner.SPLIT_FILE_PATH),
         "--pinned-split-file-sha256", "a" * 64, "--feature-table", str(root / runner.FEATURE_TABLE_PATH),
@@ -242,7 +244,7 @@ def _launch_argv(tmp_path, command, run_id, extra=()):
         "--pinned-identifiers-source-sha256", "f" * 64, "--configuration-file", str(configuration),
         "--configuration-sha256", artifacts.file_sha256(configuration), "--artifacts-root", str(tmp_path / "artifacts"),
         "--run-id", run_id, "--code-commit", "c" * 40, "--protocol-version", "9", "--protocol-sha256", "d" * 64,
-        "--approval-code", CODE, *extra,
+        "--approval-code", CODE, "--accepted-cases", str(accepted), "--accepted-cases-sha256", artifacts.file_sha256(accepted), *extra,
     ]
 
 
@@ -554,4 +556,21 @@ def test_identifier_pin_or_form_difference_blocks_each_launcher(tmp_path, monkey
 def test_run_id_must_have_the_form_of_its_run(tmp_path, monkeypatch, capsys, command, run_id, extra):
     _patch_launch(monkeypatch)
     assert tuning.main(_launch_argv(tmp_path, command, run_id, extra)) == 2
+    assert capsys.readouterr().out.splitlines()[-1].startswith("REFUSED")
+
+
+@pytest.mark.parametrize("option", ["--accepted-cases", "--accepted-cases-sha256"])
+@pytest.mark.parametrize("command, run_id, extra", LAUNCHERS)
+def test_each_launcher_refuses_a_launch_without_the_accepted_case_list_before_any_load(
+    tmp_path, monkeypatch, capsys, command, run_id, extra, option
+):
+    loads = []
+    _patch_launch(monkeypatch)
+    monkeypatch.setattr(runner, "_load_for_launch", lambda *args, **kwargs: loads.append(1) or _loaded())
+    argv = _launch_argv(tmp_path, command, run_id, extra)
+    position = argv.index(option)
+    del argv[position:position + 2]
+    assert tuning.main(argv) == 2
+    assert loads == []
+    assert not _run_directory(tmp_path, run_id).exists()
     assert capsys.readouterr().out.splitlines()[-1].startswith("REFUSED")
