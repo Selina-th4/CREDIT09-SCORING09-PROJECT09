@@ -7,9 +7,13 @@ import os
 import subprocess
 from types import SimpleNamespace
 
+import numpy as np
+import pandas as pd
 import pytest
 
 from src.models import artifacts, scorer
+from src.models import pipeline_common as common
+from src.models import runner, tuning
 
 CODE = "OD-P3-9"
 STUDY_CODE = "OD-P3-8"
@@ -368,3 +372,121 @@ def test_run_manifest_writer_still_refuses_an_existing_file(tmp_path):
     root, manifest = _started(tmp_path)
     with pytest.raises(FileExistsError, match="never replaced"):
         artifacts.write_run_manifest(root, manifest)
+
+
+LAUNCHER_CASES = [
+    ("study", "step34-study-01", ()),
+    ("tuned-main", "step34-tmain-01", ("--study-run-id", "step34-study-01")),
+]
+LAUNCH_PREDICTORS = {
+    "numeric_predictors": ["num_a"],
+    "string_predictors": [],
+    "eligible_predictors": ["num_a"],
+    "excluded_sources": [],
+}
+LAUNCH_ROWS = 40
+LAUNCH_APPROVAL = {
+    "status": "approved", "approval_code": CODE, "commit": "c" * 40, "plan_sha256": "e" * 64, "protocol_sha256": "d" * 64,
+}
+
+
+def _launch_argv(tmp_path, command, run_id, extra):
+    root = tmp_path / "repository"
+    root.mkdir(exist_ok=True)
+    configuration = tmp_path / "configuration.json"
+    configuration.write_bytes(artifacts.canonical_json(LAUNCH_PREDICTORS))
+    return [
+        command, "--repository-root", str(root), "--split-file", str(root / runner.SPLIT_FILE_PATH),
+        "--pinned-split-file-sha256", "a" * 64, "--feature-table", str(root / runner.FEATURE_TABLE_PATH),
+        "--pinned-feature-table-sha256", "b" * 64, "--pinned-identifiers-sha256", "9" * 64,
+        "--pinned-identifiers-source-sha256", "f" * 64, "--configuration-file", str(configuration),
+        "--configuration-sha256", artifacts.file_sha256(configuration), "--artifacts-root", str(tmp_path / "artifacts"),
+        "--run-id", run_id, "--code-commit", "c" * 40, "--protocol-version", "9", "--protocol-sha256", "d" * 64,
+        "--approval-code", CODE, *extra,
+    ]
+
+
+def _launch_load():
+    frame = pd.DataFrame(
+        {
+            common.KEY_COLUMN: np.arange(LAUNCH_ROWS, dtype=np.int64),
+            common.LABEL_COLUMN: (np.arange(LAUNCH_ROWS) % 2).astype(np.int64),
+            "num_a": np.arange(LAUNCH_ROWS, dtype=np.float64),
+        }
+    )
+    return runner.DevelopmentLoad(status=runner.LOADED, reasons=[], development=frame, folds=np.arange(LAUNCH_ROWS) % 5, checks={})
+
+
+def _patch_launch(monkeypatch, job):
+    monkeypatch.setattr(tuning, "run_launcher_approval_check", lambda *args, **kwargs: dict(LAUNCH_APPROVAL))
+    monkeypatch.setattr(runner, "_load_for_launch", lambda *args, **kwargs: _launch_load())
+    monkeypatch.setattr(runner, "run_fold_job", job)
+    monkeypatch.setattr(
+        tuning, "tuned_main_models", lambda directory: {"lr": {"params": {"C": 1.0}, "trial_number": 0, "oof_sha256": "a" * 64}}
+    )
+
+
+@pytest.mark.parametrize("command, run_id, extra", LAUNCHER_CASES)
+def test_each_launcher_is_blocked_when_its_run_directory_exists(tmp_path, monkeypatch, capsys, command, run_id, extra):
+    calls = []
+
+    def job(spec, data, *, code_root, work_directory):
+        calls.append(spec)
+        raise AssertionError("no fold-job starts")
+
+    _patch_launch(monkeypatch, job)
+    directory = artifacts.run_directory(tmp_path / "artifacts", tuning.STEP, run_id)
+    directory.mkdir(parents=True)
+    assert tuning.main(_launch_argv(tmp_path, command, run_id, extra)) == 2
+    assert calls == []
+    assert list(directory.iterdir()) == []
+    assert "run-directory-exists" in capsys.readouterr().out
+
+
+def test_study_launch_is_blocked_when_its_run_directory_exists(tmp_path):
+    directory = tmp_path / "step34-study-01"
+    directory.mkdir()
+    with pytest.raises(tuning.LaunchBlocked, match="run-directory-exists"):
+        tuning.check_run_directory_free(directory)
+
+
+def test_tuned_main_launch_is_blocked_when_its_run_directory_exists(tmp_path):
+    directory = tmp_path / "step34-tmain-01"
+    directory.symlink_to(tmp_path / "gone")
+    with pytest.raises(tuning.LaunchBlocked, match="run-directory-exists"):
+        tuning.check_run_directory_free(directory)
+    tuning.check_run_directory_free(tmp_path / "step34-tmain-02")
+
+
+@pytest.mark.parametrize("command, run_id, extra", LAUNCHER_CASES)
+def test_launcher_records_the_code_commit_and_file_hashes_before_the_first_fold_job(tmp_path, monkeypatch, command, run_id, extra):
+    seen = []
+
+    def job(spec, data, *, code_root, work_directory):
+        path = artifacts.run_directory(tmp_path / "artifacts", tuning.STEP, run_id) / artifacts.MANIFEST_NAME
+        seen.append(json.loads(path.read_bytes()))
+        raise RuntimeError("the launch ends at its first fold-job")
+
+    _patch_launch(monkeypatch, job)
+    monkeypatch.setattr(scorer, "tuning_approval_check", lambda *args, **kwargs: {"status": scorer.APPROVED})
+    tuning.main(_launch_argv(tmp_path, command, run_id, extra))
+    first = seen[0]
+    assert first[artifacts.MANIFEST_STATE] == artifacts.MANIFEST_STARTED
+    assert first["approval"] == LAUNCH_APPROVAL
+    assert first["run_id"] == run_id
+
+
+@pytest.mark.parametrize(
+    "token_kind, study_run_id", [(tuning.STUDY_TOKEN, None), (tuning.TUNED_TOKEN, "step34-study-01")]
+)
+def test_launcher_check_answers_blocked_from_its_own_child(tmp_path, token_kind, study_run_id):
+    outcome = tuning.run_launcher_approval_check(
+        tmp_path / "not-a-repository", CODE, token_kind, tmp_path / "runs", "step34-any-01", study_run_id, work_parent=tmp_path
+    )
+    assert outcome["status"] == "blocked"
+
+
+def test_the_token_names_of_the_two_modules_agree():
+    assert (tuning.STUDY_TOKEN, tuning.TUNED_TOKEN) == (scorer.STUDY_TOKEN, scorer.TUNED_TOKEN)
+    assert tuning.WITHIN_TOLERANCE == scorer.WITHIN_TOLERANCE
+    assert tuning.FLAGGED == scorer.TRIGGERED

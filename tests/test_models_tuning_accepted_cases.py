@@ -8,6 +8,7 @@ import pytest
 
 from src.models import artifacts, runner
 from src.models import pipeline_common as common
+from src.models import scorer, tuning
 
 ROW = "OD-P3-7"
 ROWS = 240
@@ -99,3 +100,95 @@ def test_listed_entry_reaches_every_fold_job_of_its_model_and_fold(tmp_path):
     assert received("lr", 3) == expected
     assert received("lr", 2) == []
     assert received("rf", 3) == []
+
+
+LAUNCHER_CASES = [
+    ("study", "step34-study-01", ()),
+    ("tuned-main", "step34-tmain-01", ("--study-run-id", "step34-study-01")),
+]
+LAUNCH_ROWS = 40
+LAUNCH_APPROVAL = {
+    "status": runner.APPROVED, "approval_code": "OD-P3-9", "commit": "c" * 40, "plan_sha256": "e" * 64, "protocol_sha256": "d" * 64,
+}
+
+
+def _launch_load():
+    frame = pd.DataFrame(
+        {
+            common.KEY_COLUMN: np.arange(LAUNCH_ROWS, dtype=np.int64),
+            common.LABEL_COLUMN: (np.arange(LAUNCH_ROWS) % 2).astype(np.int64),
+            "num_a": np.arange(LAUNCH_ROWS, dtype=np.float64),
+            "flag": np.ones(LAUNCH_ROWS),
+            "str_a": ["x"] * LAUNCH_ROWS,
+        }
+    )
+    return runner.DevelopmentLoad(status=runner.LOADED, reasons=[], development=frame, folds=np.arange(LAUNCH_ROWS) % 5, checks={})
+
+
+def _good_or_blocked(spec, data, *, code_root, work_directory):
+    entry = {
+        "job": {field: spec[field] for field in runner.JOB_SUMMARY_FIELDS},
+        "startup_seconds": 1.0,
+        "total_seconds": 2.0,
+        "prediction": None,
+    }
+    if spec["model"] == "lr":
+        case = {"predictor": "flag", "case": common.ALL_ONE, "accepted_row": None}
+        record = {**entry, "status": runner.BLOCKED, "reasons": [runner.BLOCKED_CASE], "child": {"blocking_cases": [case]}}
+        return runner.FoldJobOutcome(status=runner.BLOCKED, entry=record, values=None)
+    values = (np.asarray(data.valid_positions) % 7 + 1) / 10.0
+    margins = None if spec["model"] == "rf" else values - 0.5
+    record = {**entry, "status": runner.COMPLETED, "reasons": [], "child": None}
+    return runner.FoldJobOutcome(status=runner.COMPLETED, entry=record, values=values, margins=margins)
+
+
+def _launch_argv(tmp_path, command, run_id, extra):
+    root = tmp_path / "repository"
+    root.mkdir(exist_ok=True)
+    configuration = tmp_path / "configuration.json"
+    configuration.write_bytes(artifacts.canonical_json(PREDICTORS))
+    return [
+        command, "--repository-root", str(root), "--split-file", str(root / runner.SPLIT_FILE_PATH),
+        "--pinned-split-file-sha256", "a" * 64, "--feature-table", str(root / runner.FEATURE_TABLE_PATH),
+        "--pinned-feature-table-sha256", "b" * 64, "--pinned-identifiers-sha256", "9" * 64,
+        "--pinned-identifiers-source-sha256", "f" * 64, "--configuration-file", str(configuration),
+        "--configuration-sha256", artifacts.file_sha256(configuration), "--artifacts-root", str(tmp_path / "artifacts"),
+        "--run-id", run_id, "--code-commit", "c" * 40, "--protocol-version", "9", "--protocol-sha256", "d" * 64,
+        "--approval-code", "OD-P3-9", *extra,
+    ]
+
+
+def _patch_launch(monkeypatch):
+    monkeypatch.setattr(tuning, "run_launcher_approval_check", lambda *args, **kwargs: dict(LAUNCH_APPROVAL))
+    monkeypatch.setattr(runner, "_load_for_launch", lambda *args, **kwargs: _launch_load())
+    monkeypatch.setattr(runner, "run_fold_job", _good_or_blocked)
+    monkeypatch.setattr(scorer, "tuning_approval_check", lambda *args, **kwargs: {"status": scorer.APPROVED})
+    monkeypatch.setattr(tuning, "config_hash", lambda *args, **kwargs: "h" * 64)
+    monkeypatch.setattr(tuning, "TRIAL_BUDGET", dict.fromkeys(artifacts.MODELS, 2))
+    monkeypatch.setattr(
+        tuning, "tuned_main_models", lambda directory: {"lr": {"params": {"C": 1.0}, "trial_number": 0, "oof_sha256": "a" * 64}}
+    )
+
+
+def _final_manifest(tmp_path, run_id):
+    return json.loads((artifacts.run_directory(tmp_path / "artifacts", tuning.STEP, run_id) / artifacts.MANIFEST_NAME).read_bytes())
+
+
+def test_lr_predictor_all_one_or_all_missing_outside_the_list_ends_the_launch(tmp_path, monkeypatch):
+    _patch_launch(monkeypatch)
+    assert tuning.main(_launch_argv(tmp_path, "study", "step34-study-01", ())) == 2
+    manifest = _final_manifest(tmp_path, "step34-study-01")
+    assert manifest["stop_reasons"] == [runner.BLOCKED_CASE]
+    assert [study["model"] for study in manifest["studies"]] == ["lr_woe"]
+    log = artifacts.run_directory(tmp_path / "artifacts", tuning.STEP, "step34-study-01") / "lr" / artifacts.TRIAL_LOG_NAME
+    assert log.read_bytes() == b""
+
+
+@pytest.mark.parametrize("command, run_id, extra", LAUNCHER_CASES)
+def test_unlisted_case_is_blocked_for_each_launcher(tmp_path, monkeypatch, command, run_id, extra):
+    _patch_launch(monkeypatch)
+    assert tuning.main(_launch_argv(tmp_path, command, run_id, extra)) == 2
+    manifest = _final_manifest(tmp_path, run_id)
+    assert manifest["halted"] is True
+    assert manifest["stop_reasons"] == [runner.BLOCKED_CASE]
+    assert artifacts.RUN_END_FIELD not in manifest

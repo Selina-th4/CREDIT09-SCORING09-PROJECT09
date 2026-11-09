@@ -87,6 +87,9 @@ TOKEN_PATTERNS = {
     ),
 }
 TUNING_REVOCATION_TOKEN = re.compile(r"\[TUNING APPROVAL REVOKED: ([^\]]*)\]")
+# The first word of the command line of the scoring of a tuned main run, and the outcome it requires of every model.
+TUNED_MAIN_COMMAND = "tuned-main-run"
+WITHIN_TOLERANCE = "WITHIN-TOLERANCE"
 
 
 class _Blocked(Exception):
@@ -750,5 +753,109 @@ def main(argv=None) -> int:
     return 0
 
 
+def write_scorer_blocked_marker(run_directory) -> None:
+    """Write the marker of a scoring command that ended blocked, when the run directory exists; an earlier marker stays."""
+    directory = Path(run_directory)
+    if directory.is_dir():
+        try:
+            with open(directory / artifacts.SCORER_BLOCKED_NAME, "xb"):
+                pass
+        except FileExistsError:
+            pass
+
+
+def _comparison_reasons(manifest) -> list:
+    """Return why the comparisons of a tuned main run do not allow its scoring; every model of the run must be within."""
+    models = manifest.get("models")
+    comparisons = manifest.get("t_comparison")
+    if not isinstance(models, list) or not models or not isinstance(comparisons, dict) or set(comparisons) != set(models):
+        return ["comparison-missing"]
+    return [] if all(comparisons[model] == WITHIN_TOLERANCE for model in models) else ["comparison-not-within-tolerance"]
+
+
+def _tuned_model_metrics(directory, manifest, model) -> dict:
+    """Return the registered metrics of one model of a tuned main run, from the file that its manifest lists."""
+    relative = artifacts.oof_predictions_path(model)
+    listed = (manifest.get("artifacts") or {}).get(relative)
+    path = directory / relative
+    if listed is None or not path.is_file() or artifacts.file_sha256(path) != listed:
+        raise _Blocked("predictions-missing-or-changed")
+    frame = pd.read_parquet(path, columns=list(artifacts.OOF_COLUMNS))
+    if frame["row_position"].duplicated().any():
+        raise _Blocked("repeated-row-position")
+    return registered_metrics(frame["fold"].to_numpy(), frame["label"].to_numpy(), frame["probability"].to_numpy())
+
+
+def score_tuned_run(repository_root, approval_code, run_directory) -> None:
+    """Score every model of a tuned main run, or none, once the approval check and the comparisons allow it.
+
+    The scores of each model are written once beside its out-of-fold file, with the approval and the investigation
+    status that follows them. A refusal raises ``TuningApprovalBlocked`` with its reason codes.
+    """
+    directory = Path(run_directory)
+    try:
+        marker_present = os.path.lexists(directory / artifacts.SCORER_BLOCKED_NAME)
+        manifest = _read_manifest(directory)
+        manifests = run_manifests_under(directory.parent)
+    except (OSError, ValueError):
+        raise TuningApprovalBlocked(["unreadable-input"]) from None
+    approval = tuning_approval_check(
+        repository_root, approval_code, token_kind=TUNED_TOKEN, caller=SCORER, run_manifests=manifests,
+        run_id=_run_id(manifest), study_run_id=manifest.get("study_run_id"), run_manifest=manifest,
+        marker_present=marker_present,
+    )
+    if approval["status"] != APPROVED:
+        raise TuningApprovalBlocked(approval["reasons"])
+    reasons = _comparison_reasons(manifest)
+    if manifest.get("halted") is not False:
+        reasons.append("run-halted")
+    if reasons:
+        raise TuningApprovalBlocked(reasons)
+    models = manifest["models"]
+    if any((directory / model / SCORES_NAME).exists() for model in models):
+        raise TuningApprovalBlocked(["already-scored"])
+    try:
+        scored = {model: _tuned_model_metrics(directory, manifest, model) for model in models}
+    except _Blocked as blocked:
+        raise TuningApprovalBlocked([blocked.reason]) from None
+    for model, metrics in scored.items():
+        scores = {
+            "approval": approval, "model": model, **metrics, "dec060_status": investigation_status(metrics["mean_roc_auc"]),
+        }
+        with open(directory / model / SCORES_NAME, "xb") as handle:
+            handle.write(artifacts.canonical_json(scores))
+
+
+def score_tuned_main_run(argv=None) -> int:
+    """Run the scoring command of a tuned main run; print one status line, never a metric, and return 0 or 2.
+
+    A command that ends blocked writes the marker that every later command on that run refuses.
+    """
+    parser = argparse.ArgumentParser(prog=f"scorer {TUNED_MAIN_COMMAND}", description="Score a tuned main run.")
+    parser.add_argument("--repository-root", required=True, type=Path)
+    parser.add_argument("--approval-code", required=True)
+    parser.add_argument("--run-directory", required=True, type=Path)
+    arguments = parser.parse_args(argv)
+    try:
+        score_tuned_run(arguments.repository_root, arguments.approval_code, arguments.run_directory)
+    except TuningApprovalBlocked as blocked:
+        reasons = blocked.reasons
+    except (OSError, ValueError, KeyError):
+        reasons = ["unscorable-predictions"]
+    else:
+        print("SCORED")
+        return 0
+    write_scorer_blocked_marker(arguments.run_directory)
+    return _report_blocked(reasons)
+
+
+def dispatch(argv=None) -> int:
+    """Route the command line: the scoring of a tuned main run when it names it, the U scoring command otherwise."""
+    arguments = sys.argv[1:] if argv is None else list(argv)
+    if arguments[:1] == [TUNED_MAIN_COMMAND]:
+        return score_tuned_main_run(arguments[1:])
+    return main(arguments)
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(dispatch())
