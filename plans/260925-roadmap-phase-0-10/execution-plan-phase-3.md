@@ -653,6 +653,7 @@ other row of §16 takes effect.
 | 6 | `bb5e224a821527a06e4cabc801a765df925b5e36` | `7ae0707f895f39dee4e4ec8e5c3b92bafac28c6c583750fa7875205f65490fb3` | OD-P3-129 (amendment); OD-P3-130 (approval) | 2026-10-27: the Owner's approval and commit, by the session clock; the commit date is not read from git |
 | 7 | `6e5fa7a32150ba819b8302dd40dc597fcf29194d` | `4acfea8c7899504530079f012d907eb9e610fd01125c8158a2db9cfa96db99d6` | OD-P3-131 (amendment); OD-P3-132 (approval) | 2026-10-31: the Owner's approval and commit, by the session clock; the commit date is not read from git |
 | 8 | `749bb7e475c75514ed8c6ebdc9dc74c852f606cc` | `8532e880590f1263f1865a7d32ba6551a3e83d7fb213fed238fb7103ee460d7c` | OD-P3-139 (amendment); OD-P3-140 (approval) | 2026-11-04: the Owner's approval and commit, by the session clock; the commit date is not read from git |
+| 9 | `e46b71025699309463b08f4eaa916b2571f6e972` | `2bb36f4385d213b1e8f08fb587d25b1def51f9f2c1db2c3ebcaf9561c57e0c50` | OD-P3-146 (amendment); OD-P3-147 (approval) | 2026-11-09: the Owner's approval and commit, by the session clock; the commit date is not read from git |
 
 ## 18. Schedule note (not binding)
 
