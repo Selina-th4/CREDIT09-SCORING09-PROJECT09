@@ -4399,3 +4399,47 @@ Owner's decision after the closure.
 rows OD33-563 to OD33-632 (§C AG-4; OD33-632). It changes no recorded gate result and no rule.
 
 **Status.** Recorded when the Owner has appended and committed this entry, with the status lines, after AG-4.
+
+### 2026-11-10 — STEP 3.4: closure record
+
+**Checks S-1 to S-3 at closure (§G; M2 and M13).** Owner-attested on 2026-11-10 at 12:47 +07, in the Owner's own terminal, with the checklist used at Pha 0 and before the study launch: S-1 "exit 0"; S-2 exactly one commit, `4791de8c9a5614aaeec9b760b57294c82faefc48`; S-3 "unlock_count = 0", "events = 0"; as at Pha 0 (row OD34-43).
+
+**Final results of the gates (§D), with their rows.** Every row is in the STEP 3.4 contract; the rows from OD34-39 enter with this entry.
+
+| Gate | Result | Rows (contract line) |
+|---|---|---|
+| M1 protocol integrity | equal before every launch and at the start of each turn of Pha 5 | OD34-22 (462); OD34-37 (477); OD34-39 (479, new) |
+| M2 data boundary | the seal checks before the study launch exit 0; the scan part PASS on copy `03-4b7c116ecf8b` and, at Pha 5, on copy `08-049e4ebc3360`; the seal checks at closure as at Pha 0, PASS | OD34-20 (460); OD34-42 (482, new); OD34-43 (483, new) |
+| M3 study path | PASS at Pha 1 and in the final run | OD34-15 (455); OD34-42 (482, new) |
+| M4 T path and report tool | PASS at Pha 1 and in the final run | OD34-15 (455); OD34-42 (482, new) |
+| M5 full suite | PASS at Pha 1 and in the final run, only BJ, BK and S failing as the known-failure set expects | OD34-15 (455); OD34-42 (482, new) |
+| M6 S8 run again | PASS at Pha 1 and in the final run | OD34-15 (455); OD34-42 (482, new) |
+| M7 code and run-proof review | PASS | OD34-15 (455); OD34-17 (457) |
+| M8 merged tree | same on the merge commit, before each launch and on copy `08-049e4ebc3360` of the docs commit | OD34-22 (462); OD34-37 (477); OD34-42 (482, new) |
+| M9 run readiness | PASS, the parts of G-R | OD34-22 (462) |
+| M10 studies | PASS | OD34-23 (463) |
+| M11 tuned main run | PASS | OD34-28 (468) |
+| M12 output review | PASS | OD34-38 (478) |
+| M13 closure | PASS | OD34-43 (483, new); OD34-46 (486, new) |
+
+**Gates and commits.** AG-0 granted on 2026-11-09 at 13:17 +07 (OD34-1); AG-1 on 2026-11-10 at 02:11 +07 (OD34-15), merge commit `5314d2b1ed2b925235bc1855bde1e059874d4cbb`; G-R at 02:48 (OD34-22); the study token row OD-P3-149 committed at `96b882e2dc8fdb214a400085a1d741ecee8ba2be` (OD34-21); G-s at 07:41 (OD34-24); the T token row OD-P3-150 committed at `894b491228801028a5664380461809a9d78ef02f` (OD34-25); AG-3 at 11:16 (OD34-38), its rows committed at `2d6468522efad3fe429c64b4278ffd24239fff48`; the docs commit, adding `docs/20-phase-3-tuning.md` and evidence 20, `049e4ebc3360113d912fe22b9d93b04cde507c5d` (OD34-41); AG-4 at 12:48 (OD34-46). Protocol version 9 was committed at `e46b71025699309463b08f4eaa916b2571f6e972` and registered at `62e45483b98059b87ee9d53d81e78f779c8c8792`. The record-only commit that holds this entry, the two status lines and the rows OD34-39 to OD34-46 follows the docs commit.
+
+**Runs.** The study launch `step34-study-01` and the tuned main run `step34-tmain-01` with the scorer's command on it, each launched by the Owner in the Owner's terminal; their run manifests and reports are named in evidence 20 by their SHA-256. The final run of the suite on copy `08-049e4ebc3360` under the proof P-FR34, run by the Owner (OD34-42).
+
+**Reviews.** S34-a and PV9 before AG-0, with their re-checks (OD34-1); S34-c and S34-p at Pha 2 (M7, OD34-15, OD34-17); S34-b at Pha 4 (M12, OD34-35, OD34-38). Their reports stay outside the repository, in the records and drafts folders and in the private backup repository (contract §H item 3).
+
+**Deviations recorded.** The minor deviations accepted during Pha 3 (OD34-29), Pha 4 (OD34-32) and Pha 5 (OD34-45).
+
+**Copies and the outputs of the `rtk` hook (§E; §G).** The eight copy folders of STEP 3.4 in `/Users/tranhien/credit09-test-copies/`, `01-a427ff361364`, `02-ad7be296727d`, `03-4b7c116ecf8b`, `04-5314d2b1ed2b`, `05-96b882e2dc8f`, `06-894b49122880`, `07-894b49122880` and `08-049e4ebc3360`, are deleted by the Owner after the record-only commit is pushed (OD34-40, OD34-46); the implementer deleted no copy. The outputs that the `rtk` hook kept were never read or backed up by the implementer; the Owner deletes them at closure, at the path the Owner gives (§G; OD34-40).
+
+**Access statement (§G).** The closure statement, in the words of the contract:
+
+"within these controls, no access to the sealed split by this STEP's code, tests, runs or commands is recorded".
+
+The statement does not say that no access is possible. It is written after the seal checks at closure (OD34-43).
+
+**Records.** The proofs, decision sheets, turn reports and command sets of STEP 3.4 are in `~/CREDIT09-local-drafts/step34-execution/`, backed up under B-1 in the repository `credit09-drafts-backup`, which holds drafts only; the accepted-case list is not backed up (OD34-6). Each turn report names the manifest of its backup.
+
+**Effect.** This entry is the closure record of STEP 3.4, with the status lines of the contract and the plan and the rows OD34-39 to OD34-46 (§C AG-4; OD34-46). It changes no recorded gate result and no rule.
+
+**Status.** Recorded when the Owner has committed this entry, with the status lines, after AG-4.

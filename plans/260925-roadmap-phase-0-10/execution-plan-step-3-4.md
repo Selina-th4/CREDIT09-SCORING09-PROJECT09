@@ -1,6 +1,6 @@
 # STEP 3.4 Execution Plan — Tuning (approved at AG-0: draft 06)
 
-**Status:** `[APPROVED AT AG-0 — Owner, 2026-11-09 13:17 +07; OD34-1]`. This is plan draft 06
+**Status:** `[APPROVED AT AG-0 — Owner, 2026-11-09 13:17 +07; OD34-1]` `[CLOSED AT AG-4 — Owner, 2026-11-10 12:48 +07; OD34-46]`. This is plan draft 06
 (`execution-plan-step-3-4-draft-06.md`, SHA-256 `b1e75717c27237b30d6417976158c18b07cb7f29b17df1de9761c04f1001f71a`),
 approved at AG-0 with the contract `execution-contract-step-3-4.md`; only this title and this status paragraph differ
 from it. The Pha breakdown is that of the Pha table `step34-pha-breakdown-draft-02.md` (SHA-256
