@@ -73,20 +73,45 @@ TRIGGERED = "held"
 NOT_TRIGGERED = "not-flagged"
 SCORES_NAME = artifacts.SCORES_NAME
 
-# The two tuning tokens, each approving one run of its own kind, and who checks each.
+# The two tuning tokens and the configuration-run token, each approving one run of its own kind, and who checks each.
 STUDY_TOKEN = "study"
 TUNED_TOKEN = "tuned"
+CONFIGURATION_TOKEN = "configuration"
 METRIC = "metric"
-TUNING_CALLERS = {STUDY_TOKEN: (LAUNCHER, METRIC), TUNED_TOKEN: (LAUNCHER, SCORER)}
-TOKEN_RUN_KINDS = {STUDY_TOKEN: artifacts.STUDY_RUN, TUNED_TOKEN: artifacts.TUNED_MAIN_RUN}
-TOKEN_OPENINGS = {STUDY_TOKEN: "[TUNING APPROVAL:", TUNED_TOKEN: "[TUNED RUN APPROVAL:"}
+TUNING_CALLERS = {STUDY_TOKEN: (LAUNCHER, METRIC), TUNED_TOKEN: (LAUNCHER, SCORER), CONFIGURATION_TOKEN: (LAUNCHER, SCORER)}
+TOKEN_RUN_KINDS = {
+    STUDY_TOKEN: artifacts.STUDY_RUN,
+    TUNED_TOKEN: artifacts.TUNED_MAIN_RUN,
+    CONFIGURATION_TOKEN: artifacts.CONFIGURATION_RUN,
+}
+TOKEN_OPENINGS = {
+    STUDY_TOKEN: "[TUNING APPROVAL:",
+    TUNED_TOKEN: "[TUNED RUN APPROVAL:",
+    CONFIGURATION_TOKEN: "[CONFIGURATION RUN APPROVAL:",
+}
+_RUN_NAME = r"[A-Za-z0-9][A-Za-z0-9._-]*"
+CONFIGURATIONS = ("CW", "OS", "US", "X", "A", "B", "C")
+# Each pattern ends with the protocol SHA-256; the groups before it name what the token approves.
 TOKEN_PATTERNS = {
     STUDY_TOKEN: re.compile(r"\[TUNING APPROVAL: OWNER-APPROVED; RUN: (NEXT); PROTOCOL-SHA256: ([0-9a-f]{64})\]"),
     TUNED_TOKEN: re.compile(
-        r"\[TUNED RUN APPROVAL: OWNER-APPROVED; STUDY-RUN: ([A-Za-z0-9][A-Za-z0-9._-]*); PROTOCOL-SHA256: ([0-9a-f]{64})\]"
+        rf"\[TUNED RUN APPROVAL: OWNER-APPROVED; STUDY-RUN: ({_RUN_NAME}); PROTOCOL-SHA256: ([0-9a-f]{{64}})\]"
+    ),
+    CONFIGURATION_TOKEN: re.compile(
+        rf"\[CONFIGURATION RUN APPROVAL: OWNER-APPROVED; CONFIGURATION: ({'|'.join(CONFIGURATIONS)}); "
+        rf"RUN: ({_RUN_NAME}); STUDY-RUN: ({_RUN_NAME}); PROTOCOL-SHA256: ([0-9a-f]{{64}})\]"
     ),
 }
 TUNING_REVOCATION_TOKEN = re.compile(r"\[TUNING APPROVAL REVOKED: ([^\]]*)\]")
+CONFIGURATION_REVOCATION_TOKEN = re.compile(r"\[CONFIGURATION RUN APPROVAL REVOKED: ([^\]]*)\]")
+REVOCATION_TOKENS = {
+    STUDY_TOKEN: TUNING_REVOCATION_TOKEN,
+    TUNED_TOKEN: TUNING_REVOCATION_TOKEN,
+    CONFIGURATION_TOKEN: CONFIGURATION_REVOCATION_TOKEN,
+}
+# The configurations whose run holds a re-run, whose outcome the scorer requires within the tolerance.
+RERUN_CONFIGURATIONS = ("OS", "US")
+CONFIGURATION_RUN_COMMAND = "configuration-run"
 # The first word of the command line of the scoring of a tuned main run, and the outcome it requires of every model.
 TUNED_MAIN_COMMAND = "tuned-main-run"
 WITHIN_TOLERANCE = "WITHIN-TOLERANCE"
@@ -523,7 +548,9 @@ def run_manifests_under(runs_directory) -> list:
 
 
 def _tuning_tokens(decision, token_kind) -> list:
-    """Return the token of ``token_kind`` of a decision cell as a one-element list of (run, protocol SHA-256) pairs.
+    """Return the token of ``token_kind`` of a decision cell as a one-element list of its groups, the protocol SHA-256
+    last: (run, protocol SHA-256) for a tuning token, (configuration, run, study run, protocol SHA-256) for a
+    configuration-run token.
 
     The list is empty when the cell holds no approval token of that kind; None marks a cell with more than one approval
     token of any kind or with a malformed one.
@@ -555,15 +582,19 @@ def _study_run_reasons(named_run, study_run_id, run_manifests, decisions) -> lis
 
 
 def tuning_approval_check(repository_root, approval_code, *, token_kind, caller, run_manifests=(), run_id=None,
-                          study_run_id=None, run_manifest=None, marker_present=False) -> dict:
-    """Run the approval check of a tuning run and return its outcome; any failed or undecidable step blocks.
+                          study_run_id=None, run_manifest=None, marker_present=False, configuration=None,
+                          study_manifests=None, study_directory=None, models=None) -> dict:
+    """Run the approval check of a tuning run or a configuration run and return its outcome; any failed or undecidable
+    step blocks.
 
-    ``token_kind`` is the study token, checked by its launcher and by the metric function, or the tuned-run token,
-    checked by its launcher and by the scorer. ``run_manifests`` are the manifests of the runs found, ``run_id`` is the
-    run under check, which is never an earlier run, and ``study_run_id`` is the study run that a tuned main run names.
-    The scorer also gives the ``run_manifest`` of the run under check and whether the run directory holds the marker of a
-    scoring command that ended blocked. The outcome is ``{"status": "approved", ...}`` or
-    ``{"status": "blocked", "reasons": [...]}``.
+    ``token_kind`` is the study token, checked by its launcher and by the metric function, the tuned-run token or the
+    configuration-run token, each checked by its launcher and by the scorer. ``run_manifests`` are the manifests of the
+    runs found, ``run_id`` is the run under check, which is never an earlier run, and ``study_run_id`` is the study run
+    that a tuned main run or a configuration run names. A configuration run also gives its ``configuration``, the
+    manifests of the study runs in ``study_manifests``, the ``study_directory`` of its study run, whose T records are
+    checked, and the ``models`` of its matrix row, each of which needs a FINAL T. The scorer also gives the
+    ``run_manifest`` of the run under check and whether the run directory holds the marker of a scoring command that
+    ended blocked. The outcome is ``{"status": "approved", ...}`` or ``{"status": "blocked", "reasons": [...]}``.
     """
     if caller not in TUNING_CALLERS.get(token_kind, ()):
         raise ValueError(f"caller {caller!r} does not check a token of kind {token_kind!r}")
@@ -591,10 +622,11 @@ def tuning_approval_check(repository_root, approval_code, *, token_kind, caller,
             reasons.append("approval-missing")
         else:
             token = tokens[0]
-    if approval_code in {code.strip() for _, _, line in decisions for code in TUNING_REVOCATION_TOKEN.findall(line)}:
+    revocation = REVOCATION_TOKENS[token_kind]
+    if approval_code in {code.strip() for _, _, line in decisions for code in revocation.findall(line)}:
         reasons.append("approval-revoked")
     latest_sha256 = max(register, key=lambda row: row[0])[1]
-    if token is not None and (token[1] != protocol_sha256 or latest_sha256 != protocol_sha256):
+    if token is not None and (token[-1] != protocol_sha256 or latest_sha256 != protocol_sha256):
         reasons.append("approval-stale")
     s1_codes = [code for code, decision, _ in decisions if S1_TOKEN in decision]
     if not any(_names(created_by, code) for code in s1_codes for _, _, created_by in register):
@@ -614,6 +646,14 @@ def tuning_approval_check(repository_root, approval_code, *, token_kind, caller,
             reasons.append("approval-ambiguous")
     if token_kind == TUNED_TOKEN and token is not None:
         reasons += _study_run_reasons(token[0], study_run_id, run_manifests, decisions)
+    if token_kind == CONFIGURATION_TOKEN and token is not None:
+        named_configuration, named_run, named_study = token[0], token[1], token[2]
+        if configuration != named_configuration:
+            reasons.append("configuration-mismatch")
+        if run_id != named_run:
+            reasons.append("run-identifier-mismatch")
+        reasons += _study_run_reasons(named_study, study_run_id, study_manifests or (), decisions)
+        reasons += _t_record_reasons(study_directory, study_run_id, models)
     if caller == SCORER:
         if _recorded_approval(run_manifest) != approval_code:
             reasons.append("run-manifest-code-differs")
@@ -621,9 +661,13 @@ def tuning_approval_check(repository_root, approval_code, *, token_kind, caller,
             reasons.append("run-end-not-clean")
         if marker_present:
             reasons.append("scorer-marker-present")
+        if token_kind == CONFIGURATION_TOKEN and configuration in RERUN_CONFIGURATIONS and (
+            not isinstance(run_manifest, dict) or run_manifest.get("rerun_comparison") != WITHIN_TOLERANCE
+        ):
+            reasons.append("rerun-not-within-tolerance")
     if reasons:
         return _blocked(reasons)
-    return {
+    outcome = {
         "status": APPROVED,
         "approval_code": approval_code,
         "token_kind": token_kind,
@@ -632,6 +676,29 @@ def tuning_approval_check(repository_root, approval_code, *, token_kind, caller,
         "plan_sha256": artifacts.sha256_bytes(state["plan"]),
         "protocol_sha256": protocol_sha256,
     }
+    if token_kind == CONFIGURATION_TOKEN:
+        outcome.update(configuration=token[0], run=token[1], study_run=token[2])
+    return outcome
+
+
+def _t_record_reasons(study_directory, study_run_id, models) -> list:
+    """Return why the T records of the study run do not allow a configuration run of ``models``.
+
+    The T records are read by the check of the tuned main run, which skips a model whose T is not FINAL; a model of
+    the matrix row that it does not return blocks.
+    """
+    if study_directory is None or not models:
+        return ["t-records-unchecked"]
+    if Path(study_directory).name != study_run_id:
+        return ["study-directory-mismatch"]
+    # Imported here: only the check of a configuration run needs the tuning module.
+    from . import tuning
+
+    try:
+        records = tuning.tuned_main_models(study_directory)
+    except tuning.LaunchBlocked as blocked:
+        return list(blocked.reasons)
+    return [] if set(models) <= set(records) else ["matrix-model-without-final-t"]
 
 
 class TrialMetric:
@@ -691,6 +758,32 @@ def approval_check_main() -> int:
         outcome = approval_check(
             request["repository_root"], request["approval_code"], caller=LAUNCHER, timing_manifest=timing_manifest,
             scoring_manifests=scoring_manifests,
+        )
+    except (OSError, ValueError, KeyError, TypeError):
+        outcome = _blocked(["unreadable-input"])
+    sys.stdout.buffer.write(artifacts.canonical_json(outcome))
+    sys.stdout.buffer.flush()
+    return 0
+
+
+def configuration_approval_check_main() -> int:
+    """Run the approval check for the configuration-run launcher, which calls it in a child process, and write its
+    outcome.
+
+    Standard input holds one JSON object with the repository root, the approval code, the directory of the runs of the
+    step, the run identifier, the configuration, the study run identifier, the directory of that study run and the
+    models of the matrix row; the outcome goes to standard output as canonical JSON. An unreadable input or an
+    unreadable earlier manifest blocks.
+    """
+    try:
+        request = json.loads(sys.stdin.buffer.read().decode("utf-8"))
+        study_directory = Path(request["study_directory"])
+        outcome = tuning_approval_check(
+            request["repository_root"], request["approval_code"], token_kind=CONFIGURATION_TOKEN, caller=LAUNCHER,
+            run_manifests=run_manifests_under(request["runs_directory"]), run_id=request["run_id"],
+            study_run_id=request["study_run_id"], configuration=request["configuration"],
+            study_manifests=run_manifests_under(study_directory.parent), study_directory=study_directory,
+            models=list(request["models"]),
         )
     except (OSError, ValueError, KeyError, TypeError):
         outcome = _blocked(["unreadable-input"])
@@ -849,11 +942,86 @@ def score_tuned_main_run(argv=None) -> int:
     return _report_blocked(reasons)
 
 
+def score_configuration_run(repository_root, approval_code, run_directory, study_directory) -> None:
+    """Score every model of a configuration run, or none, once the approval check allows it.
+
+    The check needs the run-end record and, for OS and US, the re-run within the tolerance. The scores of each model
+    are written once beside its out-of-fold file, with the approval and the investigation status that follows them.
+    A refusal raises ``TuningApprovalBlocked`` with its reason codes.
+    """
+    directory = Path(run_directory)
+    try:
+        marker_present = os.path.lexists(directory / artifacts.SCORER_BLOCKED_NAME)
+        manifest = _read_manifest(directory)
+        manifests = run_manifests_under(directory.parent)
+        study_manifests = run_manifests_under(Path(study_directory).parent)
+    except (OSError, ValueError):
+        raise TuningApprovalBlocked(["unreadable-input"]) from None
+    if manifest.get("run_kind") != artifacts.CONFIGURATION_RUN:
+        raise TuningApprovalBlocked(["not-a-configuration-run"])
+    models = manifest.get("models")
+    if not isinstance(models, list) or not models or not set(models) <= set(artifacts.MODELS):
+        raise TuningApprovalBlocked(["models-missing"])
+    approval = tuning_approval_check(
+        repository_root, approval_code, token_kind=CONFIGURATION_TOKEN, caller=SCORER, run_manifests=manifests,
+        run_id=_run_id(manifest), study_run_id=manifest.get("study_run_id"), run_manifest=manifest,
+        marker_present=marker_present, configuration=manifest.get("configuration"), study_manifests=study_manifests,
+        study_directory=study_directory, models=models,
+    )
+    if approval["status"] != APPROVED:
+        raise TuningApprovalBlocked(approval["reasons"])
+    if manifest.get("halted") is not False:
+        raise TuningApprovalBlocked(["run-halted"])
+    if any((directory / model / SCORES_NAME).exists() for model in models):
+        raise TuningApprovalBlocked(["already-scored"])
+    try:
+        scored = {model: _tuned_model_metrics(directory, manifest, model) for model in models}
+    except _Blocked as blocked:
+        raise TuningApprovalBlocked([blocked.reason]) from None
+    for model, metrics in scored.items():
+        scores = {
+            "approval": approval, "model": model, **metrics, "dec060_status": investigation_status(metrics["mean_roc_auc"]),
+        }
+        with open(directory / model / SCORES_NAME, "xb") as handle:
+            handle.write(artifacts.canonical_json(scores))
+
+
+def score_configuration_run_command(argv=None) -> int:
+    """Run the scoring command of a configuration run; print one status line, never a metric, and return 0 or 2.
+
+    A command that ends blocked writes the marker that every later command on that run refuses.
+    """
+    parser = argparse.ArgumentParser(
+        prog=f"scorer {CONFIGURATION_RUN_COMMAND}", description="Score a configuration run."
+    )
+    parser.add_argument("--repository-root", required=True, type=Path)
+    parser.add_argument("--approval-code", required=True)
+    parser.add_argument("--run-directory", required=True, type=Path)
+    parser.add_argument("--study-run-directory", required=True, type=Path)
+    arguments = parser.parse_args(argv)
+    try:
+        score_configuration_run(
+            arguments.repository_root, arguments.approval_code, arguments.run_directory, arguments.study_run_directory
+        )
+    except TuningApprovalBlocked as blocked:
+        reasons = blocked.reasons
+    except (OSError, ValueError, KeyError):
+        reasons = ["unscorable-predictions"]
+    else:
+        print("SCORED")
+        return 0
+    write_scorer_blocked_marker(arguments.run_directory)
+    return _report_blocked(reasons)
+
+
 def dispatch(argv=None) -> int:
-    """Route the command line: the scoring of a tuned main run when it names it, the U scoring command otherwise."""
+    """Route the command line: the scoring of a tuned main run or of a configuration run when it names it, the U scoring
+    command otherwise."""
     arguments = sys.argv[1:] if argv is None else list(argv)
     if arguments[:1] == [TUNED_MAIN_COMMAND]:
         return score_tuned_main_run(arguments[1:])
+    if arguments[:1] == [CONFIGURATION_RUN_COMMAND]:
+        return score_configuration_run_command(arguments[1:])
     return main(arguments)
 
 

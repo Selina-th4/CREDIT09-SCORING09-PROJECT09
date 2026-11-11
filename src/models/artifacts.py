@@ -65,6 +65,18 @@ BEST_PARAMS_NAME = "best_params.json"
 SCORES_NAME = "scores.json"
 SCORER_BLOCKED_NAME = "scorer-blocked"
 RUN_END_FIELD = "run_end"
+# The run kind of a configuration run, and the files of a comparison directory: its results and the marker of a
+# comparison command that ended blocked.
+CONFIGURATION_RUN = "configuration-run"
+COMPARISON_RESULTS_NAME = "comparisons.json"
+COMPARISON_BLOCKED_NAME = "comparison-blocked"
+# The weights and sampling records of a fold-job: which fit each covers and the partition its counts or rows come from.
+WEIGHTING_RECORDS_FIELD = "weighting_records"
+EVERY_FIT = "every_fit"
+INNER_FIT = "inner_fit"
+REFIT = "refit"
+OUTER_FOLD_TRAIN = "outer_fold_train"
+INNER_FIT_PART = "inner_fit_part"
 # The states of a run manifest that is written at the start of its run and replaced once at its end.
 MANIFEST_STATE = "manifest_state"
 MANIFEST_STARTED = "started"
@@ -428,6 +440,33 @@ def tuned_run_storage_violations(run_directory_path, after_scoring=False) -> lis
     return _paths_outside(run_directory_path, files.__contains__, directories.__contains__)
 
 
+def configuration_run_storage_violations(run_directory_path, fold_artifacts=False, after_scoring=False) -> list:
+    """Return the paths under the run directory of a configuration run that the run may not hold, relative to it.
+
+    The run holds its manifest, an empty work directory, the out-of-fold file of each model and, per fold and model,
+    the per-fold records; with ``fold_artifacts`` also the column map and the WOE tables. With ``after_scoring`` it also
+    holds the scores file of each model and the marker of a scoring command that ended blocked.
+    """
+    files = {MANIFEST_NAME}
+    directories = {WORK_DIRECTORY_NAME, *MODELS}
+    names = (*FOLD_RECORD_NAMES, *(FOLD_ARTIFACT_NAMES if fold_artifacts else ()))
+    for model in MODELS:
+        files.add(oof_predictions_path(model))
+        for fold in FOLDS:
+            directories.update((f"fold-{fold}", f"fold-{fold}/{model}"))
+            files.update(f"fold-{fold}/{model}/{name}" for name in names)
+    if after_scoring:
+        files.add(SCORER_BLOCKED_NAME)
+        files.update(f"{model}/{SCORES_NAME}" for model in MODELS)
+    return _paths_outside(run_directory_path, files.__contains__, directories.__contains__)
+
+
+def comparison_storage_violations(directory_path) -> list:
+    """Return the paths under a comparison directory other than its results file and the marker of a blocked command."""
+    files = {COMPARISON_RESULTS_NAME, COMPARISON_BLOCKED_NAME}
+    return _paths_outside(directory_path, files.__contains__, lambda path: False)
+
+
 def storage_violations(run_directory_path, fold_artifacts=False, u_scoring=False) -> list:
     """Return the paths under a run directory that the run may not hold, relative to it.
 
@@ -524,17 +563,20 @@ def write_oof_predictions(path, folds, row_positions, labels, probabilities, mar
     return file_sha256(path)
 
 
-def write_fold_records(directory, record, preprocessor, estimator, weighting=None) -> dict:
+def write_fold_records(directory, record, preprocessor, estimator, weighting=None, weighting_records=None) -> dict:
     """Write the per-fold records of one fold-job and return their SHA-256 values by file name.
 
     The record file holds the estimator fit calls, the rounds and stop records, the rows of each fitted step, the
-    weighting and, for a linear estimator, its coefficients and intercept. The fitted preprocessing and the final
-    estimator are pickled; for a booster the final estimator is the refit, and the inner-fit model is never passed
-    here. Nothing is replaced.
+    weighting and, for a linear estimator, its coefficients and intercept; ``weighting_records``, given only for a
+    weighted or resampled fold-job, adds the weights and sampling records with the partition each names. The fitted
+    preprocessing and the final estimator are pickled; for a booster the final estimator is the refit, and the
+    inner-fit model is never passed here. Nothing is replaced.
     """
     directory = Path(directory)
     content = {field: record[field] for field in FOLD_RECORD_FIELDS}
     content["weighting"] = weighting
+    if weighting_records is not None:
+        content[WEIGHTING_RECORDS_FIELD] = [dict(item) for item in weighting_records]
     content["coefficients"] = None
     if hasattr(estimator, "coef_") and hasattr(estimator, "intercept_"):
         content["coefficients"] = {
