@@ -17,12 +17,17 @@ import statistics
 import sys
 from pathlib import Path
 
-from . import artifacts, scorer
+from . import artifacts, comparisons, scorer
 from . import pipeline_common as common
 
 TIMING_RUN = "timing"
 U_SCORING_RUN = "u-scoring"
-REPORTS = ("gate", "stage-2", "budget", "u-scoring", "study", "tuned-main")
+REPORTS = ("gate", "stage-2", "budget", "u-scoring", "study", "tuned-main", "configuration-run", "step-summary")
+PARTITION_WORDS = {artifacts.OUTER_FOLD_TRAIN: "outer fold-train", artifacts.INNER_FIT_PART: "inner-fit part"}
+FIT_WORDS = {artifacts.EVERY_FIT: "every fit", artifacts.INNER_FIT: "inner fit", artifacts.REFIT: "refit"}
+# The readings an ablation comparison may carry: association words only.
+ASSOCIATION_WORDS = (comparisons.CONTRIBUTION, comparisons.LOWER, comparisons.NO_DIFFERENCE)
+NOT_REACHED = "not reached by the chain"
 METRIC_FIELDS = ("roc_auc", "brier_score", "log_loss")
 MEAN_METRIC_FIELDS = ("mean_roc_auc", "mean_brier_score", "mean_log_loss")
 STAGES = ("preprocessing_fit", "preprocessing_transform", "booster_fit", "main_fit", "predict", "output_write")
@@ -503,6 +508,139 @@ def forbidden_values(manifests) -> set:
     return values
 
 
+def _fold_record(manifest, directory, relative):
+    """Return the per-fold record at ``relative`` when the manifest lists it with the SHA-256 the file has, else None."""
+    path = Path(directory) / relative
+    listed = (manifest.get("artifacts") or {}).get(relative)
+    if listed is None or not path.is_file() or artifacts.file_sha256(path) != listed:
+        return None
+    return json.loads(path.read_bytes())
+
+
+def weighting_words(record) -> str:
+    """Return the fit and the partition that each weights or sampling record of a per-fold record names, as words."""
+    items = record.get(artifacts.WEIGHTING_RECORDS_FIELD)
+    if items is None:
+        return "no weights or sampling record"
+    return "; ".join(
+        f"{FIT_WORDS.get(item['fit'], NOT_RECORDED)}: {PARTITION_WORDS.get(item['partition'], NOT_RECORDED)}" for item in items
+    )
+
+
+def configuration_run_report(manifest, digest, run_directory) -> list:
+    """Return the report of a configuration run: statuses, the presence of each file, the partition named by each
+    weights or sampling record, the re-run outcome and the scoring status, all as words."""
+    directory = Path(run_directory)
+    configuration = manifest.get("configuration")
+    storage_words = None
+    if _scorer_has_run(directory):
+        violations = artifacts.configuration_run_storage_violations(
+            directory, fold_artifacts=configuration == "X", after_scoring=True
+        )
+        storage_words = "paths listed" if violations else "empty"
+    lines = _header("Configuration run report", [("configuration run", digest)], manifest, checks=True,
+                    storage_words=storage_words)
+    rerun = manifest.get("rerun_comparison") if configuration in scorer.RERUN_CONFIGURATIONS else "not applicable"
+    lines += [
+        *_tuning_stop_lines(manifest),
+        f"- configuration: {configuration}",
+        f"- study run: {manifest.get('study_run_id')}",
+        f"- re-run outcome: {rerun or NOT_RECORDED}",
+        f"- run-end record: {'present, no stop' if artifacts.run_end_is_clean(manifest) else 'absent'}",
+        "",
+        "## Files of each model",
+        "",
+    ]
+    listed = manifest.get("artifacts") or {}
+    for model in manifest.get("models") or []:
+        relative = artifacts.oof_predictions_path(model)
+        present = relative in listed and (directory / relative).is_file()
+        scores = directory / model / scorer.SCORES_NAME
+        scoring = f"scored; dec060_status {json.loads(scores.read_bytes()).get('dec060_status')}" if scores.is_file() else "not scored"
+        lines.append(f"- model {model}: out-of-fold file {'present' if present else 'absent'}; {scoring}")
+    lines += ["", "## Per-fold records and the partition of each weights or sampling record", ""]
+    for model in manifest.get("models") or []:
+        for fold in artifacts.FOLDS:
+            record = _fold_record(manifest, directory, f"fold-{fold}/{model}/{artifacts.FOLD_RECORD_NAME}")
+            words = "per-fold record absent or differs from the manifest" if record is None else (
+                f"per-fold record present; {weighting_words(record)}")
+            lines.append(f"- model {model}, fold {fold}: {words}")
+    lines += ["", "## LR predictors all one or entirely missing", "", *_case_lines(manifest), ""]
+    lines.append("No metric value, weight, row hash or count appears in this report.")
+    return lines
+
+
+def configuration_forbidden_values(manifest, run_directory) -> set:
+    """Return the strings no report of a configuration run may hold: its metric values, the positive-class weights
+    and every row hash of its per-fold records."""
+    values = scored_metric_values(manifest, run_directory)
+    for relative in (manifest.get("artifacts") or {}):
+        if not relative.endswith(artifacts.FOLD_RECORD_NAME):
+            continue
+        record = _fold_record(manifest, run_directory, relative)
+        for item in (record or {}).get(artifacts.WEIGHTING_RECORDS_FIELD) or []:
+            if "class_weights" in item:
+                values.add(str(item["class_weights"]["positive"]))
+            if "rows_identifiers_sha256" in item:
+                values.add(item["rows_identifiers_sha256"])
+        for step in (record or {}).get("fitted_steps") or []:
+            values.add(step["identifiers_sha256"])
+    return values
+
+
+def _run_status(manifest) -> str:
+    if manifest.get(artifacts.MANIFEST_STATE) != artifacts.MANIFEST_FINAL:
+        return "started, no final manifest"
+    return "BLOCKED" if manifest.get("halted") else "completed"
+
+
+def step_summary_report(step, expected_run_ids, runs, results) -> list:
+    """Return the summary of one step: every expected configuration run with its status, a BLOCKED run and the runs
+    the chain did not reach included, then each comparison's reading and, for the imbalance step, the TB1 and R-B
+    outcomes; the readings of the ablation step must be association words."""
+    by_id = {manifest.get("run_id"): (directory, manifest) for directory, _, manifest in runs
+             if manifest.get("run_kind") == artifacts.CONFIGURATION_RUN}
+    lines = [f"# Summary of STEP {step}", "", "## Configuration runs", ""]
+    for run_id in expected_run_ids:
+        if run_id not in by_id:
+            lines.append(f"- run {run_id}: {NOT_REACHED}")
+            continue
+        directory, manifest = by_id[run_id]
+        scored = [model for model in manifest.get("models") or [] if (Path(directory) / model / scorer.SCORES_NAME).is_file()]
+        lines.append(
+            f"- run {run_id}: configuration {manifest.get('configuration')}; status {_run_status(manifest)}; "
+            f"models scored {len(scored)} of {len(manifest.get('models') or [])}"
+        )
+    lines += ["", "## Comparisons", ""]
+    for item in (results or {}).get("comparisons") or []:
+        words = item.get("reading") if item["status"] == comparisons.REPORTED else item["status"]
+        if step == "3.6" and item["status"] == comparisons.REPORTED and words not in ASSOCIATION_WORDS:
+            raise ValueError("an ablation reading is not an association word")
+        lines.append(f"- {item['id']} ({item['purpose']}), model {item['model']}, {item['new']} against "
+                     f"{item['reference']}: {words}")
+    if results is None:
+        lines.append("- none recorded")
+    if step == "3.5":
+        lines += ["", "## TB1 and R-B", ""]
+        for model, choice in ((results or {}).get("tb1") or {}).items():
+            outcome = choice if choice in (comparisons.HELD, comparisons.BLOCKED) else (
+                "baseline T kept" if choice == comparisons.KEEP_T else f"one alternative kept, {choice}")
+            lines.append(f"- model {model}: TB1 {choice}; R-B outcome {outcome}")
+    else:
+        lines += ["", "Readings state an association between a predictor set and the fold results, not a cause."]
+    lines += ["", "No metric value, difference or SD appears in this report."]
+    return lines
+
+
+def comparison_values(results) -> set:
+    """Return the text of every number of a comparison results file, which no report may hold."""
+    values = set()
+    for item in (results or {}).get("comparisons") or []:
+        values.update(str(value) for value in item.get("deltas") or [])
+        values.update(str(item[name]) for name in ("mean_delta", "sd_b", "sd_a") if name in item)
+    return values
+
+
 def write_report(path, lines, forbidden) -> None:
     """Write the report once; refuse it if a forbidden value reached its text."""
     text = "\n".join(lines) + "\n"
@@ -524,6 +662,9 @@ def main(argv=None) -> int:
     parser.add_argument("--stage-2-manifest-sha256")
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--physical-memory-bytes", type=int)
+    parser.add_argument("--step", choices=tuple(comparisons.COMPARISONS))
+    parser.add_argument("--expected-run-id", action="append")
+    parser.add_argument("--comparison-results", type=Path)
     arguments = parser.parse_args(argv)
     try:
         if arguments.output.absolute().is_relative_to(arguments.runs_directory.absolute()):
@@ -544,6 +685,22 @@ def main(argv=None) -> int:
             directory, digest, manifest = select_run(runs, artifacts.TUNED_MAIN_RUN, arguments.manifest_sha256)
             lines, manifests = tuned_main_report(manifest, digest, directory), [manifest]
             extra_forbidden = scored_metric_values(manifest, directory)
+        elif arguments.report == "configuration-run":
+            directory, digest, manifest = select_run(runs, artifacts.CONFIGURATION_RUN, arguments.manifest_sha256)
+            lines, manifests = configuration_run_report(manifest, digest, directory), [manifest]
+            extra_forbidden = configuration_forbidden_values(manifest, directory)
+        elif arguments.report == "step-summary":
+            if arguments.step is None or not arguments.expected_run_id:
+                raise ValueError("a step summary needs the step and its expected run identifiers")
+            results = None
+            if arguments.comparison_results is not None:
+                results = json.loads(arguments.comparison_results.read_bytes())
+            lines = step_summary_report(arguments.step, arguments.expected_run_id, runs, results)
+            manifests = [manifest for _, _, manifest in runs]
+            extra_forbidden = comparison_values(results)
+            for directory, _, manifest in runs:
+                if manifest.get("run_kind") == artifacts.CONFIGURATION_RUN:
+                    extra_forbidden |= configuration_forbidden_values(manifest, directory)
         else:
             _, first_digest, first = select_run(runs, TIMING_RUN, arguments.stage_1_manifest_sha256, stage=1)
             _, second_digest, second = select_run(runs, TIMING_RUN, arguments.stage_2_manifest_sha256, stage=2)
