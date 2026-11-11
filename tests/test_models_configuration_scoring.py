@@ -56,10 +56,10 @@ def _repository(tmp_path, rows):
 
 
 def study_run(tmp_path):
-    """Write a synthetic study run whose manifest lists a FINAL T record for each booster."""
+    """Write a synthetic study run whose manifest lists a FINAL T record for every model of ``artifacts.MODELS``."""
     directory = tmp_path / "step-3-4" / STUDY_RUN
     listed = {}
-    for model in MODELS:
+    for model in artifacts.MODELS:
         (directory / model).mkdir(parents=True)
         oof_sha256 = hashlib.sha256(model.encode("utf-8")).hexdigest()
         record = {"model": model, "trial_number": 0, "params": {}, "oof_sha256": oof_sha256, "t_status": tuning.FINAL}

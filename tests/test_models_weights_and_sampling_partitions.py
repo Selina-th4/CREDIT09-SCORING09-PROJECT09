@@ -79,7 +79,9 @@ def _real_procedure(monkeypatch):
             patience=PATIENCE,
         )
         assert fold["status"] == fold_procedure.CONFIRMED
-        return {"calls": [dict(call) for call in calls], "predictions": fold["oof"]}
+        ids = _ids(X_T)
+        return {"calls": [dict(call) for call in calls], "predictions": fold["oof"],
+                "inner_split": (ids[fold["inner_fit_rows"]], ids[fold["inner_valid_rows"]])}
 
     return procedure
 
@@ -92,7 +94,8 @@ def _split_ids(X_T, y_T):
 
 def _variant(X_T, y_T, X_V, weighting, *, inner_rows=None, inner_weights=None, refit_rows=None, refit_weights=None,
              eval_rows=None, eval_weights=None):
-    """Return the fits of a variant of the fold procedure; a field left out follows the registered rule."""
+    """Return the fits and the reported inner split of a variant of the fold procedure; a field left out follows the
+    registered rule, and the split reported is always the registered one."""
     ids, p_fit, p_val, fit_rows = _split_ids(X_T, y_T)
     if inner_rows is None:
         if weighting in RESAMPLING:
@@ -113,6 +116,7 @@ def _variant(X_T, y_T, X_V, weighting, *, inner_rows=None, inner_weights=None, r
             _call(refit_rows, np.array([labels[i] for i in refit_rows]), refit_weights),
         ],
         "predictions": np.zeros(len(X_V)),
+        "inner_split": (p_fit, p_val),
     }
 
 
@@ -130,16 +134,20 @@ def check_v_labels_change_nothing(procedure, weighting):
 
 def check_inner_split_is_a_partition_of_t(procedure, weighting):
     X_T, y_T, X_V, y_V = _fold()
-    inner = procedure(X_T, y_T, X_V, y_V, weighting)["calls"][0]
+    result = procedure(X_T, y_T, X_V, y_V, weighting)
+    inner = result["calls"][0]
     ids, p_fit, p_val, _ = _split_ids(X_T, y_T)
-    fit_set, eval_set = set(inner["rows"].tolist()), set(inner["eval_rows"].tolist())
-    assert not fit_set & eval_set
-    assert fit_set | eval_set == set(ids.tolist())
-    assert fit_set == set(p_fit.tolist()) and eval_set == set(p_val.tolist())
+    # P_fit and P_val are the two parts that the procedure reports; a resampled inner fit receives rows of P_fit only.
+    reported_fit, reported_val = (set(np.asarray(part).tolist()) for part in result["inner_split"])
+    assert not reported_fit & reported_val
+    assert reported_fit | reported_val == set(ids.tolist())
+    assert reported_fit == set(p_fit.tolist()) and reported_val == set(p_val.tolist())
+    assert set(inner["rows"].tolist()) <= reported_fit
+    assert set(inner["eval_rows"].tolist()) == reported_val
 
 
-def check_cw_weights_follow_the_counts_of_t(procedure):
-    X_T, y_T, X_V, y_V = _fold()
+def check_cw_weights_follow_the_counts_of_t(procedure, fold=None):
+    X_T, y_T, X_V, y_V = _fold() if fold is None else fold
     expected = fold_procedure.class_weights(y_T)
     for call in procedure(X_T, y_T, X_V, y_V, fold_procedure.CLASS_WEIGHTING)["calls"]:
         assert np.array_equal(call["weights"], expected[call["rows"]])
@@ -215,8 +223,14 @@ def test_cw_weights_of_every_booster_fit_follow_the_counts_of_t(monkeypatch):
         _, _, _, fit_rows = _split_ids(X_T, y_T)
         return _variant(X_T, y_T, X_V, weighting, inner_weights=fold_procedure.class_weights(y_T[fit_rows]))
 
+    # On the whole synthetic T the counts of P_fit give the weights of T; with one row fewer they give other weights.
+    X_T, y_T, X_V, y_V = _fold()
+    shorter = (X_T[:N_TRAIN - 1], y_T[:N_TRAIN - 1], X_V, y_V)
+    fit_rows, _ = fold_procedure.inner_split(shorter[1])
+    from_p_fit, from_t = fold_procedure.class_weights(shorter[1][fit_rows]), fold_procedure.class_weights(shorter[1])
+    assert not np.array_equal(from_p_fit, from_t[fit_rows])
     with pytest.raises(AssertionError):
-        check_cw_weights_follow_the_counts_of_t(inner_weights_from_p_fit)
+        check_cw_weights_follow_the_counts_of_t(inner_weights_from_p_fit, shorter)
 
 
 def _single_fit_weights(monkeypatch, estimator, weights_of=None):

@@ -80,10 +80,11 @@ def _study_manifest(code=STUDY_CODE):
 
 
 def study_run(tmp_path, held=(), differing=()):
-    """Write a synthetic study run whose manifest lists a T record for each booster; nothing else is in it."""
+    """Write a synthetic study run whose manifest lists a T record for every model of ``artifacts.MODELS``; nothing
+    else is in it."""
     directory = tmp_path / "step-3-4" / STUDY_RUN
     listed = {}
-    for model in MODELS:
+    for model in artifacts.MODELS:
         (directory / model).mkdir(parents=True)
         oof_sha256 = hashlib.sha256(model.encode("utf-8")).hexdigest()
         record = {

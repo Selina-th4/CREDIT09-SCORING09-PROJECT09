@@ -328,7 +328,7 @@ def test_rerun_beyond_tolerance_blocks_the_run_and_no_later_fold_job_starts(tmp_
 
 def test_rerun_with_a_missing_vector_blocks(tmp_path, monkeypatch):
     _fake_fold_jobs(monkeypatch, rerun=lambda values: None)
-    context, started = _context(tmp_path)
+    context, started = _context(tmp_path, "US")
     records = {m: {"params": PARAMS[m]} for m in PARAMS}
     assert configuration_runs.finish_run("US", list(runner.BOOSTERS), records, context, started) == 2
     assert _final(context)["rerun_reasons"] == ["vector-missing"]
