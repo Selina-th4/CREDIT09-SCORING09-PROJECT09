@@ -440,24 +440,26 @@ def tuned_run_storage_violations(run_directory_path, after_scoring=False) -> lis
     return _paths_outside(run_directory_path, files.__contains__, directories.__contains__)
 
 
-def configuration_run_storage_violations(run_directory_path, fold_artifacts=False, after_scoring=False) -> list:
+def configuration_run_storage_violations(run_directory_path, fold_artifacts=False, after_scoring=False,
+                                         models=MODELS) -> list:
     """Return the paths under the run directory of a configuration run that the run may not hold, relative to it.
 
-    The run holds its manifest, an empty work directory, the out-of-fold file of each model and, per fold and model,
-    the per-fold records; with ``fold_artifacts`` also the column map and the WOE tables. With ``after_scoring`` it also
-    holds the scores file of each model and the marker of a scoring command that ended blocked.
+    The run holds its manifest, an empty work directory, the out-of-fold file of each of its ``models`` and, per fold
+    and model, the per-fold records; with ``fold_artifacts`` also the column map and the WOE tables. With
+    ``after_scoring`` it also holds the scores file of each of its models and the marker of a scoring command that
+    ended blocked. A path of a model outside ``models`` is a violation.
     """
     files = {MANIFEST_NAME}
-    directories = {WORK_DIRECTORY_NAME, *MODELS}
+    directories = {WORK_DIRECTORY_NAME, *models}
     names = (*FOLD_RECORD_NAMES, *(FOLD_ARTIFACT_NAMES if fold_artifacts else ()))
-    for model in MODELS:
+    for model in models:
         files.add(oof_predictions_path(model))
         for fold in FOLDS:
             directories.update((f"fold-{fold}", f"fold-{fold}/{model}"))
             files.update(f"fold-{fold}/{model}/{name}" for name in names)
     if after_scoring:
         files.add(SCORER_BLOCKED_NAME)
-        files.update(f"{model}/{SCORES_NAME}" for model in MODELS)
+        files.update(f"{model}/{SCORES_NAME}" for model in models)
     return _paths_outside(run_directory_path, files.__contains__, directories.__contains__)
 
 

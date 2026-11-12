@@ -61,6 +61,14 @@ def test_a1_in_a_cw_run_is_an_extra_file(tmp_path):
     assert artifacts.configuration_run_storage_violations(directory, fold_artifacts=True) == []
 
 
+def test_configuration_storage_check_reports_a_file_of_a_model_outside_the_run(tmp_path):
+    directory = _configuration_run(tmp_path)
+    assert artifacts.configuration_run_storage_violations(directory, models=("lr", "rf")) == []
+    violations = artifacts.configuration_run_storage_violations(directory, models=runner.BOOSTERS)
+    assert "lr" in violations and artifacts.oof_predictions_path("lr") in violations
+    assert configuration_runs.storage_violations_of("OS")(directory) == violations
+
+
 def test_comparison_storage_check_reports_an_extra_file(tmp_path):
     directory = tmp_path / "comparisons-01"
     directory.mkdir()
@@ -120,7 +128,11 @@ ROWS = 50
 PARAMS = {"xgboost": {"max_depth": 3}, "lightgbm": {"num_leaves": 15}}
 
 
-def _study_run(artifacts_root, held=(), differing=()):
+def _study_run(artifacts_root, held=(), differing=(), configuration_sha256=None):
+    """Write a synthetic study run; its manifest records, as the SHA-256 of its configuration file, that of the file
+    that ``_arguments`` writes unless another is given."""
+    if configuration_sha256 is None:
+        configuration_sha256 = artifacts.sha256_bytes(artifacts.canonical_json(PREDICTORS))
     directory = artifacts.run_directory(artifacts_root, tuning.STEP, STUDY_RUN)
     listed = {}
     for model in artifacts.MODELS:
@@ -133,16 +145,17 @@ def _study_run(artifacts_root, held=(), differing=()):
         listed[f"{model}/{artifacts.T_RECORD_NAME}"] = "0" * 64 if model in differing else artifacts.sha256_bytes(payload)
         listed[artifacts.trial_oof_path(model, 0)] = oof_sha256
     manifest = {"run_kind": artifacts.STUDY_RUN, "run_id": STUDY_RUN, artifacts.MANIFEST_STATE: artifacts.MANIFEST_FINAL,
-                "halted": False, "launch_status": tuning.COMPLETED_LAUNCH, "artifacts": listed}
+                "halted": False, "launch_status": tuning.COMPLETED_LAUNCH, "artifacts": listed,
+                "inputs": {"configuration_sha256": configuration_sha256}}
     (directory / artifacts.MANIFEST_NAME).write_bytes(artifacts.canonical_json(manifest))
     return directory
 
 
-def _arguments(tmp_path, *, configuration="OS", run_id=RUN_ID, acceptance=True, **changes):
+def _arguments(tmp_path, *, configuration="OS", run_id=RUN_ID, acceptance=True, lists=PREDICTORS, **changes):
     root = tmp_path / "repository"
     root.mkdir(exist_ok=True)
     predictors = tmp_path / "configuration-os.json"
-    predictors.write_bytes(artifacts.canonical_json(PREDICTORS))
+    predictors.write_bytes(artifacts.canonical_json(lists))
     cases = tmp_path / "accepted-cases.json"
     cases.write_bytes(artifacts.canonical_json(
         [{"model": "lr", "fold": 4, "predictor": "AMT_X", "case": "all_one", "row": ROW}]
@@ -226,6 +239,42 @@ def test_configuration_launch_blocked_when_a_t_record_differs_from_its_manifest(
     with pytest.raises(tuning.LaunchBlocked) as blocked:
         configuration_runs.prepare_configuration_launch(arguments, approval_check=_approved([]))
     assert blocked.value.reasons == ["t-record-differs-from-the-study-manifest"]
+
+
+def test_weighted_launch_refused_when_its_file_is_not_the_configuration_of_the_study_run(tmp_path):
+    arguments = _arguments(tmp_path)
+    _study_run(arguments.artifacts_root, configuration_sha256="9" * 64)
+    calls = []
+    with pytest.raises(runner.LaunchRefused, match="not the configuration of its study run"):
+        configuration_runs.prepare_configuration_launch(arguments, approval_check=_approved(calls))
+    assert not calls
+
+
+def test_ablation_launch_refused_when_its_file_is_the_configuration_of_the_study_run(tmp_path):
+    arguments = _arguments(tmp_path, configuration="A", run_id="step36-a-01")
+    _study_run(arguments.artifacts_root)
+    calls = []
+    with pytest.raises(runner.LaunchRefused, match="is the configuration of its study run"):
+        configuration_runs.prepare_configuration_launch(arguments, approval_check=_approved(calls))
+    assert not calls
+
+
+def test_x_launch_refused_when_its_file_names_an_ext_source_predictor(tmp_path):
+    lists = {**PREDICTORS, "numeric_predictors": ["AMT_X", "EXT_SOURCE_1"],
+             "eligible_predictors": ["AMT_X", "EXT_SOURCE_1"]}
+    arguments = _arguments(tmp_path, configuration="X", run_id="step36-x-01", lists=lists)
+    _study_run(arguments.artifacts_root)
+    with pytest.raises(runner.LaunchRefused, match="names an EXT_SOURCE predictor"):
+        configuration_runs.prepare_configuration_launch(arguments, approval_check=_approved([]))
+
+
+def test_x_launch_on_lists_other_than_the_study_configuration_passes_the_file_check(tmp_path):
+    lists = {**PREDICTORS, "numeric_predictors": ["AMT_Y"], "eligible_predictors": ["AMT_Y"]}
+    arguments = _arguments(tmp_path, configuration="X", run_id="step36-x-01", lists=lists)
+    _study_run(arguments.artifacts_root)
+    calls = []
+    prepared = configuration_runs.prepare_configuration_launch(arguments, approval_check=_approved(calls))
+    assert prepared.models == list(artifacts.MODELS) and len(calls) == 1
 
 
 def test_resampling_refused_outside_the_boosters(tmp_path):
@@ -332,6 +381,24 @@ def test_rerun_with_a_missing_vector_blocks(tmp_path, monkeypatch):
     records = {m: {"params": PARAMS[m]} for m in PARAMS}
     assert configuration_runs.finish_run("US", list(runner.BOOSTERS), records, context, started) == 2
     assert _final(context)["rerun_reasons"] == ["vector-missing"]
+
+
+def _held(values):
+    positions = np.arange(values.size, dtype=np.int64)
+    entry = {"status": runner.COMPLETED, "reasons": [], "prediction": runner.prediction_hash(positions, values)}
+    return runner.FoldJobOutcome(status=runner.COMPLETED, entry=entry, values=values)
+
+
+def test_rerun_comparison_holds_to_the_registered_tolerance():
+    reference = np.array([1 / 4, 1 / 2, 3 / 4, 1 / 8])
+    positions = np.arange(reference.size, dtype=np.int64)
+    nearest, farther = reference.copy(), reference.copy()
+    nearest[1] = np.nextafter(reference[1], 1.0)
+    farther[1] = reference[1] + 1e-12
+    within = configuration_runs.compare_rerun(positions, _held(reference), _held(nearest))
+    beyond = configuration_runs.compare_rerun(positions, _held(reference), _held(farther))
+    assert within == (configuration_runs.WITHIN_TOLERANCE, [])
+    assert beyond == (artifacts.COMPARISON_BLOCKED, ["difference-beyond-the-tolerance"])
 
 
 def test_rerun_writes_no_per_fold_record(tmp_path, monkeypatch):

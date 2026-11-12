@@ -137,12 +137,16 @@ def check_inner_split_is_a_partition_of_t(procedure, weighting):
     result = procedure(X_T, y_T, X_V, y_V, weighting)
     inner = result["calls"][0]
     ids, p_fit, p_val, _ = _split_ids(X_T, y_T)
-    # P_fit and P_val are the two parts that the procedure reports; a resampled inner fit receives rows of P_fit only.
+    # P_fit and P_val are the two parts that the procedure reports; an undersampled inner fit receives part of P_fit,
+    # and any other inner fit receives every row of P_fit.
     reported_fit, reported_val = (set(np.asarray(part).tolist()) for part in result["inner_split"])
     assert not reported_fit & reported_val
     assert reported_fit | reported_val == set(ids.tolist())
     assert reported_fit == set(p_fit.tolist()) and reported_val == set(p_val.tolist())
-    assert set(inner["rows"].tolist()) <= reported_fit
+    if weighting == fold_procedure.UNDERSAMPLING:
+        assert set(inner["rows"].tolist()) <= reported_fit
+    else:
+        assert set(inner["rows"].tolist()) == reported_fit
     assert set(inner["eval_rows"].tolist()) == reported_val
 
 
@@ -217,7 +221,8 @@ def test_inner_split_is_a_partition_of_t(monkeypatch, weighting):
 
 def test_cw_weights_of_every_booster_fit_follow_the_counts_of_t(monkeypatch):
     _require_lightgbm()
-    check_cw_weights_follow_the_counts_of_t(_real_procedure(monkeypatch))
+    procedure = _real_procedure(monkeypatch)
+    check_cw_weights_follow_the_counts_of_t(procedure)
 
     def inner_weights_from_p_fit(X_T, y_T, X_V, y_V, weighting):
         _, _, _, fit_rows = _split_ids(X_T, y_T)
@@ -229,6 +234,8 @@ def test_cw_weights_of_every_booster_fit_follow_the_counts_of_t(monkeypatch):
     fit_rows, _ = fold_procedure.inner_split(shorter[1])
     from_p_fit, from_t = fold_procedure.class_weights(shorter[1][fit_rows]), fold_procedure.class_weights(shorter[1])
     assert not np.array_equal(from_p_fit, from_t[fit_rows])
+    # The real fold procedure is checked on the fold on which the two weightings differ, the fold of the variant.
+    check_cw_weights_follow_the_counts_of_t(procedure, shorter)
     with pytest.raises(AssertionError):
         check_cw_weights_follow_the_counts_of_t(inner_weights_from_p_fit, shorter)
 

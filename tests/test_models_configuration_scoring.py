@@ -130,6 +130,7 @@ def test_scorer_writes_one_scores_file_per_model_with_dec060_status(tmp_path, ca
         assert scores["dec060_status"] in (scorer.TRIGGERED, scorer.NOT_TRIGGERED)
         assert [item["fold"] for item in scores["per_fold"]] == list(artifacts.FOLDS)
         assert scores["approval"]["configuration"] == "OS"
+        assert scores["approval"]["run"] == RUN
     assert artifacts.configuration_run_storage_violations(directory, after_scoring=True) == []
 
 

@@ -27,7 +27,7 @@ PARTITION_WORDS = {artifacts.OUTER_FOLD_TRAIN: "outer fold-train", artifacts.INN
 FIT_WORDS = {artifacts.EVERY_FIT: "every fit", artifacts.INNER_FIT: "inner fit", artifacts.REFIT: "refit"}
 # The readings an ablation comparison may carry: association words only.
 ASSOCIATION_WORDS = (comparisons.CONTRIBUTION, comparisons.LOWER, comparisons.NO_DIFFERENCE)
-NOT_REACHED = "not reached by the chain"
+NOT_REACHED = "no run directory: not reached, or refused before its first fold-job"
 METRIC_FIELDS = ("roc_auc", "brier_score", "log_loss")
 MEAN_METRIC_FIELDS = ("mean_roc_auc", "mean_brier_score", "mean_log_loss")
 STAGES = ("preprocessing_fit", "preprocessing_transform", "booster_fit", "main_fit", "predict", "output_write")
@@ -535,7 +535,7 @@ def configuration_run_report(manifest, digest, run_directory) -> list:
     storage_words = None
     if _scorer_has_run(directory):
         violations = artifacts.configuration_run_storage_violations(
-            directory, fold_artifacts=configuration == "X", after_scoring=True
+            directory, fold_artifacts=configuration == "X", after_scoring=True, models=tuple(manifest.get("models") or ())
         )
         storage_words = "paths listed" if violations else "empty"
     lines = _header("Configuration run report", [("configuration run", digest)], manifest, checks=True,
@@ -547,6 +547,7 @@ def configuration_run_report(manifest, digest, run_directory) -> list:
         f"- study run: {manifest.get('study_run_id')}",
         f"- re-run outcome: {rerun or NOT_RECORDED}",
         f"- run-end record: {'present, no stop' if artifacts.run_end_is_clean(manifest) else 'absent'}",
+        f"- marker of a blocked scoring command: {'present' if (directory / artifacts.SCORER_BLOCKED_NAME).exists() else 'absent'}",
         "",
         "## Files of each model",
         "",
@@ -565,6 +566,16 @@ def configuration_run_report(manifest, digest, run_directory) -> list:
             words = "per-fold record absent or differs from the manifest" if record is None else (
                 f"per-fold record present; {weighting_words(record)}")
             lines.append(f"- model {model}, fold {fold}: {words}")
+    lines += ["", "## Per-fold files of each model, as the manifest lists them", ""]
+    names = (*artifacts.FOLD_RECORD_NAMES, *(artifacts.FOLD_ARTIFACT_NAMES if configuration == "X" else ()))
+    for model in manifest.get("models") or []:
+        for fold in artifacts.FOLDS:
+            presence = []
+            for name in names:
+                relative = f"fold-{fold}/{model}/{name}"
+                present = relative in listed and (directory / relative).is_file()
+                presence.append(f"{name} {'present' if present else 'absent'}")
+            lines.append(f"- model {model}, fold {fold}: {'; '.join(presence)}")
     lines += ["", "## LR predictors all one or entirely missing", "", *_case_lines(manifest), ""]
     lines.append("No metric value, weight, row hash or count appears in this report.")
     return lines

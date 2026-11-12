@@ -83,6 +83,36 @@ def test_report_gives_presence_of_each_file_and_scores_file(tmp_path):
     assert "- re-run outcome: WITHIN-TOLERANCE" in text
 
 
+def test_report_gives_the_presence_of_each_per_fold_file_the_manifest_lists(tmp_path):
+    _, directory, manifest = _run(tmp_path)
+    relative = f"fold-1/xgboost/{artifacts.FITTED_MODEL_NAME}"
+    (directory / relative).write_bytes(b"model")
+    listed = {**manifest["artifacts"], relative: artifacts.file_sha256(directory / relative)}
+    text = _text(run_report.configuration_run_report({**manifest, "artifacts": listed}, "0" * 64, directory))
+    assert (f"- model xgboost, fold 1: {artifacts.FOLD_RECORD_NAME} present; "
+            f"{artifacts.FITTED_PREPROCESSING_NAME} absent; {artifacts.FITTED_MODEL_NAME} present") in text
+    assert artifacts.COLUMN_MAP_NAME not in text
+
+
+def test_report_of_an_x_run_gives_the_presence_of_the_column_map_and_the_woe_tables(tmp_path):
+    _, directory, manifest = _run(tmp_path, configuration="X")
+    text = _text(run_report.configuration_run_report(manifest, "0" * 64, directory))
+    assert (f"- model lightgbm, fold 2: {artifacts.FOLD_RECORD_NAME} present; {artifacts.FITTED_PREPROCESSING_NAME} "
+            f"absent; {artifacts.FITTED_MODEL_NAME} absent; {artifacts.COLUMN_MAP_NAME} absent; "
+            f"{artifacts.WOE_TABLE_NAME} absent; {artifacts.WOE_SELECTION_NAME} absent") in text
+
+
+def test_report_names_the_marker_of_a_blocked_scoring_command(tmp_path):
+    _, directory, manifest = _run(tmp_path, scored=False)
+    text = _text(run_report.configuration_run_report(manifest, "0" * 64, directory))
+    assert "- marker of a blocked scoring command: absent" in text
+    (directory / artifacts.SCORER_BLOCKED_NAME).write_bytes(b"")
+    text = _text(run_report.configuration_run_report(manifest, "0" * 64, directory))
+    assert "- marker of a blocked scoring command: present" in text
+    assert "- model xgboost: out-of-fold file present; not scored" in text
+    assert "- storage check: empty" in text
+
+
 def test_report_holds_no_metric_time_or_memory_value(tmp_path):
     runs, directory, manifest = _run(tmp_path, configuration="CW", cw=True)
     digest = artifacts.file_sha256(directory / artifacts.MANIFEST_NAME)

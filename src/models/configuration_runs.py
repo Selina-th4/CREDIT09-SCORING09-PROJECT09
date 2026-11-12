@@ -19,7 +19,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import artifacts, fold_procedure, runner, tuning
+from . import artifacts, fold_procedure, predictor_lists, runner, tuning
 from . import pipeline_common as common
 
 CONFIGURATION_JOB = "configuration"
@@ -78,9 +78,13 @@ def fold_job(configuration, model, fold, params) -> dict:
 
 
 def storage_violations_of(configuration):
-    """Return the storage check of a run of ``configuration``; only an X run holds the column map and WOE tables."""
+    """Return the storage check of a run of ``configuration``: only the models of its matrix row may hold files, and
+    only an X run holds the column map and WOE tables."""
     fold_artifacts = configuration in runner.FOLD_ARTIFACT_CONFIGURATIONS
-    return lambda directory: artifacts.configuration_run_storage_violations(directory, fold_artifacts=fold_artifacts)
+    models = MATRIX[configuration]
+    return lambda directory: artifacts.configuration_run_storage_violations(
+        directory, fold_artifacts=fold_artifacts, models=models
+    )
 
 
 def compare_rerun(positions, reference, rerun, tolerance=runner.RERUN_TOLERANCE) -> tuple:
@@ -225,6 +229,28 @@ def run_configuration_approval_check(repository_root, approval_code, runs_direct
     return outcome
 
 
+def check_configuration_file(configuration, configuration_sha256, predictors, study_directory) -> None:
+    """Refuse a configuration file that does not belong to ``configuration``.
+
+    CW, OS and US run on the configuration of the study run, so their file must have the SHA-256 that the study
+    manifest records for its own; X, A, B and C run on predictor lists derived from it, so theirs must not have it; and
+    no list of an X file may name one of the three EXT_SOURCE predictors.
+    """
+    try:
+        manifest = json.loads((Path(study_directory) / artifacts.MANIFEST_NAME).read_bytes())
+        study_sha256 = manifest["inputs"]["configuration_sha256"]
+    except (OSError, ValueError, KeyError, TypeError):
+        raise tuning.LaunchBlocked(["study-manifest-unreadable"]) from None
+    if configuration in WEIGHTINGS:
+        if configuration_sha256 != study_sha256:
+            raise runner.LaunchRefused("the configuration file of this run is not the configuration of its study run")
+    elif configuration_sha256 == study_sha256:
+        raise runner.LaunchRefused("the predictor-list file of this run is the configuration of its study run")
+    listed = {name for field in predictor_lists.LIST_FIELDS for name in predictors[field]}
+    if configuration == "X" and listed & set(predictor_lists.EXT_SOURCES):
+        raise runner.LaunchRefused("the predictor-list file of X names an EXT_SOURCE predictor")
+
+
 @dataclass(frozen=True)
 class PreparedConfigurationLaunch:
     """A configuration launch whose inputs passed and whose token is approved; nothing is loaded or created yet."""
@@ -240,10 +266,12 @@ class PreparedConfigurationLaunch:
 
 
 def prepare_configuration_launch(arguments, approval_check=None) -> PreparedConfigurationLaunch:
-    """Check the inputs of a configuration launch, the directory of its run, the T records and its token, in that order.
+    """Check the inputs of a configuration launch, the directory of its run, the T records, the configuration file
+    against the configuration and its token, in that order.
 
     The predictor-list file and the accepted-case list are refused when their SHA-256 differs from the command line; a
-    listed case needs the commit of the row that accepted it; the directory of the run must not exist.
+    listed case needs the commit of the row that accepted it; the directory of the run must not exist; the configuration
+    file must belong to the configuration, as ``check_configuration_file`` states.
     """
     configuration = arguments.configuration
     if configuration not in MATRIX:
@@ -260,6 +288,7 @@ def prepare_configuration_launch(arguments, approval_check=None) -> PreparedConf
     study_directory = artifacts.run_directory(arguments.artifacts_root, tuning.STEP, arguments.study_run_id).absolute()
     records = tuning.tuned_main_models(study_directory)
     models = matrix_models(configuration, records)
+    check_configuration_file(configuration, arguments.configuration_sha256, predictors, study_directory)
     check = approval_check or run_configuration_approval_check
     approval = check(
         arguments.repository_root, arguments.approval_code, directory.parent, arguments.run_id, configuration,

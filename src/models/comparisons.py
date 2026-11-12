@@ -4,8 +4,10 @@ Each comparison reads the per-fold ROC-AUC that the scorer wrote once in the sco
 five differences on the same folds, their mean, the sample SD of the differences and the sample SD of the reference's
 fold values, and the reading of the registered rule. A comparison with a side held under the investigation trigger is
 neither computed nor used; one with a side missing is BLOCKED. The scores files of the reference run T are checked
-against the SHA-256 values given. For the imbalance comparisons TB1 gives each model's choice. The results are written
-once in a new comparison directory, which no report publishes; the command prints one status line and no value.
+against the SHA-256 values given, and each scores file of a configuration run must name, in its approval, the
+configuration and the run that the command maps it to. For the imbalance comparisons TB1 gives each model's choice.
+The results are written once in a new comparison directory, which no report publishes; the command prints one status
+line and no value.
 """
 
 from __future__ import annotations
@@ -171,6 +173,21 @@ def scores_paths_for(step, artifacts_root, runs, reference_run_id) -> dict:
     return paths
 
 
+def check_run_sides(scores_paths, runs) -> None:
+    """End the command BLOCKED when the scores file of a configuration run names, in its approval, a configuration or a
+    run other than the ones that ``runs`` maps it to; the scores files of T are checked by their SHA-256 instead."""
+    for (configuration, _), path in scores_paths.items():
+        path = Path(path)
+        if configuration == REFERENCE or not path.is_file():
+            continue
+        scores = json.loads(path.read_bytes())
+        approval = scores.get("approval") if isinstance(scores, dict) else None
+        if not isinstance(approval, dict) or (approval.get("configuration"), approval.get("run")) != (
+            configuration, runs.get(configuration)
+        ):
+            raise ComparisonBlocked(["run-mapping-differs"])
+
+
 def main(argv=None) -> int:
     """Run the comparisons of one step and print one status line, no value; return 0, or 2 when BLOCKED."""
     parser = argparse.ArgumentParser(prog="comparisons", description="Write the registered comparisons of one step.")
@@ -189,8 +206,9 @@ def main(argv=None) -> int:
         print("BLOCKED: comparison-directory-exists")
         return 2
     try:
-        paths = scores_paths_for(arguments.step, arguments.artifacts_root, _pairs(arguments.run, "run"),
-                                 arguments.reference_run_id)
+        runs = _pairs(arguments.run, "run")
+        paths = scores_paths_for(arguments.step, arguments.artifacts_root, runs, arguments.reference_run_id)
+        check_run_sides(paths, runs)
         results = run_comparisons(arguments.step, paths, _pairs(arguments.reference_scores_sha256, "reference-sha256"))
         with open(directory / artifacts.COMPARISON_RESULTS_NAME, "xb") as handle:
             handle.write(artifacts.canonical_json(results))

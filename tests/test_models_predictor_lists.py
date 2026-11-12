@@ -95,7 +95,7 @@ class _RecordingDict(dict):
         return super().__getitem__(key)
 
 
-def test_builder_reads_only_the_keys_that_od31_12_allows():
+def test_builder_reads_only_the_entries_of_the_contract():
     contract = _RecordingDict(_contract())
     predictor_lists.allowed_view(contract)
     assert contract.accessed == ["entries"]
