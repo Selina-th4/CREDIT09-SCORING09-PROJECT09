@@ -113,6 +113,16 @@ def test_report_names_the_marker_of_a_blocked_scoring_command(tmp_path):
     assert "- storage check: empty" in text
 
 
+def test_report_after_scoring_lists_a_file_of_a_model_outside_the_run(tmp_path):
+    _, directory, manifest = _run(tmp_path)
+    text = _text(run_report.configuration_run_report(manifest, "0" * 64, directory))
+    assert "- storage check: empty" in text
+    (directory / "lr").mkdir()
+    (directory / artifacts.oof_predictions_path("lr")).write_bytes(b"oof")
+    text = _text(run_report.configuration_run_report(manifest, "0" * 64, directory))
+    assert "- storage check: paths listed" in text
+
+
 def test_report_holds_no_metric_time_or_memory_value(tmp_path):
     runs, directory, manifest = _run(tmp_path, configuration="CW", cw=True)
     digest = artifacts.file_sha256(directory / artifacts.MANIFEST_NAME)
