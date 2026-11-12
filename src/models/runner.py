@@ -80,6 +80,8 @@ TIMING_JOB_KINDS = ("u", "pilot", "u_rerun")
 RERUN_PAIR = ("u", "u_rerun")
 U_JOB_KINDS = (*RERUN_PAIR, U_SCORING_JOB)
 FOLD_ARTIFACT_CONFIGURATIONS = ("T", "X")
+# The configuration jobs that may write per-fold records; only those of FOLD_ARTIFACT_CONFIGURATIONS also write A1/A2.
+PER_FOLD_RECORD_CONFIGURATIONS = ("T", "X", "CW", "OS", "US", "A", "B", "C")
 TIMING_RUN = "timing"
 FOLD_ARTIFACT_RUN = "fold-artifacts"
 U_SCORING_RUN = "u-scoring"
@@ -629,8 +631,10 @@ def fold_job_spec(job, configurations, run_directory, fold_artifacts=False, acce
     job, and only its T and X configuration jobs write them; a U scoring run holds only U scoring jobs and
     writes no fold artifacts. The child receives the entries of the accepted-case list that name its model
     and fold. With ``returns_margins`` the child also sends the raw margins of its validation rows, and with
-    ``writes_fold_records`` it writes the per-fold records beside its fold artifacts; each adds one key to the
-    specification, absent otherwise. ``allow_plan_rows`` only widens the check of the list and adds no key.
+    ``writes_fold_records`` it writes the per-fold records in its fold-job directory, which only a configuration job
+    of ``PER_FOLD_RECORD_CONFIGURATIONS`` may do; each adds one key to the specification, absent otherwise. A job that
+    writes per-fold records without the fold artifacts also carries ``writes_fold_artifacts`` set to False, so the
+    specification of a T or X job is unchanged. ``allow_plan_rows`` only widens the check of the list and adds no key.
     """
     unknown = sorted(set(job) - set(JOB_FIELDS))
     if unknown:
@@ -664,8 +668,12 @@ def fold_job_spec(job, configurations, run_directory, fold_artifacts=False, acce
     if set(configuration) != set(CONFIGURATION_FIELDS):
         raise ValueError(f"a configuration has exactly the fields {CONFIGURATION_FIELDS}")
     writes = fold_artifacts and job_kind == "configuration" and name in FOLD_ARTIFACT_CONFIGURATIONS
-    if writes_fold_records and not writes:
-        raise ValueError("per-fold records are written only beside the fold artifacts of a T or X configuration job")
+    records = fold_artifacts and job_kind == "configuration" and name in PER_FOLD_RECORD_CONFIGURATIONS
+    if writes_fold_records and not records:
+        raise ValueError(
+            "per-fold records are written only for a configuration job of " + ", ".join(PER_FOLD_RECORD_CONFIGURATIONS)
+        )
+    directory = writes or (records and writes_fold_records)
     accepted = [
         {field: case[field] for field in ("predictor", "case", "row")}
         for case in check_accepted_cases(list(accepted_cases), allow_plan_rows=allow_plan_rows)
@@ -682,13 +690,15 @@ def fold_job_spec(job, configurations, run_directory, fold_artifacts=False, acce
         "weighting": weighting,
         "n_max": n_max,
         **{field: list(configuration[field]) for field in CONFIGURATION_FIELDS},
-        "fold_artifact_directory": str(artifacts.fold_job_directory(run_directory, fold, model)) if writes else None,
+        "fold_artifact_directory": str(artifacts.fold_job_directory(run_directory, fold, model)) if directory else None,
         "accepted_cases": accepted,
     }
     if returns_margins:
         specification["returns_margins"] = True
     if writes_fold_records:
         specification["writes_fold_records"] = True
+        if not writes:
+            specification["writes_fold_artifacts"] = False
     return specification
 
 
@@ -753,6 +763,29 @@ def _training_positions(labels, weighting) -> np.ndarray:
     return fold_procedure.training_rows(labels, weighting)[0]
 
 
+def class_weight_record(labels) -> dict:
+    """Return the weight record of a class-weighted fold-job: the weight of each class, from the outer fold-train
+    counts, which every fit of the fold-job uses."""
+    weights = fold_procedure.class_weights(labels)
+    return {
+        "mechanism": fold_procedure.CLASS_WEIGHTING,
+        "fit": artifacts.EVERY_FIT,
+        "partition": artifacts.OUTER_FOLD_TRAIN,
+        "class_weights": {"negative": float(weights[labels == 0][0]), "positive": float(weights[labels == 1][0])},
+    }
+
+
+def sampling_record(mechanism, fit, partition, identifiers) -> dict:
+    """Return the sampling record of one fit: the partition its rows were drawn from and the row-identity hash of the
+    rows it received, repeats included."""
+    return {
+        "mechanism": mechanism,
+        "fit": fit,
+        "partition": partition,
+        "rows_identifiers_sha256": artifacts.identifiers_sha256(identifiers),
+    }
+
+
 def _fit_single(spec, estimator, train_matrix, labels, valid_matrix, identifiers, record):
     """Fit logistic regression, the WOE logistic regression step or the forest once on the whole fold-train."""
     weights = fold_procedure.class_weights(labels) if spec["weighting"] == fold_procedure.CLASS_WEIGHTING else None
@@ -770,9 +803,12 @@ def _fit_single(spec, estimator, train_matrix, labels, valid_matrix, identifiers
     return predictions
 
 
-def _fit_booster(spec, train_matrix, labels, valid_matrix, identifiers, record):
+def _fit_booster(spec, train_matrix, labels, valid_matrix, identifiers, record, weighting_records=None):
     """Fit a booster by early stopping on the inner split and a refit; return its predictions and the refit model,
-    or None twice when its stop is not confirmed."""
+    or None twice when its stop is not confirmed.
+
+    For a resampled fold-job the sampling record of each fit is appended to ``weighting_records`` when it is given.
+    """
     weighting = spec["weighting"]
     clock = time.perf_counter()
     fold = fold_procedure.fit_booster_fold(
@@ -791,6 +827,11 @@ def _fit_booster(spec, train_matrix, labels, valid_matrix, identifiers, record):
     if inner_rows.size != fold["inner_rows_supplied"]:
         raise RuntimeError("the inner-fit rows differ from the rows the fold procedure supplied")
     record["fitted_steps"].append(artifacts.fitted_step("booster_inner_fit", identifiers[inner_rows]))
+    resampled = weighting in fold_procedure.RESAMPLING and weighting_records is not None
+    if resampled:
+        weighting_records.append(
+            sampling_record(weighting, artifacts.INNER_FIT, artifacts.INNER_FIT_PART, identifiers[inner_rows])
+        )
     if fold["status"] != fold_procedure.CONFIRMED:
         record.update(status=BLOCKED, reasons=[STOP_REASONS[fold["status"]]], scope=fold["scope"], estimator_fit_calls=1)
         return None, None
@@ -798,6 +839,10 @@ def _fit_booster(spec, train_matrix, labels, valid_matrix, identifiers, record):
     if refit_rows.size != fold["refit_rows_supplied"]:
         raise RuntimeError("the refit rows differ from the rows the fold procedure supplied")
     record["fitted_steps"].append(artifacts.fitted_step("booster_refit", identifiers[refit_rows]))
+    if resampled:
+        weighting_records.append(
+            sampling_record(weighting, artifacts.REFIT, artifacts.OUTER_FOLD_TRAIN, identifiers[refit_rows])
+        )
     record["estimator_fit_calls"] = 2
     clock = time.perf_counter()
     predictions = fold["model"].predict_proba(valid_matrix)[:, 1]
@@ -860,8 +905,13 @@ def fit_fold_job(spec, train, valid) -> FoldJobResult:
     stages["preprocessing_transform"] = _seconds_since(clock)
     if model == LR_WOE:
         record["unsupported_value_counts"] = preprocessor.count_unsupported(valid)
+    weighting_records = []
+    if spec["weighting"] == fold_procedure.CLASS_WEIGHTING:
+        weighting_records.append(class_weight_record(labels))
     if model in BOOSTERS:
-        predictions, fitted = _fit_booster(spec, train_matrix, labels, valid_matrix, identifiers, record)
+        predictions, fitted = _fit_booster(
+            spec, train_matrix, labels, valid_matrix, identifiers, record, weighting_records
+        )
     else:
         if estimator is None:
             params = spec["params"]
@@ -878,13 +928,16 @@ def fit_fold_job(spec, train, valid) -> FoldJobResult:
         margins = fold_procedure.raw_margin(model, fitted, valid_matrix)
     if spec.get("fold_artifact_directory") is not None:
         clock = time.perf_counter()
-        record["fold_artifacts"] = artifacts.write_fold_artifacts(
-            spec["fold_artifact_directory"], preprocessor, labels, spec["eligible_predictors"], spec["excluded_sources"]
-        )
+        if spec.get("writes_fold_artifacts", True):
+            record["fold_artifacts"] = artifacts.write_fold_artifacts(
+                spec["fold_artifact_directory"], preprocessor, labels, spec["eligible_predictors"],
+                spec["excluded_sources"],
+            )
         if spec.get("writes_fold_records"):
             record["fold_artifacts"].update(
                 artifacts.write_fold_records(
-                    spec["fold_artifact_directory"], record, preprocessor, fitted, spec["weighting"]
+                    spec["fold_artifact_directory"], record, preprocessor, fitted, spec["weighting"],
+                    weighting_records=weighting_records if spec["weighting"] is not None else None,
                 )
             )
         stages["output_write"] += _seconds_since(clock)
