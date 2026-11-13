@@ -4443,3 +4443,43 @@ The statement does not say that no access is possible. It is written after the s
 **Effect.** This entry is the closure record of STEP 3.4, with the status lines of the contract and the plan and the rows OD34-39 to OD34-46 (§C AG-4; OD34-46). It changes no recorded gate result and no rule.
 
 **Status.** Recorded when the Owner has committed this entry, with the status lines, after AG-4.
+
+### 2026-11-13 — STEP 3.5 and STEP 3.6: closure record
+
+**Checks S-1 to S-3 at closure (§G; M2 and M14).** Owner-attested on 2026-11-13, reported at 18:32 +07, in the Owner's own terminal, at `HEAD` `8add44b3bb6aa5ced507d08e88a83c51e96b37cb`, with the checklist used before block CHAIN: S-1 "exit 0"; S-2 exactly one commit, `4791de8c9a5614aaeec9b760b57294c82faefc48`; S-3 "unlock_count = 0", "events = 0"; as before block CHAIN (row OD356-33).
+
+**Final results of the gates (§D), with their rows.** Every row is in the shared contract; the rows OD356-22 and OD356-30 to OD356-36 enter with this entry.
+
+| Gate | Result | Rows (contract line) |
+|---|---|---|
+| M1 protocol integrity | equal before the chain, before each block of Pha 3 and at the start of each turn of Pha 5 | OD356-18 (196); OD356-19 (197); OD356-30 (new) |
+| M2 data boundary | the seal checks before block CHAIN as recorded; the scan part PASS on copy `04-f798a709faa8` and, at Pha 5, on copy `10-8add44b3bb6a` of the docs commit; the seal checks at closure as before block CHAIN, PASS | OD356-16 (194); OD356-13 (191); OD356-32 (new); OD356-33 (new) |
+| M3 to M6 | PASS on copy `04-f798a709faa8`; in the final run every block as predicted, M5 PASS | OD356-13 (191); OD356-32 (new) |
+| M7 code and run-proof review | PASS | OD356-13 (191) |
+| M8 merged tree | same on the merge commit, on the token commit and on copy `10-8add44b3bb6a` of the docs commit | OD356-13 (191); OD356-18 (196); OD356-32 (new) |
+| M9 run readiness | PASS, the parts of G-R | OD356-18 (196) |
+| M10 to M12 | PASS | OD356-19 (197) |
+| M13 output review | PASS | OD356-25 (202); OD356-28 (205) |
+| M14 closure | PASS at AG-4 | OD356-33 (new); OD356-36 (new) |
+
+**Gates and commits.** AG-0 granted on 2026-11-11 at 07:40 +07 (OD356-1), protocol version 10 committed at `40196643df15c2efc2e6739fb12a2d3432628330` and in force from the AG-0 commit; the amendment OD356-11 committed on its own before the run of the builder; AG-1 on 2026-11-12 at 14:52 +07 (OD356-13), merge commit `f0925d4d1674439b2839c5e56f5790c9d1324bc3`; the seven token rows OD-P3-161 to OD-P3-167 committed at `6c194b5b5389564bca4ae1227751ae4238051e92` (OD356-17); G-R at about 20:40 or 20:41 on 2026-11-12 (OD356-18); G-35 at 23:44 (OD356-19); the amendment OD356-29 committed on its own at `b2fc7de241c0a30f93fc8d26cbaa084fe8b1ee36`; AG-3 on 2026-11-13 at 15:30 +07 (OD356-28), its rows committed at `5c048f89080f3e93d690a8a0f47f1b26a3efa4d9`; the docs commit, adding `docs/21-phase-3-imbalance-and-ablations.md` and the two folders of evidence 21, `8add44b3bb6aa5ced507d08e88a83c51e96b37cb` (OD356-31); AG-4 on 2026-11-13 at 18:50 +07 (OD356-36). The record-only commit that holds this entry, the two status lines and the rows OD356-22 and OD356-30 to OD356-36 follows the docs commit.
+
+**Runs.** The chain of the seven configuration runs `step35-us-01`, `step35-os-01`, `step35-cw-01`, `step36-a-01`, `step36-b-01`, `step36-c-01` and `step36-x-01`, their scorer commands and the comparisons of each STEP, each launched by the Owner in the Owner's terminal (OD356-19); their run manifests and scores files are named in evidence 21 by their SHA-256. The one completed run of the fill script, by the Owner, before the docs commit (OD356-22). The final run of the suite on the copy `10-8add44b3bb6a` under the proof P-FR356, run by the Owner (OD356-32).
+
+**Reviews.** S356-a and PV10 before AG-0, with their re-checks (OD356-1); S356-c and S356-p at Pha 2 (M7, OD356-13); S356-b at Pha 4 with its two re-checks (M13, OD356-25, OD356-28). Their reports stay outside the repository, in the records folder and in the private backup repository (shared contract §H item 4).
+
+**Deviations recorded.** The Owner's decision on a FAIL (OD356-6); the minor deviations accepted during Pha 4 (OD356-27) and Pha 5 (OD356-35).
+
+**Copies and the outputs of the `rtk` hook (§E; §G).** The copy folders of STEP 3.5 and STEP 3.6 in `/Users/tranhien/credit09-test-copies/`, the ten folders numbered `01` to `10`, and the output folder of the fill script, `/Users/tranhien/credit09-filled-step356-01`, are deleted by the Owner after the record-only commit is pushed, each by its own `rm -rf` (Q8 (a); Q4 (a); OD356-36); the implementer deleted no copy. The `rtk` hook kept no output in these STEPs (the Owner's `ls -d` of its tee folder: No such file or directory), so nothing of it is deleted and its own folder is not touched (P5-5).
+
+**Access statement (§G).** The closure statement, in the words of the STEP 3.4 contract read for these STEPs `[ĐỀ XUẤT]`:
+
+"within these controls, no access to the sealed split by the code, tests, runs or commands of these STEPs is recorded".
+
+The statement does not say that no access is possible. It is written after the seal checks at closure (OD356-33).
+
+**Records.** The proofs, decision sheets, turn reports and command sets of STEP 3.5 and STEP 3.6 are in `~/CREDIT09-local-drafts/step356-execution/`, backed up under B-1 in the repository `credit09-drafts-backup`, which holds drafts only; the accepted-case list is not backed up (OD356-4), nor the eight other files that the Owner set outside B-1 at Pha 4 (OD356-21). Each turn report names the manifest of its backup.
+
+**Effect.** This entry is the closure record of STEP 3.5 and STEP 3.6, with the status lines of the shared contract and its plan and the rows OD356-22 and OD356-30 to OD356-36 (§C AG-4; OD356-36). It changes no recorded gate result and no rule.
+
+**Status.** Recorded when the Owner has committed this entry, with the status lines, after AG-4.
