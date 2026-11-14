@@ -27,8 +27,9 @@ TIMING_RUN = "timing"
 U_SCORING_RUN = "u-scoring"
 ANALYSIS_REPORT = "analysis-comparisons"
 RANK_STABILITY_REPORT = "rank-stability"
+REFIT_REPORT = "refit-run"
 REPORTS = ("gate", "stage-2", "budget", "u-scoring", "study", "tuned-main", "configuration-run", "step-summary",
-           ANALYSIS_REPORT, RANK_STABILITY_REPORT)
+           ANALYSIS_REPORT, RANK_STABILITY_REPORT, REFIT_REPORT)
 PARTITION_WORDS = {artifacts.OUTER_FOLD_TRAIN: "outer fold-train", artifacts.INNER_FIT_PART: "inner-fit part"}
 FIT_WORDS = {artifacts.EVERY_FIT: "every fit", artifacts.INNER_FIT: "inner fit", artifacts.REFIT: "refit"}
 # The readings an ablation comparison may carry: association words only.
@@ -735,6 +736,49 @@ def rank_stability_report(output) -> list:
     return lines
 
 
+def refit_run_report(manifest, digest) -> list:
+    """Return the report of a refit run: its status, what it refitted, the outcome of each refit job and of the re-run
+    comparison and whether its fitted model is present, all as words."""
+    evidence = manifest.get("rerun_evidence") if isinstance(manifest.get("rerun_evidence"), dict) else {}
+    lines = _header("Refit run report", [("refit run", digest)], manifest, checks=True)
+    lines += [
+        *_tuning_stop_lines(manifest),
+        f"- model: {manifest.get('model')}",
+        f"- configuration: {manifest.get('configuration')}",
+        f"- source run: {manifest.get('source_run_id')}",
+        f"- study run: {manifest.get('study_run_id')}",
+        f"- re-run outcome: {manifest.get('rerun_comparison') or NOT_RECORDED}",
+        f"- run-end record: {'present, no stop' if artifacts.run_end_is_clean(manifest) else 'absent'}",
+        f"- fitted model listed in the manifest: "
+        f"{'yes' if artifacts.FITTED_MODEL_NAME in (manifest.get('artifacts') or {}) else 'no'}",
+        "",
+        "## Refit jobs",
+        "",
+    ]
+    jobs = evidence.get("refit_jobs") or []
+    lines += [f"- {name}: status {job.get('status')}; reasons {', '.join(job.get('reasons') or []) or 'none'}"
+              for name, job in zip(("refit", "re-run"), jobs)] or ["- none recorded"]
+    lines += ["", "No metric value, prediction, difference, round description or hash of a prediction appears in this "
+              "report."]
+    return lines
+
+
+def refit_forbidden_values(manifest) -> set:
+    """Return the strings that no report of a refit run may hold: the description of the fold rounds, the largest
+    prediction difference and every prediction hash of its refit jobs."""
+    values = set()
+    description = manifest.get("rounds_description") if isinstance(manifest.get("rounds_description"), dict) else {}
+    values.update(str(description[name]) for name in ("mean", "sd") if name in description)
+    evidence = manifest.get("rerun_evidence") if isinstance(manifest.get("rerun_evidence"), dict) else {}
+    if evidence.get("largest_absolute_difference") is not None:
+        values.add(str(evidence["largest_absolute_difference"]))
+    for job in evidence.get("refit_jobs") or []:
+        prediction = job.get("prediction") if isinstance(job.get("prediction"), dict) else {}
+        values.update(prediction[field] for field in ("prediction_sha256", "key_sha256")
+                      if isinstance(prediction.get(field), str))
+    return values
+
+
 def rank_stability_values(output) -> set:
     """Return the text of every coefficient of the rank stability output, which no report may hold."""
     return {str(pair["spearman"]) for item in (output or {}).get("analyses") or []
@@ -802,6 +846,10 @@ def main(argv=None) -> int:
                                             arguments.pin_file_2_sha256, arguments.comparison_results)
             lines, manifests = analysis_report(results), []
             extra_forbidden = comparison_values(results)
+        elif arguments.report == REFIT_REPORT:
+            _, digest, manifest = select_run(runs, artifacts.REFIT_RUN, arguments.manifest_sha256)
+            lines, manifests = refit_run_report(manifest, digest), [manifest]
+            extra_forbidden = refit_forbidden_values(manifest)
         elif arguments.report == RANK_STABILITY_REPORT:
             needed = (arguments.repository_root, arguments.pin_file_2, arguments.pin_file_2_sha256,
                       arguments.rank_stability_output)

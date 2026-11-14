@@ -77,20 +77,33 @@ SCORES_NAME = artifacts.SCORES_NAME
 STUDY_TOKEN = "study"
 TUNED_TOKEN = "tuned"
 CONFIGURATION_TOKEN = "configuration"
+REFIT_TOKEN = "refit"
 METRIC = "metric"
 TUNING_CALLERS = {STUDY_TOKEN: (LAUNCHER, METRIC), TUNED_TOKEN: (LAUNCHER, SCORER), CONFIGURATION_TOKEN: (LAUNCHER, SCORER)}
 TOKEN_RUN_KINDS = {
     STUDY_TOKEN: artifacts.STUDY_RUN,
     TUNED_TOKEN: artifacts.TUNED_MAIN_RUN,
     CONFIGURATION_TOKEN: artifacts.CONFIGURATION_RUN,
+    REFIT_TOKEN: artifacts.REFIT_RUN,
 }
 TOKEN_OPENINGS = {
     STUDY_TOKEN: "[TUNING APPROVAL:",
     TUNED_TOKEN: "[TUNED RUN APPROVAL:",
     CONFIGURATION_TOKEN: "[CONFIGURATION RUN APPROVAL:",
+    REFIT_TOKEN: "[REFIT APPROVAL:",
 }
 _RUN_NAME = r"[A-Za-z0-9][A-Za-z0-9._-]*"
 CONFIGURATIONS = ("CW", "OS", "US", "X", "A", "B", "C")
+# The configurations a refit may carry and the value of each model in the carried-list record.
+REFIT_CONFIGURATIONS = ("T", "CW", "OS", "US")
+CARRIED_VALUES = ("T", "T+CW", "T+OS", "T+US", "HELD", "BLOCKED")
+_CARRIED_VALUE = "|".join(re.escape(value) for value in CARRIED_VALUES)
+CARRIED_LIST_OPENING = "[CARRIED LIST:"
+CARRIED_LIST_RECORD = re.compile(
+    rf"\[CARRIED LIST: OWNER-RECORDED; PIN-FILE-1-SHA256: ([0-9a-f]{{64}}); "
+    + "; ".join(rf"{model}: ({_CARRIED_VALUE})" for model in artifacts.MODELS)
+    + r"\]"
+)
 # Each pattern ends with the protocol SHA-256; the groups before it name what the token approves.
 TOKEN_PATTERNS = {
     STUDY_TOKEN: re.compile(r"\[TUNING APPROVAL: OWNER-APPROVED; RUN: (NEXT); PROTOCOL-SHA256: ([0-9a-f]{64})\]"),
@@ -101,13 +114,20 @@ TOKEN_PATTERNS = {
         rf"\[CONFIGURATION RUN APPROVAL: OWNER-APPROVED; CONFIGURATION: ({'|'.join(CONFIGURATIONS)}); "
         rf"RUN: ({_RUN_NAME}); STUDY-RUN: ({_RUN_NAME}); PROTOCOL-SHA256: ([0-9a-f]{{64}})\]"
     ),
+    REFIT_TOKEN: re.compile(
+        rf"\[REFIT APPROVAL: OWNER-APPROVED; MODEL: ({'|'.join(artifacts.MODELS)}); "
+        rf"CONFIGURATION: ({'|'.join(REFIT_CONFIGURATIONS)}); RUN: ({_RUN_NAME}); SOURCE-RUN: ({_RUN_NAME}); "
+        rf"PROTOCOL-SHA256: ([0-9a-f]{{64}})\]"
+    ),
 }
 TUNING_REVOCATION_TOKEN = re.compile(r"\[TUNING APPROVAL REVOKED: ([^\]]*)\]")
 CONFIGURATION_REVOCATION_TOKEN = re.compile(r"\[CONFIGURATION RUN APPROVAL REVOKED: ([^\]]*)\]")
+REFIT_REVOCATION_TOKEN = re.compile(r"\[REFIT APPROVAL REVOKED: ([^\]]*)\]")
 REVOCATION_TOKENS = {
     STUDY_TOKEN: TUNING_REVOCATION_TOKEN,
     TUNED_TOKEN: TUNING_REVOCATION_TOKEN,
     CONFIGURATION_TOKEN: CONFIGURATION_REVOCATION_TOKEN,
+    REFIT_TOKEN: REFIT_REVOCATION_TOKEN,
 }
 # The configurations whose run holds a re-run, whose outcome the scorer requires within the tolerance.
 RERUN_CONFIGURATIONS = ("OS", "US")
@@ -699,6 +719,216 @@ def _t_record_reasons(study_directory, study_run_id, models) -> list:
     except tuning.LaunchBlocked as blocked:
         return list(blocked.reasons)
     return [] if set(models) <= set(records) else ["matrix-model-without-final-t"]
+
+
+def carried_list_from_tb1(tb1) -> dict:
+    """Return the value of each model in the carried-list record derived from the ``tb1`` field of the results of the
+    imbalance comparisons: T, T plus its TB1 choice, or HELD or BLOCKED; an unknown value raises ``ValueError``."""
+    # Imported here: the comparison module imports this one.
+    from . import comparisons
+
+    values = {}
+    for model in artifacts.MODELS:
+        choice = (tb1 or {}).get(model)
+        if choice == comparisons.KEEP_T:
+            values[model] = "T"
+        elif choice in comparisons.TB1_ORDER:
+            values[model] = f"T+{choice}"
+        elif choice in (comparisons.HELD, comparisons.BLOCKED):
+            values[model] = choice
+        else:
+            raise ValueError("a tb1 value is not one that the imbalance comparisons give")
+    return values
+
+
+def _carried_list_reasons(decisions, model, configuration, pin_file_1_sha256, tb1) -> list:
+    """Return why the carried-list record does not carry ``configuration`` of ``model``."""
+    cells = [decision for _, decision, _ in decisions if CARRIED_LIST_OPENING in decision]
+    if not cells:
+        return ["carried-list-missing"]
+    if len(cells) > 1:
+        return ["carried-list-repeated"]
+    records = CARRIED_LIST_RECORD.findall(cells[0])
+    if cells[0].count(CARRIED_LIST_OPENING) != 1 or len(records) != 1:
+        return ["carried-list-malformed"]
+    pin_sha256, *recorded = records[0]
+    reasons = [] if pin_sha256 == pin_file_1_sha256 else ["carried-list-pin-file-differs"]
+    try:
+        derived = carried_list_from_tb1(tb1)
+    except ValueError:
+        return [*reasons, "tb1-malformed"]
+    if dict(zip(artifacts.MODELS, recorded)) != derived:
+        reasons.append("carried-list-differs-from-tb1")
+    value = derived[model]
+    if value in ("HELD", "BLOCKED"):
+        reasons.append("tb1-held-or-blocked")
+    elif configuration != "T" and value != f"T+{configuration}":
+        reasons.append("not-on-carried-list")
+    return reasons
+
+
+def _source_run_reasons(decisions, configuration, model, source_manifest, source_directory) -> tuple:
+    """Return why the source run does not allow the refit, with the five fold n_best of ``model`` that it records."""
+    reasons, n_best = [], []
+    if not isinstance(source_manifest, dict):
+        return ["source-manifest-missing"], n_best
+    code = _recorded_approval(source_manifest)
+    cells = [decision for row_code, decision, _ in decisions if row_code == code]
+    if configuration == "T":
+        named = source_manifest.get("run_kind") == artifacts.TUNED_MAIN_RUN and len(cells) == 1 and bool(
+            _tuning_tokens(cells[0], TUNED_TOKEN))
+    else:
+        tokens = _tuning_tokens(cells[0], CONFIGURATION_TOKEN) if len(cells) == 1 else None
+        named = (source_manifest.get("run_kind") == artifacts.CONFIGURATION_RUN
+                 and source_manifest.get("configuration") == configuration and bool(tokens)
+                 and tokens[0][0] == configuration)
+    if not named:
+        reasons.append("source-run-token-differs")
+    if not artifacts.run_end_is_clean(source_manifest):
+        reasons.append("source-run-end-not-clean")
+    listed = source_manifest.get("artifacts") if isinstance(source_manifest.get("artifacts"), dict) else {}
+    for fold in artifacts.FOLDS:
+        relative = f"fold-{fold}/{model}/{artifacts.FOLD_RECORD_NAME}"
+        path = Path(source_directory) / relative
+        if relative not in listed or path.is_symlink() or not path.is_file():
+            reasons.append("source-fold-record-missing")
+            continue
+        data = path.read_bytes()
+        if artifacts.sha256_bytes(data) != listed[relative]:
+            reasons.append("source-fold-record-differs")
+            continue
+        value = json.loads(data).get("n_best")
+        if isinstance(value, int) and not isinstance(value, bool) and value > 0:
+            n_best.append(value)
+    if model in ("xgboost", "lightgbm") and len(n_best) != len(artifacts.FOLDS):
+        reasons.append("fold-n-best-missing")
+    return reasons, n_best
+
+
+def _parameter_reasons(decisions, model, source_manifest, study_manifest, study_directory) -> tuple:
+    """Return why the T record of ``model`` in the study run that the source run names cannot give the parameters,
+    with those parameters."""
+    study_run_id = source_manifest.get("study_run_id") if isinstance(source_manifest, dict) else None
+    reasons = _study_run_reasons(study_run_id, study_run_id, [study_manifest] if study_manifest else [], decisions)
+    if study_directory is None or Path(study_directory).name != study_run_id:
+        return [*reasons, "study-directory-mismatch"], None
+    from . import tuning
+
+    try:
+        records = tuning.tuned_main_models(study_directory)
+    except tuning.LaunchBlocked as blocked:
+        return [*reasons, *blocked.reasons], None
+    if model not in records:
+        return [*reasons, "t-record-not-final"], None
+    return reasons, dict(records[model].get("params") or {})
+
+
+def refit_approval_check(repository_root, approval_code, *, run_manifests=(), run_id=None, model=None,
+                         configuration=None, source_run_id=None, source_manifest=None, source_directory=None,
+                         study_manifest=None, study_directory=None, pin_file_1_sha256=None, tb1=None) -> dict:
+    """Run the approval check of the refit token for its launcher and return its outcome; any failed or undecidable
+    step blocks.
+
+    ``run_manifests`` are the manifests of the refit runs found and ``run_id`` the run under check, never an earlier
+    run. The launcher gives the ``source_manifest`` and the ``study_manifest`` after checking each against pin file 1,
+    the directories of both runs, the SHA-256 of pin file 1 and the ``tb1`` field of the results of the imbalance
+    comparisons, checked against pin file 1. The outcome is ``{"status": "approved", ...}``, with the parameters of
+    the T record and the fold n_best of the source run, or ``{"status": "blocked", "reasons": [...]}``.
+    """
+    try:
+        state = committed_state(repository_root)
+        plan_text = state["plan"].decode("utf-8")
+        decisions = decision_rows(plan_text)
+        register = register_rows(plan_text)
+    except UnicodeDecodeError:
+        return _blocked(["malformed-plan"])
+    except _Blocked as blocked:
+        return _blocked([blocked.reason])
+    protocol_sha256 = artifacts.sha256_bytes(state["protocol"])
+    reasons, token = [], None
+    matches = [decision for code, decision, _ in decisions if code == approval_code]
+    if not matches:
+        reasons.append("approval-missing")
+    elif len(matches) > 1:
+        reasons.append("approval-ambiguous")
+    else:
+        tokens = _tuning_tokens(matches[0], REFIT_TOKEN)
+        if tokens is None:
+            reasons.append("approval-ambiguous")
+        elif not tokens:
+            reasons.append("approval-missing")
+        else:
+            token = tokens[0]
+    if approval_code in {code.strip() for _, _, line in decisions for code in REFIT_REVOCATION_TOKEN.findall(line)}:
+        reasons.append("approval-revoked")
+    latest_sha256 = max(register, key=lambda row: row[0])[1]
+    if token is not None and (token[-1] != protocol_sha256 or latest_sha256 != protocol_sha256):
+        reasons.append("approval-stale")
+    s1_codes = [code for code, decision, _ in decisions if S1_TOKEN in decision]
+    if not any(_names(created_by, code) for code in s1_codes for _, _, created_by in register):
+        reasons.append("s1-open")
+    refits = [manifest for manifest in run_manifests
+              if isinstance(manifest, dict) and manifest.get("run_kind") == artifacts.REFIT_RUN]
+    consumed = {_recorded_approval(manifest) for manifest in refits}
+    if approval_code in {_recorded_approval(manifest) for manifest in refits if _run_id(manifest) != run_id}:
+        reasons.append("approval-consumed")
+    for code, decision, _ in decisions:
+        other = _tuning_tokens(decision, REFIT_TOKEN)
+        if code == approval_code or not other or code in consumed:
+            continue
+        if token is not None and other[0][:2] == token[:2]:
+            reasons.append("approval-ambiguous")
+    params, n_best = None, []
+    if token is not None:
+        named_model, named_configuration, named_run, named_source = token[:4]
+        if (model, configuration, run_id, source_run_id) != (named_model, named_configuration, named_run, named_source):
+            reasons.append("token-mismatch")
+        source_reasons, n_best = _source_run_reasons(decisions, configuration, model, source_manifest, source_directory)
+        reasons += source_reasons
+        parameter_reasons, params = _parameter_reasons(decisions, model, source_manifest, study_manifest,
+                                                       study_directory)
+        reasons += parameter_reasons
+        reasons += _carried_list_reasons(decisions, model, configuration, pin_file_1_sha256, tb1)
+    if reasons:
+        return _blocked(reasons)
+    return {
+        "status": APPROVED,
+        "approval_code": approval_code,
+        "token_kind": REFIT_TOKEN,
+        "model": model,
+        "configuration": configuration,
+        "run": run_id,
+        "source_run": source_run_id,
+        "commit": state["commit"],
+        "plan_sha256": artifacts.sha256_bytes(state["plan"]),
+        "protocol_sha256": protocol_sha256,
+        "params": params,
+        "fold_n_best": n_best,
+    }
+
+
+def refit_approval_check_main() -> int:
+    """Run the approval check for the refit launcher, which calls it in a child process, and write its outcome.
+
+    Standard input holds one JSON object with the inputs of ``refit_approval_check`` and the directory of the refit
+    runs; the outcome goes to standard output as canonical JSON. An unreadable input or an unreadable earlier
+    manifest blocks.
+    """
+    try:
+        request = json.loads(sys.stdin.buffer.read().decode("utf-8"))
+        outcome = refit_approval_check(
+            request["repository_root"], request["approval_code"],
+            run_manifests=run_manifests_under(request["runs_directory"]), run_id=request["run_id"],
+            model=request["model"], configuration=request["configuration"], source_run_id=request["source_run_id"],
+            source_manifest=request["source_manifest"], source_directory=request["source_directory"],
+            study_manifest=request["study_manifest"], study_directory=request["study_directory"],
+            pin_file_1_sha256=request["pin_file_1_sha256"], tb1=request["tb1"],
+        )
+    except (OSError, ValueError, KeyError, TypeError):
+        outcome = _blocked(["unreadable-input"])
+    sys.stdout.buffer.write(artifacts.canonical_json(outcome))
+    sys.stdout.buffer.flush()
+    return 0
 
 
 class TrialMetric:
