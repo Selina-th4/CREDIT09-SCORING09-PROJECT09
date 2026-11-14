@@ -26,8 +26,9 @@ from . import pipeline_common as common
 TIMING_RUN = "timing"
 U_SCORING_RUN = "u-scoring"
 ANALYSIS_REPORT = "analysis-comparisons"
+RANK_STABILITY_REPORT = "rank-stability"
 REPORTS = ("gate", "stage-2", "budget", "u-scoring", "study", "tuned-main", "configuration-run", "step-summary",
-           ANALYSIS_REPORT)
+           ANALYSIS_REPORT, RANK_STABILITY_REPORT)
 PARTITION_WORDS = {artifacts.OUTER_FOLD_TRAIN: "outer fold-train", artifacts.INNER_FIT_PART: "inner-fit part"}
 FIT_WORDS = {artifacts.EVERY_FIT: "every fit", artifacts.INNER_FIT: "inner fit", artifacts.REFIT: "refit"}
 # The readings an ablation comparison may carry: association words only.
@@ -702,12 +703,42 @@ def analysis_report(results) -> list:
     return lines
 
 
-def read_analysis_results(repository_root, pin_file, pin_file_sha256, results_path) -> dict:
-    """Return the comparison results of the analysis step, read once through pin file 2 at their path from the
-    repository root."""
+def read_analysis_results(repository_root, pin_file, pin_file_sha256, results_path,
+                          kind=pin_files.COMPARISON_RESULTS) -> dict:
+    """Return an output of the analysis step, read once through pin file 2 at its path from the repository root:
+    the comparison results, or with ``kind`` the rank stability output."""
     pins = pin_files.read_pin_file(pin_file, pin_file_sha256, kinds=pin_files.PIN_FILE_2_KINDS)
-    data = pin_files.read_pinned(pins, repository_root, Path(results_path).as_posix(), pin_files.COMPARISON_RESULTS)
+    data = pin_files.read_pinned(pins, repository_root, Path(results_path).as_posix(), kind)
     return json.loads(data)
+
+
+def rank_stability_report(output) -> list:
+    """Return the report of the rank stability output: per run and model its status, and for a reported analysis the
+    count of its pairs of folds with a defined coefficient; no coefficient appears."""
+    protocol = output.get("protocol") or {}
+    lines = ["# Feature-importance rank stability of T and X", "",
+             f"- protocol version {protocol.get('version')}; protocol SHA-256 {protocol.get('sha256')}", "",
+             "## Analyses", ""]
+    for item in output.get("analyses") or []:
+        words = f"- run {item['run']}, model {item['model']}: {item['status']}"
+        if item["status"] == "reported":
+            pairs = item.get("pairs") or []
+            defined = sum(pair["status"] == "reported" for pair in pairs)
+            words += f"; pairs of folds with a defined coefficient {defined} of {len(pairs)}"
+        elif item.get("reason"):
+            words += f", reason {item['reason']}"
+        else:
+            words += f", result status {item.get('dec060_status')}"
+        lines.append(words)
+    lines += ["", "The analysis is descriptive and never selects, ranks or carries a model.",
+              "No importance value, coefficient, bin count or WOE count appears in this report."]
+    return lines
+
+
+def rank_stability_values(output) -> set:
+    """Return the text of every coefficient of the rank stability output, which no report may hold."""
+    return {str(pair["spearman"]) for item in (output or {}).get("analyses") or []
+            for pair in item.get("pairs") or [] if "spearman" in pair}
 
 
 def write_report(path, lines, forbidden) -> None:
@@ -737,6 +768,7 @@ def main(argv=None) -> int:
     parser.add_argument("--repository-root", type=Path)
     parser.add_argument("--pin-file-2", type=Path)
     parser.add_argument("--pin-file-2-sha256")
+    parser.add_argument("--rank-stability-output", type=Path)
     arguments = parser.parse_args(argv)
     try:
         if arguments.output.absolute().is_relative_to(arguments.runs_directory.absolute()):
@@ -770,6 +802,15 @@ def main(argv=None) -> int:
                                             arguments.pin_file_2_sha256, arguments.comparison_results)
             lines, manifests = analysis_report(results), []
             extra_forbidden = comparison_values(results)
+        elif arguments.report == RANK_STABILITY_REPORT:
+            needed = (arguments.repository_root, arguments.pin_file_2, arguments.pin_file_2_sha256,
+                      arguments.rank_stability_output)
+            if any(value is None for value in needed):
+                raise ValueError("the rank stability report needs the repository root, pin file 2 and the output path")
+            output = read_analysis_results(arguments.repository_root, arguments.pin_file_2, arguments.pin_file_2_sha256,
+                                           arguments.rank_stability_output, kind=pin_files.UD58_OUTPUT)
+            lines, manifests = rank_stability_report(output), []
+            extra_forbidden = rank_stability_values(output)
         elif arguments.report == "step-summary":
             if arguments.step is None or not arguments.expected_run_id:
                 raise ValueError("a step summary needs the step and its expected run identifiers")

@@ -550,3 +550,72 @@ def test_step_summary_refuses_the_analysis_step(tmp_path, capsys):
 def test_analysis_report_refuses_results_of_another_step():
     with pytest.raises(ValueError):
         run_report.analysis_report({"step": "3.5", "comparisons": []})
+
+
+SPEARMAN = 0.8123987
+
+
+def _rank_stability_setup(tmp_path):
+    """Write a synthetic rank stability output under a repository root and a pin file 2 naming it."""
+    repository = tmp_path / "repository"
+    pairs = [{"folds": [a, b], "status": "reported", "spearman": SPEARMAN - 0.001 * (a + b)}
+             for a in artifacts.FOLDS for b in artifacts.FOLDS if a < b]
+    pairs[0] = {"folds": [0, 1], "status": "UNDEFINED", "reason": "fold-ranks-all-equal"}
+    analyses = [{"run": "T", "run_id": "step34-tmain-01", "model": model, "dec060_status": scorer.NOT_TRIGGERED,
+                 "status": "reported", "pairs": pairs} for model in artifacts.MODELS]
+    analyses[1] = {**analyses[1], "status": "NOT AVAILABLE", "reason": "required-file-missing"}
+    del analyses[1]["pairs"]
+    analyses.append({"run": "X", "run_id": "step36-x-01", "model": "rf", "dec060_status": scorer.TRIGGERED,
+                     "status": "not analysed"})
+    output = {"analyses": analyses, "protocol": {"version": "11", "sha256": _digest("synthetic protocol")}}
+    relative = f"artifacts/phase3/step-3-7/ud58-01/{artifacts.UD58_OUTPUT_NAME}"
+    path = repository / relative
+    path.parent.mkdir(parents=True)
+    path.write_bytes(artifacts.canonical_json(output))
+    pin_file = tmp_path / "pins" / "pin-file-2.txt"
+    pin_file.parent.mkdir()
+    pin_file.write_bytes(f"{artifacts.file_sha256(path)}\t{pin_files.UD58_OUTPUT}\tud58-01\t{relative}\n".encode())
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    return repository, relative, pin_file, runs
+
+
+def _rank_stability_arguments(repository, relative, pin_file, runs, output, pin_sha256=None):
+    return [run_report.RANK_STABILITY_REPORT, "--runs-directory", str(runs), "--output", str(output),
+            "--repository-root", str(repository), "--pin-file-2", str(pin_file),
+            "--pin-file-2-sha256", pin_sha256 or artifacts.file_sha256(pin_file), "--rank-stability-output", relative]
+
+
+def test_rank_stability_report_holds_statuses_and_counts_only(tmp_path, capsys):
+    repository, relative, pin_file, runs = _rank_stability_setup(tmp_path)
+    output = tmp_path / "rank-stability.md"
+    assert run_report.main(_rank_stability_arguments(repository, relative, pin_file, runs, output)) == 0
+    assert capsys.readouterr().out == "REPORT WRITTEN: rank-stability.md\n"
+    text = output.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    assert "- run T, model lr_woe: reported; pairs of folds with a defined coefficient 9 of 10" in lines
+    assert "- run T, model lr: NOT AVAILABLE, reason required-file-missing" in lines
+    assert f"- run X, model rf: not analysed, result status {scorer.TRIGGERED}" in lines
+    body = "\n".join(line for line in lines if not line.startswith("- protocol version "))
+    for words in (scorer.TRIGGERED, scorer.NOT_TRIGGERED):
+        body = body.replace(words, "")
+    numbers = re.findall(r"\d+(?:\.\d+)?", body)
+    assert numbers and all("." not in number and int(number) <= 10 for number in numbers)
+    assert str(SPEARMAN)[:5] not in text
+
+
+def test_rank_stability_report_refuses_a_pin_file_with_another_digest(tmp_path, capsys):
+    repository, relative, pin_file, runs = _rank_stability_setup(tmp_path)
+    output = tmp_path / "rank-stability.md"
+    assert run_report.main(_rank_stability_arguments(repository, relative, pin_file, runs, output, "0" * 64)) == 2
+    assert capsys.readouterr().out == "REFUSED: PinFileRefused\n"
+    assert not output.exists()
+
+
+def test_rank_stability_report_refuses_an_output_pinned_as_comparison_results(tmp_path, capsys):
+    repository, relative, pin_file, runs = _rank_stability_setup(tmp_path)
+    pin_file.write_bytes(pin_file.read_bytes().replace(pin_files.UD58_OUTPUT.encode(),
+                                                       pin_files.COMPARISON_RESULTS.encode()))
+    output = tmp_path / "rank-stability.md"
+    assert run_report.main(_rank_stability_arguments(repository, relative, pin_file, runs, output)) == 2
+    assert capsys.readouterr().out == "REFUSED: PinFileRefused\n"
