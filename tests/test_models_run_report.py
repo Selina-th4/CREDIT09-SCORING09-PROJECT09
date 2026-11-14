@@ -14,7 +14,7 @@ TREE_ROOT = Path(__file__).resolve().parents[1]
 if sys.path[:1] != [str(TREE_ROOT)]:
     sys.path.insert(0, str(TREE_ROOT))
 
-from src.models import artifacts, run_report, runner, scorer  # noqa: E402
+from src.models import artifacts, comparisons, pin_files, run_report, runner, scorer  # noqa: E402
 from src.models import pipeline_common as common  # noqa: E402
 
 PHYSICAL = 16 * 2**30
@@ -449,3 +449,104 @@ def test_budget_proposal_estimates_the_fold_jobs_outside_the_studies(tmp_path):
     assert run_report.outside_study_seconds("lr", 1.0) == 35.0
     assert run_report.outside_study_seconds("xgboost", 1.0) == pytest.approx(5 * (7 + 1.15 + 0.40))
     _assert_published_forms_only(output, [first, second])
+
+
+def _analysis_sides():
+    """Return a distinct synthetic fold ROC-AUC for every model of every configuration of the analysis step."""
+    sides = {}
+    for position, configuration in enumerate(comparisons.CONFIGURATION_STEPS):
+        for index, model in enumerate(comparisons.configuration_models(configuration)):
+            values = [AUC + 0.0013 * (index + position) + 0.0007 * fold for fold in artifacts.FOLDS]
+            sides[(configuration, model)] = (values, scorer.NOT_TRIGGERED)
+    return sides
+
+
+def _analysis_setup(tmp_path, sides=None):
+    """Write synthetic comparison results of the analysis step under a repository root and a pin file 2 naming them."""
+    repository = tmp_path / "repository"
+    results = comparisons.run_analysis(sides or _analysis_sides())
+    results["protocol"] = {"version": "11", "sha256": _digest("synthetic protocol")}
+    relative = f"artifacts/phase3/step-3-7/comparisons-01/{artifacts.COMPARISON_RESULTS_NAME}"
+    path = repository / relative
+    path.parent.mkdir(parents=True)
+    path.write_bytes(artifacts.canonical_json(results))
+    pin_file = tmp_path / "pins" / "pin-file-2.txt"
+    pin_file.parent.mkdir()
+    line = f"{artifacts.file_sha256(path)}\t{pin_files.COMPARISON_RESULTS}\tcomparisons-01\t{relative}\n"
+    pin_file.write_bytes(line.encode("utf-8"))
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    return repository, relative, pin_file, runs, results
+
+
+def _analysis_arguments(repository, relative, pin_file, runs, output, pin_sha256=None):
+    return [run_report.ANALYSIS_REPORT, "--runs-directory", str(runs), "--output", str(output),
+            "--repository-root", str(repository), "--pin-file-2", str(pin_file),
+            "--pin-file-2-sha256", pin_sha256 or artifacts.file_sha256(pin_file), "--comparison-results", relative]
+
+
+def test_analysis_report_holds_words_ranks_and_counts_only(tmp_path, capsys):
+    sides = _analysis_sides()
+    sides[("CW", "rf")] = (sides[("CW", "rf")][0], scorer.TRIGGERED)
+    sides[(comparisons.UNTUNED, "lr")] = (sides[(comparisons.UNTUNED, "lr")][0], comparisons.STATUS_NOT_RECORDED)
+    repository, relative, pin_file, runs, results = _analysis_setup(tmp_path, sides)
+    output = tmp_path / "analysis.md"
+    assert run_report.main(_analysis_arguments(repository, relative, pin_file, runs, output)) == 0
+    assert capsys.readouterr().out == "REPORT WRITTEN: analysis.md\n"
+    text = output.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    assert "- CMP-02 (TUNE), model lr, T against U: BLOCKED" in lines
+    assert f"- not ranked: model rf, status {scorer.TRIGGERED}" in lines
+    assert "- not ranked: model lr, status BLOCKED, reason status-not-recorded" in lines
+    assert any(line.startswith("- beside the order: CMP-35, model lr: ") for line in lines)
+    body = "\n".join(line for line in lines[1:] if not line.startswith("- protocol version "))
+    for words in (scorer.TRIGGERED, scorer.NOT_TRIGGERED):
+        body = body.replace(words, "")
+    numbers = re.findall(r"\d+(?:\.\d+)?", re.sub(r"CMP-\d{2}", "", body))
+    assert numbers and all("." not in number and int(number) <= len(artifacts.MODELS) for number in numbers)
+    assert not [value for value in run_report.comparison_values(results) if value in text]
+
+
+def test_analysis_report_lists_the_ranked_models_in_rank_order(tmp_path):
+    repository, relative, pin_file, runs, results = _analysis_setup(tmp_path)
+    output = tmp_path / "analysis.md"
+    assert run_report.main(_analysis_arguments(repository, relative, pin_file, runs, output)) == 0
+    lines = output.read_text(encoding="utf-8").splitlines()
+    start = lines.index(f"### Configuration {comparisons.REFERENCE}")
+    ranked = [line for line in lines[start:start + 8] if line.startswith("- rank ")]
+    expected = [item["model"] for item in next(entry for entry in results["rankings"]
+                                               if entry["configuration"] == comparisons.REFERENCE)["ranked"]]
+    assert [line.split("model ")[1].split(";")[0] for line in ranked] == expected
+    assert f"- models ranked: {len(artifacts.MODELS)} of {len(artifacts.MODELS)}" in lines
+
+
+def test_analysis_report_refuses_a_pin_file_with_another_digest(tmp_path, capsys):
+    repository, relative, pin_file, runs, _ = _analysis_setup(tmp_path)
+    output = tmp_path / "analysis.md"
+    assert run_report.main(_analysis_arguments(repository, relative, pin_file, runs, output, "0" * 64)) == 2
+    assert capsys.readouterr().out == "REFUSED: PinFileRefused\n"
+    assert not output.exists()
+
+
+def test_analysis_report_refuses_results_that_differ_from_their_pin(tmp_path, capsys):
+    repository, relative, pin_file, runs, _ = _analysis_setup(tmp_path)
+    (repository / relative).write_bytes(artifacts.canonical_json({"step": comparisons.ANALYSIS_STEP}))
+    output = tmp_path / "analysis.md"
+    assert run_report.main(_analysis_arguments(repository, relative, pin_file, runs, output)) == 2
+    assert capsys.readouterr().out == "REFUSED: PinFileRefused\n"
+    assert not output.exists()
+
+
+def test_step_summary_refuses_the_analysis_step(tmp_path, capsys):
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    output = tmp_path / "summary.md"
+    arguments = ["step-summary", "--runs-directory", str(runs), "--output", str(output),
+                 "--step", comparisons.ANALYSIS_STEP, "--expected-run-id", "step36-x-01"]
+    assert run_report.main(arguments) == 2
+    assert capsys.readouterr().out == "REFUSED: ValueError\n"
+
+
+def test_analysis_report_refuses_results_of_another_step():
+    with pytest.raises(ValueError):
+        run_report.analysis_report({"step": "3.5", "comparisons": []})
