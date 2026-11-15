@@ -5,6 +5,9 @@ file, never by the name of its directory, and writes one report in create-new mo
 as ratios between models and between stages, peak memory only as a band of the machine's physical memory, rounds
 as integers, statuses and stop reasons as words, prediction hash pairs as EQUAL or differs and row counts and key
 hashes as equal or different. No metric value, no absolute count and no pinned input is written.
+
+The comparison results of the analysis step are read through the pin file they are given and reported as statuses,
+readings, rank orders and counts of models only.
 """
 
 from __future__ import annotations
@@ -17,12 +20,16 @@ import statistics
 import sys
 from pathlib import Path
 
-from . import artifacts, comparisons, scorer
+from . import artifacts, comparisons, pin_files, scorer
 from . import pipeline_common as common
 
 TIMING_RUN = "timing"
 U_SCORING_RUN = "u-scoring"
-REPORTS = ("gate", "stage-2", "budget", "u-scoring", "study", "tuned-main", "configuration-run", "step-summary")
+ANALYSIS_REPORT = "analysis-comparisons"
+RANK_STABILITY_REPORT = "rank-stability"
+REFIT_REPORT = "refit-run"
+REPORTS = ("gate", "stage-2", "budget", "u-scoring", "study", "tuned-main", "configuration-run", "step-summary",
+           ANALYSIS_REPORT, RANK_STABILITY_REPORT, REFIT_REPORT)
 PARTITION_WORDS = {artifacts.OUTER_FOLD_TRAIN: "outer fold-train", artifacts.INNER_FIT_PART: "inner-fit part"}
 FIT_WORDS = {artifacts.EVERY_FIT: "every fit", artifacts.INNER_FIT: "inner fit", artifacts.REFIT: "refit"}
 # The readings an ablation comparison may carry: association words only.
@@ -649,7 +656,133 @@ def comparison_values(results) -> set:
     for item in (results or {}).get("comparisons") or []:
         values.update(str(value) for value in item.get("deltas") or [])
         values.update(str(item[name]) for name in ("mean_delta", "sd_b", "sd_a") if name in item)
+    for item in (results or {}).get("per_fold_roc_auc") or []:
+        values.update(str(value) for value in item.get("roc_auc") or [])
+    for entry in (results or {}).get("rankings") or []:
+        values.update(str(item["fold_sd"]) for item in entry.get("ranked") or [] if "fold_sd" in item)
     return values
+
+
+def _comparison_words(item) -> str:
+    return item.get("reading") if item["status"] == comparisons.REPORTED else item["status"]
+
+
+def analysis_report(results) -> list:
+    """Return the report of the comparison results of the analysis step: each comparison's status or reading, and
+    per configuration the rank order of its ranked models with their fold ranks and its other models with their status;
+    beside the order of T, the cross-model readings."""
+    if results.get("step") != comparisons.ANALYSIS_STEP:
+        raise ValueError("the results are not those of the analysis step")
+    protocol = results.get("protocol") or {}
+    lines = [f"# Comparisons of STEP {results['step']}", "",
+             f"- protocol version {protocol.get('version')}; protocol SHA-256 {protocol.get('sha256')}", "",
+             "## Comparisons", ""]
+    for item in results.get("comparisons") or []:
+        if item["purpose"] == comparisons.XMOD:
+            sides = f"model {item['model']} against model {item['reference_model']}, both {item['new']}"
+        else:
+            sides = f"model {item['model']}, {item['new']} against {item['reference']}"
+        lines.append(f"- {item['id']} ({item['purpose']}), {sides}: {_comparison_words(item)}")
+    lines += ["", "## Rankings and fold stability", ""]
+    for entry in results.get("rankings") or []:
+        ranked, not_ranked = entry.get("ranked") or [], entry.get("not_ranked") or []
+        lines += [f"### Configuration {entry['configuration']}", "",
+                  f"- models ranked: {len(ranked)} of {len(ranked) + len(not_ranked)}"]
+        for item in ranked:
+            fold_ranks = ", ".join(str(rank) for rank in item["fold_ranks"])
+            lines.append(f"- rank {item['rank']}: model {item['model']}; fold ranks {fold_ranks}")
+        lines += [
+            f"- not ranked: model {item['model']}, status {item['status']}"
+            + (f", reason {item['reason']}" if item.get("reason") else "")
+            for item in not_ranked
+        ]
+        for item in entry.get("cross_model_readings") or []:
+            lines.append(f"- beside the order: {item['id']}, model {item['model']}: {_comparison_words(item)}")
+        lines.append("")
+    lines += ["No ranking or stability statement selects, carries or rejects a model.",
+              "No metric value, difference or SD appears in this report."]
+    return lines
+
+
+def read_analysis_results(repository_root, pin_file, pin_file_sha256, results_path,
+                          kind=pin_files.COMPARISON_RESULTS) -> dict:
+    """Return an output of the analysis step, read once through pin file 2 at its path from the repository root:
+    the comparison results, or with ``kind`` the rank stability output."""
+    pins = pin_files.read_pin_file(pin_file, pin_file_sha256, kinds=pin_files.PIN_FILE_2_KINDS)
+    data = pin_files.read_pinned(pins, repository_root, Path(results_path).as_posix(), kind)
+    return json.loads(data)
+
+
+def rank_stability_report(output) -> list:
+    """Return the report of the rank stability output: per run and model its status, and for a reported analysis the
+    count of its pairs of folds with a defined coefficient; no coefficient appears."""
+    protocol = output.get("protocol") or {}
+    lines = ["# Feature-importance rank stability of T and X", "",
+             f"- protocol version {protocol.get('version')}; protocol SHA-256 {protocol.get('sha256')}", "",
+             "## Analyses", ""]
+    for item in output.get("analyses") or []:
+        words = f"- run {item['run']}, model {item['model']}: {item['status']}"
+        if item["status"] == "reported":
+            pairs = item.get("pairs") or []
+            defined = sum(pair["status"] == "reported" for pair in pairs)
+            words += f"; pairs of folds with a defined coefficient {defined} of {len(pairs)}"
+        elif item.get("reason"):
+            words += f", reason {item['reason']}"
+        else:
+            words += f", result status {item.get('dec060_status')}"
+        lines.append(words)
+    lines += ["", "The analysis is descriptive and never selects, ranks or carries a model.",
+              "No importance value, coefficient, bin count or WOE count appears in this report."]
+    return lines
+
+
+def refit_run_report(manifest, digest) -> list:
+    """Return the report of a refit run: its status, what it refitted, the outcome of each refit job and of the re-run
+    comparison and whether its fitted model is present, all as words."""
+    evidence = manifest.get("rerun_evidence") if isinstance(manifest.get("rerun_evidence"), dict) else {}
+    lines = _header("Refit run report", [("refit run", digest)], manifest, checks=True)
+    lines += [
+        *_tuning_stop_lines(manifest),
+        f"- model: {manifest.get('model')}",
+        f"- configuration: {manifest.get('configuration')}",
+        f"- source run: {manifest.get('source_run_id')}",
+        f"- study run: {manifest.get('study_run_id')}",
+        f"- re-run outcome: {manifest.get('rerun_comparison') or NOT_RECORDED}",
+        f"- run-end record: {'present, no stop' if artifacts.run_end_is_clean(manifest) else 'absent'}",
+        f"- fitted model listed in the manifest: "
+        f"{'yes' if artifacts.FITTED_MODEL_NAME in (manifest.get('artifacts') or {}) else 'no'}",
+        "",
+        "## Refit jobs",
+        "",
+    ]
+    jobs = evidence.get("refit_jobs") or []
+    lines += [f"- {name}: status {job.get('status')}; reasons {', '.join(job.get('reasons') or []) or 'none'}"
+              for name, job in zip(("refit", "re-run"), jobs)] or ["- none recorded"]
+    lines += ["", "No metric value, prediction, difference, round description or hash of a prediction appears in this "
+              "report."]
+    return lines
+
+
+def refit_forbidden_values(manifest) -> set:
+    """Return the strings that no report of a refit run may hold: the description of the fold rounds, the largest
+    prediction difference and every prediction hash of its refit jobs."""
+    values = set()
+    description = manifest.get("rounds_description") if isinstance(manifest.get("rounds_description"), dict) else {}
+    values.update(str(description[name]) for name in ("mean", "sd") if name in description)
+    evidence = manifest.get("rerun_evidence") if isinstance(manifest.get("rerun_evidence"), dict) else {}
+    if evidence.get("largest_absolute_difference") is not None:
+        values.add(str(evidence["largest_absolute_difference"]))
+    for job in evidence.get("refit_jobs") or []:
+        prediction = job.get("prediction") if isinstance(job.get("prediction"), dict) else {}
+        values.update(prediction[field] for field in ("prediction_sha256", "key_sha256")
+                      if isinstance(prediction.get(field), str))
+    return values
+
+
+def rank_stability_values(output) -> set:
+    """Return the text of every coefficient of the rank stability output, which no report may hold."""
+    return {str(pair["spearman"]) for item in (output or {}).get("analyses") or []
+            for pair in item.get("pairs") or [] if "spearman" in pair}
 
 
 def write_report(path, lines, forbidden) -> None:
@@ -676,6 +809,10 @@ def main(argv=None) -> int:
     parser.add_argument("--step", choices=tuple(comparisons.COMPARISONS))
     parser.add_argument("--expected-run-id", action="append")
     parser.add_argument("--comparison-results", type=Path)
+    parser.add_argument("--repository-root", type=Path)
+    parser.add_argument("--pin-file-2", type=Path)
+    parser.add_argument("--pin-file-2-sha256")
+    parser.add_argument("--rank-stability-output", type=Path)
     arguments = parser.parse_args(argv)
     try:
         if arguments.output.absolute().is_relative_to(arguments.runs_directory.absolute()):
@@ -700,9 +837,33 @@ def main(argv=None) -> int:
             directory, digest, manifest = select_run(runs, artifacts.CONFIGURATION_RUN, arguments.manifest_sha256)
             lines, manifests = configuration_run_report(manifest, digest, directory), [manifest]
             extra_forbidden = configuration_forbidden_values(manifest, directory)
+        elif arguments.report == ANALYSIS_REPORT:
+            needed = (arguments.repository_root, arguments.pin_file_2, arguments.pin_file_2_sha256,
+                      arguments.comparison_results)
+            if any(value is None for value in needed):
+                raise ValueError("the analysis report needs the repository root, pin file 2 and the results path")
+            results = read_analysis_results(arguments.repository_root, arguments.pin_file_2,
+                                            arguments.pin_file_2_sha256, arguments.comparison_results)
+            lines, manifests = analysis_report(results), []
+            extra_forbidden = comparison_values(results)
+        elif arguments.report == REFIT_REPORT:
+            _, digest, manifest = select_run(runs, artifacts.REFIT_RUN, arguments.manifest_sha256)
+            lines, manifests = refit_run_report(manifest, digest), [manifest]
+            extra_forbidden = refit_forbidden_values(manifest)
+        elif arguments.report == RANK_STABILITY_REPORT:
+            needed = (arguments.repository_root, arguments.pin_file_2, arguments.pin_file_2_sha256,
+                      arguments.rank_stability_output)
+            if any(value is None for value in needed):
+                raise ValueError("the rank stability report needs the repository root, pin file 2 and the output path")
+            output = read_analysis_results(arguments.repository_root, arguments.pin_file_2, arguments.pin_file_2_sha256,
+                                           arguments.rank_stability_output, kind=pin_files.UD58_OUTPUT)
+            lines, manifests = rank_stability_report(output), []
+            extra_forbidden = rank_stability_values(output)
         elif arguments.report == "step-summary":
             if arguments.step is None or not arguments.expected_run_id:
                 raise ValueError("a step summary needs the step and its expected run identifiers")
+            if arguments.step == comparisons.ANALYSIS_STEP:
+                raise ValueError("the comparisons of the analysis step have their own report")
             results = None
             if arguments.comparison_results is not None:
                 results = json.loads(arguments.comparison_results.read_bytes())
@@ -721,7 +882,7 @@ def main(argv=None) -> int:
                 lines = budget_report(first, first_digest, second, second_digest)
             manifests = [first, second]
         write_report(arguments.output, lines, forbidden_values(manifests) | extra_forbidden)
-    except (OSError, ValueError, KeyError, TypeError) as error:
+    except (OSError, ValueError, KeyError, TypeError, pin_files.PinFileRefused) as error:
         print(f"REFUSED: {type(error).__name__}")
         return 2
     print(f"REPORT WRITTEN: {arguments.output.name}")

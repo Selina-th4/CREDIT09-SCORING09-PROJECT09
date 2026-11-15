@@ -70,6 +70,13 @@ RUN_END_FIELD = "run_end"
 CONFIGURATION_RUN = "configuration-run"
 COMPARISON_RESULTS_NAME = "comparisons.json"
 COMPARISON_BLOCKED_NAME = "comparison-blocked"
+# The files of a directory of the feature-importance rank stability analysis: its output and the marker of a command
+# that ended blocked.
+UD58_OUTPUT_NAME = "ud58.json"
+UD58_BLOCKED_NAME = "ud58-blocked"
+# The run kind of a refit run on full Development; it holds its manifest, the fitted model of its reference refit and
+# an empty work directory.
+REFIT_RUN = "refit-run"
 # The weights and sampling records of a fold-job: which fit each covers and the partition its counts or rows come from.
 WEIGHTING_RECORDS_FIELD = "weighting_records"
 EVERY_FIT = "every_fit"
@@ -467,6 +474,20 @@ def comparison_storage_violations(directory_path) -> list:
     """Return the paths under a comparison directory other than its results file and the marker of a blocked command."""
     files = {COMPARISON_RESULTS_NAME, COMPARISON_BLOCKED_NAME}
     return _paths_outside(directory_path, files.__contains__, lambda path: False)
+
+
+def ud58_storage_violations(directory_path) -> list:
+    """Return the paths under a rank stability directory other than its output file and the marker of a blocked
+    command."""
+    files = {UD58_OUTPUT_NAME, UD58_BLOCKED_NAME}
+    return _paths_outside(directory_path, files.__contains__, lambda path: False)
+
+
+def refit_run_storage_violations(run_directory_path) -> list:
+    """Return the paths under the run directory of a refit run other than its manifest, its fitted model and an empty
+    work directory."""
+    files = {MANIFEST_NAME, FITTED_MODEL_NAME}
+    return _paths_outside(run_directory_path, files.__contains__, {WORK_DIRECTORY_NAME}.__contains__)
 
 
 def storage_violations(run_directory_path, fold_artifacts=False, u_scoring=False) -> list:
