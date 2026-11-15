@@ -76,9 +76,10 @@ def _fold_files(model, fold):
     return files
 
 
-def _setup(tmp_path, statuses=None, column_maps=None):
+def _setup(tmp_path, statuses=None, column_maps=None, absent_folds=None):
     """Write the per-fold files, the run manifest and the scores files of T and X and a pin file of the manifests and
-    scores files; ``statuses`` sets the status of a (run, model), ``column_maps`` replaces a (run, model)'s column map."""
+    scores files; ``statuses`` sets the status of a (run, model), ``column_maps`` replaces a (run, model)'s column map
+    and ``absent_folds`` leaves the files of the listed folds of a (run, model) out of the run and its manifest."""
     repository = tmp_path / "repository"
     root = repository / "artifacts"
     pins = []
@@ -87,6 +88,8 @@ def _setup(tmp_path, statuses=None, column_maps=None):
         listed = {}
         for model in artifacts.MODELS:
             for fold in artifacts.FOLDS:
+                if fold in (absent_folds or {}).get((run, model), ()):
+                    continue
                 files = _fold_files(model, fold)
                 if (run, model) in (column_maps or {}):
                     files[artifacts.COLUMN_MAP_NAME] = _parquet(column_maps[(run, model)], artifacts.COLUMN_MAP_SCHEMA)
@@ -116,12 +119,12 @@ def _directory(root, number=1):
     return root / "phase3" / "step-3-7" / f"ud58-{number:02d}"
 
 
-def _command(repository, root, pin_file, protocol, number=1, pin_sha256=None):
+def _command(repository, root, pin_file, protocol, number=1, pin_sha256=None, protocol_sha256=None):
     return ud58_analysis.main([
         "--artifacts-root", str(root), "--repository-root", str(repository), "--analysis-number", str(number),
         "--t-run-id", RUN_IDS["T"], "--x-run-id", RUN_IDS["X"], "--pin-file-1", str(pin_file),
         "--pin-file-1-sha256", pin_sha256 or artifacts.file_sha256(pin_file), "--protocol", str(protocol),
-        "--protocol-sha256", artifacts.file_sha256(protocol), "--protocol-version", "11"])
+        "--protocol-sha256", protocol_sha256 or artifacts.file_sha256(protocol), "--protocol-version", "11"])
 
 
 def _analyses(root):
@@ -272,3 +275,22 @@ def test_existing_analysis_directory_blocks_the_command(tmp_path, capsys):
     _directory(root).mkdir(parents=True)
     assert _command(repository, root, pin_file, protocol) == 2
     assert "ud58-directory-exists" in capsys.readouterr().out
+
+
+def test_model_with_the_files_of_only_four_folds_is_not_available_with_its_reason(tmp_path, capsys):
+    absent = {("T", "rf"): (4,), ("X", "lr"): (0,), ("T", "lr_woe"): (2,)}
+    repository, root, pin_file, protocol = _setup(tmp_path, absent_folds=absent)
+    assert _command(repository, root, pin_file, protocol) == 0
+    analyses = _analyses(root)
+    for run, model in absent:
+        item = _analysis(analyses, run, model)
+        assert (item["status"], item["reason"]) == (ud58_analysis.NOT_AVAILABLE, "required-file-missing")
+        assert "pairs" not in item
+    assert _analysis(analyses, "T", "xgboost")["status"] == ud58_analysis.REPORTED
+    assert _analysis(analyses, "X", "rf")["status"] == ud58_analysis.REPORTED
+
+
+def test_protocol_that_differs_from_the_digest_given_blocks_the_command(tmp_path, capsys):
+    repository, root, pin_file, protocol = _setup(tmp_path)
+    assert _command(repository, root, pin_file, protocol, protocol_sha256="0" * 64) == 2
+    _assert_blocked(root, capsys, "protocol-differs")

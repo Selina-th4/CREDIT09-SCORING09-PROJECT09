@@ -205,6 +205,32 @@ def test_t_record_that_is_not_final_blocks(tmp_path):
     assert "t-record-not-final" in outcome["reasons"]
 
 
+def test_missing_study_manifest_blocks(tmp_path):
+    directory, _ = _study_run(tmp_path)
+    outcome = _check(tmp_path, _repository(tmp_path), study=(directory, None))
+    assert outcome["status"] == scorer.BLOCKED and "study-manifest-missing" in outcome["reasons"]
+
+
+@pytest.mark.parametrize("change", ["rewritten", "removed"])
+def test_t_record_that_differs_from_the_study_manifest_blocks(tmp_path, change):
+    directory, manifest = _study_run(tmp_path)
+    record = directory / "xgboost" / artifacts.T_RECORD_NAME
+    if change == "removed":
+        record.unlink()
+    else:
+        record.write_bytes(artifacts.canonical_json({"model": "xgboost", "t_status": tuning.FINAL,
+                                                     "params": {"max_depth": 9}}))
+    outcome = _check(tmp_path, _repository(tmp_path), study=(directory, manifest))
+    assert outcome["status"] == scorer.BLOCKED and "t-record-differs-from-the-study-manifest" in outcome["reasons"]
+
+
+def test_blocked_imbalance_choice_blocks_every_refit_of_that_model(tmp_path):
+    root = _repository(tmp_path, carried=[_carried_list({"xgboost": comparisons.BLOCKED})])
+    outcome = _check(tmp_path, root, tb1={**TB1, "xgboost": comparisons.BLOCKED})
+    assert outcome["status"] == scorer.BLOCKED and "tb1-held-or-blocked" in outcome["reasons"]
+    assert "carried-list-differs-from-tb1" not in outcome["reasons"]
+
+
 @pytest.mark.parametrize("carried, reason", [
     ([], "carried-list-missing"),
     ([_carried_list(), _carried_list()], "carried-list-repeated"),
