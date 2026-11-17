@@ -4521,3 +4521,43 @@ The statement does not say that no access is possible. It is written after the s
 **Effect.** This entry is the closure record of STEP 3.7, with the status line of the shared contract and the row OD378-29 (§C AG-4; OD378-29). It changes no recorded gate result and no rule. The closure of STEP 3.8 and of PHASE 3 follows in its own record.
 
 **Status.** Recorded when the Owner has committed this entry, with the status line, after AG-4 of STEP 3.7.
+
+### 2026-11-18 — STEP 3.8 and PHASE 3: closure record
+
+**Checks S-1 to S-3 at closure (§G; M2 and M14).** The checks of 2026-11-17 at 22:01 +07, recorded with the closure of STEP 3.7 (row OD378-29), stand for STEP 3.8 by the Owner's decision (Q6-7): between them and this closure only the fill run of STEP 3.8, the final runs and the Owner's check ran. S-1 "exit 0"; S-2 exactly one commit; S-3 "unlock_count = 0", "events = 0"; PASS.
+
+**Final results of the gates of STEP 3.8 (§D), with their rows.** Every row is in the shared contract; the row OD378-31 enters with this entry.
+
+| Gate | Result | Rows |
+|---|---|---|
+| M1 protocol integrity | equal at the start of each Pha and before each launch | the Pha records; OD378-31 |
+| M2 data boundary | the seal checks before G-R8 and at closure PASS; the scan part PASS at the final run | OD378-29; OD378-31 |
+| M5 and M8 at the final run | the final run As predicted on copy `04-7063c7cd464d`, M8 `same` against copy `02-8cd9b4678178`; run 8 run twice with the same output, a deviation | OD378-31 |
+| M12 refits and re-runs | seven refits, each re-run within the tolerance of protocol §17.3 | the rows of the seven refit runs; OD378-28 |
+| M13 review S38-b | as recorded at AG-3 | OD378-28 |
+| C7 PHASE 4 protocol draft | with the lock list, in the records folder | OD378-25 |
+| M14 closure of STEP 3.8 | PASS at AG-4 of STEP 3.8, with the PHASE 3 closure gates C1 to C10 PASS | OD378-31 |
+
+**Gates and commits.** AG-3 on 2026-11-17 at 18:38 +07 (OD378-28); the record-only commit of STEP 3.7 `358c7cfae6d511c25f18e7bc59a8bf554157ea75`; the fill run of STEP 3.8 at about 22:56 +07 (OD378-30); the STEP 3.8 docs commit `7063c7cd464d85b3ad844fca9f8bf7f27c8a8d61` ("docs: add the handoff report section and its evidence"); AG-4 of STEP 3.8 on 2026-11-18 at 00:39 +07 (OD378-31). The closure is per STEP (Q6-1 (b)); the record-only commit that holds this entry, the status line and the row OD378-31, the row OD-P3-180 of the PHASE 3 plan and the new status line of the plan of the STEP follows the docs commit of STEP 3.8 and its final run.
+
+**Runs.** The seven refit runs of STEP 3.8 with their re-runs, each launched by the Owner in the Owner's terminal under its approval row OD-P3-173 to OD-P3-179, each in a contract row. The one completed run of the fill script for STEP 3.8, by the Owner, before the STEP 3.8 docs commit (OD378-30). The final run of the suite on copy `04-7063c7cd464d` under the proof P-FR378-38, run by the Owner between about 23:40 and 23:53 on 2026-11-17 (OD378-31).
+
+**Reviews.** S38-b before AG-3 (OD378-28). Its report stays outside the repository, in the records folder and in the private backup repository (contract §H).
+
+**PHASE 3 closure gates.** C1 to C10 of the PHASE 3 plan §12, each PASS by the Owner's decision at AG-4 of STEP 3.8, with their sources in the row OD-P3-180; the items of plan §15 with their status at closure in that row, those carried to PHASE 4 named there.
+
+**Deviations recorded.** The deviations of the turns of Pha 6 that the Owner accepted (decision sheet parts CG to CL), among them run 8 of P-FR378-38 run twice.
+
+**Copies (§E).** The copies of these STEPs in `/Users/tranhien/credit09-test-copies/`, the last `04-7063c7cd464d`, are deleted by the Owner after this commit is pushed and the next backup is checked, each path by its own command (Q8-5); the implementer deleted no copy. The filled output folders, the two pin files and the seven refit reports are kept until the closure of PHASE 4 (Q-P6-2; Q-P6-4).
+
+**Access statement (§G).** The closure statement, in the words of contract §G, for STEP 3.8:
+
+"within these controls, no access to the sealed split by the code, tests, runs or commands of these STEPs is recorded".
+
+The statement does not say that no access is possible. It is written after the seal checks at closure (OD378-29; OD378-31).
+
+**Records.** The proofs, decision sheets, turn reports and command sets of STEP 3.8 are in `~/CREDIT09-local-drafts/step378-execution/`, backed up under B-1 in the repository `credit09-drafts-backup`, which holds drafts only; the pin files and the refit reports are not backed up. Each turn report names the manifest of its backup. The decision sheet confirmed at AG-4 is draft 81 (Q6-11).
+
+**Effect.** This entry is the closure record of STEP 3.8 and of PHASE 3, with the status line of the shared contract, the row OD378-31, the row OD-P3-180 and the new status line of the plan of the STEP (§C AG-4; OD378-31; OD-P3-180). It changes no recorded gate result and no rule. The tag of PHASE 3 is the Owner's separate act.
+
+**Status.** Recorded when the Owner has committed this entry, with the status lines and the rows, after AG-4 of STEP 3.8.
