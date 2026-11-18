@@ -723,3 +723,28 @@ def access_scan(root: Path) -> dict:
         "allowed_literals": [{"file": p, "literal": t} for p, t in SCAN_ALLOWED_LITERALS],
         "violations": violations,
     }
+
+
+def open_sealed_feature_table(root: Path, event: dict, expected_sha256: str) -> pa.Table:
+    # The only reader of the sealed feature table. It reads only from an initial log, which it unlocks with ``event``
+    # first; any other log state is refused, so no second read and no automatic re-run is possible.
+    # The membership is checked before the table is touched, and the table bytes are hashed before they are parsed.
+    log_path, evidence_path = root / UNLOCK_LOG_REL, root / SEAL_EVIDENCE_REL
+    if not _valid_event(event):
+        raise HoldoutAccessError(f"unlock refused: the event needs phase {UNLOCK_PHASE!r} and an authorization")
+    if not log_path.exists():
+        raise HoldoutAccessError("Holdout is sealed: unlock log missing")
+    if ev.read_json(log_path) != initial_unlock_log():
+        raise HoldoutAccessError("unlock refused: the log is not in its initial state")
+    record_unlock(log_path, event)
+    ids = open_holdout_ids(root, log_path, evidence_path)
+    path = root / SEALED_BLOCKS["feature_table"]
+    if path.is_symlink() or not path.is_file():
+        raise HoldoutAccessError("Holdout seal broken: feature table missing")
+    data = path.read_bytes()
+    if ev.sha256_bytes(data) != expected_sha256:
+        raise HoldoutAccessError("Holdout seal broken: feature table hash differs from the expected value")
+    table = pq.read_table(pa.BufferReader(data))
+    if ID not in table.column_names or not np.array_equal(np.sort(table.column(ID).to_numpy()), np.sort(ids)):
+        raise HoldoutAccessError("Holdout seal broken: feature table rows differ from the sealed membership")
+    return table
