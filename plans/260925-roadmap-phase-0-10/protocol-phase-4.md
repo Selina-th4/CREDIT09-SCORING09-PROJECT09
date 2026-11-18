@@ -1,6 +1,6 @@
 # PHASE 4 registered protocol
 
-**Status:** Version 1, approved by the Owner at AG-P4-0 (row OD-P4-3 of execution-contract-phase-4.md). Drafted as `phase4-protocol-draft-02.md` to `phase4-protocol-draft-06.md` (draft 06 SHA-256 `c6c211cb98d11172e3b8578d5847f6fed63fe146f03e8d12da09607b48d651dd`), reviewed by `review-p40-protocol-report-draft-01.md` (`474c480c4264920e34e642fd825dee1752852ae0da673349d678128f1832c795`) and re-checked by `recheck-p40-protocol-report-draft-02.md` (`b18c3464ed3f99d2740f6ab68e5c30cae8e916db510887622e8a476025889c29`), all kept outside the repository. Every numeric threshold stays `[CHƯA CHỐT]`; every parameter taken from an original stays `[UNVERIFIED]` until STEP 4.1 checks it; section 18 lists every open cell. No measured value, no run-manifest SHA-256 and no value of the sealed test split appears here.
+**Status:** Version 2, the STEP 4.1 amendment (row OD-P4-12 of execution-contract-phase-4.md, `[CHƯA CHỐT: approved by the Owner at commit]`), superseding version 1 (row OD-P4-3, SHA-256 `d724a68869cfe99537b8bcf95006d512e1dccb7b82371ef2aa0984cff2ee46d7`). Version 1 was drafted as `phase4-protocol-draft-02.md` to `phase4-protocol-draft-06.md` (draft 06 SHA-256 `c6c211cb98d11172e3b8578d5847f6fed63fe146f03e8d12da09607b48d651dd`), reviewed by `review-p40-protocol-report-draft-01.md` (`474c480c4264920e34e642fd825dee1752852ae0da673349d678128f1832c795`) and re-checked by `recheck-p40-protocol-report-draft-02.md` (`b18c3464ed3f99d2740f6ab68e5c30cae8e916db510887622e8a476025889c29`), all kept outside the repository. Version 2 changes only §5, §6.4, §9, §11 step 1, §17 and §18, on the sources `citation-check-table-draft-02.md` (`9f415d59d1187a0f53beefeaf2f99544b099d1fbf563ce4d5461ea04cb460f93`; rows cited in square brackets), `survey-metrics-draft-02.md` (`0aae077ddfbff3ea0dab2878885d6b762922ea64f9a8d03f5dbd2228b0c4bef1`), the Owner's files `owner-words-phase4-step41-p1-p8-2312.txt`, `owner-words-phase4-step42-q1-q9-2226.txt`, `owner-words-phase4-step42-open-2323.txt` and `owner-words-phase4-review-fixes-0005.txt`, and row OD-P4-4 of execution-contract-phase-4.md; it was reviewed by `review-p41-protocol-v2-report-draft-01.md` (`747854cdbf0fd6fb67e523f94cdf2570196cb225d4f19762c1c8826c4f48b8c1`), kept outside the repository. Every numeric threshold stays `[CHƯA CHỐT]`; section 18 lists every open cell. No measured value, no run-manifest SHA-256 and no value of the sealed test split appears here.
 
 The sealed test split is the part of the data sealed since PHASE 2 and opened once in PHASE 4 (DEC-028, DEC-056).
 
@@ -81,23 +81,23 @@ Before any read of the sealed test split, each item is locked in the lock row OD
 | L-6 order | PHASE 3 plan §13, as contract §B rule 1 | unchanged |
 | L-7 UD-27 resolution | the Owner's row OD-P4-10 resolving `[CHƯA CHỐT]` 2-4, never marked resolved because an option exists (OD-P3-10; S40-1) | before STEP 4.3 Pha 2, before any calibrated metric (R40-5) |
 
-## 5. Metrics (`plan.md` PHASE 4; Lessmann et al. 2015 grouping `[UNVERIFIED]` until STEP 4.1)
+## 5. Metrics (`plan.md` PHASE 4; Lessmann et al. 2015 grouping, checked by STEP 4.1 [A1] [A2])
 
 Computed on calibrated probabilities p (section 6), with y = 1 for default. On Development: per outer fold on the cross-fitted calibrated OOF, reported as the five values, their mean and SD, and on the pooled cross-fitted OOF; on the sealed test split: once, for the locked entry only. The column "In `plan.md`" separates the set `plan.md` names in three groups from its additions (S40-13).
 
 | Group | In `plan.md` | Metric | Definition |
 |---|---|---|---|
-| classification | set | PCC | share of rows whose class at the cut-off c equals y; predicted default when p ≥ c; c by section 6.4 |
+| classification | set | PCC | share of rows whose class at the cut-off c equals y; predicted default when p > c, as Lessmann [B1] (OD-P4-12, P7 (a)); c by section 6.4 |
 | classification | set | KS | max over thresholds t of abs(F1(t) − F0(t)), F1 and F0 the empirical distributions of p for y = 1 and y = 0 |
-| discrimination | set | AUC | probability that a random default has a higher p than a random non-default, ties counted one half (Mann-Whitney) |
+| discrimination | set | AUC | probability that a random default has a higher p than a random non-default, ties counted one half (Mann-Whitney) (no checked source among the four originals [B6]) |
 | discrimination | addition | Gini | 2 · AUC − 1 |
-| discrimination | set | partial Gini | Gini of the ROC curve restricted to a range; the restriction axis (the false-positive rate, or a range of predicted PD; STEP 4.1 fixes it from the original; R40-7), the range b and the normalisation are all `[UNVERIFIED]` until STEP 4.1 checks the original (S40-5) |
-| discrimination | set | H-measure | Hand (2009), with a Beta(α, β) prior on the cost ratio; α = β = 2 `[UNVERIFIED]` |
+| discrimination | set | partial Gini | the Gini computed on the rows with predicted PD p ≤ b, with b = 0.4: restriction axis the predicted PD [B9], range b = 0.4 [B10]; this is the literal reading of the wording of [B10], not a checked normalisation: no checked source among the four originals for the normalisation [B11] (OD-P4-12, P1 (a) to P3 (a)); if the rows with p ≤ b hold only one class, partial Gini is reported as not available with that reason, on that set or bootstrap sample |
+| discrimination | set | H-measure | Hand (2009), with a Beta(α, β) prior on the cost ratio; α = β = 2 [B12] [B13] (OD-P4-12, P4 (a)) |
 | probability | set | Brier | mean of (p − y)² |
-| probability | addition | log loss | − mean of [y · ln p + (1 − y) · ln(1 − p)], p clipped to [ε, 1 − ε], ε = 1e-15 (Q-P4-23 (a), 17:45) |
-| probability | addition | ECE | sum over ten equal-frequency bins of (n_b / N) · abs(mean p − mean y) in the bin (section 6.3) |
-| probability | addition | calibration intercept and slope | slope: the slope of the joint logistic fit of y on logit(p); intercept: the intercept of the fit with the slope fixed at 1 (logit(p) as an offset); both `[UNVERIFIED]` until STEP 4.1 checks them, before OD-P4-5 fills G3; solver by Q-P4-29 (R40-4, R40-9) |
-| ranking | addition | PR-AUC | average precision with step interpolation |
+| probability | addition | log loss | − mean of [y · ln p + (1 − y) · ln(1 − p)], p clipped to [ε, 1 − ε], ε = 1e-15 (Q-P4-23 (a), 17:45) (no checked source among the four originals [B18]) |
+| probability | addition | ECE | sum over ten equal-frequency bins of (n_b / N) · abs(mean p − mean y) in the bin (section 6.3) (no checked source among the four originals [B19]) |
+| probability | addition | calibration intercept and slope | slope: the slope of the joint logistic fit of y on logit(p); intercept: the intercept of the fit with the slope fixed at 1 (logit(p) as an offset); no checked source among the four originals [B20] (OD-P4-12, P8 (a)); solver by Q-P4-29 (R40-4, R40-9) |
+| ranking | addition | PR-AUC | average precision with step interpolation (no checked source among the four originals [B21]) |
 | ranking | addition | lift and cumulative gain by decile | deciles of p by section 6.3, decile 1 = the highest p; lift = default rate in the decile / overall default rate |
 
 Brier compared with the base rate is reported and never used as a gate. Unrounded values decide; reports show four decimals (UD-20).
@@ -126,7 +126,7 @@ Ten equal-frequency bins of p on the evaluation set: rows sorted by p ascending,
 
 ### 6.4 Cut-off for PCC and KS reporting (Q-P4-25)
 
-Two readings, both from the Development default rate r of the committed aggregate: (i) predicted default when p ≥ r; (ii) the cut-off c chosen so that the share of rows predicted as default equals r. Which one Lessmann (2015) uses is `[UNVERIFIED]` until STEP 4.1, which checks the original and fixes the reading by a protocol amendment before STEP 4.3 (contract §D.2 Pha 3). The same amendment fixes where c is computed; proposed: one value of c computed once on the Development OOF and carried unchanged to every fold, the pooled OOF and the sealed test split (S40-12). Both readings use the default rate of all of Development when fold k is evaluated, a small use of the labels of fold k, recorded as a limitation. KS is reported over all thresholds and, separately, at the fixed c.
+Reading (ii), as Lessmann [C3] (OD-P4-12, P5 (a)): the cut-off c is chosen so that the share of rows predicted as default (p > c, section 5) equals, as nearly as the scores allow, the Development default rate r of the committed aggregate: on the set of scores that sets c (below), c is the (k + 1)-th highest value of p, with k = round(r · N) kept within 1 and N − 1; a row tied with c is predicted non-default; the achieved share is reported as a rate next to r. Where c is computed (OD-P4-12, P6 (a)): one value of c per entry, computed once on the pooled cross-fitted calibrated OOF p of that entry (section 6.2) and carried unchanged to its five folds, its pooled OOF and, for the locked entry, the sealed test split (S40-12). Limitations recorded: the rate r is the default rate of all of Development, which includes the labels of fold k when fold k is evaluated, while Lessmann take the share from the training set [C4]; the sample of scores on which c is set has no checked source [C4]. Reading (i) of version 1 (predicted default when p ≥ r) is not used: no checked source [C3]. KS is reported over all thresholds and, separately, at the fixed c.
 
 ## 7. UD-28: pooled-OOF calibrator applied to the refit (Q-P4-6)
 
@@ -146,7 +146,7 @@ The diagnostic is in-sample for the refit, which was trained on those rows, so i
 
 ## 9. Inference (UD-24; Q-P4-7)
 
-Development CV stays descriptive: per-fold AUC, paired differences, Δ̄, SD_B, SD_A (OD-P3-1, OD-P3-9); no test or p-value. On the sealed test split, for the locked entry only (S40-19): a 95 % CI for AUC by DeLong's variance, and for Gini the same interval mapped through 2 · AUC − 1; for KS, PCC, partial Gini, H-measure, Brier, log loss, ECE, PR-AUC, lift and gain by decile, and the calibration intercept and slope, a percentile case-bootstrap 95 % CI over the rows of the sealed test split, B = 2000 (Q-P4-23 (a), 17:45), seed 42; ECE and the deciles are re-binned inside each bootstrap sample. No model comparison is made on the sealed test split. DeLong is implemented without a new dependency (directive D15) and tested in STEP 4.2 against a published example; if that is not possible, BLOCKED to the Owner.
+Development CV stays descriptive: per-fold AUC, paired differences, Δ̄, SD_B, SD_A (OD-P3-1, OD-P3-9); no test or p-value. On the sealed test split, for the locked entry only (S40-19): a 95 % CI for AUC by DeLong's variance, and for Gini the same interval mapped through 2 · AUC − 1; for KS, PCC, partial Gini, H-measure, Brier, log loss, ECE, PR-AUC, lift and gain by decile, and the calibration intercept and slope, a percentile case-bootstrap 95 % CI over the rows of the sealed test split, B = 2000 (Q-P4-23 (a), 17:45), seed 42; ECE and the deciles are re-binned inside each bootstrap sample. No model comparison is made on the sealed test split. DeLong is implemented without a new dependency (directive D15). DeLong, H-measure and partial Gini are tested in STEP 4.2 with hand-computed examples and loop oracles written in the tests; a published example is `[UNVERIFIED]` (DeLong 1988 and Hanley and McNeil 1982 have no original here; none of the four originals gives a DeLong or partial Gini example [E1] [E3]; Hand gives a partial H-measure example [E2]) and is recorded in the limitations of the thesis; STEP 4.1 found no original with a reproducible example before STEP 4.2 Pha 1 ended: Hand's example [E2] gives its curves only as a figure and states no class priors, so no test was added from it; this is not a reason for BLOCKED (OD-P4-12; Q-3 of `owner-words-phase4-step42-q1-q9-2226.txt`).
 
 **Reading of the `plan.md` line on statistical testing (S40-18; the Owner's answer of 19:14):** the DEC-026 empirical rule on Development CV plus the DeLong CI of the locked model on the sealed test split are the reading of that line; recorded in row OD-P4-11 and stated in the thesis.
 
@@ -156,7 +156,7 @@ Every metric of section 5 is reported with its CI next to the Development CV ban
 
 ## 11. Opening procedure (STEP 4.4)
 
-1. The opening script refuses unless (S40-1, S40-2): the lock row OD-P4-6, the AG-OPEN grant row OD-P4-9, the UD-27 resolution row OD-P4-10 and the F-01 decision row OD-P4-4 are committed, each with its approval status; the protocol version in force equals the L-2 version (every STEP 4.1 amendment committed); every L-4 SHA-256 equals its recorded value; the opening command file equals the SHA-256 recorded in OD-P4-9 (R40-1); no prediction file of the opening exists; S-1 to S-3 PASS on the day.
+1. The opening script refuses unless (S40-1, S40-2): the lock row OD-P4-6, the AG-OPEN grant row OD-P4-9, the UD-27 resolution row OD-P4-10 and the two F-01 rows are committed, each with its approval status: OD-P4-4 (case (1), recorded at AG-P4-0) and the later `OD-P4-n` row in which the Owner decides case (2) or (3) (OD-P4-4: "the opening script refuses without that row"); the protocol version in force equals the L-2 version (every STEP 4.1 amendment committed); every L-4 SHA-256 equals its recorded value; the opening command file equals the SHA-256 recorded in OD-P4-9 (R40-1); no prediction file of the opening exists; S-1 to S-3 PASS on the day. The feature-table SHA-256 recorded in row OD-P4-9 is extracted by a command from the existing seal record, never typed by hand, and it is the value that S-1 to S-3 check on the day of the opening (OD-P4-12; item 2 of `owner-words-phase4-step42-open-2323.txt`).
 2. It loads the locked refit and the L-3 calibrator; the rows of the sealed test split pass only through the preprocessing fitted inside the locked refit, nothing is fitted on them (DEC-029; S40-20; a test of this path in STEP 4.2 Pha 2); it reads the sealed test split once, writes the calibrated predictions of the locked model to one file, records its SHA-256, and only then computes every metric from that file.
 3. **Event (S40-3):** the opening event and the unlock count 1 start at the first read of the sealed test split. A recomputation from the prediction file is not a second opening. A crash before the prediction file exists permits at most one re-run of the same command file, unchanged, recorded in the same OD-P4-7 row with the crash log, and only if no prediction or metric was printed; any other case stops PHASE 4 for an Owner decision recorded as a deviation. The unlock log is written once, at the first read; on the permitted re-run, S-3 expects the count 1 and the event recorded by the crashed attempt, else STOP (R40-3).
 4. The command file is reviewed independently before AG-OPEN (contract §B rule 10) and run by the Owner via the extractor that checks its SHA-256 against the value recorded in OD-P4-9 (R40-1).
@@ -207,7 +207,8 @@ Only aggregate figures that cannot reveal the size of the sealed test split or o
 
 | Version | Commit | SHA-256 | Created by | Date |
 |---|---|---|---|---|
-| 1 | `[CHƯA CHỐT: the Owner's commit at AG-P4-0]` | `[CHƯA CHỐT: recorded in OD-P4-3]` | OD-P4-3 | `[CHƯA CHỐT]` |
+| 1 | 368048ee61d4f9e3292765ec48d01b1bb77ebe84 | d724a68869cfe99537b8bcf95006d512e1dccb7b82371ef2aa0984cff2ee46d7 | OD-P4-3 | 2026-11-18 |
+| 2 | `[CHƯA CHỐT]` | `[CHƯA CHỐT]` | OD-P4-12 | `[CHƯA CHỐT]` |
 
 ## 18. Open cells of this protocol (S40-9)
 
@@ -216,10 +217,10 @@ Only aggregate figures that cannot reveal the size of the sealed test split or o
 | G1 ECE ceiling, G2 slope band, G3 intercept band | 8 | row OD-P4-5 | STEP 4.3 Pha 0, before any calibrated metric |
 | ε_RF | 6.1 | the Owner's answer to Q-P4-28, recorded in OD-P4-2 at AG-P4-0, or OD-P4-5 at STEP 4.3 Pha 0 | before the calibration run of STEP 4.3 Pha 2 |
 | solver and tolerance of the Platt fit and of the calibration intercept and slope fits | 6.1, 5 | the Owner's answer to Q-P4-29, recorded in OD-P4-2 (R40-4) | AG-P4-0 |
-| PCC cut-off reading and where c is computed | 6.4 | STEP 4.1 amendment with its row | before STEP 4.3 |
-| partial Gini axis, range b, normalisation; H-measure prior | 5 | STEP 4.1 amendment with its row | before STEP 4.3 |
+| PCC cut-off reading and where c is computed | 6.4 | closed by OD-P4-12 (reading (ii); one c on the Development OOF) | before STEP 4.3 |
+| partial Gini axis, range b, normalisation; H-measure prior | 5 | closed by OD-P4-12 (predicted-PD axis, b = 0.4, the literal reading with no checked normalisation source; Beta(2, 2)) | before STEP 4.3 |
 | order source of the sealed test split for ties | 6.3 | the opening command file and its review | AG-OPEN |
 | UD-27 items and their resolution | 13 | the Owner's statement; row OD-P4-10 | stated before AG-P4-0; row before STEP 4.3 Pha 2 (R40-5) |
 | F-01 case | 14 | row OD-P4-4 | no later than AG-LOCK |
-| definitions of the calibration slope and intercept | 5 | the STEP 4.1 check (R40-9) | before OD-P4-5 fills G3 |
-| version register: commit, SHA-256, date | 17 | OD-P4-3 | AG-P4-0 |
+| definitions of the calibration slope and intercept | 5 | closed by OD-P4-12 (protocol definitions kept, no checked source among the four originals) | before OD-P4-5 fills G3 |
+| version register: commit, SHA-256, date | 17 | OD-P4-3 (version 1); OD-P4-12 at its commit (version 2) | AG-P4-0; the commit of version 2 |
