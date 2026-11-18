@@ -1,0 +1,139 @@
+# PHASE 4 execution contract
+
+**Status:** Version 1, approved by the Owner at AG-P4-0 (rows OD-P4-1 to OD-P4-4 and OD-P4-11 of section H). Drafted as `execution-contract-phase-4-draft-01.md` to `execution-contract-phase-4-draft-04.md` (draft 04 SHA-256 `b5d526d57ef42db771dd4c6705d8a7ffecb5f8ed391b8b955e5532c04e8e571c`), kept outside the repository, with the protocol `protocol-phase-4.md` version 1. It supersedes the PHASE 4 plan draft. Every numeric threshold stays `[CHƯA CHỐT]`. No measured value and no SHA-256 of a PHASE 3 output appears here.
+
+The sealed test split is the part of the data sealed since PHASE 2 and opened once in PHASE 4 (DEC-028, DEC-056).
+
+## A. Scope
+
+PHASE 4 evaluates, calibrates and benchmarks the five frozen PHASE 3 candidates with the metrics of `plan.md` PHASE 4, selects and locks one model by a rule registered before any calibrated metric exists, opens the sealed test split once to evaluate only the locked model, and writes the model card. Out of scope: SHAP artifacts (PHASE 5, DEC-032), score scaling (PHASE 6), any new model, ensemble, retuning or dependency, the fairness audit (PHASE 11). This contract is the single execution contract of PHASE 4 (Q4-1 (B)); it holds the one-page Pha breakdown of each STEP, each confirmed by the Owner before its STEP starts.
+
+## B. Common rules (every PHASE 3 control unchanged)
+
+1. **Order** (PHASE 3 plan §13): calibrate the candidates on Development OOF; evaluate the calibrated OOF; select and lock; one opening of the sealed test split (the DEC-056 event); evaluate only the locked model; report everything; no change afterwards.
+2. **Sealing:** the sealed test split is opened only at AG-OPEN, once; the unlock count is 0 before and 1 after; seal checks S-1 to S-3 at AG-LOCK, before AG-OPEN and at closure; DEC-029 (preprocessing inside each fold-train) unchanged; runs load Development only until the opening.
+3. **Pre-registration:** the PHASE 4 protocol, its metric definitions, calibrator rule, inference method, selection rule and gate structure are approved and committed at AG-P4-0, before any calibrated metric; a change after that needs a protocol amendment with its `OD-P4-n` row, before AG-LOCK; nothing changes after AG-OPEN.
+4. **Gates on CV:** every selection gate is measured on cross-fitted calibrated Development OOF; no pass/fail gate is measured on the sealed test split.
+5. **Reproducibility:** seed 42 for every seeded component (OD-P3-39); registered re-runs as the protocol states; M1 protocol integrity at the start of every Pha.
+6. **Out-of-fold files** are read only at the location their source manifest gives, never a copy; STEP 4.3 Pha 1 re-checks them right before the read (protocol §12).
+7. **Tests:** full suite in the isolated copy without `data/` and `.venv`, under a written safety proof, as in PHASE 3; the hygiene test before every commit (OD-P3-53).
+8. **Commits and pushes** by the Owner only, exact paths, never `git add .`; tags by the Owner at PHASE closure (PHASE 3 plan §3 rules 3 and 10).
+9. **Publication rule (D9):** aggregate figures only, four decimals, no count that reveals the size of the sealed test split.
+10. **Paperwork (Q4-1 (B)):** one contract; a one-page Pha breakdown per STEP; at most two drafts per document; an independent review in a fresh session only for the PHASE 4 protocol (STEP 4.0 Pha 3) and for the opening command file (STEP 4.4 Pha 1).
+11. **Forbidden reads** for every session unless an Owner row allows it: `data/`, `artifacts/`, `docs/evidence/`, the sealed split, the decision record `docs/quyet-dinh-da-chot.md` (OD-P3-42), the four Owner files of OD-P3-49, pin files and `/Users/tranhien/credit09-run-inputs/`.
+12. **Stops:** a blocking hook, a denied permission or an exit other than the one stated: stop and report; never reach the same result another way.
+
+## C. Paths
+
+| Item | Path | Status |
+|---|---|---|
+| This contract | `plans/260925-roadmap-phase-0-10/execution-contract-phase-4.md` | [PROPOSED] (Q-P4-26) |
+| PHASE 4 protocol | `plans/260925-roadmap-phase-0-10/protocol-phase-4.md` | [PROPOSED] (Q-P4-26) |
+| Survey | `docs/khao-sat-chi-so-credit-scoring.md`, rewritten (Q-P4-12 (b)) | STEP 4.1 |
+| Model card | `docs/model-card.md` | STEP 4.4 |
+| Code | `src/models/` (file list fixed in STEP 4.2 Pha 0, UD-23) | STEP 4.2 |
+| Run artifacts | `artifacts/phase4/<step>/<run_id>/`, untracked; manifest SHA-256 in the STEP records | STEP 4.3, 4.4 |
+| Drafts and records | `~/CREDIT09-local-drafts/phase4-*`, backed up under B-1 | all STEPs |
+| Originals for STEP 4.1 | `~/CREDIT09-local-drafts/phase4-sources/` (proposed, Q-P4-11) | STEP 4.1 |
+
+## D. STEPs and their one-page Pha breakdowns
+
+| STEP | Objective | Real data | Gate at its end | Estimate |
+|---|---|---|---|---|
+| 4.0 | Contract and protocol, lock-list skeleton, revalidation of handoff D, review of the protocol | no | AG-P4-0 | 2.5-3 days |
+| 4.1 | Survey with checked citations | no | Owner acceptance, before AG-LOCK | parallel, 2-3 days of effort |
+| 4.2 | Metric, calibration, inference and opening code; synthetic tests | no | Owner commit after the final run | 2 days |
+| 4.3 | Calibration and evaluation on Development OOF, selection, lock | Development OOF | AG-LOCK | 1.5-2 days |
+| 4.4 | Opening once, evaluation of the locked model, model card, closure | the sealed test split, once | AG-OPEN before the opening; AG-P4-CLOSE | 1.5-2 days |
+
+Estimates are estimates. Thesis track T (chapters 3 and 4) runs in parallel with no gate of its own (Q-P4-18).
+
+### D.1 STEP 4.0
+
+| Pha | Content | Output | Gate before the next Pha | State |
+|---|---|---|---|---|
+| 0 | Owner answers Q-P4-11, Q-P4-12, Q-P4-14 and Q-P4-17 to Q-P4-28 | Owner messages | answers recorded | done except Q-P4-14 (UD-27, source not identified), Q-P4-24 (F-01 case) and Q-P4-28 (RF clipping), each before AG-P4-0 or as protocol §18 states |
+| 1 | Preflight; code count; revalidation block; the Owner runs it | `phase4-revalidation-record-draft-01.md` | every line equal | **PASS** (RC-P40-1F) |
+| 2 | This contract (draft 03) and the protocol (draft 05), after the review of protocol draft 04 | drafts | Owner reads; the third draft is the exception OD-P4-11 | done in turn 1I |
+| 3 | Independent review of the protocol in a fresh session | review report | no open MATERIAL finding, or the Owner's decision on each | review of draft 04: FAIL as written (`review-p40-protocol-report-draft-01.md`); re-check of draft 05: FAIL as written on R40-1 only (`recheck-p40-protocol-report-draft-02.md`), remedied in draft 06; no further re-check session (Owner, 20:00) |
+| 4 | The Owner fills or defers the threshold cells; AG-P4-0; the Owner commits the contract, the protocol and rows `OD-P4-1` and following; journal entry | commits by the Owner | STEP 4.0 closed | pending |
+
+### D.2 STEP 4.1
+
+| Pha | Content | Output | Gate |
+|---|---|---|---|
+| 0 | Originals obtained by web download of public PDFs and the library (Q-P4-11), into the sources folder, each with its SHA-256 | list of originals | originals present or labelled `[UNVERIFIED]` |
+| 1 | Citation check table: claim, source, page or section, a quote under 15 words, checked by, date | check table draft | Owner reads |
+| 2 | Survey document rewritten from the checked originals; metric parameters of protocol §5, §6.1 and §6.4 confirmed or corrected, by name: the partial Gini restriction axis, range and normalisation, the H-measure prior, the PCC cut-off reading and where c is computed (S40-5, S40-23 (a)) | survey draft | at most one correction |
+| 3 | Owner acceptance and commit; a parameter that differs from the protocol goes back as a protocol amendment before STEP 4.3 | commit by the Owner | STEP 4.1 closed, before AG-LOCK |
+
+### D.3 STEP 4.2
+
+| Pha | Content | Output | Gate |
+|---|---|---|---|
+| 0 | File list (UD-23) and test safety proof | Pha plan | Owner confirms |
+| 1 | Metrics, binning, Platt with cross-fitting, DeLong and bootstrap; tests against hand-computed or published examples | code and tests | tests pass |
+| 2 | Opening script with every refusal of protocol §11 step 1 (no lock row OD-P4-6, no AG-OPEN grant row OD-P4-9, no UD-27 row OD-P4-10, no F-01 row OD-P4-4, a missing approval status, a protocol version other than L-2, an L-4 hash or the command-file hash of OD-P4-9 that differs, a prediction file present, S-1 to S-3 not PASS), the preprocessing-path test of §11 step 2, seal-marker scan, OOF-schema spy test for the calibrator (R40-2 (a)) | code and tests | tests pass |
+| 3 | Final run in the isolated copy (known-failure set unchanged), hygiene test, Owner commit | commit | STEP 4.2 closed |
+
+### D.4 STEP 4.3
+
+| Pha | Content | Output | Gate |
+|---|---|---|---|
+| 0 | Threshold cells of protocol §8 and every cell of protocol §18 still open, ε_RF before the calibration run, filled by the Owner | OD-P4-5 | committed |
+| 1 | Preflight: M1, the revalidation block re-run by the Owner, OOF read-location check, seal checks S-1 to S-3 | Owner's results | all PASS |
+| 2 | Calibration run: cross-fitted calibrators and the final calibrator per entry | run manifest | completes |
+| 3 | Evaluation run: seven entries x every metric, per fold and pooled, paired reports under DEC-026 | evaluation table (aggregates) | Owner reads |
+| - | Supervisor: material sent; meeting held, or 2 working days waited (Q-P4-19 (b)) | notes | held or waited |
+| 4 | Selection by the frozen rule; lock row with L-1 to L-5 filled, L-6 unchanged, L-7 by naming OD-P4-10 (R40-2 (b)); AG-LOCK | lock row committed | AG-LOCK |
+
+### D.5 STEP 4.4
+
+| Pha | Content | Output | Gate |
+|---|---|---|---|
+| 1 | Opening command file and its independent review | reviewed command file | AG-OPEN |
+| 2 | The Owner runs the opening once: lock-row and hash checks, predictions written once and hashed, every metric with its CI; one recorded event | results and event record | Owner records |
+| 3 | Report section, `docs/model-card.md`, thesis chapter 4 part 2 material; supervisor meeting if not held before | drafts | at most one correction |
+| 4 | Closure gates; the Owner's deletion of items kept until PHASE 4 closure (two pin files, two filled folders, seven refit reports); handoff to PHASE 5; tag by the Owner | closure record | AG-P4-CLOSE |
+
+## E. Gates
+
+| Gate | Where | Granted by | Allows |
+|---|---|---|---|
+| AG-P4-0 | end of STEP 4.0 | Owner, after the protocol review and after the Owner has stated the items of UD-27 (Q-P4-14) | the commit of this contract and the protocol; STEP 4.2 and STEP 4.3 Pha 0 may start; STEP 4.1 runs from now |
+| AG-LOCK | end of STEP 4.3 | Owner, after STEP 4.1 closed and the supervisor step | the commit of the lock row; STEP 4.4 Pha 1 |
+| AG-OPEN | STEP 4.4, before Pha 2 | Owner, after the independent review of the opening commands, S-1 to S-3, and with the UD-27 resolution row OD-P4-10 and the F-01 decision row OD-P4-4 committed; the grant is row OD-P4-9 (S40-1, S40-2) | the single opening |
+| AG-P4-CLOSE | end of STEP 4.4 | Owner | the PHASE 4 closure commit and the tag |
+
+## F. PHASE 4 closure gates
+
+| # | Gate |
+|---|---|
+| P4-C1 | every metric of `plan.md` PHASE 4 computed for the seven entries on cross-fitted calibrated OOF and reported |
+| P4-C2 | protocol approved and reviewed before any calibrated metric; versions and SHA-256 consistent |
+| P4-C3 | lock row committed before the opening; the opening recorded once; unlock count 0 before and 1 after |
+| P4-C4 | only the locked model evaluated on the sealed test split; no change after the opening |
+| P4-C5 | UD-24, UD-25, UD-26, UD-28 decided; UD-27 resolved by the Owner's row OD-P4-10; every carried item with a status |
+| P4-C6 | every citation checked against its original or labelled `[UNVERIFIED]` |
+| P4-C7 | model card with concrete limitations |
+| P4-C8 | final runs As predicted; hygiene before each commit; no count revealing the size of the sealed test split |
+
+## G. Permission template for every working-session message
+
+Each Owner message ends with: "Tôi sẽ duyệt: … / Tôi sẽ từ chối: … / Ngoài danh sách: từ chối, phiên dừng và báo." Every command of a session is preceded by one sentence "Exit mong đợi:" that states every line it prints.
+
+## H. `OD-P4-n` rows (OD-P4-1 to OD-P4-4 and OD-P4-11 recorded at AG-P4-0; the others proposed, their text approved by the Owner when committed)
+
+| ID | Proposed content | When |
+|---|---|---|
+| OD-P4-1 | Record of the STEP 4.0 Pha 1 gate, PASS: the Owner ran `phase4-revalidation-block-draft-03.md` (SHA-256 `e0a81db52c326ac442f795c38ffe62ef946c07cc49a8cadeca8ed125b6698e2d`) with the runner `revalidation_runner_p40_01.py` (`c032117e7cc41142d580eea469536f2b74e4ffb8616ff403817350e8194dfe26`) in the Owner's terminal: `equal 259 of 259`, `BLOCK RESULT: ALL EQUAL`, `block exit: 0`, as recorded in `phase4-revalidation-record-draft-01.md` (`b338154d17c2da7a4328312cbeab0cb7b911e634a82ca94188890f8087d0b83d`), kept outside the repository; limits L-P1, L-P2 and REQUIRED layer (a); re-checked at STEP 4.3 Pha 1 | recorded at AG-P4-0 |
+| OD-P4-2 | The Owner's answers Q-P4-1 to Q-P4-29: Q-P4-1 to Q-P4-23 and Q-P4-25 to Q-P4-27 as recorded in `questions-phase4-draft-08.md` (SHA-256 `7387d7644c7e3c3cd00fa3fb30ff06d3f9c536d50e8ac943fdbb744c61aaf0b5`); Q-P4-28 (a) and Q-P4-29 (a) as recorded in `owner-words-phase4-q28-q29-2022.txt` (`9d48e2f7bf7ab64aa92bd3a37c43f86bd374036d400d7a659e63bef1f72f7113`); Q-P4-24 as row OD-P4-4. UD-27 (Q-P4-14): three topics stated by the Owner (the leakage warning threshold; calibration; the scorecard parameters and What-if), their correspondence to items 2 to 4 not confirmed; `[UNRESOLVED - SOURCE NOT IDENTIFIED]`; row OD-P4-10 required before STEP 4.3 Pha 2 (`owner-words-phase4-f01-ud27-2040.txt`, `052b595fc2fa9a84dc893d211cef467f5962ccc929b07f68c2490beac728c1d0`) | recorded at AG-P4-0 |
+| OD-P4-3 | Approval of the PHASE 4 protocol version 1, `plans/260925-roadmap-phase-0-10/protocol-phase-4.md`, SHA-256 `d724a68869cfe99537b8bcf95006d512e1dccb7b82371ef2aa0984cff2ee46d7`. Drafted as `phase4-protocol-draft-02.md` to `phase4-protocol-draft-06.md` (draft 06 SHA-256 `c6c211cb98d11172e3b8578d5847f6fed63fe146f03e8d12da09607b48d651dd`), reviewed by `review-p40-protocol-report-draft-01.md` (`474c480c4264920e34e642fd825dee1752852ae0da673349d678128f1832c795`) and re-checked by `recheck-p40-protocol-report-draft-02.md` (`b18c3464ed3f99d2740f6ab68e5c30cae8e916db510887622e8a476025889c29`), all kept outside the repository. | recorded at AG-P4-0 |
+| OD-P4-4 | F-01 (UD-26), the Owner's decision of 20:37 after reading the STEP 3.1 record alone: case (1), the assessment obligation still open; not enough evidence to conclude no effect on the data or on model decisions; no move to a maintenance checkpoint; the assessment runs on Development only in STEP 4.3 Pha 1, its code and tests written in STEP 4.2; the Owner decides case (2) or (3) in a new `OD-P4-n` row before STEP 4.3 Pha 2, before any calibrated metric; the opening script refuses without that row (`owner-words-phase4-f01-ud27-2040.txt`) | recorded at AG-P4-0 |
+| OD-P4-5 | Threshold values of protocol §8 and every open cell of protocol §18 filled at STEP 4.3 Pha 0 (R40-2 (c)) | STEP 4.3 Pha 0 |
+| OD-P4-6 | Lock row: L-1 to L-5 filled, L-6 unchanged, L-7 by naming OD-P4-10 (R40-2 (b)) | AG-LOCK |
+| OD-P4-7 | Record of the opening event | STEP 4.4 Pha 2 |
+| OD-P4-8 | PHASE 4 closure record | AG-P4-CLOSE |
+| OD-P4-9 | Grant of AG-OPEN with its approval status, committed before the opening; the opening script refuses without it (protocol §11; S40-2); it records the SHA-256 of the reviewed opening command file, which the opening script and the extractor check (R40-1) | STEP 4.4, before Pha 2 |
+| OD-P4-10 | Resolution of `[CHƯA CHỐT]` 2-4 (UD-27) by the Owner, never marked resolved because an option exists (OD-P3-10); lock item L-7 (S40-1) | items stated before AG-P4-0; row before STEP 4.3 Pha 2, before any calibrated metric (R40-5) |
+| OD-P4-11 | Three records: the exception to §B rule 10, a third draft of the protocol, this contract and the questions file for the remedies of review P40 (Owner, 19:14) and a fourth draft for the remedies of re-check R40 (Owner, 20:00), checked by the advisory session by diff, no further draft before AG-P4-0; and the Owner's reading of the `plan.md` line on statistical testing (S40-18; protocol §9) | recorded at AG-P4-0 |

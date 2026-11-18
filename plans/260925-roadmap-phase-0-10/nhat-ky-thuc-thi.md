@@ -4561,3 +4561,21 @@ The statement does not say that no access is possible. It is written after the s
 **Effect.** This entry is the closure record of STEP 3.8 and of PHASE 3, with the status line of the shared contract, the row OD378-31, the row OD-P3-180 and the new status line of the plan of the STEP (§C AG-4; OD378-31; OD-P3-180). It changes no recorded gate result and no rule. The tag of PHASE 3 is the Owner's separate act.
 
 **Status.** Recorded when the Owner has committed this entry, with the status lines and the rows, after AG-4 of STEP 3.8.
+
+### 2026-11-18 — STEP 4.0 (PHASE 4 contract and protocol): AG-P4-0 record
+
+**Opening.** PHASE 4 opened on 2026-11-18 at 15:18 +07 in the session "Phase 4 Step 4.0" (manual mode), on `main` at `1ea3d7fdfdb3ed4f6e0cdc8364632a682c944537` (tag `phase3-closed`). The Owner's decisions of about 15:15: lighter paperwork with every technical control of PHASE 3 unchanged (one contract for PHASE 4, a one-page Pha breakdown per STEP, an independent review only of the protocol and of the opening command file); five STEPs, numbering kept (4.0 contract and protocol; 4.1 survey; 4.2 code; 4.3 Development calibration, evaluation, selection and lock; 4.4 the single opening of the sealed test split, model card and closure).
+
+**Pha 1 (preflight and revalidation of handoff part D).** The read-only count found the codes `OD-P4-`, `AG-P4-`, `AG-LOCK` and `AG-OPEN` absent from the committed plans. The Owner ran the revalidation block in the Owner's terminal: `equal 259 of 259`, `BLOCK RESULT: ALL EQUAL`, `block exit: 0`; gate PASS, with its limits (rows OD-P4-1 of the contract and the record kept outside the repository).
+
+**Pha 2 (contract and protocol).** The contract `execution-contract-phase-4.md` and the protocol `protocol-phase-4.md` were drafted from the PHASE 3 handoff (PHASE 3 plan §13, the protocol draft of row OD378-25) and the Owner's answers Q-P4-1 to Q-P4-29.
+
+**Pha 3 (independent review).** The first review of the protocol found five MATERIAL findings (verdict FAIL as written); every finding was remedied in one draft. The re-check found the five resolved and one new MATERIAL finding on the lock list and the opening command file, remedied as it proposed; the advisory session checked the last drafts by diff. Both reports are kept outside the repository. The two extra drafts were allowed by the Owner (row OD-P4-11).
+
+**Pha 4 (AG-P4-0).** The Owner approved the contract and protocol version 1 at AG-P4-0 (rows OD-P4-2 and OD-P4-3 of the contract). Decided: Platt calibration only, unpenalised, plain 0/1 targets, unweighted, fitted on out-of-fold predictions and cross-fitted for evaluation; the RF probability clipped to [1/(2T), 1 − 1/(2T)] before its logit; the selection rule and the calibration gate structure, every threshold still `[CHƯA CHỐT]`; DeLong for AUC and the case bootstrap for the other metrics on the sealed test split only; the reading of the `plan.md` line on statistical testing.
+
+**Open at AG-P4-0.** F-01 is case (1), open (row OD-P4-4): it is assessed on Development in STEP 4.3 Pha 1 and the Owner decides case (2) or (3) in a new row before STEP 4.3 Pha 2. UD-27 stays `[UNRESOLVED - SOURCE NOT IDENTIFIED]`: three topics are stated, their correspondence to items 2 to 4 not confirmed; row OD-P4-10 is required before STEP 4.3 Pha 2. The opening script refuses without either row.
+
+**Not changed.** No DEC added or changed; no control on data protection, leakage, reproducibility or a stop condition relaxed; the sealed test split not read; unlock count 0.
+
+**Status.** Recorded when the Owner commits the contract, the protocol and this entry.
