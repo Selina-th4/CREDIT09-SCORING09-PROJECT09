@@ -294,11 +294,13 @@ def metrics_from_file(path, expected_sha256, settings) -> dict:
 
 
 def run_opening(repository_root, sealed_root, *, refit_path, refit_manifest_path, calibrator_path, command_file_path,
-                predictions_path, settings, today=None, reader=None) -> dict:
+                predictions_path, settings, today=None, reader=None, on_predictions=None) -> dict:
     """Run the opening: refuse unless every check passes, then read the sealed feature table once, write the
     prediction file once and compute every metric from it.
 
     ``reader`` defaults to the sealed-table reader and is called at most once, and only after the checks pass.
+    ``on_predictions``, when given, is called once with the SHA-256 of the prediction file after the file is written
+    and before any metric is computed, so that the hash can be recorded first; an error it raises stops the run there.
     """
     checks = opening_refusals(repository_root, refit_path=refit_path, refit_manifest_path=refit_manifest_path,
                               calibrator_path=calibrator_path, command_file_path=command_file_path,
@@ -320,5 +322,7 @@ def run_opening(repository_root, sealed_root, *, refit_path, refit_manifest_path
     probabilities = calibrated_predictions(model, fitted, calibrator, eps_rf, rows)
     predictions_sha256 = write_predictions(predictions_path, rows[ID].to_numpy(), rows[TARGET].to_numpy(),
                                            probabilities)
+    if on_predictions is not None:
+        on_predictions(predictions_sha256)
     return {"entry": entry, "commit": checks["commit"], "predictions_sha256": predictions_sha256,
             "metrics": metrics_from_file(predictions_path, predictions_sha256, settings)}

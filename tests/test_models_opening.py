@@ -373,3 +373,59 @@ def test_the_reader_refuses_a_table_whose_hash_differs(tmp_path):
     _sealed_root(tmp_path)
     with pytest.raises(splits.HoldoutAccessError):
         splits.open_sealed_feature_table(tmp_path, EVENT, "f" * 64)
+
+
+def _stub_table():
+    rng = np.random.default_rng(11)
+    ids = np.arange(1000, 1060, dtype=np.int64)
+    return pa.table({ID: pa.array(ids, pa.int64()), "x": pa.array(rng.normal(size=ids.size), pa.float64()),
+                     TARGET: pa.array((np.arange(ids.size) % 3 == 0).astype(np.int64), pa.int64())})
+
+
+def _open_with_hook(tmp_path, on_predictions, monkeypatch, order):
+    paths, shas = _inputs(tmp_path)
+    root = _repository(tmp_path, shas)
+    predictions = tmp_path / "predictions.parquet"
+
+    def metrics(path, expected_sha256, settings):
+        order.append(("metrics", expected_sha256))
+        return {}
+
+    monkeypatch.setattr(opening, "metrics_from_file", metrics)
+    result = opening.run_opening(root, tmp_path, refit_path=paths["refit"], refit_manifest_path=paths["manifest"],
+                                 calibrator_path=paths["calibrator"], command_file_path=paths["command"],
+                                 predictions_path=predictions, settings={}, today=TODAY,
+                                 reader=lambda *arguments: _stub_table(), on_predictions=on_predictions)
+    return result, predictions
+
+
+def test_the_prediction_hash_is_handed_over_before_any_metric(tmp_path, monkeypatch):
+    order = []
+
+    def record(sha256):
+        order.append(("hook", sha256))
+
+    result, predictions = _open_with_hook(tmp_path, record, monkeypatch, order)
+    sha = _sha(predictions.read_bytes())
+    assert order == [("hook", sha), ("metrics", sha)]
+    assert result["predictions_sha256"] == sha
+
+
+def test_an_error_in_the_hook_stops_the_run_before_any_metric(tmp_path, monkeypatch):
+    order = []
+
+    def failing(sha256):
+        order.append(("hook", sha256))
+        raise OSError("hash record not written")
+
+    with pytest.raises(OSError):
+        _open_with_hook(tmp_path, failing, monkeypatch, order)
+    assert [step for step, _ in order] == ["hook"]
+    assert (tmp_path / "predictions.parquet").exists()
+
+
+def test_without_a_hook_the_run_is_unchanged(tmp_path, monkeypatch):
+    order = []
+    result, predictions = _open_with_hook(tmp_path, None, monkeypatch, order)
+    assert order == [("metrics", _sha(predictions.read_bytes()))]
+    assert result["predictions_sha256"] == _sha(predictions.read_bytes())
