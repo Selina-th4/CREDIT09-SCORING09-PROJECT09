@@ -1,4 +1,9 @@
 {
- "events": [],
- "unlock_count": 0
+ "events": [
+  {
+   "authorization": "OD-P4-9 command file fa9d6e4ec3bb94ab629f7b10cde875d36ceaa67564ecb0e39a6a596506872fdd",
+   "phase": "PHASE 4"
+  }
+ ],
+ "unlock_count": 1
 }
