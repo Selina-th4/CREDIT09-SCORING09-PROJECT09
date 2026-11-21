@@ -4675,3 +4675,21 @@ The statement does not say that no access is possible. It is written after the s
 **Not changed.** No DEC added or changed; no gate relaxed and no control on data protection, leakage, reproducibility or a stop condition relaxed; the sealed test split read once, by the single opening.
 
 **Status.** Recorded when the Owner commits this entry.
+
+### 2026-11-21 — STEP 5.0 (contract and protocol of PHASE 5): closure record
+
+**Opening.** PHASE 5 (model explanation) opened on 2026-11-21 at 15:46 +07, when the Owner asked to open it while waiting for the supervisor's reply; STEP 5.0 ran in the session "Phase 5 Step 5.0" (manual mode) from 15:55 +07, on `main` at `998bc99e1f1c397fa2787ce132522b32de3995c8` (tag `phase4-closed`), with M1 on the PHASE 4 protocol version 2, `plan.md` and the PHASE 4 contract at the start of every turn; the Owner's messages were relayed by the advisory sessions, each kept verbatim with its SHA-256 outside the repository. The session read no data, no artifact and nothing of the sealed test split; the one command that hashed the locked artifacts was run by the Owner in the Owner's own Terminal, and only lines holding no hash value were relayed.
+
+**Planning.** A brainstorm and a plan of PHASE 5 (four STEPs, 5.0 to 5.3) and fourteen questions to the Owner were drafted outside the repository; the Owner answered "Theo khuyến nghị" at 16:28 (row OD-P5-2). The supervisor letter of sub-step 3.4 had been sent by the Owner by Outlook at about 15:35 (row OD-P5-1).
+
+**Pha 0 and Pha 1 (answers and revalidation).** The Owner's answers were recorded (OD-P5-2). The revalidation block of the locked entry was written, reviewed by the advisory session and run once by the Owner at about 16:44: the protocol, the refit manifest, the refit and the calibrator each equal to the field of the same name in the lock token of row OD-P4-6 (OD-P5-3, PASS); it is run again before the feature-name extraction of STEP 5.1 and before the first explanation run of STEP 5.2.
+
+**Pha 2 and Pha 3 (drafts and review).** The contract and the protocol were drafted twice outside the repository; the Owner's answers of 16:53 settled the open questions of drafts 01, and the read of row OD-P3-173 showed that its token holds no hash of the lr_woe-T refit (row OD-P5-4, comparison only). The protocol draft 02 was reviewed in the fresh session "Phase 5 Step 5.0 review": PASS WITH FINDINGS, R50-1 to R50-16, three MATERIAL (the end-to-end additivity statistic, the sign measure, the label families); the Owner accepted every finding at 17:13 with its proposed fix and stated choices, applied by a separate changes file.
+
+**Pha 4 (values, AG-P5-0).** The Owner set k = 4, L = 60 minutes, n = 50000, m = 20 and s_min = 10 at 17:28, deferred τ to after the feasibility test of STEP 5.1 Pha 1 and before any Development run, and settled the two remaining points of the changes file (row OD-P5-5). The final texts were built from drafts 02 plus the changes file and the Owner's values, checked by diff by the session and by the advisory session, and committed by the Owner as `execution-contract-phase-5.md` and `protocol-phase-5.md` (version 1); AG-P5-0 is granted by that commit (OD-P5-5).
+
+**Deviations (all reported to the Owner).** D-1 to D-6 of the session, each recorded in its turn report: the first command run before the prompt was read (D-1), scan lines other than stated (D-2), a diff exit reported as 0 where 1 was stated (D-3), a DEC code in a heading of a draft (D-4), a one-word change outside the changes list in a final text (D-5), and a diff output cut by the tool display (D-6).
+
+**Not changed.** No DEC added or changed; no gate relaxed and no control on data protection, leakage, reproducibility or a stop condition relaxed; no explanation run made; the sealed test split not read; the unlock log unchanged at count 1 with its one event.
+
+**Status.** Recorded when the Owner commits this entry.
