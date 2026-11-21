@@ -4655,3 +4655,23 @@ The statement does not say that no access is possible. It is written after the s
 **Not changed.** No DEC added or changed; no gate relaxed and no control on data protection, leakage, reproducibility or a stop condition relaxed; the sealed test split not read; unlock count 0.
 
 **Status.** Recorded when the Owner commits this entry.
+
+### 2026-11-20 — STEP 4.4 (single opening, evaluation of the locked model, model card) and PHASE 4: closure record
+
+**Opening.** STEP 4.4 opened on 2026-11-20 at 17:42 +07 in the session "Phase 4 Step 4.4" (manual mode), on `main` at `3347230f6cd555a2fc5aea606892238975913ba3`, under protocol version 2 (`97baf65baa5157dc3a6d7e583629f1e8c69bcba30ea568e028da8adb31a96c4b`, checked at the start of every turn); the Owner's messages were relayed by the advisory session, each kept verbatim with its SHA-256 outside the repository. The session read no data, no artifact, no metrics file and nothing of the sealed test split; every command that touched them was run by the Owner in the Owner's own Terminal, and only lines holding no measured value were relayed.
+
+**Pha 1 (opening command file and its review).** The Owner answered Q-P44-1 to Q-P44-13. The entry point `src/models/sealed_evaluation.py` with its tests, and a hook in `run_opening` that records the prediction-file hash before any metric, were written and tested in an isolated copy (the known failure set unchanged by ID, no new failure, the related modules and the hygiene tests passed), then committed by the Owner (`d9a708ce0167542532e24273ad49144bced1388c`). The command file was filled by script and reviewed in a fresh session (verdict PASS, no MATERIAL finding; MINOR findings decided by the Owner). The feature-table value of the grant was taken from the committed assembly record and required verbatim in the assembly report, the sealed file not hashed (decision (a')). AG-OPEN: row OD-P4-9 (commit `3f4b0835d24151d08494efa0061e05bce952eb31`), with its three known limitations.
+
+**Pha 2 (the single opening).** On 2026-11-20 the Owner ran the seal checks and committed the day-check row OD-P4-15 (`9cfdfd7fd027498fb0b2657a7f6ea589d9f082ea`), ran `check` (approved) and then `open` once (20:54 to 20:58 +07, no crash), and committed the event row OD-P4-7 with the unlock log (`937c86cd1eb070c901d4341b7b2b11dc102b5dab`): unlock count 0 and no event before, 1 and one event after. Only the locked entry was evaluated; nothing was changed after the opening.
+
+**Pha 3 (model card and thesis material).** The Owner decided which aggregates of the single opening are published under protocol §16 (main text and appendix, four decimals, no count). The model card and the thesis fragment were filled by script from the hash-checked metrics file, read by the Owner alone, corrected once, and the model card committed as `docs/model-card.md`. The supervisor received the written material, with a meeting offered.
+
+**Pha 4 (closure).** Closure gates P4-C1 to P4-C8 checked; the opening-day records reviewed in a fresh session (verdict in row OD-P4-8); the items kept until the closure (two pin files, two filled folders, seven refit reports) deleted by the Owner after their hashes were recorded in an Owner-only file; row OD-P4-8 records AG-P4-CLOSE and the handoff to PHASE 5; tag `phase4-closed` by the Owner.
+
+**Limitations recorded.** The sixteen limitations of the model card, among them: no re-run after a crash once the unlock log is written; the feature-table value checked before the read by two records that are not independent; the day checks read the unlock log only; a value outside the Development band is a finding, never a gate.
+
+**Deviations (all reported and accepted by the Owner).** D-1 to D-15 of the session, each recorded in its turn report: commands without their expected-exit sentence (D-1, D-2, D-10, D-14), reads wider than permitted of committed code (D-3), scan and expected-line count errors (D-4, D-6, D-8, D-11, D-15), unexpected gc lines (D-7), a test-copy procedure detail (D-9), a block draft rewritten for the scan rule (D-12), and the opening-day blocks written by the advisory session without an independent review before they ran (D-13, reviewed at sub-step 4.0).
+
+**Not changed.** No DEC added or changed; no gate relaxed and no control on data protection, leakage, reproducibility or a stop condition relaxed; the sealed test split read once, by the single opening.
+
+**Status.** Recorded when the Owner commits this entry.
