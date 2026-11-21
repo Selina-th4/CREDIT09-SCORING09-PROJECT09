@@ -2,7 +2,9 @@
 
 The PHASE 4 lock token and the PHASE 5 decision tokens are read from the committed contracts at HEAD of the given
 repository. The locked refit, its run manifest and the calibrator are hashed against the lock token before anything is
-unpickled or parsed, and only ``load_locked_entry`` builds a ``LockedEntry``.
+unpickled or parsed, and only ``load_locked_entry`` builds a ``LockedEntry``. The WOE refit used for the comparison is
+hashed against the run manifest named by its committed run row, and is loaded as a ``ComparisonModel``, which no
+reason-code or explanation function accepts.
 """
 
 from __future__ import annotations
@@ -53,6 +55,13 @@ TOKENS = {
 }
 REQUIRED = (AG_P5_0, REGISTER, CHOICES, LRWOE, FAMILIES)
 _ORIGIN = object()
+
+LRWOE_CONTRACT = "plans/260925-roadmap-phase-0-10/execution-contract-step-3-7-3-8.md"
+LRWOE_RUN = "step38-refit-lr_woe-T-01"
+LRWOE_ROW = "OD378-17"
+LRWOE_MANIFEST = f"artifacts/phase3/step-3-8/{LRWOE_RUN}/run-manifest.json"
+_RUN_MANIFEST_FIELD = re.compile(r"\*\*Run manifest:\*\* `([^`]+)`, SHA-256 `([0-9a-f]{64})`")
+_HEX = re.compile(r"[0-9a-f]{64}")
 
 
 class ExplanationRefused(Exception):
@@ -144,7 +153,7 @@ def phase5_tokens(repository_root) -> dict:
         "k": k, "l_minutes": l_minutes, "n": n, "m": m, "s_min": s_min,
         "tau": None if found[TAU] is None else float(found[TAU][0]),
         "global_rows": None if found[GLOBAL_ROWS] is None else found[GLOBAL_ROWS][0],
-        "lrwoe_block_sha256": found[LRWOE][2],
+        "lrwoe_run": found[LRWOE][0], "lrwoe_row": found[LRWOE][1], "lrwoe_block_sha256": found[LRWOE][2],
     }
 
 
@@ -163,20 +172,25 @@ def lock_token(repository_root) -> tuple:
     return lock
 
 
-def _model_path(manifest_path, expected_sha256) -> Path:
+def _listed_model(manifest_path, expected_sha256, prefix) -> tuple:
+    """Return the model path and the digest a run manifest lists, after the manifest itself is hash-checked."""
     path = Path(manifest_path)
     if path.is_symlink() or not path.is_file():
-        raise ExplanationRefused(["refit-manifest-missing"])
+        raise ExplanationRefused([f"{prefix}-manifest-missing"])
     data = path.read_bytes()
     if sha256_bytes(data) != expected_sha256:
-        raise ExplanationRefused(["refit-manifest-differs"])
+        raise ExplanationRefused([f"{prefix}-manifest-differs"])
     try:
         listed = json.loads(data.decode("utf-8")).get("artifacts")
     except (ValueError, AttributeError):
-        raise ExplanationRefused(["refit-manifest-malformed"]) from None
+        raise ExplanationRefused([f"{prefix}-manifest-malformed"]) from None
     if not isinstance(listed, dict) or list(listed) != [MODEL_KEY]:
-        raise ExplanationRefused(["refit-manifest-does-not-list-the-model-alone"])
-    return path.parent / MODEL_KEY
+        raise ExplanationRefused([f"{prefix}-manifest-does-not-list-the-model-alone"])
+    return path.parent / MODEL_KEY, listed[MODEL_KEY]
+
+
+def _model_path(manifest_path, expected_sha256) -> Path:
+    return _listed_model(manifest_path, expected_sha256, "refit")[0]
 
 
 def load_locked_entry(repository_root, refit_manifest_path, calibrator_path) -> LockedEntry:
@@ -192,3 +206,50 @@ def load_locked_entry(repository_root, refit_manifest_path, calibrator_path) -> 
     except opening.OpeningRefused as refused:
         raise ExplanationRefused(refused.reasons) from None
     return LockedEntry(entry=entry, fitted=fitted, calibrator=calibrator, eps_rf=eps_rf, origin=_ORIGIN)
+
+
+@dataclass(frozen=True)
+class ComparisonModel:
+    """The WOE refit of the comparison, as loaded and hash-checked by ``load_comparison_model``; never a locked entry."""
+
+    run: str
+    fitted: dict
+
+
+def lrwoe_manifest_sha256(repository_root) -> str:
+    """Return the run-manifest SHA-256 written in the committed run row of the WOE refit named by its token."""
+    tokens = phase5_tokens(repository_root)
+    if (tokens["lrwoe_run"], tokens["lrwoe_row"]) != (LRWOE_RUN, LRWOE_ROW):
+        raise ExplanationRefused(["lrwoe-token-differs"])
+    data = committed_files(repository_root, (LRWOE_CONTRACT,))["files"][LRWOE_CONTRACT]
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        raise ExplanationRefused(["lrwoe-contract-malformed"]) from None
+    rows = [line for line in text.split("\n") if line.startswith(f"| {LRWOE_ROW} |")]
+    if len(rows) != 1:
+        raise ExplanationRefused(["lrwoe-row-missing-or-repeated"])
+    fields = _RUN_MANIFEST_FIELD.findall(rows[0])
+    if len(fields) != 1:
+        raise ExplanationRefused(["lrwoe-manifest-field-missing-or-repeated"])
+    path, value = fields[0]
+    if path != LRWOE_MANIFEST:
+        raise ExplanationRefused(["lrwoe-manifest-path-differs"])
+    return value
+
+
+def load_comparison_model(repository_root, manifest_path) -> ComparisonModel:
+    """Return the WOE refit after its manifest and its model file are hash-checked; nothing is unpickled before."""
+    expected = lrwoe_manifest_sha256(repository_root)
+    if manifest_path is None or Path(manifest_path).resolve() != (Path(repository_root) / LRWOE_MANIFEST).resolve():
+        raise ExplanationRefused(["lrwoe-manifest-path-differs"])
+    model_path, digest = _listed_model(manifest_path, expected, "lrwoe")
+    if not isinstance(digest, str) or not _HEX.fullmatch(digest):
+        raise ExplanationRefused(["lrwoe-manifest-digest-malformed"])
+    if model_path.is_symlink() or not model_path.is_file():
+        raise ExplanationRefused(["lrwoe-refit-missing"])
+    try:
+        fitted = opening.load_locked_model(model_path, digest)
+    except opening.OpeningRefused as refused:
+        raise ExplanationRefused([f"lrwoe-{reason}" for reason in refused.reasons]) from None
+    return ComparisonModel(run=LRWOE_RUN, fitted=fitted)

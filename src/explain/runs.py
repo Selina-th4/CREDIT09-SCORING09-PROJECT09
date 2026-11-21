@@ -1,8 +1,9 @@
-"""Run commands of the explanation runs: additivity, global, local and timing.
+"""Run commands of the explanation runs: additivity, global, local, comparison and timing.
 
 Each command reads its tokens from the committed PHASE 5 contract, loads the locked entry through the hash-checked
 loader, runs the Development-only guard, and writes its outputs and a run manifest once under
-``<artifacts root>/phase5/step-5-2/<run id>``. Only status lines and SHA-256 values are printed, never a value.
+``<artifacts root>/phase5/step-5-2/<run id>``. The comparison also loads the hash-checked WOE refit and explains the
+same Development rows with both models. Only status lines and SHA-256 values are printed, never a value.
 """
 
 from __future__ import annotations
@@ -16,15 +17,16 @@ import numpy as np
 
 from src.models import artifacts, fold_procedure, opening
 
-from . import business_labels
+from . import business_labels, comparison
 from . import development_rows as guard
 from . import feasibility, reason_codes, tree_shap
-from .locked_model import ExplanationRefused, committed_files, load_locked_entry, phase5_tokens
+from .locked_model import (ExplanationRefused, committed_files, load_comparison_model, load_locked_entry,
+                           phase5_tokens)
 
-ADDITIVITY, GLOBAL, LOCAL, TIMING = "additivity", "global", "local", "timing"
-KINDS = (ADDITIVITY, GLOBAL, LOCAL)
+ADDITIVITY, GLOBAL, LOCAL, COMPARISON, TIMING = "additivity", "global", "local", "comparison", "timing"
+KINDS = (ADDITIVITY, GLOBAL, LOCAL, COMPARISON)
 PHASE_DIRECTORY, STEP = "phase5", "step-5-2"
-RUN_ID = re.compile(r"step52-(additivity|global|local)-[0-9]{2}")
+RUN_ID = re.compile(r"step52-(additivity|global|local|comparison)-[0-9]{2}")
 RESULTS_NAME = "results.json"
 RUN_KIND = "phase5-explanation"
 SEED = 42
@@ -93,8 +95,20 @@ def run_directory(artifacts_root, run_id, kind) -> Path:
     return directory
 
 
+def _columns(entry, model) -> list:
+    """Return the predictor columns of the locked preprocessing, then those only the WOE preprocessing needs."""
+    try:
+        columns = opening.predictor_columns(entry.fitted["preprocessing"])
+        if model is not None:
+            columns += [name for name in opening.predictor_columns(model.fitted["preprocessing"])
+                        if name not in columns]
+    except opening.OpeningRefused as refused:
+        raise ExplanationRefused(refused.reasons) from None
+    return columns
+
+
 def run(kind, repository_root, artifacts_root, run_id, refit_manifest_path, calibrator_path, identifiers=None,
-        reader=None) -> dict:
+        reader=None, lrwoe_manifest_path=None) -> dict:
     """Run one explanation command and write its outputs once; return the status and the manifest SHA-256."""
     if kind not in KINDS:
         raise ExplanationRefused(["unknown-run-kind"])
@@ -105,19 +119,26 @@ def run(kind, repository_root, artifacts_root, run_id, refit_manifest_path, cali
     if kind != LOCAL or identifiers is None:
         if tokens["global_rows"] is None:
             raise ExplanationRefused(["global-rows-token-missing"])
+    if kind == COMPARISON and lrwoe_manifest_path is None:
+        raise ExplanationRefused(["lrwoe-manifest-missing"])
     entry = load_locked_entry(repository_root, refit_manifest_path, calibrator_path)
     check_labelled_sources(repository_root, entry.fitted["preprocessing"].schema_)
+    model = load_comparison_model(repository_root, lrwoe_manifest_path) if kind == COMPARISON else None
     split_sha256 = guard.committed_split_sha256(repository_root)
     feature_path, feature_sha256 = guard.committed_feature_file(repository_root)
     development = guard.development_identifiers(repository_root, split_sha256)
     requested = identifiers if (kind == LOCAL and identifiers is not None) else explained_identifiers(development,
                                                                                                       tokens)
-    columns = opening.predictor_columns(entry.fitted["preprocessing"])
+    columns = _columns(entry, model)
     ids = guard.checked_request(requested, development)
     rows = guard.development_feature_rows(feature_path, feature_sha256, ids, columns, reader=reader)
     result = tree_shap.explain_rows(entry, rows, tau=tokens["tau"] if kind == LOCAL else None)
     max_residual = float(result["residuals"].max())
-    if kind == ADDITIVITY:
+    if kind == COMPARISON:
+        woe_names, woe_parts = comparison.woe_contributions(model.fitted, rows)
+        record = comparison.comparison_measures(result["names"], result["parts"], woe_names, woe_parts, tokens["k"],
+                                                tokens["s_min"])
+    elif kind == ADDITIVITY:
         record = {"gate": tree_shap.gate_line(max_residual, tokens["tau"]),
                   "passed": bool(max_residual <= tokens["tau"]), "tau": tokens["tau"]}
     elif kind == GLOBAL:
@@ -173,6 +194,8 @@ def main(argv=None) -> int:
             command.add_argument("--run-id", required=True)
         if name == LOCAL:
             command.add_argument("--identifiers-file", type=Path, default=None)
+        if name == COMPARISON:
+            command.add_argument("--lrwoe-manifest", required=True, type=Path)
     arguments = parser.parse_args(argv)
     try:
         if arguments.command == TIMING:
@@ -182,7 +205,8 @@ def main(argv=None) -> int:
         if arguments.command == LOCAL and arguments.identifiers_file is not None:
             identifiers = _identifiers(arguments.identifiers_file)
         outcome = run(arguments.command, arguments.repository_root, arguments.artifacts_root, arguments.run_id,
-                      arguments.refit_manifest, arguments.calibrator, identifiers=identifiers)
+                      arguments.refit_manifest, arguments.calibrator, identifiers=identifiers,
+                      lrwoe_manifest_path=getattr(arguments, "lrwoe_manifest", None))
     except ExplanationRefused as refused:
         print(f"REFUSED: {refused}")
         return 2

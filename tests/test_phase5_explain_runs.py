@@ -4,7 +4,7 @@ import re
 import numpy as np
 import pytest
 
-from src.explain import business_labels, runs
+from src.explain import business_labels, locked_model, runs
 from src.explain.locked_model import ExplanationRefused
 import importlib.util
 import sys
@@ -36,23 +36,26 @@ def _labels_document(names) -> bytes:
     return business_labels.render(entries).encode("utf-8")
 
 
-def _setup(tmp_path, tau="0.01", global_rows="ALL", labelled=tuple(syn.SOURCES)):
+def _setup(tmp_path, tau="0.01", global_rows="ALL", labelled=tuple(syn.SOURCES), phase5_rows=None):
     rows = syn.frame()
     identifiers = rows[syn.ID].to_numpy()
     split, sink, committed = syn.development_files(identifiers, rows)
     if labelled is not None:
         committed[runs.LABELS_DOCUMENT] = _labels_document(labelled)
-    setup = syn.locked_setup(tmp_path, phase5_rows=syn.phase5_tokens(tau=tau, global_rows=global_rows),
-                             files=committed)
+    data, manifest, manifest_sha = syn.lrwoe_files(syn.fitted_woe_model(rows))
+    committed[locked_model.LRWOE_CONTRACT] = syn.lrwoe_contract(manifest_sha)
+    rows_of_tokens = syn.phase5_tokens(tau=tau, global_rows=global_rows) if phase5_rows is None else phase5_rows
+    setup = syn.locked_setup(tmp_path, phase5_rows=rows_of_tokens, files=committed)
     syn.place_development(setup["root"], split, sink)
+    setup["lrwoe"] = syn.place_lrwoe(setup["root"], data, manifest)
     setup["artifacts"] = tmp_path / "out"
     setup["ids"] = identifiers
     return setup
 
 
-def _run(setup, kind, run_id, identifiers=None):
+def _run(setup, kind, run_id, identifiers=None, reader=None, lrwoe=True):
     return runs.run(kind, setup["root"], setup["artifacts"], run_id, setup["manifest"], setup["calibrator"],
-                    identifiers=identifiers)
+                    identifiers=identifiers, reader=reader, lrwoe_manifest_path=setup["lrwoe"] if lrwoe else None)
 
 
 @pytest.mark.parametrize("missing", ["tau", "global_rows"])
@@ -144,3 +147,96 @@ def test_commands_print_no_value(tmp_path, capsys):
                       "--calibrator", str(setup["calibrator"]), "--artifacts-root", str(setup["artifacts"]),
                       "--run-id", "step52-global-01"])
     assert code == 2 and capsys.readouterr().out.splitlines() == ["REFUSED: run-directory-exists"]
+
+
+def _comparison_record(setup, run_id="step52-comparison-01"):
+    path = setup["artifacts"] / "phase5" / "step-5-2" / run_id / runs.RESULTS_NAME
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_comparison_completes_with_aggregates_only(tmp_path):
+    setup = _setup(tmp_path)
+    assert _run(setup, runs.COMPARISON, "step52-comparison-01")["status"] == "completed"
+    record = _comparison_record(setup)
+    assert record["shared_features"] == len(syn.SOURCES) and record["overlap_share"] == 1.0
+    assert record["spearman"] is None and record["spearman_reason"] == "shared-set-below-s-min"
+    assert 0.0 <= record["top_k_overlap"] <= 1.0 and 0.0 <= record["sign_agreement"] <= 1.0
+    assert (record["k"], record["s_min"]) == (4, 10)
+    assert not any(isinstance(value, list) for value in record.values())
+
+
+def test_comparison_refuses_without_the_lrwoe_manifest_or_its_token(tmp_path):
+    setup = _setup(tmp_path / "a")
+    with pytest.raises(ExplanationRefused, match="lrwoe-manifest-missing"):
+        _run(setup, runs.COMPARISON, "step52-comparison-01", lrwoe=False)
+    rows = syn.phase5_tokens(tau="0.01", global_rows="ALL", drop=(locked_model.LRWOE,))
+    setup = _setup(tmp_path / "b", phase5_rows=rows)
+    with pytest.raises(ExplanationRefused, match="lrwoe-token-missing-or-malformed"):
+        _run(setup, runs.COMPARISON, "step52-comparison-01")
+    assert not setup["artifacts"].exists()
+
+
+def test_comparison_refuses_a_split_record_that_differs(tmp_path):
+    setup = _setup(tmp_path)
+    path = setup["root"] / syn.splits.SPLITS_REL
+    path.write_bytes(path.read_bytes() + b" ")
+    with pytest.raises(ExplanationRefused, match="split-record-differs"):
+        _run(setup, runs.COMPARISON, "step52-comparison-01")
+    assert not setup["artifacts"].exists()
+
+
+def test_comparison_refuses_a_feature_file_that_differs_before_any_row_is_read(tmp_path):
+    setup = _setup(tmp_path)
+    path = setup["root"] / "features" / "development.parquet"
+    path.write_bytes(path.read_bytes() + b" ")
+    calls = []
+    with pytest.raises(ExplanationRefused, match="feature-file-differs"):
+        _run(setup, runs.COMPARISON, "step52-comparison-01", reader=lambda p, c: calls.append(1))
+    assert calls == [] and not setup["artifacts"].exists()
+
+
+def test_comparison_request_outside_development_is_refused(tmp_path, monkeypatch):
+    setup = _setup(tmp_path)
+    monkeypatch.setattr(runs, "explained_identifiers", lambda development, tokens: np.append(development, 1))
+    with pytest.raises(ExplanationRefused, match="request-outside-development"):
+        _run(setup, runs.COMPARISON, "step52-comparison-01")
+    assert not setup["artifacts"].exists()
+
+
+def test_comparison_uses_the_same_rows_for_both_models(tmp_path, monkeypatch):
+    setup = _setup(tmp_path)
+    seen = {}
+    explain, woe = runs.tree_shap.explain_rows, runs.comparison.woe_contributions
+
+    def explain_spy(entry, rows, tau=None):
+        seen["locked"] = rows[syn.ID].tolist()
+        return explain(entry, rows, tau=tau)
+
+    def woe_spy(fitted, rows):
+        seen["woe"] = rows[syn.ID].tolist()
+        return woe(fitted, rows)
+
+    monkeypatch.setattr(runs.tree_shap, "explain_rows", explain_spy)
+    monkeypatch.setattr(runs.comparison, "woe_contributions", woe_spy)
+    _run(setup, runs.COMPARISON, "step52-comparison-01")
+    assert seen["locked"] == seen["woe"] == setup["ids"].tolist()
+
+
+def test_comparison_run_id_malformed_or_folder_existing_refuses(tmp_path):
+    setup = _setup(tmp_path)
+    with pytest.raises(ExplanationRefused, match="run-id-malformed"):
+        _run(setup, runs.COMPARISON, "step52-global-01")
+    _run(setup, runs.COMPARISON, "step52-comparison-01")
+    with pytest.raises(ExplanationRefused, match="run-directory-exists"):
+        _run(setup, runs.COMPARISON, "step52-comparison-01")
+
+
+def test_comparison_cli_prints_the_status_line_only(tmp_path, capsys):
+    setup = _setup(tmp_path)
+    code = runs.main(["comparison", "--repository-root", str(setup["root"]), "--refit-manifest",
+                      str(setup["manifest"]), "--calibrator", str(setup["calibrator"]), "--artifacts-root",
+                      str(setup["artifacts"]), "--run-id", "step52-comparison-01", "--lrwoe-manifest",
+                      str(setup["lrwoe"])])
+    lines = capsys.readouterr().out.splitlines()
+    assert code == 0 and len(lines) == 1
+    assert re.fullmatch(r"comparison: completed; manifest SHA-256 [0-9a-f]{64}", lines[0])

@@ -16,6 +16,7 @@ from src import config
 from src.explain import development_rows, locked_model
 from src.models import pipeline_common
 from src.models.pipeline_onehot import TREE, OneHotPreprocessor
+from src.models.pipeline_woe import WoePreprocessor
 from src.pipeline import splits
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -181,6 +182,43 @@ def development_files(identifiers, rows, feature_relative="features/development.
                                                                      "sha256": sha256_bytes(sink)}}).encode("utf-8"),
     }
     return split, sink, committed
+
+
+def fitted_woe_model(rows=None) -> dict:
+    """Return a WOE preprocessing and a logistic regression fitted on synthetic rows, in the layout of a refit pickle."""
+    from sklearn.linear_model import LogisticRegression
+
+    rows = frame() if rows is None else rows
+    labels = rows["label"].to_numpy()
+    preprocessing = WoePreprocessor(numeric_predictors=list(NUMERIC), string_predictors=list(STRING),
+                                    eligible_predictors=list(SOURCES)).fit(rows, labels)
+    estimator = LogisticRegression(max_iter=1000).fit(preprocessing.transform(rows), labels)
+    return {"preprocessing": preprocessing, "estimator": estimator}
+
+
+def lrwoe_files(fitted) -> tuple:
+    """Return the pickle bytes, the run-manifest bytes and the manifest SHA-256 of a synthetic WOE refit."""
+    data = pickle.dumps(fitted)
+    manifest = json.dumps({"artifacts": {locked_model.MODEL_KEY: sha256_bytes(data)}}).encode("utf-8")
+    return data, manifest, sha256_bytes(manifest)
+
+
+def lrwoe_contract(manifest_sha256, path=None, copies=1, field=True) -> bytes:
+    """Return a synthetic contract of the refit runs whose run row names the WOE run manifest and its SHA-256."""
+    path = locked_model.LRWOE_MANIFEST if path is None else path
+    cell = f"**Run manifest:** `{path}`, SHA-256 `{manifest_sha256}`" if field else "no manifest field"
+    lines = ["# Synthetic contract of the refit runs", "", "| ID | Content |", "|---|---|"]
+    lines += [f"| {locked_model.LRWOE_ROW} | {cell} |"] * copies
+    return ("\n".join(lines) + "\n").encode("utf-8")
+
+
+def place_lrwoe(root, data, manifest) -> Path:
+    """Write the WOE refit and its run manifest beside the repository, uncommitted; return the manifest path."""
+    path = Path(root) / locked_model.LRWOE_MANIFEST
+    path.parent.mkdir(parents=True, exist_ok=True)
+    (path.parent / locked_model.MODEL_KEY).write_bytes(data)
+    path.write_bytes(manifest)
+    return path
 
 
 def place_development(root, split, sink, feature_relative="features/development.parquet") -> None:

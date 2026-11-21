@@ -1,8 +1,10 @@
+import json
 import pickle
 
+import numpy as np
 import pytest
 
-from src.explain import locked_model
+from src.explain import locked_model, reason_codes, tree_shap
 from src.explain.locked_model import ExplanationRefused
 import importlib.util
 import sys
@@ -110,3 +112,105 @@ def test_loader_returns_a_locked_entry_when_every_hash_is_equal(tmp_path):
     forged = locked_model.LockedEntry(entry=entry.entry, fitted=entry.fitted, calibrator=entry.calibrator,
                                       eps_rf=None, origin=object())
     assert not locked_model.is_locked(forged)
+
+
+def _lrwoe_setup(tmp_path, phase5_rows=None, contract_of=None, manifest=None):
+    fitted = syn.fitted_woe_model()
+    data, default_manifest, _ = syn.lrwoe_files(fitted)
+    manifest = default_manifest if manifest is None else manifest
+    manifest_sha = syn.sha256_bytes(manifest)
+    contract = (contract_of or syn.lrwoe_contract)(manifest_sha)
+    setup = syn.locked_setup(tmp_path, phase5_rows=phase5_rows, files={locked_model.LRWOE_CONTRACT: contract})
+    setup["lrwoe"] = syn.place_lrwoe(setup["root"], data, manifest)
+    setup["lrwoe_sha"] = manifest_sha
+    return setup
+
+
+def test_lrwoe_manifest_hash_is_read_from_the_committed_row(tmp_path):
+    setup = _lrwoe_setup(tmp_path)
+    assert locked_model.lrwoe_manifest_sha256(setup["root"]) == setup["lrwoe_sha"]
+    model = locked_model.load_comparison_model(setup["root"], setup["lrwoe"])
+    assert isinstance(model, locked_model.ComparisonModel) and model.run == locked_model.LRWOE_RUN
+    assert set(model.fitted) == {"preprocessing", "estimator"} and not locked_model.is_locked(model)
+
+
+@pytest.mark.parametrize("copies", [0, 2])
+def test_lrwoe_row_absent_or_repeated_refuses(tmp_path, copies):
+    setup = _lrwoe_setup(tmp_path, contract_of=lambda sha: syn.lrwoe_contract(sha, copies=copies))
+    with pytest.raises(ExplanationRefused, match="lrwoe-row-missing-or-repeated"):
+        locked_model.load_comparison_model(setup["root"], setup["lrwoe"])
+
+
+@pytest.mark.parametrize("case, reason", [("absent", "lrwoe-manifest-field-missing-or-repeated"),
+                                          ("other path", "lrwoe-manifest-path-differs")])
+def test_lrwoe_manifest_field_absent_or_other_path_refuses(tmp_path, case, reason):
+    if case == "absent":
+        contract_of = lambda sha: syn.lrwoe_contract(sha, field=False)  # noqa: E731
+    else:
+        contract_of = lambda sha: syn.lrwoe_contract(sha, path="artifacts/other/run-manifest.json")  # noqa: E731
+    setup = _lrwoe_setup(tmp_path, contract_of=contract_of)
+    with pytest.raises(ExplanationRefused, match=reason):
+        locked_model.load_comparison_model(setup["root"], setup["lrwoe"])
+
+
+def test_lrwoe_token_missing_refuses(tmp_path):
+    setup = _lrwoe_setup(tmp_path, phase5_rows=syn.phase5_tokens(drop=(locked_model.LRWOE,)))
+    with pytest.raises(ExplanationRefused, match="lrwoe-token-missing-or-malformed"):
+        locked_model.load_comparison_model(setup["root"], setup["lrwoe"])
+
+
+def test_lrwoe_token_naming_another_run_or_row_refuses(tmp_path):
+    other = f"[P5 LRWOE: OWNER-APPROVED; RUN: step38-refit-lr-T-01; ROW: OD378-18; BLOCK-SHA256: {'b' * 64}]"
+    rows = syn.phase5_tokens(drop=(locked_model.LRWOE,), extra=[other])
+    setup = _lrwoe_setup(tmp_path, phase5_rows=rows)
+    with pytest.raises(ExplanationRefused, match="lrwoe-token-missing-or-malformed"):
+        locked_model.load_comparison_model(setup["root"], setup["lrwoe"])
+
+
+def test_lrwoe_contract_uncommitted_change_refuses(tmp_path):
+    setup = _lrwoe_setup(tmp_path)
+    path = setup["root"] / locked_model.LRWOE_CONTRACT
+    path.write_bytes(path.read_bytes() + b"\n")
+    with pytest.raises(ExplanationRefused, match="uncommitted-change"):
+        locked_model.load_comparison_model(setup["root"], setup["lrwoe"])
+
+
+@pytest.mark.parametrize("item, reason", [("manifest", "lrwoe-manifest-differs"), ("model", "lrwoe-refit-differs")])
+def test_lrwoe_hash_mismatch_refuses_before_unpickling(tmp_path, monkeypatch, item, reason):
+    setup = _lrwoe_setup(tmp_path)
+    path = setup["lrwoe"] if item == "manifest" else setup["lrwoe"].parent / locked_model.MODEL_KEY
+    path.write_bytes(path.read_bytes() + b" ")
+    calls = []
+    monkeypatch.setattr(pickle, "loads", lambda data: calls.append(1))
+    with pytest.raises(ExplanationRefused, match=reason):
+        locked_model.load_comparison_model(setup["root"], setup["lrwoe"])
+    assert calls == []
+
+
+def test_lrwoe_manifest_listing_other_than_the_model_alone_refuses(tmp_path):
+    data, _, _ = syn.lrwoe_files(syn.fitted_woe_model())
+    manifest = json.dumps({"artifacts": {locked_model.MODEL_KEY: syn.sha256_bytes(data), "other": "x"}}).encode()
+    setup = _lrwoe_setup(tmp_path, manifest=manifest)
+    with pytest.raises(ExplanationRefused, match="lrwoe-manifest-does-not-list-the-model-alone"):
+        locked_model.load_comparison_model(setup["root"], setup["lrwoe"])
+
+
+def test_lrwoe_manifest_given_at_another_path_refuses(tmp_path):
+    setup = _lrwoe_setup(tmp_path)
+    elsewhere = tmp_path / "elsewhere" / "run-manifest.json"
+    elsewhere.parent.mkdir()
+    elsewhere.write_bytes(setup["lrwoe"].read_bytes())
+    (elsewhere.parent / locked_model.MODEL_KEY).write_bytes(
+        (setup["lrwoe"].parent / locked_model.MODEL_KEY).read_bytes())
+    with pytest.raises(ExplanationRefused, match="lrwoe-manifest-path-differs"):
+        locked_model.load_comparison_model(setup["root"], elsewhere)
+
+
+def test_comparison_model_is_refused_by_reason_codes_and_explain_rows(tmp_path):
+    setup = _lrwoe_setup(tmp_path)
+    model = locked_model.load_comparison_model(setup["root"], setup["lrwoe"])
+    names = list(syn.SOURCES)
+    with pytest.raises(ExplanationRefused, match="model-not-loaded-through-the-locked-loader"):
+        reason_codes.reason_codes(model, names, np.zeros(len(names)), names, 4)
+    with pytest.raises(ExplanationRefused, match="model-not-loaded-through-the-locked-loader"):
+        tree_shap.explain_rows(model, setup["rows"])
