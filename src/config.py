@@ -53,3 +53,24 @@ HOLDOUT_RATIO = 0.20
 
 # Stratified Cross-Validation trên Development.
 N_FOLDS = 5
+
+# Simulated scorecard, risk grades and credit limit. None means unset; every reader refuses an unset value.
+
+SCORE_PDO = None
+SCORE_ANCHOR_SCORE = None
+SCORE_ANCHOR_ODDS = None
+SCORE_DECIMALS = None
+SCORE_LOW = None
+SCORE_HIGH = None
+GRADE_COUNT = None
+GRADE_QUANTILES = None
+LIMIT_CAPS = None
+LIMIT_MULTIPLES = None
+LIMIT_INCOME_FIELD = None
+LIMIT_NO_LIMIT_GRADES = None
+LIMIT_UNIT = None
+LIMIT_MISSING_INCOME = None
+GRADE_MIN_COUNT = None
+SCORE_CUT_POINTS = None
+SCORE_MERGED_GRADE_MAP = None
+LIMIT_MISSING_INCOME_AMOUNT = None
