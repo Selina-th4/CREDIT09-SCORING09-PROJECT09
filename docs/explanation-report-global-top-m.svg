@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="490" viewBox="0 0 640 490" font-family="sans-serif" font-size="12">
+<rect width="640" height="490" fill="#ffffff"/>
+<text x="10" y="22" font-size="13">Mean absolute contribution to the calibrated log-odds, by rank</text>
+<text x="42" y="54" text-anchor="end">1</text>
+<rect x="50" y="43" width="500.0" height="14" fill="#4a6fa5"/>
+<text x="556.0" y="54">0.3091</text>
+<text x="42" y="76" text-anchor="end">2</text>
+<rect x="50" y="65" width="447.6" height="14" fill="#4a6fa5"/>
+<text x="503.6" y="76">0.2767</text>
+<text x="42" y="98" text-anchor="end">3</text>
+<rect x="50" y="87" width="250.2" height="14" fill="#4a6fa5"/>
+<text x="306.2" y="98">0.1547</text>
+<text x="42" y="120" text-anchor="end">4</text>
+<rect x="50" y="109" width="231.3" height="14" fill="#4a6fa5"/>
+<text x="287.3" y="120">0.1430</text>
+<text x="42" y="142" text-anchor="end">5</text>
+<rect x="50" y="131" width="220.0" height="14" fill="#4a6fa5"/>
+<text x="276.0" y="142">0.1360</text>
+<text x="42" y="164" text-anchor="end">6</text>
+<rect x="50" y="153" width="181.2" height="14" fill="#4a6fa5"/>
+<text x="237.2" y="164">0.1120</text>
+<text x="42" y="186" text-anchor="end">7</text>
+<rect x="50" y="175" width="180.5" height="14" fill="#4a6fa5"/>
+<text x="236.5" y="186">0.1116</text>
+<text x="42" y="208" text-anchor="end">8</text>
+<rect x="50" y="197" width="174.5" height="14" fill="#4a6fa5"/>
+<text x="230.5" y="208">0.1079</text>
+<text x="42" y="230" text-anchor="end">9</text>
+<rect x="50" y="219" width="140.2" height="14" fill="#4a6fa5"/>
+<text x="196.2" y="230">0.0867</text>
+<text x="42" y="252" text-anchor="end">10</text>
+<rect x="50" y="241" width="122.8" height="14" fill="#4a6fa5"/>
+<text x="178.8" y="252">0.0759</text>
+<text x="42" y="274" text-anchor="end">11</text>
+<rect x="50" y="263" width="121.8" height="14" fill="#4a6fa5"/>
+<text x="177.8" y="274">0.0753</text>
+<text x="42" y="296" text-anchor="end">12</text>
+<rect x="50" y="285" width="112.1" height="14" fill="#4a6fa5"/>
+<text x="168.1" y="296">0.0693</text>
+<text x="42" y="318" text-anchor="end">13</text>
+<rect x="50" y="307" width="109.8" height="14" fill="#4a6fa5"/>
+<text x="165.8" y="318">0.0679</text>
+<text x="42" y="340" text-anchor="end">14</text>
+<rect x="50" y="329" width="92.4" height="14" fill="#4a6fa5"/>
+<text x="148.4" y="340">0.0571</text>
+<text x="42" y="362" text-anchor="end">15</text>
+<rect x="50" y="351" width="90.3" height="14" fill="#4a6fa5"/>
+<text x="146.3" y="362">0.0558</text>
+<text x="42" y="384" text-anchor="end">16</text>
+<rect x="50" y="373" width="87.4" height="14" fill="#4a6fa5"/>
+<text x="143.4" y="384">0.0540</text>
+<text x="42" y="406" text-anchor="end">17</text>
+<rect x="50" y="395" width="87.2" height="14" fill="#4a6fa5"/>
+<text x="143.2" y="406">0.0539</text>
+<text x="42" y="428" text-anchor="end">18</text>
+<rect x="50" y="417" width="87.2" height="14" fill="#4a6fa5"/>
+<text x="143.2" y="428">0.0539</text>
+<text x="42" y="450" text-anchor="end">19</text>
+<rect x="50" y="439" width="82.7" height="14" fill="#4a6fa5"/>
+<text x="138.7" y="450">0.0511</text>
+<text x="42" y="472" text-anchor="end">20</text>
+<rect x="50" y="461" width="77.6" height="14" fill="#4a6fa5"/>
+<text x="133.6" y="472">0.0480</text>
+</svg>
