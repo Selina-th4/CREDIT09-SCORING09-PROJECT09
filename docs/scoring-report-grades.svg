@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="580" height="340" viewBox="0 0 580 340" font-family="sans-serif" font-size="12">
+<rect width="580" height="340" fill="#ffffff"/>
+<text x="10" y="22" font-size="13">Bad rate and share of rows by simulated risk grade on D2</text>
+<line x1="60" y1="270" x2="560" y2="270" stroke="#000000"/>
+<rect x="70" y="50.0" width="22" height="220.0" fill="#b8232c"/>
+<rect x="94" y="149.1" width="22" height="120.9" fill="#4a6fa5"/>
+<text x="93" y="286" text-anchor="middle">G1</text>
+<rect x="140" y="167.9" width="22" height="102.1" fill="#b8232c"/>
+<rect x="164" y="149.1" width="22" height="120.9" fill="#4a6fa5"/>
+<text x="163" y="286" text-anchor="middle">G2</text>
+<rect x="210" y="206.2" width="22" height="63.8" fill="#b8232c"/>
+<rect x="234" y="149.1" width="22" height="120.9" fill="#4a6fa5"/>
+<text x="233" y="286" text-anchor="middle">G3</text>
+<rect x="280" y="229.3" width="22" height="40.7" fill="#b8232c"/>
+<rect x="304" y="149.1" width="22" height="120.9" fill="#4a6fa5"/>
+<text x="303" y="286" text-anchor="middle">G4</text>
+<rect x="350" y="244.2" width="22" height="25.8" fill="#b8232c"/>
+<rect x="374" y="149.1" width="22" height="120.9" fill="#4a6fa5"/>
+<text x="373" y="286" text-anchor="middle">G5</text>
+<rect x="420" y="253.7" width="22" height="16.3" fill="#b8232c"/>
+<rect x="444" y="149.1" width="22" height="120.9" fill="#4a6fa5"/>
+<text x="443" y="286" text-anchor="middle">G6</text>
+<rect x="490" y="260.7" width="22" height="9.3" fill="#b8232c"/>
+<rect x="514" y="149.1" width="22" height="120.9" fill="#4a6fa5"/>
+<text x="513" y="286" text-anchor="middle">G7</text>
+<rect x="60" y="300" width="12" height="12" fill="#b8232c"/>
+<text x="78" y="310">Bad rate</text>
+<rect x="170" y="300" width="12" height="12" fill="#4a6fa5"/>
+<text x="188" y="310">Share of rows</text>
+</svg>
