@@ -74,3 +74,62 @@ GRADE_MIN_COUNT = 4
 SCORE_CUT_POINTS = (536.6902752115793, 554.3131182291032, 567.4082716527465, 578.90242502607, 590.4781248479853, 604.6537747712711)
 SCORE_MERGED_GRADE_MAP = None
 LIMIT_MISSING_INCOME_AMOUNT = None
+
+# What-if cells: literals only, each compared with its token before use.
+WHATIF_EDITABLE_FIELDS = ("AMT_INCOME_TOTAL", "AMT_ANNUITY")
+# "integer" False allows decimals; sign "positive" requires a value greater than 0.
+WHATIF_STRUCTURAL_RULES = {
+    "AMT_INCOME_TOTAL": {"integer": False, "sign": "positive"},
+    "AMT_ANNUITY": {"integer": False, "sign": "positive"},
+}
+# No editable field is categorical.
+WHATIF_ALLOWED_LEVELS = {}
+# Warning range per field: quantiles of the non-missing values at the two levels
+# (numpy method name), lower end rounded down and upper end rounded up to the digits.
+WHATIF_WARNING_RANGE_RULE = {
+    "lower_level": 0.05,
+    "upper_level": 0.95,
+    "significant_digits": 3,
+    "quantile_method": "linear",
+}
+# Hard range per field: warning lower end divided by lower_factor and upper end
+# multiplied by upper_factor, each rounded outward to the digits.
+WHATIF_HARD_RANGE_RULE = {
+    "lower_factor": 2,
+    "upper_factor": 2,
+    "significant_digits": 3,
+}
+# Cross-field warnings: the edited field above the base-row field warns, never refuses.
+WHATIF_CROSS_FIELD_RULES = {
+    "annuity-above-credit": {"edited_field": "AMT_ANNUITY", "base_field": "AMT_CREDIT"},
+}
+# Refusal codes; the reasons returned by assess pass through unchanged and are not listed.
+WHATIF_REFUSAL_CODES = (
+    "scenario-malformed",
+    "field-unknown",
+    "field-duplicated",
+    "field-not-a-predictor",
+    "field-not-editable",
+    "value-type-malformed",
+    "value-not-finite",
+    "value-not-integer",
+    "value-sign-not-allowed",
+    "value-missing-not-allowed",
+    "value-below-hard-range",
+    "value-above-hard-range",
+    "level-not-allowed",
+    "base-row-malformed",
+    "predictor-column-missing",
+    "base-row-not-development",
+    "residual-above-tau",
+    "production-value-not-finite",
+    "model-not-loaded-through-the-locked-loader",
+)
+WHATIF_WARNING_CODES = (
+    "value-outside-warning-range",
+    "value-beyond-model-clip",
+    "cross-field-annuity-above-credit",
+    "score-clipped",
+    "limit-excluded",
+    "no-change",
+)
