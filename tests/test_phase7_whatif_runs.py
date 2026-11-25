@@ -6,6 +6,7 @@ import types
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pyarrow.parquet as pq
 import pytest
 
@@ -22,12 +23,13 @@ CROSS = {"n1-above-n2": {"edited_field": "N1", "base_field": "N2"}}
 RULES = {"N1": {"integer": False, "sign": "positive"}, "N2": {"integer": False, "sign": "positive"}}
 WARNING_RULE = {"lower_level": 0.1, "upper_level": 0.9, "significant_digits": 2, "quantile_method": "linear"}
 HARD_RULE = {"lower_factor": 3, "upper_factor": 3, "significant_digits": 2}
+HARD_ENDS = {"N1": (0.01, 10.0), "N2": (0.01, 10.0)}
 WHATIF_CONFIG = {
     "WHATIF_EDITABLE_FIELDS": ("N1", "N2"), "WHATIF_STRUCTURAL_RULES": RULES, "WHATIF_ALLOWED_LEVELS": {},
     "WHATIF_WARNING_RANGE_RULE": WARNING_RULE, "WHATIF_HARD_RANGE_RULE": HARD_RULE, "WHATIF_CROSS_FIELD_RULES": CROSS,
     "WHATIF_REFUSAL_CODES": whatif.REFUSAL_CODES, "WHATIF_WARNING_CODES": whatif.warning_codes(CROSS),
     "WHATIF_WARNING_RANGES": {"N1": (0.5, 3.0), "N2": (0.5, 3.0)},
-    "WHATIF_HARD_RANGES": {"N1": (0.01, 10.0), "N2": (0.01, 10.0)},
+    "WHATIF_HARD_RANGES": HARD_ENDS,
 }
 SCORE_CONFIG = {
     "SCORE_PDO": 37.0, "SCORE_ANCHOR_SCORE": 512.0, "SCORE_ANCHOR_ODDS": 13.0, "SCORE_DECIMALS": 0,
@@ -37,6 +39,8 @@ SCORE_CONFIG = {
     "LIMIT_MISSING_INCOME_AMOUNT": None, "GRADE_MIN_COUNT": 2, "SCORE_CUT_POINTS": (360.0, 480.0),
     "SCORE_MERGED_GRADE_MAP": None,
 }
+CHOICE = {"run_id": "step73-whatif-check-01", "percentiles": (10.0, 50.0, 90.0), "method": "linear",
+          "tie": runs.TIE_WORDS, "rows": runs.ROWS_WORDS}
 FIELD_TOKEN = ("[P7 FIELD CELLS: OWNER-APPROVED; EDITABLE: N1, N2; INTEGER: False, False; SIGN: positive, positive; "
                "LEVELS: NONE]")
 RANGE_TOKEN = ("[P7 RANGE RULE CELLS: OWNER-APPROVED; WARNING-LEVELS: 0.1, 0.9; WARNING-DIGITS: 2; "
@@ -46,6 +50,13 @@ CROSS_TOKEN = "[P7 CROSS-FIELD CELLS: OWNER-APPROVED; RULES: n1-above-n2; N1-ABO
 
 def code_token(refusals=whatif.REFUSAL_CODES, warnings=whatif.warning_codes(CROSS)):
     return f"[P7 CODE CELLS: OWNER-APPROVED; REFUSALS: {', '.join(refusals)}; WARNINGS: {', '.join(warnings)}]"
+
+
+def row_token(choice=None):
+    choice = CHOICE if choice is None else choice
+    percentiles = ", ".join(repr(item) for item in choice["percentiles"])
+    return (f"[P7 ROW CHOICE CELLS: OWNER-APPROVED; RUN: {choice['run_id']}; PERCENTILES: {percentiles}; "
+            f"METHOD: {choice['method']}; TIE: {choice['tie']}; ROWS: {choice['rows']}]")
 
 
 ENDS_TOKEN = ("[P7 RANGE ENDS: OWNER-APPROVED; RUN: step73-whatif-ranges-01; N1: 0.5, 3, 0.01, 10; "
@@ -114,12 +125,14 @@ def contract_entries(**changes):
     return {"entries": list(entries.values())}
 
 
-def environment(tmp_path, entries=None):
+def environment(tmp_path, entries=None, tokens=None, plant=None):
     frame = syn.frame()
     # Positive fields, so that the identity edit of every row passes the sign rule of the synthetic cells.
     frame["N1"] = frame["N1"].abs() + 0.1
     frame["N2"] = frame["N2"].abs() + 0.1
     fitted, rows = syn.fitted_model(rows=frame)
+    # Values planted after the fit reach only the Development file, never the synthetic model.
+    rows = rows if plant is None else plant(rows.copy())
     manifest, refit_sha, manifest_sha = syn.write_refit(tmp_path / "refit", fitted)
     calibrator = tmp_path / "calibrator.json"
     calibrator_sha = syn.write_calibrator(calibrator)
@@ -128,7 +141,7 @@ def environment(tmp_path, entries=None):
                            "[AG-P6-0: OWNER-APPROVED; PROTOCOL: VERSION 1]"),
                *[(f"OD-P6-{index}", token) for index, token in enumerate(P6_TOKENS, start=5)]]
     files = {**committed, scoring_runs.CONTRACT: syn.contract(p6_rows), scoring_runs.PROTOCOL: P6_PROTOCOL_TEXT,
-             **p7_files(p7_rows(*full_tokens())),
+             **p7_files(p7_rows(*(full_tokens() if tokens is None else tokens))),
              runs.FEATURE_CONTRACT: json.dumps(entries or contract_entries()).encode("utf-8")}
     root = syn.repository(tmp_path / "repo", syn.lock_token(refit_sha, manifest_sha, calibrator_sha),
                           syn.phase5_tokens(tau=0.001, global_rows="ALL"), files)
@@ -136,10 +149,24 @@ def environment(tmp_path, entries=None):
     return {"root": root, "manifest": manifest, "calibrator": calibrator, "artifacts": tmp_path / "artifacts"}
 
 
-def check(env, artifacts_root=None, source=None):
+def check(env, artifacts_root=None, source=None, choose=None):
     return runs.check_run(env["root"], artifacts_root or env["artifacts"], refit_manifest_path=env["manifest"],
-                          calibrator_path=env["calibrator"], choose=runs.percentile_rule((10.0, 50.0, 90.0)),
-                          config_source=source or config())
+                          calibrator_path=env["calibrator"],
+                          choose=choose or runs.percentile_rule((10.0, 50.0, 90.0)), config_source=source or config())
+
+
+def main_arguments(root, artifacts_root, manifest, calibrator):
+    return ["check", "--repository-root", str(root), "--artifacts-root", str(artifacts_root),
+            "--refit-manifest", str(manifest), "--calibrator", str(calibrator)]
+
+
+def plant_refused_rows(rows):
+    # The first four rows get a missing, a non-positive, an above-range and a below-range editable value.
+    rows.loc[0, "N1"] = np.nan
+    rows.loc[1, "N2"] = 0.0
+    rows.loc[2, "N1"] = 20.0
+    rows.loc[3, "N2"] = 0.005
+    return rows
 
 
 def test_full_tokens_are_read_and_match_the_configuration(tmp_path):
@@ -241,6 +268,54 @@ def test_code_lists_that_differ_from_the_engine_refuse_even_when_they_match_thei
         runs.compare_whatif_cells(config(WHATIF_REFUSAL_CODES=shorter), tokens, with_ends=True)
 
 
+def test_a_row_choice_cell_equal_to_its_token_is_returned(tmp_path):
+    tokens = runs.phase7_tokens(p7_repository(tmp_path, p7_rows(*full_tokens(), row_token())))
+    assert runs.compare_row_choice(config(WHATIF_CHECK_ROW_CHOICE=CHOICE), tokens) == CHOICE
+
+
+@pytest.mark.parametrize("changes", [
+    {"run_id": "step73-whatif-check-02"}, {"run_id": "step73-whatif-ranges-01"},
+    {"percentiles": (10.0, 90.0, 50.0)}, {"percentiles": (10, 50, 90)}, {"percentiles": [10.0, 50.0, 90.0]},
+    {"method": "nearest"}, {"tie": "last-in-split-record-order"}, {"rows": "all-development-rows"}, {"extra": "x"},
+])
+def test_a_row_choice_cell_that_differs_from_its_token_refuses(tmp_path, changes):
+    tokens = runs.phase7_tokens(p7_repository(tmp_path, p7_rows(*full_tokens(), row_token())))
+    with pytest.raises(WhatifRefused, match="cell-W-8-differs"):
+        runs.compare_row_choice(config(WHATIF_CHECK_ROW_CHOICE={**CHOICE, **changes}), tokens)
+
+
+def test_a_row_choice_token_without_a_field_refuses(tmp_path):
+    shorter = row_token().replace(f"; ROWS: {runs.ROWS_WORDS}", "")
+    tokens = runs.phase7_tokens(p7_repository(tmp_path, p7_rows(*full_tokens(), shorter)))
+    with pytest.raises(WhatifRefused, match="cell-W-8-differs"):
+        runs.compare_row_choice(config(WHATIF_CHECK_ROW_CHOICE=CHOICE), tokens)
+
+
+@pytest.mark.parametrize("changes", [
+    {"method": "nearest"}, {"tie": "last-in-split-record-order"}, {"rows": "all-development-rows"},
+])
+def test_a_row_choice_equal_to_its_token_but_not_supported_refuses(tmp_path, changes):
+    choice = {**CHOICE, **changes}
+    tokens = runs.phase7_tokens(p7_repository(tmp_path, p7_rows(*full_tokens(), row_token(choice))))
+    with pytest.raises(WhatifRefused, match="row-choice-cell-not-supported"):
+        runs.compare_row_choice(config(WHATIF_CHECK_ROW_CHOICE=choice), tokens)
+
+
+def test_a_row_choice_equal_to_its_token_with_malformed_percentiles_refuses(tmp_path):
+    choice = {**CHOICE, "percentiles": (50.0, 10.0)}
+    tokens = runs.phase7_tokens(p7_repository(tmp_path, p7_rows(*full_tokens(), row_token(choice))))
+    with pytest.raises(WhatifRefused, match="row-choice-rule-malformed"):
+        runs.compare_row_choice(config(WHATIF_CHECK_ROW_CHOICE=choice), tokens)
+
+
+@pytest.mark.parametrize("tokens", [
+    ("[P7 ROW CHOICE CELLS: RUN: step73-whatif-check-01; OWNER-APPROVED]",), (row_token(), row_token()),
+])
+def test_a_malformed_or_repeated_row_choice_token_refuses(tmp_path, tokens):
+    with pytest.raises(WhatifRefused, match="row-choice-token-malformed-or-repeated"):
+        runs.phase7_tokens(p7_repository(tmp_path, p7_rows(*full_tokens(), *tokens)))
+
+
 def test_the_row_choice_rule_takes_the_rows_closest_to_each_percentile_and_the_first_on_a_tie():
     choose = runs.percentile_rule((10.0, 50.0, 90.0))
     log_odds = np.log(np.asarray([0.1, 0.2, 0.3, 0.3, 0.5, 0.7, 0.9]) / (1 - np.asarray([0.1, 0.2, 0.3, 0.3, 0.5,
@@ -255,6 +330,25 @@ def test_the_row_choice_rule_takes_the_rows_closest_to_each_percentile_and_the_f
 def test_a_malformed_row_choice_rule_refuses(percentiles):
     with pytest.raises(WhatifRefused, match="row-choice-rule-malformed"):
         runs.percentile_rule(percentiles)
+
+
+def test_a_row_passes_the_identity_checks_only_when_every_editable_field_is_present_positive_and_inside_w2():
+    rows = pd.DataFrame({"N1": [1.0, np.nan, 1.0, 1.0, 20.0, 1.0, np.inf, 0.01],
+                         "N2": [1.0, 1.0, 0.0, -2.0, 1.0, 0.005, 1.0, 10.0]})
+    mask = runs.identity_eligible(rows, ("N1", "N2"), RULES, HARD_ENDS)
+    assert mask.tolist() == [True, False, False, False, False, False, False, True]
+
+
+def test_an_integer_rule_refuses_a_row_whose_field_is_not_whole():
+    rules = {**RULES, "N1": {"integer": True, "sign": "positive"}}
+    rows = pd.DataFrame({"N1": [1.5, 2.0], "N2": [1.0, 1.0]})
+    assert runs.identity_eligible(rows, ("N1", "N2"), rules, HARD_ENDS).tolist() == [False, True]
+
+
+def test_an_editable_field_without_a_numeric_rule_refuses_the_row_choice():
+    rows = pd.DataFrame({"N1": [1.0], "S1": ["alpha"]})
+    with pytest.raises(WhatifRefused, match="row-choice-field-not-numeric"):
+        runs.identity_eligible(rows, ("N1", "S1"), RULES, HARD_ENDS)
 
 
 def test_equality_is_exact_with_missing_floats_equal():
@@ -275,6 +369,28 @@ def test_the_check_run_is_label_blind_equal_on_every_chosen_row_and_written_once
     assert sorted(path.name for path in directory.iterdir()) == sorted([runs.CHECK_NAME, artifacts.MANIFEST_NAME])
     with pytest.raises(WhatifRefused, match="run-directory-exists"):
         check(env)
+
+
+def test_the_check_run_never_offers_a_row_whose_identity_edit_is_refused(tmp_path):
+    env = environment(tmp_path, plant=plant_refused_rows)
+    offered = []
+    rule = runs.percentile_rule((10.0, 50.0, 90.0))
+
+    def choose(identifiers, log_odds):
+        offered.append([int(item) for item in identifiers])
+        return rule(identifiers, log_odds)
+
+    outcome = check(env, choose=choose)
+    planted = set(int(item) for item in syn.frame()[syn.ID].iloc[:4])
+    assert outcome["lines"][-1] == "equal 3 of 3"
+    assert not planted & set(offered[0]) and len(offered[0]) == len(syn.frame()) - 4
+
+
+def test_the_check_run_refuses_when_no_row_passes_the_identity_checks(tmp_path):
+    env = environment(tmp_path, plant=lambda rows: rows.assign(N1=np.nan))
+    with pytest.raises(WhatifRefused, match="row-choice-no-eligible-row"):
+        check(env)
+    assert not env["artifacts"].exists()
 
 
 def test_a_short_circuit_that_returns_the_base_as_the_identity_is_not_equal(tmp_path, monkeypatch):
@@ -335,7 +451,24 @@ def test_the_development_rows_refuse_a_requested_or_present_label(tmp_path):
         runs._development_rows(env["root"], ["N1"], reader)
 
 
-def test_main_refuses_the_check_until_the_row_choice_token_exists(tmp_path, capsys):
-    code = runs.main(["check", "--repository-root", str(tmp_path), "--artifacts-root", str(tmp_path / "artifacts"),
-                      "--refit-manifest", str(tmp_path / "m.json"), "--calibrator", str(tmp_path / "c.json")])
-    assert code == 2 and capsys.readouterr().out.strip().splitlines() == ["REFUSED: row-choice-token-not-defined"]
+def test_main_refuses_the_check_while_the_row_choice_cell_is_unset(tmp_path, capsys, monkeypatch):
+    root = p7_repository(tmp_path, p7_rows(*full_tokens(), row_token()))
+    monkeypatch.setattr(runs, "config", config())
+    code = runs.main(main_arguments(root, tmp_path / "artifacts", tmp_path / "m.json", tmp_path / "c.json"))
+    assert code == 2 and capsys.readouterr().out.strip().splitlines() == ["REFUSED: cell-W-8-unset"]
+
+
+def test_main_refuses_the_check_until_the_row_choice_token_exists(tmp_path, capsys, monkeypatch):
+    root = p7_repository(tmp_path, p7_rows(*full_tokens()))
+    monkeypatch.setattr(runs, "config", config(WHATIF_CHECK_ROW_CHOICE=CHOICE))
+    code = runs.main(main_arguments(root, tmp_path / "artifacts", tmp_path / "m.json", tmp_path / "c.json"))
+    assert code == 2 and capsys.readouterr().out.strip().splitlines() == ["REFUSED: row-choice-token-missing"]
+
+
+def test_main_runs_the_check_by_the_committed_row_choice_and_prints_only_its_lines(tmp_path, capsys, monkeypatch):
+    env = environment(tmp_path, tokens=(*full_tokens(), row_token()))
+    monkeypatch.setattr(runs, "config", config(WHATIF_CHECK_ROW_CHOICE=CHOICE))
+    code = runs.main(main_arguments(env["root"], env["artifacts"], env["manifest"], env["calibrator"]))
+    expected = [f"row {i} {kind}: equal" for i in (1, 2, 3) for kind in ("base", "identity")] + ["equal 3 of 3"]
+    assert code == 0 and capsys.readouterr().out.strip().splitlines() == expected
+    assert (env["artifacts"] / runs.PHASE_DIRECTORY / runs.STEP / CHOICE["run_id"] / runs.CHECK_NAME).is_file()

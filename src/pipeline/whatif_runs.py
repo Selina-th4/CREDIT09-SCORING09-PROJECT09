@@ -52,6 +52,7 @@ EQUAL = "equal"
 
 FIELD_CELLS, RANGE_RULE_CELLS, CROSS_FIELD_CELLS, CODE_CELLS, RANGE_ENDS = (
     "field_cells", "range_rule_cells", "cross_field_cells", "code_cells", "range_ends")
+ROW_CHOICE = "row_choice"
 REQUIRED = (FIELD_CELLS, RANGE_RULE_CELLS, CROSS_FIELD_CELLS, CODE_CELLS)
 
 
@@ -62,7 +63,7 @@ def _token(name):
 
 TOKENS = {FIELD_CELLS: _token("FIELD CELLS"), RANGE_RULE_CELLS: _token("RANGE RULE CELLS"),
           CROSS_FIELD_CELLS: _token("CROSS-FIELD CELLS"), CODE_CELLS: _token("CODE CELLS"),
-          RANGE_ENDS: _token("RANGE ENDS")}
+          RANGE_ENDS: _token("RANGE ENDS"), ROW_CHOICE: _token("ROW CHOICE CELLS")}
 CONFIG_NAMES = {
     "editable": ("WHATIF_EDITABLE_FIELDS", "W-1"), "rules": ("WHATIF_STRUCTURAL_RULES", "W-3"),
     "levels": ("WHATIF_ALLOWED_LEVELS", "W-5"), "warning_rule": ("WHATIF_WARNING_RANGE_RULE", "W-4"),
@@ -70,6 +71,12 @@ CONFIG_NAMES = {
     "refusals": ("WHATIF_REFUSAL_CODES", "W-7"), "warnings": ("WHATIF_WARNING_CODES", "W-7"),
 }
 END_NAMES = {"warning_ends": ("WHATIF_WARNING_RANGES", "W-4"), "hard_ends": ("WHATIF_HARD_RANGES", "W-2")}
+ROW_CHOICE_NAME = ("WHATIF_CHECK_ROW_CHOICE", "W-8")
+ROW_CHOICE_KEYS = {"run_id", "percentiles", "method", "tie", "rows"}
+# The one supported row choice: linear percentiles, the first row on a tie, the rows whose identity edit passes.
+ROW_CHOICE_METHOD = "linear"
+TIE_WORDS = "first-in-split-record-order"
+ROWS_WORDS = "identity-edit-passes-the-field-checks"
 WARNING_RULE_KEYS = {"lower_level", "upper_level", "significant_digits", "quantile_method"}
 HARD_RULE_KEYS = {"lower_factor", "upper_factor", "significant_digits"}
 
@@ -238,6 +245,37 @@ def compare_whatif_cells(source, tokens, *, with_ends) -> dict:
     if cells["refusals"] != whatif.REFUSAL_CODES or cells["warnings"] != whatif.warning_codes(cells["cross"]):
         raise WhatifRefused(["engine-codes-differ-from-W-7"])
     return cells
+
+
+def compare_row_choice(source, tokens) -> dict:
+    """Return the row-choice cell of ``source`` after checking its type and its equality with the committed token.
+
+    The cell is a dict with a check run ID, a tuple of float percentiles and the words of the method, the tie rule and
+    the rows; each token field is rebuilt as text and compared with the committed text. A cell equal to its token but
+    naming a choice other than the supported one refuses, and so does a malformed percentile set.
+    """
+    name, cell = ROW_CHOICE_NAME
+    value = getattr(source, name, None)
+    if value is None:
+        raise WhatifRefused([f"cell-{cell}-unset"])
+    committed = tokens[ROW_CHOICE]
+    if committed is None:
+        raise WhatifRefused(["row-choice-token-missing"])
+    typed = (isinstance(value, dict) and set(value) == ROW_CHOICE_KEYS
+             and all(isinstance(value[key], str) for key in ("run_id", "method", "tie", "rows")))
+    found = RUN_ID.fullmatch(value["run_id"]) if typed else None
+    typed = (typed and found is not None and found.group(1) == CHECK and isinstance(value["percentiles"], tuple)
+             and all(_is_number(item, float) for item in value["percentiles"]))
+    if not typed:
+        raise WhatifRefused([f"cell-{cell}-differs"])
+    built = [("RUN", value["run_id"]), ("PERCENTILES", _joined(value["percentiles"])), ("METHOD", value["method"]),
+             ("TIE", value["tie"]), ("ROWS", value["rows"])]
+    if committed != built:
+        raise WhatifRefused([f"cell-{cell}-differs"])
+    if (value["method"], value["tie"], value["rows"]) != (ROW_CHOICE_METHOD, TIE_WORDS, ROWS_WORDS):
+        raise WhatifRefused(["row-choice-cell-not-supported"])
+    percentile_rule(value["percentiles"])
+    return value
 
 
 def _exponent(value) -> int:
@@ -413,6 +451,26 @@ def percentile_rule(percentiles):
     return choose
 
 
+def identity_eligible(rows, editable, rules, hard_ends) -> np.ndarray:
+    """Return a mask of the rows whose identity edit passes the field checks of the engine.
+
+    A row passes when every editable field is present and finite, integer where its rule says so, of the allowed sign
+    and inside its closed hard interval. Only the editable columns are read.
+    """
+    mask = np.ones(len(rows), dtype=bool)
+    for name in editable:
+        if name not in rules or name not in hard_ends:
+            raise WhatifRefused(["row-choice-field-not-numeric"])
+        values = rows[name].to_numpy(dtype=np.float64, na_value=np.nan)
+        rule, (low, high) = rules[name], hard_ends[name]
+        with np.errstate(invalid="ignore"):
+            passed = np.isfinite(values) & whatif.SIGNS[rule["sign"]](values) & (values >= low) & (values <= high)
+            if rule["integer"]:
+                passed &= values == np.floor(values)
+        mask &= passed
+    return mask
+
+
 def feature_contract_entries(repository_root) -> list:
     """Return the entries of the frozen feature contract committed at HEAD; nothing else of it is used."""
     data = committed_files(repository_root, (FEATURE_CONTRACT,))["files"][FEATURE_CONTRACT]
@@ -473,7 +531,10 @@ def _check_lines(index, result, reference) -> tuple:
 def check_run(repository_root, artifacts_root, run_id=CHECK_RUN_ID, *, refit_manifest_path, calibrator_path, choose,
               config_source=None, reader=None) -> dict:
     """Check on the chosen Development rows that the What-if base equals the PHASE 6 composition and that the
-    identity scenario equals the base; write the per-row lines once and return them with the total."""
+    identity scenario equals the base; write the per-row lines once and return them with the total.
+
+    ``choose`` ranges only over the rows whose identity edit passes the field checks, in the order of the rows read.
+    """
     directory = run_directory(artifacts_root, run_id, CHECK)
     if config_source is None:
         config_source = config
@@ -499,9 +560,14 @@ def check_run(repository_root, artifacts_root, run_id=CHECK_RUN_ID, *, refit_man
         raise WhatifRefused([item["code"] for item in guard_reasons])
     columns = whatif.required_columns(preprocessing, whatif_cells, cells.income_field)
     rows = _development_rows(repository_root, columns, reader)
-    positions = choose(rows[ID].to_numpy(), tree_shap.production_value(entry, rows))
-    if not positions or any(not 0 <= p < len(rows) for p in positions):
+    eligible = np.flatnonzero(identity_eligible(rows, w["editable"], w["rules"], w["hard_ends"]))
+    if eligible.size == 0:
+        raise WhatifRefused(["row-choice-no-eligible-row"])
+    candidates = rows.iloc[eligible].reset_index(drop=True)
+    chosen = choose(candidates[ID].to_numpy(), tree_shap.production_value(entry, candidates))
+    if not chosen or any(not 0 <= p < len(candidates) for p in chosen):
         raise WhatifRefused(["row-choice-positions-malformed"])
+    positions = [int(eligible[p]) for p in chosen]
     options = {"income_field": cells.income_field, "tau": p5["tau"], "k": p5["k"], "cells": cells, "cut_points": cuts}
     lines, records, equal = [], [], 0
     for index, position in enumerate(positions, start=1):
@@ -539,9 +605,12 @@ def main(argv=None) -> int:
     arguments = parser.parse_args(argv)
     try:
         if arguments.command == "check":
-            # The row-choice cell has no committed token form yet, so the check has no rule to run with.
-            raise WhatifRefused(["row-choice-token-not-defined"])
-        outcome = w4_run(arguments.repository_root, arguments.artifacts_root)
+            choice = compare_row_choice(config, phase7_tokens(arguments.repository_root))
+            outcome = check_run(arguments.repository_root, arguments.artifacts_root, choice["run_id"],
+                                refit_manifest_path=arguments.refit_manifest, calibrator_path=arguments.calibrator,
+                                choose=percentile_rule(choice["percentiles"]))
+        else:
+            outcome = w4_run(arguments.repository_root, arguments.artifacts_root)
     except (WhatifRefused, ScoringRefused, ExplanationRefused, opening.OpeningRefused) as refused:
         print(f"REFUSED: {refused}")
         return 2
@@ -549,6 +618,10 @@ def main(argv=None) -> int:
         # Only the type is shown: the message of an error raised while a file is parsed could quote a value.
         print(f"ERROR: {type(error).__name__}")
         return 2
+    if arguments.command == "check":
+        for line in outcome["lines"]:
+            print(line)
+        return 0
     for name, item in outcome["ends"].items():
         print(f"{name}: W-4 {item['warning'][0]}, {item['warning'][1]}; W-2 {item['hard'][0]}, {item['hard'][1]}")
     return 0
