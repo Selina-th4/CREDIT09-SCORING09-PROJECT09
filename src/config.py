@@ -133,3 +133,19 @@ WHATIF_WARNING_CODES = (
     "limit-excluded",
     "no-change",
 )
+
+WHATIF_WARNING_RANGES = {
+    "AMT_INCOME_TOTAL": (67500.0, 338000.0),
+    "AMT_ANNUITY": (9000.0, 53400.0),
+}
+WHATIF_HARD_RANGES = {
+    "AMT_INCOME_TOTAL": (33700.0, 676000.0),
+    "AMT_ANNUITY": (4500.0, 107000.0),
+}
+WHATIF_CHECK_ROW_CHOICE = {
+    "run_id": 'step73-whatif-check-01',
+    "percentiles": (10.0, 50.0, 90.0),
+    "method": 'linear',
+    "tie": 'first-in-split-record-order',
+    "rows": 'identity-edit-passes-the-field-checks',
+}
