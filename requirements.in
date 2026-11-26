@@ -39,7 +39,7 @@ ipykernel==7.3.0
 # --- Kiem thu ---
 pytest==9.1.1
 
-# Chua cai o buoc nay, se bo sung khi toi PHASE tuong ung:
-#   PHASE 8  fastapi, uvicorn, pydantic
-# Ly do hoan: tang web khong co rang buoc phien ban phuc tap voi shap/numpy,
-# them sau khong rui ro; con tang ML thi phai khoa ngay tu dau.
+# --- API (PHASE 8) ---
+fastapi==0.165.0         # API cuc bo cua PHASE 8; pydantic va starlette di kem (xem requirements.txt)
+uvicorn==0.54.0          # may chu chay API, ban thuong (khong extras): demo chi tren dia chi loopback
+# httpx (thu vien cua test client) da co san trong requirements.txt, khong doi phien ban.
