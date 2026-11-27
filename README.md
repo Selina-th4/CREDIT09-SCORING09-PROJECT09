@@ -130,7 +130,7 @@ src/          lõi nghiệp vụ, importable, testable
   scoring/    PD → điểm → bậc → hạn mức. HÀM THUẦN, KHÔNG I/O
   explain/    SHAP, What-if
   pipeline/   điều phối
-backend/      vỏ HTTP, chỉ gọi vào src/
+src/api/      vỏ HTTP FastAPI, chỉ gọi vào lõi src/; hợp đồng: docs/api-contract.md
 frontend/     Next.js
 data/         raw, interim, processed — không commit
 artifacts/    model, hiệu chuẩn, hợp đồng, SHAP — không commit

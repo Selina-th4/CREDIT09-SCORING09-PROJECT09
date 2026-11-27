@@ -1,10 +1,10 @@
-# CREDIT09 API contract, version 2
+# CREDIT09 API contract, version 3
 
-**Status:** `docs/api-contract.md` (cell P8-10), version 2 of the API contract, under the PHASE 8 protocol version 3 (row OD-P8-6). Built in turn 6A of the session "Phase 8 Step 8.2" on 2026-11-27 (STEP 8.2 Pha 3) from version 1 (bbe4884a24eb534271b5666c87a36ca7f484258d35ec0b0c26e120cb1d4f42fd, rows OD-P8-3 to OD-P8-5) with these corrections applied once (Q-P82-8 (a)):
+**Status:** `docs/api-contract.md` (cell P8-10), version 3 of the API contract, final text, under the PHASE 8 protocol version 3 (row OD-P8-6). Built in STEP 8.4 from version 2 (47ef5123c9201d6d511ca2ace32034636b09348a72773bc578885363aab61e6a, row OD-P8-8) with only these changes: this title and this status; each Test cell of section 8.5 that named no node ID, now naming the tests found at HEAD 57d9049 by `p84-code-test-map-02.py` (PHASE 5 to PHASE 8 test modules only; corrected by the independent closure review `review-p84-closure-independent-01.md`, c0a82f70961cca78f60edb11c71a6d9267b4a6dfae5836aa477ec825466a9f32) or reading "no PHASE 5 to PHASE 8 test module names this reason"; the Test cells of section 8.3 whose named test did not hold the code, corrected by that review; the check run named by row OD-P8-9 in section 8.2; the version entry of section 9. No code, field, endpoint, HTTP status or Test kind changed. Version 2 was built in turn 6A of the session "Phase 8 Step 8.2" on 2026-11-27 (STEP 8.2 Pha 3) from version 1 (bbe4884a24eb534271b5666c87a36ca7f484258d35ec0b0c26e120cb1d4f42fd, rows OD-P8-3 to OD-P8-5) with these corrections applied once (Q-P82-8 (a)):
 - the corrections list `api-contract-corrections-p82-01.md` (7b0fdbd922a61149a00c5a27d042fb6e28d7697d1d62ae186464a66d73a8193c);
 - the findings of the independent code review `review-p82-code-report-draft-01.md` (3faf291cb6dce4294438338f6265a9cc31edce94d85aaa651b63f05d00a3f572), as the Owner decided at about 17:58 (`owner-words-review-fixes-1758.txt`, 6eb50ba716f080012108b3e631f12b5cbd1e35289a44214811cbd18f6463bf8e).
 
-It is committed by the Owner with the code of STEP 8.2 and its row. It makes sections 6 to 8 of the PHASE 8 protocol concrete. Every output is simulated, never an official score, a credit policy or an offer; a What-if result is a model response, not a cause. Examples carry only forms of committed cells or `<value>` placeholders.
+It is committed by the Owner in the closure commit C1 of STEP 8.4 with row OD-P8-10. It makes sections 6 to 8 of the PHASE 8 protocol concrete. Every output is simulated, never an official score, a credit policy or an offer; a What-if result is a model response, not a cause. Examples carry only forms of committed cells or `<value>` placeholders.
 
 Labels: [SOURCE] read in a named file at the line given; [INFERENCE] reasoning to be checked; [UNVERIFIED] not yet shown by a test or a read.
 
@@ -270,8 +270,8 @@ The cross-field code of section 8.2 is typed from the name of the committed W-6 
 | `value-outside-warning-range` | warning | 200 | none | api-test | API test: F-06 to F-09, F-15 to F-18 |
 | `value-beyond-model-clip` | warning | 200 | none | not-reachable | not reachable: no clipper on the tree branch (record W-9); engine-level test `tests/test_phase7_whatif_validation.py::test_a_value_beyond_the_fitted_clip_warns_without_its_bound` |
 | `cross-field-annuity-above-credit` | warning | 200 | none | api-test | API test: F-38; the code is typed from the name of the W-6 rule, so a service on the synthetic world serves `cross-field-n2-above-n3` instead |
-| `score-clipped` | warning | 200 | base or scenario | api-test | API test on a synthetic world with a narrow score range, both sides (`tests/test_phase8_api_whatif.py`); API against oracle in the check run |
-| `limit-excluded` | warning | 200 | none | api-test | API test on a synthetic world with the exclude rule and no no-limit grade (`tests/test_phase8_api_whatif.py`); API against oracle in the check run |
+| `score-clipped` | warning | 200 | base or scenario | api-test | API test on a synthetic world with a narrow score range, both sides (`tests/test_phase8_api_whatif.py`); API against oracle in the check run of row OD-P8-9 |
+| `limit-excluded` | warning | 200 | none | api-test | API test on a synthetic world with the exclude rule and no no-limit grade (`tests/test_phase8_api_whatif.py`); API against oracle in the check run of row OD-P8-9 |
 | `no-change` | warning | 200 | none | api-test | API test: F-01, F-02 |
 
 ### 8.3 Evaluation reasons (side as the engine gives it; none in the assessment)
@@ -286,20 +286,20 @@ The cross-field code of section 8.2 is typed from the name of the committed W-6 
 | `contributions-differ-from-the-names` | evaluation | 422 | base or scenario | engine-test | `reason_codes.py` line 33; no engine-level test named |
 | `name-not-in-the-feature-name-record` | evaluation | 422 | base or scenario | engine-test | `reason_codes.py` line 36; `tests/test_phase5_explain_reason_codes.py::test_reason_codes_refuse_names_outside_the_record_and_a_bad_k` |
 | `cells-malformed` | evaluation | 422 | base or scenario | engine-test | `assessment.py` line 72; not reachable (the start builds the cell object); no engine-level test named |
-| `cell-C-1-unset` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_each_invalid_cell_refuses_with_its_reason` |
-| `cell-C-2-unset` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_each_invalid_cell_refuses_with_its_reason` |
-| `cell-C-3-unset` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_each_invalid_cell_refuses_with_its_reason` |
-| `cell-C-4-unset` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_each_invalid_cell_refuses_with_its_reason` |
-| `cell-C-5-unset` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_each_invalid_cell_refuses_with_its_reason` |
-| `cell-C-6-unset` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_each_invalid_cell_refuses_with_its_reason` |
-| `cell-C-7-unset` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_each_invalid_cell_refuses_with_its_reason` |
-| `cell-C-8-unset` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_each_invalid_cell_refuses_with_its_reason` |
-| `cell-C-9-unset` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_each_invalid_cell_refuses_with_its_reason` |
-| `cell-C-10-unset` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_each_invalid_cell_refuses_with_its_reason` |
-| `cell-C-11-unset` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_each_invalid_cell_refuses_with_its_reason` |
-| `cell-C-12-unset` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_each_invalid_cell_refuses_with_its_reason` |
-| `cell-C-13-unset` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_each_invalid_cell_refuses_with_its_reason` |
-| `cell-C-14-unset` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_each_invalid_cell_refuses_with_its_reason` |
+| `cell-C-1-unset` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_every_unset_cell_is_named` |
+| `cell-C-2-unset` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_every_unset_cell_is_named` |
+| `cell-C-3-unset` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_every_unset_cell_is_named` |
+| `cell-C-4-unset` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_every_unset_cell_is_named` |
+| `cell-C-5-unset` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_every_unset_cell_is_named` |
+| `cell-C-6-unset` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_every_unset_cell_is_named` |
+| `cell-C-7-unset` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_every_unset_cell_is_named` |
+| `cell-C-8-unset` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_every_unset_cell_is_named` |
+| `cell-C-9-unset` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_every_unset_cell_is_named` |
+| `cell-C-10-unset` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_every_unset_cell_is_named` |
+| `cell-C-11-unset` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_every_unset_cell_is_named` |
+| `cell-C-12-unset` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_every_unset_cell_is_named` |
+| `cell-C-13-unset` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_every_unset_cell_is_named` |
+| `cell-C-14-unset` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_every_unset_cell_is_named` |
 | `pdo-not-positive` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_each_invalid_cell_refuses_with_its_reason` |
 | `anchor-score-not-finite` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_each_invalid_cell_refuses_with_its_reason` |
 | `anchor-odds-not-positive` | evaluation | 422 | base or scenario | engine-test | `assessment.validate_cells` (lines 58 to 120); also a start reason of `compare_with_tokens`; `tests/test_phase6_scoring_assessment.py::test_each_invalid_cell_refuses_with_its_reason` |
@@ -323,13 +323,13 @@ The cross-field code of section 8.2 is typed from the name of the committed W-6 
 | `cut-points-malformed` | evaluation | 422 | base or scenario | engine-test | `grades.py` lines 43, 45; also a start reason of `committed_cut_points`; no engine-level test named |
 | `cut-points-equal-or-decreasing` | evaluation | 422 | base or scenario | engine-test | `grades.py` line 47; also a start reason of `committed_cut_points`; no engine-level test named |
 | `log-odds-not-finite` | evaluation | 422 | base or scenario | engine-test | `score.py` line 66; `tests/test_phase6_scoring_score.py::test_bad_formula_values_and_non_finite_log_odds_refuse` |
-| `contribution-not-finite` | evaluation | 422 | base or scenario | engine-test | `score.py` line 84; `tests/test_phase6_scoring_score.py::test_bad_formula_values_and_non_finite_log_odds_refuse` |
+| `contribution-not-finite` | evaluation | 422 | base or scenario | engine-test | `score.py` line 84; no PHASE 5 to PHASE 8 test module names this reason |
 | `chosen-feature-repeated` | evaluation | 422 | base or scenario | engine-test | `score.py` line 111; `tests/test_phase6_scoring_score.py::test_shown_lines_refuse_a_repeated_feature_and_bad_decimals` |
 | `score-not-finite` | evaluation | 422 | base or scenario | engine-test | `score.py` line 133; no engine-level test named |
-| `grades-malformed` | evaluation | 422 | base or scenario | engine-test | `limit.py` line 51; `tests/test_phase6_scoring_limit.py::test_malformed_limit_parameters_refuse` |
+| `grades-malformed` | evaluation | 422 | base or scenario | engine-test | `limit.py` line 51; no PHASE 5 to PHASE 8 test module names this reason |
 | `per-grade-cells-differ-in-length` | evaluation | 422 | base or scenario | engine-test | `limit.py` line 72; `tests/test_phase6_scoring_limit.py::test_malformed_limit_parameters_refuse` |
-| `income-malformed` | evaluation | 422 | base or scenario | engine-test | `limit.py` line 90; `tests/test_phase6_scoring_limit.py::test_malformed_limit_parameters_refuse` |
-| `income-differs-from-the-grades` | evaluation | 422 | base or scenario | engine-test | `limit.py` line 92; `tests/test_phase6_scoring_limit.py::test_malformed_limit_parameters_refuse` |
+| `income-malformed` | evaluation | 422 | base or scenario | engine-test | `limit.py` line 90; no PHASE 5 to PHASE 8 test module names this reason |
+| `income-differs-from-the-grades` | evaluation | 422 | base or scenario | engine-test | `limit.py` line 92; no PHASE 5 to PHASE 8 test module names this reason |
 | `predictor-lists-missing` | evaluation | 422 | base or scenario | engine-test | `opening.py` line 210; also a start reason; no engine-level test named |
 | `excluded-column-among-predictors` | evaluation | 422 | base or scenario | engine-test | `opening.py` line 213; also a start reason; no engine-level test named |
 | `forest-clipping-bound-missing` | evaluation | 422 | base or scenario | engine-test | `opening.py` line 233; not reachable for a booster; no engine-level test named |
@@ -350,99 +350,99 @@ The cross-field code of section 8.2 is typed from the name of the committed W-6 
 | Code | Class | HTTP | Side | Test kind | Test |
 |---|---|---|---|---|---|
 | `uncommitted-change` | start | 503 | none | api-test | `locked_model.committed_files`; API test `tests/test_phase8_api_labels.py::test_an_uncommitted_change_of_a_document_refuses` |
-| `git-command-failed` | start | 503 | none | engine-test | `locked_model.committed_files`, and the reason of a blocked git call of `scorer._git_output` (`scorer.py` lines 179 to 183); token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `head-moved` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `malformed-contract` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `protocol-register-row-missing-or-malformed` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `phase6-protocol-differs-from-the-register` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `score-cells-token-malformed-or-repeated` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `grade-cells-token-malformed-or-repeated` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `limit-cells-token-malformed-or-repeated` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cut-points-token-malformed-or-repeated` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `merged-grades-token-malformed-or-repeated` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `score-cells-token-missing` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `grade-cells-token-missing` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `limit-cells-token-missing` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-C-1-differs` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-C-2-differs` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-C-3-differs` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-C-4-differs` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-C-5-differs` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-C-6-differs` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-C-7-differs` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-C-8-differs` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-C-9-differs` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-C-10-differs` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-C-11-differs` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-C-12-differs` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-C-13-differs` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-C-14-differs` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cut-points-unset` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cut-points-token-missing` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cut-points-differ` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `merged-grade-map-differs` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
+| `git-command-failed` | start | 503 | none | engine-test | `locked_model.committed_files`, and the reason of a blocked git call of `scorer._git_output` (`scorer.py` lines 179 to 183); no PHASE 5 to PHASE 8 test module names this reason |
+| `head-moved` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `malformed-contract` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `protocol-register-row-missing-or-malformed` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_runs.py::test_a_protocol_that_differs_from_its_register_or_a_register_without_its_token_refuses` |
+| `phase6-protocol-differs-from-the-register` | start | 503 | none | engine-test | engine-level test `tests/test_phase6_scoring_runs.py::test_a_protocol_that_differs_from_its_register_refuses` |
+| `score-cells-token-malformed-or-repeated` | start | 503 | none | engine-test | engine-level test `tests/test_phase6_scoring_runs.py::test_a_malformed_or_repeated_token_refuses` (parametrized) |
+| `grade-cells-token-malformed-or-repeated` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `limit-cells-token-malformed-or-repeated` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `cut-points-token-malformed-or-repeated` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `merged-grades-token-malformed-or-repeated` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `score-cells-token-missing` | start | 503 | none | engine-test | engine-level test `tests/test_phase6_scoring_runs.py::test_descriptive_lines_of_the_contract_and_protocol_are_not_taken_for_tokens`; engine-level test `tests/test_phase6_scoring_runs.py::test_an_unset_or_differing_cell_or_a_missing_token_refuses` (parametrized) |
+| `grade-cells-token-missing` | start | 503 | none | engine-test | engine-level test `tests/test_phase6_scoring_runs.py::test_descriptive_lines_of_the_contract_and_protocol_are_not_taken_for_tokens` |
+| `limit-cells-token-missing` | start | 503 | none | engine-test | engine-level test `tests/test_phase6_scoring_runs.py::test_descriptive_lines_of_the_contract_and_protocol_are_not_taken_for_tokens` |
+| `cell-C-1-differs` | start | 503 | none | engine-test | engine-level test `tests/test_phase6_scoring_runs.py::test_an_unset_or_differing_cell_or_a_missing_token_refuses` (parametrized) |
+| `cell-C-2-differs` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `cell-C-3-differs` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `cell-C-4-differs` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `cell-C-5-differs` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `cell-C-6-differs` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `cell-C-7-differs` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `cell-C-8-differs` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `cell-C-9-differs` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `cell-C-10-differs` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `cell-C-11-differs` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `cell-C-12-differs` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `cell-C-13-differs` | start | 503 | none | engine-test | engine-level test `tests/test_phase6_scoring_runs.py::test_an_unset_or_differing_cell_or_a_missing_token_refuses` (parametrized) |
+| `cell-C-14-differs` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `cut-points-unset` | start | 503 | none | engine-test | engine-level test `tests/test_phase6_scoring_runs.py::test_cut_points_and_the_grade_map_must_match_their_tokens`; engine-level test `tests/test_phase6_scoring_runs.py::test_the_grades_run_refuses_without_committed_cut_points` |
+| `cut-points-token-missing` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `cut-points-differ` | start | 503 | none | engine-test | engine-level test `tests/test_phase6_scoring_runs.py::test_cut_points_and_the_grade_map_must_match_their_tokens` |
+| `merged-grade-map-differs` | start | 503 | none | engine-test | engine-level test `tests/test_phase6_scoring_runs.py::test_cut_points_and_the_grade_map_must_match_their_tokens` |
 | `merged-grades-not-expected` | start | 503 | none | api-test | API constant; API test `tests/test_phase8_api_start.py`, step 04 |
-| `AG-P5-0-token-missing-or-malformed` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `register-token-missing-or-malformed` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `choices-token-missing-or-malformed` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `lrwoe-token-missing-or-malformed` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `families-token-missing-or-malformed` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `tau-token-malformed-or-repeated` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `global_rows-token-malformed-or-repeated` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `phase5-protocol-differs-from-the-register` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
+| `AG-P5-0-token-missing-or-malformed` | start | 503 | none | engine-test | engine-level test `tests/test_phase5_explain_locked_model.py::test_phase5_token_repeated_or_malformed_refuses`; engine-level test `tests/test_phase5_explain_locked_model.py::test_phase5_tokens_refuse_when_a_row_is_absent` (parametrized), case `AG-P5-0` |
+| `register-token-missing-or-malformed` | start | 503 | none | engine-test | engine-level test `tests/test_phase5_explain_locked_model.py::test_phase5_tokens_refuse_when_a_row_is_absent` (parametrized), case `register` |
+| `choices-token-missing-or-malformed` | start | 503 | none | engine-test | engine-level test `tests/test_phase5_explain_locked_model.py::test_phase5_tokens_refuse_when_a_row_is_absent` (parametrized), case `choices` |
+| `lrwoe-token-missing-or-malformed` | start | 503 | none | engine-test | engine-level test `tests/test_phase5_explain_locked_model.py::test_lrwoe_token_missing_refuses`; engine-level test `tests/test_phase5_explain_locked_model.py::test_lrwoe_token_naming_another_run_or_row_refuses`; engine-level test `tests/test_phase5_explain_runs.py::test_comparison_refuses_without_the_lrwoe_manifest_or_its_token`; engine-level test `tests/test_phase5_explain_locked_model.py::test_phase5_tokens_refuse_when_a_row_is_absent` (parametrized), case `lrwoe` |
+| `families-token-missing-or-malformed` | start | 503 | none | engine-test | engine-level test `tests/test_phase5_explain_locked_model.py::test_phase5_tokens_refuse_when_a_row_is_absent` (parametrized), case `families` |
+| `tau-token-malformed-or-repeated` | start | 503 | none | engine-test | engine-level test `tests/test_phase5_explain_locked_model.py::test_phase5_token_repeated_or_malformed_refuses` |
+| `global_rows-token-malformed-or-repeated` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `phase5-protocol-differs-from-the-register` | start | 503 | none | engine-test | engine-level test `tests/test_phase5_explain_locked_model.py::test_phase5_tokens_refuse_a_protocol_other_than_the_register` |
 | `tau-token-missing` | start | 503 | none | api-test | API constant; API test `tests/test_phase8_api_start.py`, step 06 |
-| `phase7-protocol-differs-from-the-register` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `field-cells-token-malformed-or-repeated` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `range-rule-cells-token-malformed-or-repeated` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cross-field-cells-token-malformed-or-repeated` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `code-cells-token-malformed-or-repeated` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `range-ends-token-malformed-or-repeated` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `row-choice-token-malformed-or-repeated` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `field-cells-token-missing` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `range-rule-cells-token-missing` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cross-field-cells-token-missing` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `code-cells-token-missing` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-W-1-unset` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-W-3-unset` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-W-5-unset` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-W-4-unset` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-W-2-unset` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-W-6-unset` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-W-7-unset` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-W-1-differs` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-W-3-differs` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-W-5-differs` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-W-4-differs` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-W-2-differs` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-W-6-differs` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-W-7-differs` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `range-ends-token-missing` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `range-ends-token-differs` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `engine-codes-differ-from-W-7` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `lock-row-missing-or-not-approved` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `locked-entry-differs` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `phase4-protocol-differs-from-the-lock-row` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `refit-manifest-missing` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `refit-manifest-differs` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `refit-manifest-malformed` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `refit-manifest-does-not-list-the-model-alone` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `refit-missing` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `calibrator-missing` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `refit-differs` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `refit-malformed` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `calibrator-differs` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `platt-not-converged` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
+| `phase7-protocol-differs-from-the-register` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_runs.py::test_a_protocol_that_differs_from_its_register_or_a_register_without_its_token_refuses` |
+| `field-cells-token-malformed-or-repeated` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_runs.py::test_a_malformed_or_repeated_token_refuses` (parametrized) |
+| `range-rule-cells-token-malformed-or-repeated` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `cross-field-cells-token-malformed-or-repeated` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `code-cells-token-malformed-or-repeated` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `range-ends-token-malformed-or-repeated` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_runs.py::test_a_malformed_or_repeated_token_refuses` (parametrized) |
+| `row-choice-token-malformed-or-repeated` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_runs.py::test_a_malformed_or_repeated_row_choice_token_refuses` (parametrized) |
+| `field-cells-token-missing` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_runs.py::test_descriptive_lines_are_not_taken_for_tokens` |
+| `range-rule-cells-token-missing` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_runs.py::test_descriptive_lines_are_not_taken_for_tokens` |
+| `cross-field-cells-token-missing` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_runs.py::test_descriptive_lines_are_not_taken_for_tokens` |
+| `code-cells-token-missing` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_runs.py::test_descriptive_lines_are_not_taken_for_tokens`; engine-level test `tests/test_phase7_whatif_runs.py::test_a_missing_cell_token_or_ends_token_refuses` |
+| `cell-W-1-unset` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_runs.py::test_an_absent_cell_refuses` (parametrized) |
+| `cell-W-3-unset` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_runs.py::test_an_absent_cell_refuses` (parametrized) |
+| `cell-W-5-unset` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_runs.py::test_an_absent_cell_refuses` (parametrized) |
+| `cell-W-4-unset` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_runs.py::test_an_absent_cell_refuses` (parametrized) |
+| `cell-W-2-unset` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_ranges.py::test_the_ranges_run_refuses_without_its_committed_cells`; engine-level test `tests/test_phase7_whatif_runs.py::test_an_absent_cell_refuses` (parametrized); engine-level test `tests/test_phase7_whatif_runs.py::test_the_check_run_refuses_without_the_committed_ends` |
+| `cell-W-6-unset` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_runs.py::test_an_absent_cell_refuses` (parametrized) |
+| `cell-W-7-unset` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_runs.py::test_an_absent_cell_refuses` (parametrized) |
+| `cell-W-1-differs` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_runs.py::test_a_differing_cell_refuses` (parametrized) |
+| `cell-W-3-differs` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_runs.py::test_a_differing_cell_refuses` (parametrized) |
+| `cell-W-5-differs` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_runs.py::test_a_differing_cell_refuses` (parametrized) |
+| `cell-W-4-differs` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_ranges.py::test_the_ranges_run_refuses_without_its_committed_cells`; engine-level test `tests/test_phase7_whatif_runs.py::test_a_differing_cell_refuses` (parametrized) |
+| `cell-W-2-differs` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_runs.py::test_a_differing_cell_refuses` (parametrized) |
+| `cell-W-6-differs` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_runs.py::test_a_differing_cell_refuses` (parametrized) |
+| `cell-W-7-differs` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_runs.py::test_a_differing_cell_refuses` (parametrized) |
+| `range-ends-token-missing` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_runs.py::test_a_missing_cell_token_or_ends_token_refuses` |
+| `range-ends-token-differs` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_runs.py::test_an_ends_token_of_another_form_refuses` |
+| `engine-codes-differ-from-W-7` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_runs.py::test_code_lists_that_differ_from_the_engine_refuse_even_when_they_match_their_token` |
+| `lock-row-missing-or-not-approved` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `locked-entry-differs` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `phase4-protocol-differs-from-the-lock-row` | start | 503 | none | engine-test | engine-level test `tests/test_phase5_explain_locked_model.py::test_loader_refuses_each_hash_mismatch` (parametrized) |
+| `refit-manifest-missing` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `refit-manifest-differs` | start | 503 | none | engine-test | engine-level test `tests/test_phase5_explain_locked_model.py::test_loader_refuses_each_hash_mismatch` (parametrized) |
+| `refit-manifest-malformed` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `refit-manifest-does-not-list-the-model-alone` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `refit-missing` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `calibrator-missing` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `refit-differs` | start | 503 | none | engine-test | engine-level test `tests/test_phase5_explain_locked_model.py::test_loader_refuses_each_hash_mismatch` (parametrized); engine-level test `tests/test_phase5_explain_locked_model.py::test_loader_never_unpickles_before_the_hash_is_equal` |
+| `refit-malformed` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
+| `calibrator-differs` | start | 503 | none | engine-test | engine-level test `tests/test_phase5_explain_locked_model.py::test_loader_refuses_each_hash_mismatch` (parametrized) |
+| `platt-not-converged` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
 | `whatif-cells-malformed` | start | 503 | none | not-reachable | not reachable: the start always builds the cell object |
-| `cell-W-1-malformed` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-W-1-field-not-a-predictor` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-W-3-malformed` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-W-2-malformed` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-W-4-malformed` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-W-4-outside-W-2` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-end-not-allowed-by-W-3` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-W-5-malformed` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `cell-W-6-malformed` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
-| `feature-contract-malformed` | start | 503 | none | engine-test | token-reader tests of PHASE 5 to 7 [UNVERIFIED: node ID not named] |
+| `cell-W-1-malformed` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_validation.py::test_each_invalid_cell_refuses_with_its_reason` (parametrized) |
+| `cell-W-1-field-not-a-predictor` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_validation.py::test_each_invalid_cell_refuses_with_its_reason` (parametrized) |
+| `cell-W-3-malformed` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_validation.py::test_each_invalid_cell_refuses_with_its_reason` (parametrized) |
+| `cell-W-2-malformed` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_validation.py::test_each_invalid_cell_refuses_with_its_reason` (parametrized) |
+| `cell-W-4-malformed` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_validation.py::test_each_invalid_cell_refuses_with_its_reason` (parametrized) |
+| `cell-W-4-outside-W-2` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_validation.py::test_each_invalid_cell_refuses_with_its_reason` (parametrized) |
+| `cell-end-not-allowed-by-W-3` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_validation.py::test_each_invalid_cell_refuses_with_its_reason` (parametrized) |
+| `cell-W-5-malformed` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_validation.py::test_each_invalid_cell_refuses_with_its_reason` (parametrized) |
+| `cell-W-6-malformed` | start | 503 | none | engine-test | engine-level test `tests/test_phase7_whatif_validation.py::test_each_invalid_cell_refuses_with_its_reason` (parametrized) |
+| `feature-contract-malformed` | start | 503 | none | engine-test | no PHASE 5 to PHASE 8 test module names this reason |
 | `editable-field-not-an-identity-predictor` | start | 503 | none | engine-test | `whatif.editable_guard`; engine-level test `tests/test_phase7_whatif_engine.py::test_the_guard_refuses_a_derived_predictor_or_an_editable_field_that_is_not_an_identity` |
 | `predictor-derived-from-an-editable-field` | start | 503 | none | engine-test | `whatif.editable_guard`; engine-level test `tests/test_phase7_whatif_engine.py::test_the_guard_refuses_a_derived_predictor_or_an_editable_field_that_is_not_an_identity` |
 | `labels-vi-differs-from-the-token` | start | 503 | none | api-test | display check 11; API test `tests/test_phase8_api_labels.py` |
@@ -456,13 +456,14 @@ The cross-field code of section 8.2 is typed from the name of the committed W-6 
 
 ## 9. Versioning
 
-- Prefix `/api/v1`, `api_version` `v1` in every envelope; a breaking change (a removed or renamed field, a changed type, a changed status of a class) is a new prefix by an Owner row; an added optional field is not breaking. Version 2 of this document adds `label_vi_short` and states rules already in force; no field is removed or retyped, so the prefix stays `/api/v1`.
+- Prefix `/api/v1`, `api_version` `v1` in every envelope; a breaking change (a removed or renamed field, a changed type, a changed status of a class) is a new prefix by an Owner row; an added optional field is not breaking. Version 2 of this document adds `label_vi_short` and states rules already in force; no field is removed or retyped, so the prefix stays `/api/v1`. Version 3 is the final text: it changes no field, code, HTTP status, Test kind or prefix.
 - Register:
 
 | Version | Commit | SHA-256 | Row | Date |
 |---|---|---|---|---|
 | 1 | the commit of row OD-P8-3 | the SHA-256 written in row OD-P8-3 | OD-P8-3 | the date of that commit |
 | 2 | the commit of the code row of STEP 8.2 | the SHA-256 written in that row | the code row of STEP 8.2 | the date of that commit |
+| 3 | the commit C1 of STEP 8.4 | the SHA-256 written in row OD-P8-10 | OD-P8-10 | the date of that commit |
 
 ## 10. Examples (forms only)
 
