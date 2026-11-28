@@ -1,0 +1,15 @@
+{
+  "fixture": "whatif-evaluated.json",
+  "route": "/ho-so/mh-01",
+  "values": [
+    {"path": "result.difference.base.shown_score", "text": "612,3"},
+    {"path": "result.difference.scenario.shown_score", "text": "621,1"},
+    {"path": "result.difference.shown_score_change", "text": "+8,8"},
+    {"path": "result.difference.base.limit", "text": "15.000 ĐVT"},
+    {"path": "result.difference.scenario.limit", "text": "27.500 ĐVT"},
+    {"path": "result.difference.limit_change", "text": "+12.500 ĐVT"},
+    {"path": "result.difference.edited_field_points.truong_thu_nhap_mh.base", "text": "15,5 điểm"},
+    {"path": "result.difference.edited_field_points.truong_thu_nhap_mh.scenario", "text": "24,3 điểm"},
+    {"path": "result.difference.edited_field_points.truong_thu_nhap_mh.change", "text": "+8,8 điểm"}
+  ]
+}

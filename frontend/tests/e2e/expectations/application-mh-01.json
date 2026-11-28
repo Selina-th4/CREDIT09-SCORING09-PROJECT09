@@ -1,0 +1,11 @@
+{
+  "fixture": "application-mh-01.json",
+  "route": "/ho-so/mh-01",
+  "values": [
+    {"path": "result.display_name", "text": "Hồ sơ minh hoạ 1"},
+    {"path": "result.fields.0.value", "text": "182.500,5 ĐVT"},
+    {"path": "result.fields.1.value", "text": "12.345,75 ĐVT"},
+    {"path": "result.fields.2.value", "text": "250.000 ĐVT"},
+    {"path": "result.fields.2.label_vi_short", "text": "Giá trị đối chiếu minh hoạ"}
+  ]
+}

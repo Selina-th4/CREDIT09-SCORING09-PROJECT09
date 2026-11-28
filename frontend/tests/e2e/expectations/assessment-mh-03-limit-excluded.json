@@ -1,0 +1,14 @@
+{
+  "fixture": "assessment-mh-03-limit-excluded.json",
+  "route": "/ho-so/mh-03",
+  "values": [
+    {"path": "result.shown_score", "text": "503,9"},
+    {"path": "result.grade_info.code", "text": "G2"},
+    {"path": "result.limit", "text": "—"},
+    {"path": "result.reason_codes.0.points", "text": "−61,5 điểm"},
+    {"path": "result.reason_codes.1.points", "text": "−9,8 điểm"},
+    {"path": "result.other_points", "text": "27,2 điểm"},
+    {"path": "result.editable_points.0.points", "text": "—"},
+    {"path": "result.editable_points.1.points", "text": "3,1 điểm"}
+  ]
+}

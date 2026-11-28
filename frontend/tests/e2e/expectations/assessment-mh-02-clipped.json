@@ -1,0 +1,14 @@
+{
+  "fixture": "assessment-mh-02-clipped.json",
+  "route": "/ho-so/mh-02",
+  "values": [
+    {"path": "result.shown_score", "text": "≈ 900,0"},
+    {"path": "result.grade_info.code", "text": "G5"},
+    {"path": "result.limit", "text": "200.000 ĐVT"},
+    {"path": "result.reason_codes.0.points", "text": "+121,0 điểm"},
+    {"path": "result.reason_codes.1.points", "text": "0 điểm"},
+    {"path": "result.start_points", "text": "548,0 điểm"},
+    {"path": "result.editable_points.0.points", "text": "208,5 điểm"},
+    {"path": "result.editable_points.1.points", "text": "−4,5 điểm"}
+  ]
+}

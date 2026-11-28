@@ -1,0 +1,18 @@
+{
+  "fixture": "assessment-mh-01.json",
+  "route": "/ho-so/mh-01",
+  "values": [
+    {"path": "result.shown_score", "text": "612,3"},
+    {"path": "result.grade_info.code", "text": "G3"},
+    {"path": "result.grade_info.name_vi", "text": "Bậc minh hoạ ba"},
+    {"path": "result.limit", "text": "150.000 ĐVT"},
+    {"path": "result.reason_codes.0.points", "text": "+21,5 điểm"},
+    {"path": "result.reason_codes.1.points", "text": "−38,0 điểm"},
+    {"path": "result.reason_codes.2.points", "text": "+4,2 điểm"},
+    {"path": "result.reason_codes.0.label_vi_short", "text": "Yếu tố minh hoạ C"},
+    {"path": "result.start_points", "text": "548,0 điểm"},
+    {"path": "result.other_points", "text": "76,6 điểm"},
+    {"path": "result.editable_points.0.points", "text": "15,5 điểm"},
+    {"path": "result.editable_points.1.points", "text": "—"}
+  ]
+}
