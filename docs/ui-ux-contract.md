@@ -1,0 +1,295 @@
+# CREDIT09 UI/UX contract, version 1
+
+**Status:** final text for commit (final-01) of `docs/ui-ux-contract.md`, version 1, built in turn 2B of the session "Phase 9 Step 9.0" on 2026-11-28 (STEP 9.0 Pha 4) by one script from `ui-ux-contract-draft-02.md` (979786c9467ad3952d4117552969abbb8626a45fabf8732588e967e4bdb4e009) with only this status line. Draft 02 was built from draft 01 (6366144545fdcaaaea750a38319d3aee1d3cfeeba29f42a80825290d8a5730fb) with the Owner's decisions of 16:44 on 2026-11-28 on the independent review `review-p90-report-draft-01.md` (93c294538ef08adf644ff27a1c55ed6e6b0b6614a6be747ebb28d83bbb9099c6) and the texts in force at commit 37d9188 (`docs/api-contract.md` version 3, eb5660875b2c0dd4de518730bed4e817e23bbd0e21c9a7fd400f146e8bbddfb6; `docs/business-labels-vi.md`, 0e76b6addb86391adda41dfdfaf55a55dec8987bf2599bc6b375dda4c7d23a7f); every change is listed in `changes-p90-02.md`. Design sources (outside the repository): design brief draft 02 (684ea450…), `direction-ab-01.html` (3ad6b904…). Committed by the Owner with row OD-P9-2 (AG-P9-0). Every figure of a mockup or fixture is invented and marked "Dữ liệu minh hoạ"; no value of the data or of the locked entry appears here. File texts are in English; screen texts are quoted in Vietnamese.
+
+Short names: "API" = `docs/api-contract.md` version 3; "protocol" = the PHASE 9 protocol version 1.
+
+## 1. Users, tasks, reading order
+
+| User | Task | First on screen |
+|---|---|---|
+| Credit risk officer | read the simulated result of one profile | score, grade, limit and the main reasons, without scrolling at desktop width |
+| Credit risk officer | understand why | the reasons in business words and the waterfall in score points |
+| Credit risk officer | try a What-if on the editable fields | base value, new value, the ranges before typing, before/after side by side |
+| Thesis committee | judge the demo | "mô phỏng" everywhere, one number format, no technical leakage |
+
+Reading order: verdict → reasons → explanation → What-if (direction A with B's waterfall and range rail, Owner 16:59 on 2026-11-26).
+
+## 2. Design system
+
+### 2.1 Colour tokens (light / dark)
+
+| Token | Role | Light | Dark |
+|---|---|---|---|
+| `--bg` | page | #F3F5F4 | #0C1413 |
+| `--surface` | ledger, panels | #FFFFFF | #13201E |
+| `--sunk` | field groups | #EBEFED | #0F1A19 |
+| `--ink` | main text | #13201F | #E5EEEB |
+| `--muted` | secondary text | #4F5E5B | #9DB0AC |
+| `--rule` | decorative dividers | #D3DBD8 | #28403C |
+| `--field-line` | input and chip borders | #7F8E8A | #6E8480 |
+| `--accent` | actions, focus, grade, total bar | #0D5853 | #62C7BC |
+| `--accent-ink` | text on accent | #FFFFFF | #06211E |
+| `--accent-soft` | accent tint | #DCEBE9 | #16332F |
+| `--brass`, `--brass-bg` | "Mô phỏng" badge, statement rule | #8A5D14, #F6EBD6 | #E0B061, #2E2412 |
+| `--up`, `--up-bg` | lowers risk | #1B6A40, #E2F1E8 | #74D39C, #12301F |
+| `--down`, `--down-bg` | raises risk, refusals | #A2342A, #F8E4E1 | #F29185, #3A1A16 |
+| `--zone` | start bar, rail track (decorative) | #B7C4C0 | #36504B |
+| `--warn`, `--warn-bg` | warning text and fill; the warned input border uses `--warn` | #6F4500, #FFF3D6 | #F5CD7A, #302410 |
+
+Theme: follows the system setting, with a toggle that sets `data-theme` on the root; both themes defined for every token. The toggle choice is the only theme value kept in browser storage (section 14).
+
+### 2.2 Contrast pairs
+
+Ratios of draft 01 are hand computations of brief 02 section 10.3; every pair below, both themes, is computed by the unit test of protocol section 8 from the tokens file and must meet its need.
+
+| Pair | Need | Light (brief 02) | Dark (brief 02) |
+|---|---|---|---|
+| ink on surface | 4.5 | 16.7 | 14.2 |
+| ink on bg | 4.5 | 15.3 | 15.8 |
+| muted on surface | 4.5 | 6.8 | 7.4 |
+| muted on sunk | 4.5 | 5.9 | 7.8 |
+| accent-ink on accent | 4.5 | 8.3 | 8.4 |
+| accent on surface (focus ring, grade) | 3 | 8.3 | 8.3 |
+| brass on brass-bg | 4.5 | 4.9 | 7.7 |
+| up on surface | 4.5 | 6.6 | 9.2 |
+| down on surface | 4.5 | 6.9 | 7.3 |
+| warn on warn-bg | 4.5 | 7.5 | 10.0 |
+| field-line on surface (input border) | 3 | 3.4 | 4.2 |
+| warn on surface (warned input border) | 3 | [UNVERIFIED] | [UNVERIFIED] |
+| down on down-bg (refusal text on its fill) | 4.5 | [UNVERIFIED] | [UNVERIFIED] |
+| down on sunk (error text in a field group) | 4.5 | [UNVERIFIED] | [UNVERIFIED] |
+| field-line on sunk (input border in a field group) | 3 | [UNVERIFIED] | [UNVERIFIED] |
+| muted bar at reduced opacity on surface ("others" bar) | 3, or decorative with its value in text | [UNVERIFIED] | [UNVERIFIED] |
+| zone on surface | decorative, values in text | 1.8 | [UNVERIFIED] |
+
+### 2.3 Type, spacing, shape
+
+- Fonts, local files with Vietnamese glyphs (cell P9-4): Source Serif 4 (verdict figures, headings, grade code), IBM Plex Sans (text), IBM Plex Mono (tabular figures, ranges).
+- Type scale (px): 11 small marks · 12–12.5 badges, hints · 13–13.5 secondary, tables, notices · 14 lede · 15 body · 16 inputs · 18 grade name · 20 panel headings · 28 page title · 34 grade code · `clamp(44px, 8vw, 64px)` verdict figures.
+- Spacing on a 4 px base: 4, 8, 12, 16, 24, 28; page gutter 28 px desktop, 16 px phone.
+- Radius: 8 controls, 10 field groups and notices, 12 grade chip, 14 ledger and panels, 999 chips and badges. Only the ledger has a shadow.
+
+## 3. Components
+
+Top bar (brand, search, source line, theme toggle) · verdict ledger (three cells: label + badge, serif figure + unit, caption) · grade chip with the step scale · "Mô phỏng" badge · "Dữ liệu minh hoạ" badge · reason row (direction words, label, caption, signed points) · waterfall (grid lines, bar rows, sum row, "Cách đọc" disclosure) · What-if field group (label, base value, input, range rail, range text, error line) · comparison line · primary button with a busy state · notice (warning, refusal, info) · before/after table · reason-change chips (added, removed, kept) · edited-field points table · statement · skeleton · full-page message · own not-found page · own error boundary · footer statement.
+
+Each component takes API fields as props, formats them only through the formatting module, and places bars, markers and colour classes only through the placement module (protocol section 5).
+
+## 4. Screens
+
+| Screen | Data (API section 3) | Content |
+|---|---|---|
+| S1 Tra cứu hồ sơ | `/applications` | list of the demo profiles with `display_name`; a search box "Mã hồ sơ" accepting an identifier; empty, empty-list and not-found states |
+| S2 Kết quả hồ sơ | `/applications/{id}`, `/applications/{id}/assessment` | ledger, reasons, waterfall, What-if panel |
+| S3 Thử kịch bản giả định (panel of S2; full width below 1100 px) | `/whatif/rules`, `/applications/{id}`, POST `/applications/{id}/whatif` | one field group per `editable_fields[]` entry, the comparison lines, the result |
+
+Product name: "CREDIT09 · Thẩm định tín dụng mô phỏng". Source line in the top bar (protocol section 3): "Nguồn: dữ liệu minh hoạ cố định" in fixture mode, "Nguồn: dịch vụ chấm điểm cục bộ" when a service is called; it never shows a URL, a host or a port.
+
+## 5. Labels on screen
+
+| Concept | API field | Screen text |
+|---|---|---|
+| score | `shown_score` | "Điểm tín dụng mô phỏng" |
+| grade | `grade_info.name_vi`, `grade_info.code` | "Bậc rủi ro" |
+| limit | `limit` | "Hạn mức mô phỏng" |
+| reasons | `reason_codes[]` | "Lý do chính" |
+| factor label | `label_vi_short` in the reason list, the waterfall and the chips; `label_vi` as the full text under it (API section 12); `label_en` as a small caption when `label_mark` is `official` | from the API only |
+| start of the waterfall | `start_points` | "Điểm khởi đầu" |
+| others bar | `other_points` | "Các yếu tố còn lại (gộp)" |
+| total | `shown_score` | "Điểm mô phỏng" |
+| What-if | — | "Thử kịch bản giả định" |
+| editable fields | `editable_fields[].label_vi_short` (full text `label_vi`) | from the API only; no period word |
+| comparison line | the `fields[]` entry with `editable` false whose `name` equals a `cross_field_rules[].base_field`; `label_vi_short` | label from the API, caption "chỉ để đối chiếu" |
+| common range | `warning_range` | "Khoảng thường gặp" |
+| accepted range | `hard_range` | "Khoảng hệ thống chấp nhận" |
+| direction `raises risk` | `reason_codes[].direction` | "Làm tăng rủi ro", words first, a filled marker in `--down`, no arrow |
+| direction `lowers risk` | same | "Làm giảm rủi ro", words first, a filled marker in `--up`, no arrow |
+| direction `no effect` | same | "Không ảnh hưởng", a hollow marker in `--muted` |
+| grade changed | `difference.grade_changed` | "Đổi bậc" / "Không đổi bậc" |
+
+No field name is written in the interface code or copy; every name, label and comparison line comes from `/whatif/rules` and `/applications/{id}` (API section 12; protocol test T-7). Only the `fields[]` entries that are a cross-field base field are shown as comparison lines.
+
+## 6. Screen rules
+
+- **Ledger.** Score cell: `shown_score` with `decimals` fraction digits; "≈" before it when `approximate`; the ledger clipped sentence under it when `clipped`. Grade cell: chip with `grade_info.code`, name `grade_info.name_vi`, and a step scale of `grade_info.count` steps with step `grade_info.rank` active, rank 1 the best grade (API 6.4; the grade table of `docs/business-labels-vi.md`); the scale carries no end words and is `aria-hidden`, the name carries the meaning. Limit cell: `limit` with all its served digits, or the ledger limit sentence when `limit_excluded`. The "Mô phỏng" badge beside the score and the limit is unconditional (section 10).
+- **Reasons.** `reason_codes[]` in the API's order, each with `label_vi_short`, its direction words and signed points "+N điểm" / "−N điểm".
+- **Waterfall.** Rows in this order: "Điểm khởi đầu" (`start_points`); each `reason_codes[]` in API order; each `editable_points[]` entry whose `field` equals no `reason_codes[].feature` and whose `points` is not null, in API order; "Các yếu tố còn lại (gộp)" (`other_points`, no row when null); sum row "Điểm mô phỏng" printing `shown_score`. Each row prints its value as text. The axis shows grid lines only, **no tick number**; every value stays in the text of its row (Owner decision R90-1 (a)). Bars and their colour class come from the placement module: positive, negative, zero (neutral). Editable-field rows show their points only, no direction words. Note under the chart: "Đây là giải thích của mô hình, không phải nguyên nhân." Hint: "Tổng các thanh có thể lệch nhẹ so với điểm mô phỏng do làm tròn." When `clipped`: no sum bar is drawn against the running bars, and the note "Điểm hiển thị đã chạm giới hạn thang điểm nên không bằng tổng các thanh." is shown. [UNVERIFIED: that `reason_codes[].feature` and `editable_points[].field` name the same predictor by the same string, shown on the synthetic service at STEP 9.3.]
+- **What-if fields.** One field group per `editable_fields[]` entry, in its order: label, base value from `fields[].value` ("Chưa có trong hồ sơ" when null), an empty input (`inputmode="decimal"`, 16 px) with the base value beside it, the range rail (track = `hard_range`, shaded = `warning_range`, markers for base and new value, `aria-hidden`), and the range text "Khoảng thường gặp: {a} – {b} · Khoảng hệ thống chấp nhận: {c} – {d}" from `/whatif/rules`. A field with `levels` not null is shown read-only (version 1 renders numeric inputs only).
+- **Request composition (Owner decision R90-5 (a)).** Inputs start empty. Only an input the officer typed in is sent, in the order of `editable_fields`; an input cleared after typing counts as not typed. With nothing typed the request is an empty list, and the API answers `no-change`. No client-side check (protocol section 4 rule 3). Button "Chạy kịch bản", busy while a request is pending, no second send.
+- **Comparison lines.** Each `fields[]` entry with `editable` false whose `name` equals a `cross_field_rules[].base_field`: label `label_vi_short`, value with all served digits, caption "chỉ để đối chiếu".
+- **Result.** Before/after table: score (both sides with `decimals`, "≈" and the per-side clipped sentence where they apply), grade (name and code), limit (all served digits, or "—" with the limit sentence), change column from `shown_score_change`, `grade_changed`, `limit_change`. Reason-change chips "Mới xuất hiện" / "Không còn" / "Giữ nguyên" from `difference.reason_codes`; a chip's label is the `label_vi_short` of the same `feature` in `difference.scenario.reason_codes` (added, kept) or `difference.base.reason_codes` (removed). Edited-field points table from `edited_field_points` (base, scenario, change), rows in the order of `editable_fields`. The value sent for each edited field is shown back, formatted, as the scenario value. The What-if statement is always visible.
+- **Placing codes.** A refusal or warning whose `field` equals an `editable_fields[].name` goes under that input; any other goes into the notice, in the API's order; a system-fault code in the list shows the system-fault sentence once, in its place in the order. A record whose label cannot be found uses the sentence variant without the field name. After a refusal the typed values are kept and focus moves to the notice.
+
+## 7. Numbers and input
+
+### 7.1 Digits (Owner decision R90-3)
+
+| Field class | Digits shown |
+|---|---|
+| `shown_score`, `shown_score_change` | the `decimals` served with the same response |
+| every other number (points, `start_points`, `other_points`, `limit`, `limit_change`, amounts, base values, range ends, `edited_field_points`) | all the digits the API serves, no rounding by the interface |
+
+- The formatter always sets its fraction-digit options explicitly; it never relies on a default.
+- Zero and negative zero print as "0", with no sign. Other changes are always signed, with the true minus "−".
+- Separators vi-VN: "." for thousands, "," for decimals. Points carry "điểm".
+- Amounts carry the unit "ĐVT" with the footnote "ĐVT: đơn vị tiền của bộ dữ liệu gốc, không quy đổi."
+- No period word on income or annuity. No date or time on screen (the API serves none).
+- Never truncated; long labels wrap.
+- [UNVERIFIED: whether points and the limit come already rounded from the engine. STEP 9.1 Pha 0 reads it in API version 3 and the engine; if they are not rounded, the session stops and the Owner decides.]
+
+### 7.2 Input grammar (one value, typed in a What-if field)
+
+| Rule | Accepted form |
+|---|---|
+| sign | none, or one leading "-" or "−" |
+| integer part | digits, with "." only as a group mark between groups of exactly three digits after the first group |
+| decimal part | at most one ",", followed by at least one digit |
+| other | no space inside, no exponent, no other character |
+
+- Text inside the grammar is sent as the number it denotes; text outside it is sent as typed, and the API answers (`value-type-malformed` or another code).
+- A value with "," as the only separator and three digits after it (for example a thousands habit of another locale) is read as a decimal by the grammar; the value sent is shown back in the result so the officer sees how it was read.
+- Unit tests of the grammar from a hand-written table, ambiguous cases included (protocol section 5).
+
+## 8. States (one list; protocol section 7 and gate P9-C2 refer to it)
+
+The state is chosen by the HTTP status and the envelope `status` only; the sentence by the code; a code with no sentence of its own takes the sentence of its class, the class read from `/codes`; only a code absent from `/codes` takes the fallback (section 9.7).
+
+| ID | State | Trigger | Screen |
+|---|---|---|---|
+| ST-1 | Loading | a request pending | final layout kept, skeleton inside; "Đang tải kết quả hồ sơ…"; animation off under `prefers-reduced-motion` |
+| ST-2 | Empty | no profile chosen | "Chưa có hồ sơ nào được chọn. Chọn một hồ sơ minh hoạ hoặc nhập mã hồ sơ." |
+| ST-3 | Empty list | `/applications` with no entry | "Hiện chưa có hồ sơ nào để tra cứu." |
+| ST-4 | Not found | 404, `application-not-found` | "Không tìm thấy hồ sơ có mã {mã}. Vui lòng kiểm tra lại mã." ({mã} the typed text, escaped) |
+| ST-5 | Service unreachable | network error or timeout at the proxy | full-page "Không kết nối được tới dịch vụ chấm điểm. Vui lòng thử lại sau ít phút." + "Thử lại" |
+| ST-6 | Service not ready | 503, `service-not-ready` | full-page "Dịch vụ chấm điểm đang khởi động hoặc chưa sẵn sàng. Vui lòng thử lại sau ít phút." + "Thử lại"; no start reason shown |
+| ST-7 | Assessment refused | 422 on the assessment | ledger area: "Hệ thống không tính được kết quả mô phỏng cho hồ sơ này." What-if disabled: "Chưa thể thử kịch bản cho hồ sơ này." |
+| ST-8 | What-if pending | POST pending | button busy, inputs kept, previous result dimmed |
+| ST-9 | Evaluated | `evaluated`, no warning | result |
+| ST-10 | Evaluated with warning | `evaluated` with warnings | result + one notice per warning (9.5); a warned input border `--warn` |
+| ST-11 | Evaluated, no change | warning `no-change` | result greyed + the no-change sentence |
+| ST-12 | Refused, input | `refused` with input codes | red notice "Chưa chạy được kịch bản. Vui lòng xem các lỗi dưới từng ô." and "Chưa có kết quả kịch bản"; each code placed by section 6 |
+| ST-13 | Refused, evaluation | `refused` with evaluation codes and a side | the notice with the side sentence (9.2) |
+| ST-14 | Partial failure | the result loaded and `/whatif/rules` failing | result shown; What-if panel "Chưa tải được quy tắc thử kịch bản. Vui lòng thử lại." + "Thử lại" |
+| ST-15 | System fault | 400 `request-malformed`, 500 `internal-error`, 404 `path-not-found`, 405 `method-not-allowed`, a body that is not the envelope, an `api_version` other than `v1`, an envelope whose `simulated` is not true, a system-fault code | the system-fault sentence (9.3); no result shown; no reference (version 1 has none) |
+| ST-16 | App path not found | an unknown path of the interface | own page, Vietnamese, same layout: "Không tìm thấy trang này." + link "Về trang tra cứu" |
+| ST-17 | Render error | a component throws | own error boundary, same layout, the system-fault sentence, no detail |
+
+The interface does not call `/health` in version 1; the not-ready state comes from the 503 of the business endpoints (protocol section 11).
+
+## 9. Copy table (message key = code, API section 8)
+
+`{field}` = the field's `label_vi_short`; `{base}` = the `label_vi_short` of the `base_field` of the cross-field rule whose `code` equals the warning code; `{a}`, `{b}` = the ends from `range_codes` of `/whatif/rules`, formatted by section 7; `{phía}` = "hồ sơ gốc" for side `base`, "kịch bản" for side `scenario`.
+
+### 9.1 Input refusals the officer can meet
+
+| Code | Sentence | Without a label |
+|---|---|---|
+| `value-below-hard-range` | "{field} thấp hơn mức nhỏ nhất hệ thống chấp nhận ({a}). Vui lòng kiểm tra lại số đã nhập." | "Giá trị thấp hơn mức nhỏ nhất hệ thống chấp nhận. Vui lòng kiểm tra lại số đã nhập." |
+| `value-above-hard-range` | "{field} cao hơn mức lớn nhất hệ thống chấp nhận ({b}). Có thể đã nhập thừa chữ số; vui lòng kiểm tra lại." | "Giá trị cao hơn mức lớn nhất hệ thống chấp nhận. Vui lòng kiểm tra lại." |
+| `value-sign-not-allowed` | "{field} phải lớn hơn 0." | "Giá trị phải lớn hơn 0." |
+| `value-missing-not-allowed` | "Vui lòng nhập {field}. Ô này không được để trống." | "Vui lòng nhập giá trị. Ô này không được để trống." |
+| `value-type-malformed` | "{field} phải là một số, chỉ gồm chữ số và dấu phân cách." | "Giá trị phải là một số, chỉ gồm chữ số và dấu phân cách." |
+| `value-not-finite` | "{field} không phải là một số hợp lệ." | "Giá trị không phải là một số hợp lệ." |
+
+### 9.2 Evaluation refusals (class `evaluation` in `/codes`)
+
+| Code | Side set | Side null |
+|---|---|---|
+| `residual-above-tau`, side `scenario` | "Hệ thống không giải thích được đủ tin cậy cho kịch bản nên không hiển thị kết quả. Hãy thử một giá trị khác." | — |
+| `residual-above-tau`, side `base` | "Hệ thống không giải thích được đủ tin cậy cho hồ sơ gốc nên không hiển thị kết quả. Hãy chọn hồ sơ khác." | "Hệ thống không giải thích được đủ tin cậy cho hồ sơ này nên không hiển thị kết quả." |
+| `production-value-not-finite` | "Hệ thống không tính được kết quả cho {phía}. Hãy thử lại hoặc chọn hồ sơ khác." | "Hệ thống không tính được kết quả cho hồ sơ này. Hãy thử lại hoặc chọn hồ sơ khác." |
+| any other code of class `evaluation` | "Hệ thống không tính được kết quả cho {phía} của hồ sơ này." | "Hệ thống không tính được kết quả cho hồ sơ này." |
+
+### 9.3 System-fault codes (one sentence)
+
+Classes `base row`, `base row, Development` and `API layer` other than `application-not-found` and `service-not-ready`, and the input codes `scenario-malformed`, `field-unknown`, `field-duplicated`, `field-not-a-predictor`, `field-not-editable`, `value-not-integer`, `level-not-allowed`: "Hệ thống đang gặp sự cố khi xử lý yêu cầu này. Vui lòng thử lại sau; nếu vẫn lỗi, báo cho người quản trị."
+
+### 9.4 Service and profile codes
+
+`application-not-found` → ST-4; `service-not-ready` and every code of class `start` → ST-6.
+
+### 9.5 Warnings (class `warning`; the result is still shown)
+
+| Code | Sentence | Without a label or side |
+|---|---|---|
+| `value-outside-warning-range` | "{field} nằm ngoài khoảng thường gặp ({a} – {b}). Kết quả vẫn được tính nhưng kém tin cậy hơn, vì mô hình ít gặp giá trị như vậy." | "Giá trị nằm ngoài khoảng thường gặp. Kết quả vẫn được tính nhưng kém tin cậy hơn." |
+| any code equal to a `cross_field_rules[].code` | "{field} đang lớn hơn {base} của hồ sơ. Vui lòng kiểm tra lại; đây là cảnh báo, không phải từ chối." | "Có hai giá trị của hồ sơ cần kiểm tra lại; đây là cảnh báo, không phải từ chối." |
+| `score-clipped` | "Điểm của {phía} đã chạm giới hạn của thang điểm nên được hiển thị ở mức giới hạn." | "Điểm đã chạm giới hạn của thang điểm nên được hiển thị ở mức giới hạn." |
+| `limit-excluded` | "Không hiển thị hạn mức mô phỏng cho hồ sơ này, nên không có mức thay đổi hạn mức." | — |
+| `no-change` | "Kịch bản không thay đổi giá trị nào so với hồ sơ gốc; kết quả giống hồ sơ gốc." | — |
+| `value-beyond-model-clip` | "{field} nằm ngoài vùng mô hình đã học; kết quả kém tin cậy hơn." (not reachable, API 8.2) | "Giá trị nằm ngoài vùng mô hình đã học; kết quả kém tin cậy hơn." |
+
+### 9.6 Ledger sentences (assessment, no side)
+
+- Clipped score: "Điểm đã chạm giới hạn của thang điểm nên được hiển thị ở mức giới hạn."
+- Limit excluded: "Không hiển thị hạn mức mô phỏng cho hồ sơ này."
+
+### 9.7 Fallback
+
+A code absent from `/codes`: "Hệ thống trả về một thông báo chưa được hỗ trợ. Vui lòng thử lại sau." The code is never shown (protocol test T-3).
+
+## 10. Simulated wording (plan.md principle 7)
+
+- Badge "Mô phỏng" beside every score and limit, in every state, **unconditional**. An envelope whose `simulated` is not true is a system fault (ST-15) and shows no result.
+- Footer: "Điểm, bậc và hạn mức trên đây là kết quả mô phỏng phục vụ nghiên cứu, không phải điểm tín dụng chính thức, không phải chính sách hay đề nghị cấp tín dụng."
+- On every What-if result: "Kết quả kịch bản là phản ứng mô phỏng của mô hình, không phải nguyên nhân. Hệ thống không khuyến nghị hành động nào." (the meaning of the envelope `statement`, which the interface does not print raw; the API serves it in every assessment and What-if response).
+- Under the waterfall: the note of section 6.
+- Badge "Dữ liệu minh hoạ" on every profile whose `synthetic` is true and on every fixture screen.
+- The grade is a relative order of the simulated score, not a validated level of risk (row OD-P8-7); the "Cách đọc" disclosure says so: "Bậc rủi ro là thứ hạng tương đối theo điểm mô phỏng, không phải mức rủi ro đã được kiểm định."
+
+## 11. Accessibility (WCAG 2.2 AA, as these checks show)
+
+- Contrast as section 2.2, computed by the unit test of protocol section 8; no colour-only meaning (every change has a sign and words; each grade has its code and name; each bar has its value in text).
+- Keyboard: every action by Tab in reading order; focus ring 2 px `--accent`, 2 px offset, never hidden by the top bar; Enter runs the scenario; after a run, focus moves to the notice (refused) or to the result heading (evaluated).
+- Screen readers: the What-if result region `aria-live="polite"`; refusals `role="alert"`; inputs with an error `aria-invalid="true"`; hints and errors linked by `aria-describedby`; the rail, the scale and the waterfall bars `aria-hidden`, their values in text; one `h1` per page, headings in order; a page title per screen; table header cells for every column; `lang="vi"`.
+- Text resize to 200 % without loss; targets: inputs and main buttons ≥ 44 px high, chips ≥ 32 px; inputs ≥ 16 px text.
+- Claim: these checks pass; a full conformance audit is not made.
+
+## 12. Responsive and layout measures
+
+Measures from `direction-ab-01.html` (the design reference; the design review compares each screen with them and lists every deviation):
+
+| Element | Measure |
+|---|---|
+| page | content width at most 1320 px, centred; gutter 28 px (16 px below 820 px) |
+| top bar | at least 64 px high; search at most 420 px wide |
+| ledger | three cells in the ratio 1.25 : 1 : 1.1, rules between them, cell padding 22 × 26 px |
+| main grid (≥ 1100 px) | explanation and What-if in the ratio 1.35 : 1, gap 24 px |
+| panels | padding 22 × 24 px |
+| reason row | marker column 28 px, label, points column |
+| waterfall row | label, track and value columns in the ratio 1.1 : 2.4 : 56 px, row height at least 34 px |
+
+- Desktop ≥ 1100 px: ledger of three cells; explanation and What-if side by side.
+- Tablet 820–1099 px: ledger of three cells; explanation, then What-if.
+- Phone < 820 px: ledger cells stacked; waterfall rows with label and value on one line, bar under them; range-rail middle label on its own line; base value and input stacked below 480 px.
+- 390 px check: Playwright device emulation at 390 × 844, light and dark, every state; each test asserts the layout viewport width equals 390 and the page is not wider than the viewport. One tablet-width screenshot per screen, or "not checked" recorded.
+- Real phone (Owner, once at STEP 9.3): fixture mode only, a production build, reachable from the phone only for that check, never while the locked-entry service runs (protocol section 9).
+
+## 13. Quality bar (checks)
+
+1. Static check: no colour literal, font size, radius or spacing value outside the tokens file and the scales of section 2.
+2. No unstyled browser control and no framework default page reachable (ST-16, ST-17).
+3. No text cut by an ellipsis: a stress fixture with the longest `label_vi_short` and `label_vi` of the committed `docs/business-labels-vi.md` (document text, not an output of the locked entry), the largest invented figures and a long identifier wraps at desktop and at 390 px.
+4. Figures in tables use the tabular mono font and align right.
+5. No layout shift between ST-1 and the loaded state (same boxes, checked by Playwright).
+6. The three font families load from the local files with Vietnamese glyphs (font check in Playwright).
+7. Each item of the negative reference (default framework theme; internal URLs; raw technical labels; truncated cells; no branding; inconsistent number formats) is a line of the design-review checklist.
+8. The design review compares each screen with the measures of section 12 and lists every deviation.
+
+## 14. Never shown, never stored
+
+- Never shown: internal URLs, hosts, ports, HTTP status codes, stack traces, exception names, framework names, raw codes, column names, `label_mark` text, the raw `direction` strings, model or file names, hashes (the `/health` commit included), run identifiers, the unclipped `score`, `score_change`, the probability of default, the label and fairness-only columns, any statistic of the data, the raw envelope `statement`, and the texts "undefined", "null", "NaN", "Infinity", "[object Object]".
+- Browser storage holds only profile identifiers of recent look-ups and the theme choice, never a result.
+
+## 15. Empty and unexpected values
+
+| Value | Screen |
+|---|---|
+| an empty number (`other_points`, `editable_points[].points`, `limit_change`, a part of `edited_field_points`) | "—", with its sentence where one exists |
+| `limit` when `limit_excluded` | "—" with the limit sentence |
+| `direction` outside the three values | no marker, no direction words |
+| `rank` not a whole step of `count` | chip and name without the scale |
+| a body that is not the envelope, or `api_version` other than `v1` | ST-15 |
+| a rules field with `levels` not null | read-only field |
+| "≈" and the clipped sentence | per side of the before/after table |
