@@ -1,0 +1,17 @@
+{
+  "api_version": "v1",
+  "simulated": true,
+  "status": "ready",
+  "refusals": [],
+  "warnings": [],
+  "result": {
+    "id": "mh-02",
+    "display_name": "Hồ sơ minh hoạ 2",
+    "synthetic": true,
+    "fields": [
+      {"name": "truong_thu_nhap_mh", "value": 64000, "editable": true, "label_en": "Illustrative income field", "label_mark": "official", "label_vi": "Thu nhập minh hoạ của người đề nghị vay", "label_vi_short": "Thu nhập minh hoạ"},
+      {"name": "truong_khoan_tra_mh", "value": 7100.25, "editable": true, "label_en": "Illustrative instalment field", "label_mark": "official", "label_vi": "Khoản trả định kỳ minh hoạ của khoản vay", "label_vi_short": "Khoản trả minh hoạ"},
+      {"name": "truong_doi_chieu_mh", "value": 90000, "editable": false, "label_en": "Illustrative comparison field", "label_mark": "derived", "label_vi": "Giá trị đối chiếu minh hoạ của khoản vay", "label_vi_short": "Giá trị đối chiếu minh hoạ"}
+    ]
+  }
+}

@@ -1,0 +1,2 @@
+# One allowed exception of the static boundary check per line: <path> | <construct> | <reason>
+src/server/api-client.ts | identifier.length > MAX_IDENTIFIER_LENGTH | the typed identifier is refused locally above its length limit before any upstream call

@@ -1,0 +1,24 @@
+{
+  "api_version": "v1",
+  "simulated": true,
+  "statement": "simulated model response, not a cause",
+  "status": "refused",
+  "refusals": [
+    {"code": "value-sign-not-allowed", "field": "truong_thu_nhap_mh", "side": null},
+    {"code": "value-above-hard-range", "field": "truong_khoan_tra_mh", "side": null},
+    {"code": "field-not-editable", "field": "truong_doi_chieu_mh", "side": null},
+    {"code": "ma-chua-ho-tro-mh", "field": null, "side": null}
+  ],
+  "warnings": [],
+  "result": {
+    "status": "refused",
+    "refusals": [
+      {"code": "value-sign-not-allowed", "field": "truong_thu_nhap_mh", "side": null},
+      {"code": "value-above-hard-range", "field": "truong_khoan_tra_mh", "side": null},
+      {"code": "field-not-editable", "field": "truong_doi_chieu_mh", "side": null},
+      {"code": "ma-chua-ho-tro-mh", "field": null, "side": null}
+    ],
+    "warnings": [],
+    "difference": null
+  }
+}

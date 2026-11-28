@@ -1,0 +1,20 @@
+{
+  "api_version": "v1",
+  "simulated": true,
+  "statement": "simulated model response, not a cause",
+  "status": "refused",
+  "refusals": [
+    {"code": "residual-above-tau", "field": null, "side": "scenario"},
+    {"code": "production-value-not-finite", "field": null, "side": "base"}
+  ],
+  "warnings": [],
+  "result": {
+    "status": "refused",
+    "refusals": [
+      {"code": "residual-above-tau", "field": null, "side": "scenario"},
+      {"code": "production-value-not-finite", "field": null, "side": "base"}
+    ],
+    "warnings": [],
+    "difference": null
+  }
+}

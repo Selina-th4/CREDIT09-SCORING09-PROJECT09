@@ -1,0 +1,118 @@
+/* The one tokens file: colours of both themes, type scale, spacing, radius and font families.
+   The contrast spec reads the two colour blocks below by their exact selectors. */
+
+:root {
+  color-scheme: light;
+  --bg: #F3F5F4;
+  --surface: #FFFFFF;
+  --sunk: #EBEFED;
+  --ink: #13201F;
+  --muted: #4F5E5B;
+  --rule: #D3DBD8;
+  --field-line: #778783;
+  --accent: #0D5853;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #DCEBE9;
+  --brass: #8A5D14;
+  --brass-bg: #F6EBD6;
+  --up: #1B6A40;
+  --up-bg: #E2F1E8;
+  --down: #A2342A;
+  --down-bg: #F8E4E1;
+  --zone: #B7C4C0;
+  --warn: #6F4500;
+  --warn-bg: #FFF3D6;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0C1413;
+  --surface: #13201E;
+  --sunk: #0F1A19;
+  --ink: #E5EEEB;
+  --muted: #9DB0AC;
+  --rule: #28403C;
+  --field-line: #6E8480;
+  --accent: #62C7BC;
+  --accent-ink: #06211E;
+  --accent-soft: #16332F;
+  --brass: #E0B061;
+  --brass-bg: #2E2412;
+  --up: #74D39C;
+  --up-bg: #12301F;
+  --down: #F29185;
+  --down-bg: #3A1A16;
+  --zone: #36504B;
+  --warn: #F5CD7A;
+  --warn-bg: #302410;
+}
+
+/* With no theme chosen, the system setting picks the dark values (same values as above). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0C1413;
+    --surface: #13201E;
+    --sunk: #0F1A19;
+    --ink: #E5EEEB;
+    --muted: #9DB0AC;
+    --rule: #28403C;
+    --field-line: #6E8480;
+    --accent: #62C7BC;
+    --accent-ink: #06211E;
+    --accent-soft: #16332F;
+    --brass: #E0B061;
+    --brass-bg: #2E2412;
+    --up: #74D39C;
+    --up-bg: #12301F;
+    --down: #F29185;
+    --down-bg: #3A1A16;
+    --zone: #36504B;
+    --warn: #F5CD7A;
+    --warn-bg: #302410;
+  }
+}
+
+:root {
+  --font-serif: "Source Serif 4", Georgia, serif;
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --text-mark: 11px;
+  --text-badge: 12px;
+  --text-hint: 12.5px;
+  --text-secondary: 13px;
+  --text-table: 13.5px;
+  --text-lede: 14px;
+  --text-body: 15px;
+  --text-input: 16px;
+  --text-grade-name: 18px;
+  --text-panel-heading: 20px;
+  --text-page-title: 28px;
+  --text-grade-code: 34px;
+  --text-verdict: clamp(44px, 8vw, 64px);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --gutter: 28px;
+
+  --radius-control: 8px;
+  --radius-group: 10px;
+  --radius-chip-grade: 12px;
+  --radius-panel: 14px;
+  --radius-pill: 999px;
+
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  --content-max: 1320px;
+}
+
+@media (max-width: 819px) {
+  :root {
+    --gutter: 16px;
+  }
+}

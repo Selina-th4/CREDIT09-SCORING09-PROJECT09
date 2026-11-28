@@ -1,0 +1,29 @@
+{
+  "api_version": "v1",
+  "simulated": true,
+  "statement": "simulated model response, not a cause",
+  "status": "evaluated",
+  "refusals": [],
+  "warnings": [],
+  "result": {
+    "score": 503.9,
+    "shown_score": 5039,
+    "decimals": 1,
+    "clipped": false,
+    "approximate": false,
+    "grade": "G2",
+    "grade_info": {"code": "G2", "name_vi": "Bậc minh hoạ hai", "rank": 4, "count": 5},
+    "limit": null,
+    "limit_excluded": true,
+    "reason_codes": [
+      {"feature": "yeu_to_mh_a", "direction": "raises risk", "points": -615, "label_en": "Illustrative factor A", "label_mark": "official", "label_vi": "Yếu tố minh hoạ A của hồ sơ vay", "label_vi_short": "Yếu tố minh hoạ A"},
+      {"feature": "yeu_to_mh_c", "direction": "raises risk", "points": -98, "label_en": "Illustrative factor C", "label_mark": "derived", "label_vi": "Yếu tố minh hoạ C của hồ sơ vay", "label_vi_short": "Yếu tố minh hoạ C"}
+    ],
+    "start_points": 5480,
+    "other_points": 272,
+    "editable_points": [
+      {"field": "truong_thu_nhap_mh", "points": null, "label_en": "Illustrative income field", "label_mark": "official", "label_vi": "Thu nhập minh hoạ của người đề nghị vay", "label_vi_short": "Thu nhập minh hoạ"},
+      {"field": "truong_khoan_tra_mh", "points": 31, "label_en": "Illustrative instalment field", "label_mark": "official", "label_vi": "Khoản trả định kỳ minh hoạ của khoản vay", "label_vi_short": "Khoản trả minh hoạ"}
+    ]
+  }
+}

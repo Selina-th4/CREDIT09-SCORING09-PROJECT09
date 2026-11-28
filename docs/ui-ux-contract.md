@@ -1,6 +1,6 @@
-# CREDIT09 UI/UX contract, version 2
+# CREDIT09 UI/UX contract, version 3
 
-**Status:** final text for commit (final-01) of `docs/ui-ux-contract.md`, version 2, built at 18:02 on 2026-11-28 (time from `date`) in turn 1E of the session "Phase 9 Step 9.1" (STEP 9.1 Pha 0) by one script from `ui-ux-contract-v2-draft-01.md` (70061da3b77f5516e499bbe3ace36ba4e26fdd895551c40c36ec7b07bcf7c8c8) with only this status line. Draft 01 was built from version 1 at HEAD b9208cd (18296c23672ac349bbebc3f563e4043799372035b38cf2ed36d68efa20754b25, row OD-P9-2) with only the changes listed in `changes-p91-v2-01.md` (1f5f88e0eb636ce3f92c1172b48205902893225607c23f59423356cae763cba4), by the Owner's decisions of 17:48 on 2026-11-28 (`owner-words-p91-pha0-1748.txt`, ba080a0d0f46dad6e2ec7a8aefa85436099ca653a2ad1682918f75d995a42a46); the Owner approved draft 01 at 17:59. Committed by the Owner with row OD-P9-4. Every figure of a mockup or fixture is invented and marked "Dữ liệu minh hoạ"; no value of the data or of the locked entry appears here. File texts are in English; screen texts are quoted in Vietnamese.
+**Status:** final text for commit (final-03) of `docs/ui-ux-contract.md`, version 3, built at 19:11 on 2026-11-28 (time from `date`) in turn 2B of the session "Phase 9 Step 9.1" (STEP 9.1 Pha 1) by one script from version 2 at HEAD f047dd8 (0336394dc099fb9d51368c68259df8b471a9692419ac3b843b1e62ebb15dec32, row OD-P9-4) with only: this title and status line; the light `--field-line` of section 2.1 set to #778783 by the Owner's decision of 19:05 on 2026-11-28 (`owner-words-p91-fieldline-1905.txt`, 071b9c1e111561809c17d721c8d98a444a72af7b8f13a26d297a444fd024f364); in section 2.2 the sentence above the table and the cells measured in `p91-contrast-ratios-01.txt`. Final text 02, built at 20:15 on 2026-11-28 (time from `date`) in turn 2E by one script from final text 01 (f32960b38cb636a3a129d39fb7f0eeba398ae1108d10d3b289d8ed8325f57100), adds only the ST-17 heading row of section 9.3, by the Owner's decision of 20:10 on 2026-11-28 (`owner-words-p91-errhead-2010.txt`, 9562f3355fb1233e373235819b1f0f710f281ea70ab1996b47e4041bb9d3bc66). Committed by the Owner with row OD-P9-5. Every figure of a mockup or fixture is invented and marked "Dữ liệu minh hoạ"; no value of the data or of the locked entry appears here. File texts are in English; screen texts are quoted in Vietnamese.
 
 Short names: "API" = `docs/api-contract.md` version 3; "protocol" = the PHASE 9 protocol version 2.
 
@@ -27,7 +27,7 @@ Reading order: verdict → reasons → explanation → What-if (direction A with
 | `--ink` | main text | #13201F | #E5EEEB |
 | `--muted` | secondary text | #4F5E5B | #9DB0AC |
 | `--rule` | decorative dividers | #D3DBD8 | #28403C |
-| `--field-line` | input and chip borders | #7F8E8A | #6E8480 |
+| `--field-line` | input and chip borders | #778783 | #6E8480 |
 | `--accent` | actions, focus, grade, total bar | #0D5853 | #62C7BC |
 | `--accent-ink` | text on accent | #FFFFFF | #06211E |
 | `--accent-soft` | accent tint | #DCEBE9 | #16332F |
@@ -41,7 +41,7 @@ Theme: follows the system setting, with a toggle that sets `data-theme` on the r
 
 ### 2.2 Contrast pairs
 
-Ratios of draft 01 are hand computations of brief 02 section 10.3; every pair below, both themes, is computed by the unit test of protocol section 8 from the tokens file and must meet its need.
+Ratios of draft 01 are hand computations of brief 02 section 10.3; every pair below, both themes, is computed by the unit test of protocol section 8 from the tokens file and must meet its need. In version 3 the light cell of field-line on surface and the rows warn on surface, down on down-bg, down on sunk and field-line on sunk hold the ratios of `p91-contrast-ratios-01.txt` (44bfc89ddc1ae1feb89732969dc3072b2d877ab45ead93d1d8c28e53c3385bc9), rounded down to one decimal.
 
 | Pair | Need | Light (brief 02) | Dark (brief 02) |
 |---|---|---|---|
@@ -55,11 +55,11 @@ Ratios of draft 01 are hand computations of brief 02 section 10.3; every pair be
 | up on surface | 4.5 | 6.6 | 9.2 |
 | down on surface | 4.5 | 6.9 | 7.3 |
 | warn on warn-bg | 4.5 | 7.5 | 10.0 |
-| field-line on surface (input border) | 3 | 3.4 | 4.2 |
-| warn on surface (warned input border) | 3 | [UNVERIFIED] | [UNVERIFIED] |
-| down on down-bg (refusal text on its fill) | 4.5 | [UNVERIFIED] | [UNVERIFIED] |
-| down on sunk (error text in a field group) | 4.5 | [UNVERIFIED] | [UNVERIFIED] |
-| field-line on sunk (input border in a field group) | 3 | [UNVERIFIED] | [UNVERIFIED] |
+| field-line on surface (input border) | 3 | 3.7 | 4.2 |
+| warn on surface (warned input border) | 3 | 8.3 | 11.0 |
+| down on down-bg (refusal text on its fill) | 4.5 | 5.6 | 6.8 |
+| down on sunk (error text in a field group) | 4.5 | 5.9 | 7.7 |
+| field-line on sunk (input border in a field group) | 3 | 3.2 | 4.4 |
 | muted bar at reduced opacity on surface ("others" bar) | 3, or decorative with its value in text | [UNVERIFIED] | [UNVERIFIED] |
 | zone on surface | decorative, values in text | 1.8 | [UNVERIFIED] |
 
@@ -206,6 +206,7 @@ The interface does not call `/health` in version 1; the not-ready state comes fr
 ### 9.3 System-fault codes (one sentence)
 
 Classes `base row`, `base row, Development` and `API layer` other than `application-not-found` and `service-not-ready`, and the input codes `scenario-malformed`, `field-unknown`, `field-duplicated`, `field-not-a-predictor`, `field-not-editable`, `value-not-integer`, `level-not-allowed`: "Hệ thống đang gặp sự cố khi xử lý yêu cầu này. Vui lòng thử lại sau; nếu vẫn lỗi, báo cho người quản trị."
+- Heading of ST-17 (the own error boundary, both error pages): "Đã xảy ra sự cố".
 
 ### 9.4 Service and profile codes
 

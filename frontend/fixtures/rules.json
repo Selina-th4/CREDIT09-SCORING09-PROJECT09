@@ -1,0 +1,50 @@
+{
+  "api_version": "v1",
+  "simulated": true,
+  "status": "ready",
+  "refusals": [],
+  "warnings": [],
+  "result": {
+    "editable_fields": [
+      {
+        "name": "truong_thu_nhap_mh",
+        "label_en": "Illustrative income field",
+        "label_mark": "official",
+        "label_vi": "Thu nhập minh hoạ của người đề nghị vay",
+        "label_vi_short": "Thu nhập minh hoạ",
+        "rule": {"integer": false, "sign": "positive"},
+        "hard_range": {"low": 1000, "high": 9000000},
+        "warning_range": {"low": 25000, "high": 1500000.5},
+        "levels": null,
+        "range_codes": [
+          {"code": "value-below-hard-range", "ends": {"low": 1000}},
+          {"code": "value-above-hard-range", "ends": {"high": 9000000}},
+          {"code": "value-outside-warning-range", "ends": {"low": 25000, "high": 1500000.5}}
+        ]
+      },
+      {
+        "name": "truong_khoan_tra_mh",
+        "label_en": "Illustrative instalment field",
+        "label_mark": "official",
+        "label_vi": "Khoản trả định kỳ minh hoạ của khoản vay",
+        "label_vi_short": "Khoản trả minh hoạ",
+        "rule": {"integer": false, "sign": "positive"},
+        "hard_range": {"low": 500, "high": 450000},
+        "warning_range": {"low": 2000.25, "high": 120000},
+        "levels": null,
+        "range_codes": [
+          {"code": "value-below-hard-range", "ends": {"low": 500}},
+          {"code": "value-above-hard-range", "ends": {"high": 450000}},
+          {"code": "value-outside-warning-range", "ends": {"low": 2000.25, "high": 120000}}
+        ]
+      }
+    ],
+    "cross_field_rules": [
+      {"name": "mh-tra-tren-doi-chieu", "code": "cross-field-mh-tra-tren-doi-chieu", "edited_field": "truong_khoan_tra_mh", "base_field": "truong_doi_chieu_mh"}
+    ],
+    "never_editable": [
+      {"class": "identifier", "code": "field-not-editable"},
+      {"class": "label", "code": "field-not-a-predictor"}
+    ]
+  }
+}

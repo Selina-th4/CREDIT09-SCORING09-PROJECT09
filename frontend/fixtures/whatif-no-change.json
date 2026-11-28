@@ -1,0 +1,39 @@
+{
+  "api_version": "v1",
+  "simulated": true,
+  "statement": "simulated model response, not a cause",
+  "status": "evaluated",
+  "refusals": [],
+  "warnings": [{"code": "no-change", "field": null, "side": null}],
+  "result": {
+    "status": "evaluated",
+    "refusals": [],
+    "warnings": [{"code": "no-change", "field": null, "side": null}],
+    "difference": {
+      "simulated": true,
+      "statement": "simulated model response, not a cause",
+      "base": {
+        "score": 612.3417, "shown_score": 6123, "decimals": 1, "clipped": false, "approximate": false,
+        "grade": "G3", "grade_info": {"code": "G3", "name_vi": "Bậc minh hoạ ba", "rank": 3, "count": 5},
+        "limit": 15000, "limit_excluded": false,
+        "reason_codes": [
+          {"feature": "yeu_to_mh_c", "direction": "lowers risk", "points": 215, "label_en": "Illustrative factor C", "label_mark": "derived", "label_vi": "Yếu tố minh hoạ C của hồ sơ vay", "label_vi_short": "Yếu tố minh hoạ C"}
+        ]
+      },
+      "scenario": {
+        "score": 612.3417, "shown_score": 6123, "decimals": 1, "clipped": false, "approximate": false,
+        "grade": "G3", "grade_info": {"code": "G3", "name_vi": "Bậc minh hoạ ba", "rank": 3, "count": 5},
+        "limit": 15000, "limit_excluded": false,
+        "reason_codes": [
+          {"feature": "yeu_to_mh_c", "direction": "lowers risk", "points": 215, "label_en": "Illustrative factor C", "label_mark": "derived", "label_vi": "Yếu tố minh hoạ C của hồ sơ vay", "label_vi_short": "Yếu tố minh hoạ C"}
+        ]
+      },
+      "score_change": 0,
+      "shown_score_change": 0,
+      "grade_changed": false,
+      "limit_change": 0,
+      "reason_codes": {"added": [], "removed": [], "kept": ["yeu_to_mh_c"]},
+      "edited_field_points": {}
+    }
+  }
+}

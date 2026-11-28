@@ -1,0 +1,8 @@
+{
+  "api_version": "v2",
+  "simulated": true,
+  "status": "ready",
+  "refusals": [],
+  "warnings": [],
+  "result": {"applications": [{"id": "mh-01", "display_name": "Hồ sơ minh hoạ 1", "synthetic": true}]}
+}
