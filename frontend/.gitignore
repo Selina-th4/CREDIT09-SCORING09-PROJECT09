@@ -1,0 +1,18 @@
+# installed packages
+/node_modules/
+
+# build folder and framework caches
+/.next/
+/out/
+*.tsbuildinfo
+next-env.d.ts
+
+# test result folders and the Playwright report
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/coverage/
+
+# local settings files (no secret exists; settings stay out of the repository)
+.env*
