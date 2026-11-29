@@ -1,6 +1,6 @@
-# CREDIT09 UI/UX contract, version 3
+# CREDIT09 UI/UX contract, version 4
 
-**Status:** final text for commit (final-03) of `docs/ui-ux-contract.md`, version 3, built at 19:11 on 2026-11-28 (time from `date`) in turn 2B of the session "Phase 9 Step 9.1" (STEP 9.1 Pha 1) by one script from version 2 at HEAD f047dd8 (0336394dc099fb9d51368c68259df8b471a9692419ac3b843b1e62ebb15dec32, row OD-P9-4) with only: this title and status line; the light `--field-line` of section 2.1 set to #778783 by the Owner's decision of 19:05 on 2026-11-28 (`owner-words-p91-fieldline-1905.txt`, 071b9c1e111561809c17d721c8d98a444a72af7b8f13a26d297a444fd024f364); in section 2.2 the sentence above the table and the cells measured in `p91-contrast-ratios-01.txt`. Final text 02, built at 20:15 on 2026-11-28 (time from `date`) in turn 2E by one script from final text 01 (f32960b38cb636a3a129d39fb7f0eeba398ae1108d10d3b289d8ed8325f57100), adds only the ST-17 heading row of section 9.3, by the Owner's decision of 20:10 on 2026-11-28 (`owner-words-p91-errhead-2010.txt`, 9562f3355fb1233e373235819b1f0f710f281ea70ab1996b47e4041bb9d3bc66). Committed by the Owner with row OD-P9-5. Every figure of a mockup or fixture is invented and marked "Dữ liệu minh hoạ"; no value of the data or of the locked entry appears here. File texts are in English; screen texts are quoted in Vietnamese.
+**Status:** final text for commit (final-01) of `docs/ui-ux-contract.md`, version 4, built at 17:02 on 2026-11-29 (time from `date`) in turn 1C of the session "Phase 9 Step 9.2" (STEP 9.2 Pha 0) by one script from draft 01 `ui-ux-contract-v4-draft-01.md` (0db4db358c77a25e40832d4fdf1e7c520cc4eb9a1c02f7ca2593ec173f116b5d) with only: this status line; text 15 of section 9.8 and its source, by the Owner's decision of 22:50 on 2026-11-28 (`owner-words-p92-tab-texts-2250.txt`, 97d14933ecbb5f7d7a8e4374daef68aa6b33f358796dbc04b74cd5346c71cf44). Draft 01 was built from version 3 at HEAD 9f3235f (2dc63b30d887d9aece0c7b7487699bd9649a8a0c94790f09e30e69f5e6f7f943, row OD-P9-5) with only its title and status line and the new section 9.8 (interface texts), by the Owner's decision P92-a of 22:34 on 2026-11-28 (`owner-words-p92-pha0-plan-2234.txt`, 5a9a20ac63c487edc88aa5fe64951ff56da9859980d95cb9c88b613e541099bf). Committed by the Owner with row OD-P9-6. Every figure of a mockup or fixture is invented and marked "Dữ liệu minh hoạ"; no value of the data or of the locked entry appears here. File texts are in English; screen texts are quoted in Vietnamese.
 
 Short names: "API" = `docs/api-contract.md` version 3; "protocol" = the PHASE 9 protocol version 2.
 
@@ -231,6 +231,40 @@ Classes `base row`, `base row, Development` and `API layer` other than `applicat
 ### 9.7 Fallback
 
 A code absent from `/codes`: "Hệ thống trả về một thông báo chưa được hỗ trợ. Vui lòng thử lại sau." The code is never shown (protocol test T-3).
+
+### 9.8 Interface texts (version 4)
+
+Texts of the interface that carry no API value, each printed as written. Source: "mockup" = `direction-ab-01.html`, the design reference of row OD-P9-1; "proposed" = proposed in STEP 9.2 Pha 0 and approved with row OD-P9-6.
+
+| Place | Text | Source |
+|---|---|---|
+| theme toggle, accessible name | "Đổi giao diện sáng / tối" | mockup |
+| S1, heading of the profile list | "Danh sách hồ sơ" | proposed |
+| page title of S1 | "Tra cứu hồ sơ" | proposed (screen name, section 4) |
+| page title of S2 | "Kết quả hồ sơ" | proposed (screen name, section 4) |
+| page title of ST-16 | "Không tìm thấy trang" | proposed |
+| page title of the two error pages (ST-17) | "Đã xảy ra sự cố" | proposed (heading of 9.3) |
+| heading of ST-4 | "Không tìm thấy hồ sơ" | proposed |
+| heading of ST-5 | "Không kết nối được tới dịch vụ chấm điểm" | mockup |
+| heading of ST-6 | "Dịch vụ chấm điểm chưa sẵn sàng" | proposed |
+| heading of ST-15 | "Đã xảy ra sự cố" | proposed (heading of 9.3) |
+| ledger, unit after the score figure (outside the value element) | "điểm" | mockup |
+| heading of the explanation panel (reasons and waterfall) | "Vì sao có kết quả này" | mockup |
+| waterfall heading | "Từ điểm khởi đầu tới điểm mô phỏng" | mockup |
+| "Cách đọc" disclosure, summary | "Cách đọc biểu đồ" | mockup |
+| "Cách đọc" disclosure, body before the grade sentence of section 10 | "Thanh đầu tiên là điểm khởi đầu. Mỗi thanh tiếp theo bắt đầu ở chỗ thanh trước dừng lại và cộng hoặc trừ điểm của một yếu tố." | proposed |
+| What-if field group, label of the base value | "Hồ sơ gốc" | mockup |
+| range rail, marker of the base value (`aria-hidden`) | "gốc" | mockup |
+| range rail, marker of the typed value (`aria-hidden`) | "mới" | mockup |
+| What-if result heading (focus target after a run) | "Kết quả kịch bản" | proposed |
+| before/after table, first column header | "Chỉ tiêu" | mockup |
+| before/after and edited-field tables, base column header | "Gốc" | mockup |
+| before/after and edited-field tables, scenario column header | "Kịch bản" | mockup |
+| before/after and edited-field tables, change column header | "Thay đổi" | mockup |
+| heading of the reason-change chips | "Lý do chính thay đổi" | mockup |
+| edited-field table, first column header | "Điểm của trường đã sửa" | mockup |
+| label of the value sent, shown back in the result | "Giá trị đã gửi" | proposed |
+| warning notice, lead word before its sentence | "Cảnh báo." | mockup |
 
 ## 10. Simulated wording (plan.md principle 7)
 
