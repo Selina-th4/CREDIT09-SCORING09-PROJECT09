@@ -80,6 +80,12 @@ export const FIXTURE_SCENARIOS: Readonly<Record<string, Scenario>> = {
   "kb-quy-tac-loi": { standsFor: "mh-01", overrides: { rules: { file: "rules-internal-error.json", httpStatus: 500 } } },
   "kb-loi-he-thong": { standsFor: "mh-01", overrides: { assessment: { file: "error-internal.json", httpStatus: 500 } } },
   "kb-loi-hien-thi": { standsFor: "mh-01", overrides: { assessment: { file: "assessment-render-throws.json", httpStatus: 200 } } },
+  // System-fault bodies that no profile serves, each shown as the system fault on a screen.
+  "kb-sai-phien-ban": { standsFor: "mh-01", overrides: { assessment: { file: "bad-api-version.json", httpStatus: 200 } } },
+  "kb-khong-mo-phong": { standsFor: "mh-01", overrides: { assessment: { file: "bad-not-simulated.json", httpStatus: 200 } } },
+  "kb-khong-phai-phong-bi": { standsFor: "mh-01", overrides: { assessment: { file: "bad-not-envelope.json", httpStatus: 200 } } },
+  "kb-duong-dan-sai": { standsFor: "mh-01", overrides: { assessment: { file: "error-path-not-found.json", httpStatus: 404 } } },
+  "kb-yeu-cau-sai": { standsFor: "mh-01", overrides: { whatif: { file: "error-request-malformed.json", httpStatus: 400 } } },
 };
 
 const PROFILE_PATH = /^\/applications\/([^/]+)(\/assessment|\/whatif)?$/;

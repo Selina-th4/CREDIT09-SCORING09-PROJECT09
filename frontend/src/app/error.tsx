@@ -1,16 +1,19 @@
 "use client";
 
-// The error boundary of the pages: one sentence, no detail of the error is shown.
+import { FullPageMessage } from "../components/full-page-message";
+import { ERROR_PAGE_HEADING, PAGE_TITLE_ERROR, RETRY_LABEL, SYSTEM_FAULT_SENTENCE } from "../lib/copy";
+
+// ST-17: the error boundary of the pages, in the shared layout; one sentence, no detail of the error is shown.
 export default function PageError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
-    <main className="page">
-      <h1>Đã xảy ra sự cố</h1>
-      <p role="alert">
-        Hệ thống đang gặp sự cố khi xử lý yêu cầu này. Vui lòng thử lại sau; nếu vẫn lỗi, báo cho người quản trị.
-      </p>
-      <button type="button" onClick={() => reset()}>
-        Thử lại
-      </button>
-    </main>
+    <>
+      <title>{PAGE_TITLE_ERROR}</title>
+      <FullPageMessage
+        heading={ERROR_PAGE_HEADING}
+        sentence={SYSTEM_FAULT_SENTENCE}
+        alert
+        action={<button type="button" className="button" onClick={() => reset()}>{RETRY_LABEL}</button>}
+      />
+    </>
   );
 }

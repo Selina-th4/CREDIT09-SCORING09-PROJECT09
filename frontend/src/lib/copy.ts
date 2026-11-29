@@ -125,3 +125,30 @@ export function sentenceFor(
   }
   return SYSTEM_FAULT_CLASSES.includes(codeClass) ? SYSTEM_FAULT_SENTENCE : FALLBACK_SENTENCE;
 }
+
+// Interface texts of the UI/UX contract (sections 4, 5, 7.1, 8, 9.8 and 10), printed as written.
+export const PRODUCT_BRAND = "CREDIT09";
+export const PRODUCT_DESCRIPTOR = "Thẩm định tín dụng mô phỏng";
+export const SOURCE_FIXTURES = "Nguồn: dữ liệu minh hoạ cố định";
+export const SOURCE_SERVICE = "Nguồn: dịch vụ chấm điểm cục bộ";
+export const SEARCH_LABEL = "Mã hồ sơ";
+export const THEME_TOGGLE_LABEL = "Đổi giao diện sáng / tối";
+export const LOOKUP_HEADING = "Tra cứu hồ sơ";
+export const PROFILE_HEADING = "Kết quả hồ sơ";
+export const PROFILE_LIST_HEADING = "Danh sách hồ sơ";
+export const PAGE_TITLE_LOOKUP = "Tra cứu hồ sơ";
+export const PAGE_TITLE_PROFILE = "Kết quả hồ sơ";
+export const PAGE_TITLE_NOT_FOUND = "Không tìm thấy trang";
+export const PAGE_TITLE_ERROR = "Đã xảy ra sự cố";
+export const PROFILE_NOT_FOUND_HEADING = "Không tìm thấy hồ sơ";
+export const UNREACHABLE_HEADING = "Không kết nối được tới dịch vụ chấm điểm";
+export const NOT_READY_HEADING = "Dịch vụ chấm điểm chưa sẵn sàng";
+export const SYSTEM_FAULT_HEADING = "Đã xảy ra sự cố";
+export const BACK_TO_LOOKUP = "Về trang tra cứu";
+export const LOADING_SENTENCE = "Đang tải kết quả hồ sơ…";
+export const SIMULATED_BADGE = "Mô phỏng";
+export const DEMO_DATA_BADGE = "Dữ liệu minh hoạ";
+export const FOOTER_STATEMENT =
+  "Điểm, bậc và hạn mức trên đây là kết quả mô phỏng phục vụ nghiên cứu, không phải điểm tín dụng chính thức, không phải chính sách hay đề nghị cấp tín dụng.";
+export const AMOUNT_UNIT_NOTE = "ĐVT: đơn vị tiền của bộ dữ liệu gốc, không quy đổi.";
+export const WARNING_LEAD = "Cảnh báo.";

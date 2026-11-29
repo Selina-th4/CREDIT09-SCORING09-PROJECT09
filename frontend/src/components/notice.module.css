@@ -1,0 +1,32 @@
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin: var(--space-3) 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-group);
+  font-size: var(--text-table);
+  line-height: 1.5;
+}
+
+.info {
+  background: var(--sunk);
+  color: var(--ink);
+}
+
+.warning {
+  border-color: var(--warn);
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.refusal {
+  border-color: var(--down);
+  background: var(--down-bg);
+  color: var(--down);
+}
+
+.lead {
+  font-weight: 600;
+}

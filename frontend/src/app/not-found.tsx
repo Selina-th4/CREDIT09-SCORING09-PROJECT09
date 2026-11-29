@@ -1,12 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
+import { FullPageMessage } from "../components/full-page-message";
+import { BACK_TO_LOOKUP, PAGE_NOT_FOUND_SENTENCE, PAGE_TITLE_NOT_FOUND } from "../lib/copy";
+
+export const metadata: Metadata = { title: PAGE_TITLE_NOT_FOUND };
+
+// ST-16: an unknown path of the interface, in the shared layout.
 export default function NotFound() {
   return (
-    <main className="page">
-      <h1>Không tìm thấy trang này.</h1>
-      <p>
-        <Link href="/">Về trang tra cứu</Link>
-      </p>
-    </main>
+    <FullPageMessage
+      heading={PAGE_NOT_FOUND_SENTENCE}
+      action={<Link className="button" href="/">{BACK_TO_LOOKUP}</Link>}
+    />
   );
 }

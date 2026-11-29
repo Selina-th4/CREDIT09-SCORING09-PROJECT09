@@ -1,0 +1,25 @@
+.box {
+  border-radius: var(--radius-control);
+  background: linear-gradient(90deg, var(--sunk), var(--rule), var(--sunk));
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.cell {
+  height: 120px;
+}
+
+.panel {
+  height: 320px;
+}
+
+.line {
+  height: var(--space-6);
+  max-width: 320px;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
