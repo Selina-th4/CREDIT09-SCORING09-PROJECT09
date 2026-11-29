@@ -55,4 +55,20 @@ test("planted control: a fixture naming another field is caught", () => {
   expect(foreignNames(planted)).toEqual(["ten_cot_khac_mh"]);
 });
 
-test.fixme("the screens render the comparison line and the cross-field sentence from the fixtures (waits for the S3 field groups and notices of STEP 9.2)", async () => {});
+test("the screens render the comparison line and the cross-field sentence from the fixtures", async ({ page }) => {
+  // The texts below are built by hand from the labels of application-mh-02.json and rules.json.
+  const comparison = "Giá trị đối chiếu minh hoạ (chỉ để đối chiếu)";
+  const cross = "Khoản trả minh hoạ đang lớn hơn Giá trị đối chiếu minh hoạ của hồ sơ. Vui lòng kiểm tra lại; đây là cảnh báo, không phải từ chối.";
+  // Planted control: the sentence without its labels is another text.
+  expect("Có hai giá trị của hồ sơ cần kiểm tra lại; đây là cảnh báo, không phải từ chối.").not.toBe(cross);
+  await page.goto("/ho-so/mh-02");
+  const text = await page.locator("body").innerText();
+  expect(text).toContain(comparison);
+  for (const name of INVENTED) {
+    expect(text, name).not.toContain(name);
+  }
+  await page.getByLabel("Thu nhập minh hoạ", { exact: true }).fill("200.000");
+  await page.getByRole("button", { name: "Chạy kịch bản" }).click();
+  await expect(page.getByText(cross)).toBeVisible();
+  expect(await page.locator("body").innerText()).not.toContain("cross-field-mh-tra-tren-doi-chieu");
+});

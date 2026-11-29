@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 // T-1 render: the expected screen texts are written by hand in tests/e2e/expectations/, one table per fixture,
 // never produced by the formatting module. Each entry names the API path of a value element and its text.
@@ -63,6 +63,13 @@ export function mismatches(table: Expectation, found: readonly FoundValue[]): st
   return problems;
 }
 
+async function valuesOnScreen(page: Page): Promise<FoundValue[]> {
+  return page.locator("[data-api-path]").evaluateAll((elements) => elements.map((element) => ({
+    path: element.getAttribute("data-api-path") ?? "",
+    text: (element as HTMLElement).innerText.trim(),
+  })));
+}
+
 const TABLES: Array<{ name: string; table: Expectation }> = readdirSync(EXPECTATIONS)
   .filter((name) => name.endsWith(".json"))
   .map((name) => ({ name, table: JSON.parse(readFileSync(join(EXPECTATIONS, name), "utf8")) as Expectation }));
@@ -118,12 +125,33 @@ test("each value element shows the hand-written text of its API path", async ({ 
   expect(assessmentTables.length).toBeGreaterThan(0);
   for (const { name, table } of assessmentTables) {
     await page.goto(table.route);
-    const found = await page.locator("[data-api-path]").evaluateAll((elements) => elements.map((element) => ({
-      path: element.getAttribute("data-api-path") ?? "",
-      text: (element as HTMLElement).innerText.trim(),
-    })));
-    expect(mismatches(table, found), name).toEqual([]);
+    expect(mismatches(table, await valuesOnScreen(page)), name).toEqual([]);
   }
 });
 
-test.fixme("each What-if result value shows the hand-written text of its API path (waits for the S3 result of STEP 9.2)", async () => {});
+test("each What-if result value shows the hand-written text of its API path", async ({ page }) => {
+  // Planted control: a result value printed without its unit is caught.
+  expect(mismatches(
+    { fixture: "whatif-evaluated.json", route: "/", values: [{ path: "result.difference.base.limit", text: "15.000 ĐVT" }] },
+    [{ path: "result.difference.base.limit", text: "15.000" }],
+  )).toEqual(["result.difference.base.limit: \"15.000\" instead of \"15.000 ĐVT\""]);
+
+  // The profile table: base values and the comparison line of the What-if panel, before any run.
+  const profileTables = TABLES.filter(({ table }) => table.fixture.startsWith("application-"));
+  expect(profileTables.length).toBeGreaterThan(0);
+  for (const { name, table } of profileTables) {
+    await page.goto(table.route);
+    expect(mismatches(table, await valuesOnScreen(page)), name).toEqual([]);
+  }
+
+  // The What-if tables: one value typed in the first field, one run, then the result values.
+  const whatIfTables = TABLES.filter(({ table }) => table.fixture.startsWith("whatif-"));
+  expect(whatIfTables.length).toBeGreaterThan(0);
+  for (const { name, table } of whatIfTables) {
+    await page.goto(table.route);
+    await page.getByLabel("Thu nhập minh hoạ", { exact: true }).fill("200.000");
+    await page.getByRole("button", { name: "Chạy kịch bản" }).click();
+    await expect(page.getByRole("heading", { name: "Kết quả kịch bản" })).toBeVisible();
+    expect(mismatches(table, await valuesOnScreen(page)), name).toEqual([]);
+  }
+});

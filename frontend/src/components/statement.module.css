@@ -1,0 +1,7 @@
+.statement {
+  margin: var(--space-4) 0 0;
+  padding: var(--space-1) 0 var(--space-1) var(--space-3);
+  border-left: 3px solid var(--brass);
+  color: var(--muted);
+  font-size: var(--text-hint);
+}

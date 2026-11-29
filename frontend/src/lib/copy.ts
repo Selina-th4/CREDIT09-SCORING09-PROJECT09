@@ -176,3 +176,29 @@ export const READING_BODY =
 export const GRADE_READING =
   "Bậc rủi ro là thứ hạng tương đối theo điểm mô phỏng, không phải mức rủi ro đã được kiểm định.";
 export const WHATIF_HEADING = "Thử kịch bản giả định";
+
+// S3 texts: the What-if panel and its result (UI/UX sections 5, 6, 7.1, 9.8 and 10).
+export const BASE_VALUE_LABEL = "Hồ sơ gốc";
+export const BASE_VALUE_MISSING = "Chưa có trong hồ sơ";
+export const COMPARISON_CAPTION = "chỉ để đối chiếu";
+export const WARNING_RANGE_LABEL = "Khoảng thường gặp";
+export const HARD_RANGE_LABEL = "Khoảng hệ thống chấp nhận";
+export const RAIL_BASE_MARK = "gốc";
+export const RAIL_TYPED_MARK = "mới";
+export const RUN_LABEL = "Chạy kịch bản";
+export const RESULT_HEADING = "Kết quả kịch bản";
+export const TABLE_HEAD_ITEM = "Chỉ tiêu";
+export const TABLE_HEAD_BASE = "Gốc";
+export const TABLE_HEAD_SCENARIO = "Kịch bản";
+export const TABLE_HEAD_CHANGE = "Thay đổi";
+export const GRADE_CHANGED = "Đổi bậc";
+export const GRADE_UNCHANGED = "Không đổi bậc";
+export const CHIPS_HEADING = "Lý do chính thay đổi";
+export const CHIP_ADDED = "Mới xuất hiện";
+export const CHIP_REMOVED = "Không còn";
+export const CHIP_KEPT = "Giữ nguyên";
+export const EDITED_POINTS_HEADING = "Điểm của trường đã sửa";
+export const SENT_VALUE_LABEL = "Giá trị đã gửi";
+export const AMOUNT_UNIT = "ĐVT";
+export const WHATIF_STATEMENT =
+  "Kết quả kịch bản là phản ứng mô phỏng của mô hình, không phải nguyên nhân. Hệ thống không khuyến nghị hành động nào.";

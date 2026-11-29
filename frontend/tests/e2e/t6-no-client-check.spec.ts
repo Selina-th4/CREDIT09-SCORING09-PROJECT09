@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 // T-6 no client check: the interface sends the typed values as the grammar reads them and lets the API answer;
 // the proxy passes the request on and checks only the identifier length and the method.
@@ -45,8 +45,73 @@ test("planted control: an identifier one character over the limit is refused loc
   expect(at.httpStatus).toBe(404);
 });
 
-test.fixme("typed text below, above, zero, negative and not a number is sent as the grammar reads it, with no message before the answer (waits for the S3 field groups of STEP 9.2)", async () => {});
+// The messages of the What-if form only (alerts, invalid inputs and placed codes); elements of the page outside
+// the form, such as the framework's route announcer, are not counted.
+async function panelMessages(page: Page): Promise<number> {
+  const form = page.locator("form", { has: page.getByRole("button", { name: "Chạy kịch bản" }) });
+  return form.locator("[role=\"alert\"], [aria-invalid=\"true\"], [data-message]").count();
+}
 
-test.fixme("with nothing typed the request is an empty list (waits for the S3 run button of STEP 9.2)", async () => {});
+// Types the given texts by field label, in order, runs, and returns the body the browser sent, read while the
+// request is held; also counts the messages of the form before the answer is let through.
+async function sentBody(page: Page, path: string, typed: ReadonlyArray<readonly [string, string]>): Promise<{ body: unknown; messages: number }> {
+  await page.goto(path);
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let body: unknown = undefined;
+  await page.route("**/api/ho-so/*/kich-ban", async (route) => {
+    body = route.request().postDataJSON();
+    await held;
+    await route.continue();
+  });
+  for (const [label, text] of typed) {
+    await page.getByLabel(label, { exact: true }).fill(text);
+  }
+  await page.getByRole("button", { name: "Chạy kịch bản" }).click();
+  await expect.poll(() => body !== undefined).toBe(true);
+  const messages = await panelMessages(page);
+  release();
+  await expect(page.locator("[aria-busy=\"true\"]")).toHaveCount(0);
+  await page.unroute("**/api/ho-so/*/kich-ban");
+  return { body, messages };
+}
 
-test.fixme("for the profile with a missing income, only the typed instalment is sent (waits for the S3 field groups of STEP 9.2)", async () => {});
+// Typed texts and the value the grammar reads from each, written by hand; the ends are the invented ones of rules.json.
+const TYPED: ReadonlyArray<{ name: string; text: string; value: unknown }> = [
+  { name: "below the accepted range", text: "500", value: 500 },
+  { name: "above the accepted range", text: "10.000.000", value: 10000000 },
+  { name: "zero", text: "0", value: 0 },
+  { name: "negative with a hyphen", text: "-5", value: -5 },
+  { name: "negative with the true minus", text: "−5", value: -5 },
+  { name: "not a number", text: "12 nghìn", value: "12 nghìn" },
+  { name: "a decimal in the vi-VN form", text: "1.000,5", value: 1000.5 },
+];
+
+test("typed text below, above, zero, negative and not a number is sent as the grammar reads it, with no message before the answer", async ({ page }) => {
+  // Planted control: after the answer of the refused fixture the same counter finds the form's messages, so a
+  // counter blind to the What-if form would fail here.
+  await page.goto("/ho-so/mh-03");
+  await page.getByLabel("Thu nhập minh hoạ", { exact: true }).fill("-5");
+  await page.getByRole("button", { name: "Chạy kịch bản" }).click();
+  await expect(page.locator("[aria-busy=\"true\"]")).toHaveCount(0);
+  await expect.poll(() => panelMessages(page)).toBeGreaterThan(0);
+  for (const item of TYPED) {
+    const sent = await sentBody(page, "/ho-so/mh-01", [["Thu nhập minh hoạ", item.text]]);
+    expect(sent.body, item.name).toEqual({ edits: [{ field: "truong_thu_nhap_mh", value: item.value }] });
+    expect(sent.messages, item.name).toBe(0);
+  }
+});
+
+test("with nothing typed the request is an empty list", async ({ page }) => {
+  expect((await sentBody(page, "/ho-so/mh-01", [])).body).toEqual({ edits: [] });
+  // An input typed and then cleared counts as not typed.
+  const cleared = await sentBody(page, "/ho-so/mh-01", [["Thu nhập minh hoạ", "200.000"], ["Thu nhập minh hoạ", ""]]);
+  expect(cleared.body).toEqual({ edits: [] });
+});
+
+test("for the profile with a missing income, only the typed instalment is sent", async ({ page }) => {
+  const sent = await sentBody(page, "/ho-so/mh-03", [["Khoản trả minh hoạ", "6.000"]]);
+  expect(sent.body).toEqual({ edits: [{ field: "truong_khoan_tra_mh", value: 6000 }] });
+});

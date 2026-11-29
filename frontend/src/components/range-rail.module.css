@@ -1,0 +1,51 @@
+.rail {
+  position: relative;
+  height: 34px;
+  margin-top: var(--space-3);
+}
+
+.track {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  right: 0;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--zone);
+}
+
+.common {
+  position: absolute;
+  top: 20px;
+  left: var(--bar-left);
+  width: var(--bar-width);
+  height: 6px;
+  background: var(--accent);
+  opacity: 0.45;
+}
+
+.marker {
+  position: absolute;
+  top: 13px;
+  left: var(--marker-left);
+  width: 2px;
+  height: 20px;
+}
+
+.base {
+  background: var(--muted);
+}
+
+.typed {
+  background: var(--ink);
+}
+
+.word {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--muted);
+  font-size: var(--text-mark);
+  white-space: nowrap;
+}

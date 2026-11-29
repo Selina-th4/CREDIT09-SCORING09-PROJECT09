@@ -1,0 +1,25 @@
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) 2px;
+  color: var(--muted);
+  font-size: var(--text-secondary);
+}
+
+.label {
+  min-width: 0;
+}
+
+.caption {
+  white-space: nowrap;
+}
+
+.value {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}

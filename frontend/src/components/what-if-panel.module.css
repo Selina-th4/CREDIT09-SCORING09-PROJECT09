@@ -1,0 +1,40 @@
+.form {
+  margin-top: var(--space-4);
+}
+
+.messages {
+  margin-top: var(--space-3);
+}
+
+.line {
+  display: block;
+}
+
+.line + .line {
+  margin-top: var(--space-1);
+}
+
+.empty {
+  margin: var(--space-2) 0 0;
+  color: var(--muted);
+  font-size: var(--text-secondary);
+}
+
+.result {
+  margin-top: var(--space-4);
+}
+
+.heading {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-lede);
+  font-weight: 600;
+}
+
+.dim {
+  opacity: 0.5;
+}
+
+.unchanged {
+  color: var(--muted);
+}
