@@ -38,4 +38,14 @@ test("planted control: a text with a host, a port and a missing value is caught"
 
 test.fixme("every fixture state on the screens shows nothing technical (waits for the screens S1 to S3 of STEP 9.2)", async () => {});
 
-test.fixme("a component that throws shows the own error boundary with no detail (waits for the S2 ledger of STEP 9.2 and assessment-render-throws.json)", async () => {});
+test("a component that throws shows the own error boundary with no detail", async ({ page }) => {
+  // Planted control: the text of a framework error page is caught by the same helper.
+  expect(leaks("Application error: a server-side exception has occurred")).toEqual([]);
+  expect(leaks("Internal Server Error")).toEqual(["Internal Server Error"]);
+  await page.goto("/ho-so/kb-loi-hien-thi");
+  const text = await page.locator("body").innerText();
+  expect(text).toContain("Đã xảy ra sự cố");
+  expect(text).toContain("Hệ thống đang gặp sự cố khi xử lý yêu cầu này. Vui lòng thử lại sau; nếu vẫn lỗi, báo cho người quản trị.");
+  expect(text).not.toContain("khong-phai-danh-sach");
+  expect(leaks(text)).toEqual([]);
+});

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { railPlacement, waterfallPlacement, type WaterfallPlacement } from "../../src/lib/placement";
+import { gradeSteps, railPlacement, waterfallPlacement, type WaterfallPlacement } from "../../src/lib/placement";
 
 // Expected fractions are written by hand from the inputs.
 const PLAIN_ROW: WaterfallPlacement = {
@@ -48,5 +48,33 @@ describe("placement module", () => {
       bars: PLAIN_ROW.bars.map((bar, index) => ({ ...bar, tone: index === 0 ? "negative" : "positive" })),
     });
     expect(byPosition()).not.toEqual(waterfallPlacement({ start: 50, bars: [20, -30, 0], clipped: false }));
+  });
+});
+
+// Expected step classes are written by hand: rank 1 is the leftmost step.
+const GRADE_STEPS: ReadonlyArray<{ rank: number; count: number; steps: readonly string[] | null }> = [
+  { rank: 3, count: 5, steps: ["inactive", "inactive", "active", "inactive", "inactive"] },
+  { rank: 1, count: 5, steps: ["active", "inactive", "inactive", "inactive", "inactive"] },
+  { rank: 5, count: 5, steps: ["inactive", "inactive", "inactive", "inactive", "active"] },
+  { rank: 1, count: 1, steps: ["active"] },
+  { rank: 0, count: 5, steps: null },
+  { rank: 6, count: 5, steps: null },
+  { rank: 2.5, count: 5, steps: null },
+  { rank: -1, count: 5, steps: null },
+  { rank: 1, count: 0, steps: null },
+  { rank: 2, count: 4.5, steps: null },
+  { rank: Number.NaN, count: 5, steps: null },
+];
+
+describe("grade step classes", () => {
+  for (const { rank, count, steps } of GRADE_STEPS) {
+    it(`rank ${rank} of ${count} gives ${steps === null ? "no scale" : steps.join(" ")}`, () => {
+      expect(gradeSteps(rank, count)).toEqual(steps);
+    });
+  }
+
+  it("planted control: a scale that counts the active step from the right is caught", () => {
+    const fromRight = ["inactive", "inactive", "inactive", "active", "inactive"];
+    expect(gradeSteps(2, 5)).not.toEqual(fromRight);
   });
 });

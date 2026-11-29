@@ -1,0 +1,91 @@
+.reasons {
+  margin-top: var(--space-4);
+}
+
+.heading {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-lede);
+  font-weight: 600;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.marker {
+  width: 14px;
+  height: 14px;
+  margin: 0 auto;
+  border-radius: var(--radius-pill);
+}
+
+.raises {
+  background: var(--down);
+}
+
+.lowers {
+  background: var(--up);
+}
+
+.none {
+  border: 2px solid var(--muted);
+  background: transparent;
+}
+
+.text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.words {
+  font-size: var(--text-hint);
+  font-weight: 600;
+}
+
+.raisesWords {
+  color: var(--down);
+}
+
+.lowersWords {
+  color: var(--up);
+}
+
+.noneWords {
+  color: var(--muted);
+}
+
+.label {
+  font-weight: 500;
+}
+
+.full {
+  color: var(--muted);
+  font-size: var(--text-hint);
+}
+
+.english {
+  color: var(--muted);
+  font-size: var(--text-mark);
+}
+
+.points {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  text-align: right;
+  white-space: nowrap;
+}

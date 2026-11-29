@@ -1,2 +1,3 @@
 # One allowed exception of the static boundary check per line: <path> | <construct> | <reason>
 src/server/api-client.ts | identifier.length > MAX_IDENTIFIER_LENGTH | the typed identifier is refused locally above its length limit before any upstream call
+src/lib/selection.ts | editable.map((entry, index) => ({ entry, index })).filter((row): row is WaterfallEditableRow => row.entry.points !== null && !reasons.some((reason) => reason.feature === row.entry.field)) | the waterfall shows no editable-field row for an entry whose field is a reason's feature or whose points are empty (UI/UX section 6, protocol section 4 rule 1); a display selection in API order, no number compared or computed

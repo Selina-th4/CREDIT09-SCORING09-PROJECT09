@@ -3,9 +3,15 @@ import Link from "next/link";
 
 import { DemoDataBadge } from "../../../components/demo-data-badge";
 import { FullPageMessage } from "../../../components/full-page-message";
-import type { ApplicationResult } from "../../../lib/api-types";
+import { Ledger } from "../../../components/ledger";
+import { Notice } from "../../../components/notice";
+import { ReasonList } from "../../../components/reason-list";
+import { Waterfall } from "../../../components/waterfall";
+import type { ApplicationResult, AssessmentResult } from "../../../lib/api-types";
 import {
+  ASSESSMENT_REFUSED_SENTENCE,
   BACK_TO_LOOKUP,
+  EXPLANATION_HEADING,
   NOT_READY_HEADING,
   NOT_READY_SENTENCE,
   OWN_SENTENCES,
@@ -17,6 +23,8 @@ import {
   SYSTEM_FAULT_SENTENCE,
   UNREACHABLE_HEADING,
   UNREACHABLE_SENTENCE,
+  WHATIF_DISABLED_SENTENCE,
+  WHATIF_HEADING,
 } from "../../../lib/copy";
 import { checkEnvelope } from "../../../lib/envelope";
 import { type Outcome, type ScreenState, stateOf } from "../../../lib/state";
@@ -34,19 +42,19 @@ function outcomeOf(result: UpstreamResult): Outcome {
 // The page-level states, in the order in which one of them replaces the whole page.
 const PAGE_STATES: readonly ScreenState[] = ["ST-5", "ST-6", "ST-4", "ST-15"];
 
-// S2: the profile result. This frame holds the upstream calls and the whole-page states; the ledger, the reasons,
-// the waterfall and the What-if panel are placed inside it.
+const EXPLANATION_HEADING_ID = "vi-sao-co-ket-qua";
+const WHATIF_HEADING_ID = "thu-kich-ban";
+
+// S2: the profile result. The frame holds the upstream calls and the whole-page states; then the ledger, the
+// explanation panel (reasons and waterfall) and the What-if panel, or ST-7 when the assessment is refused.
 export default async function ProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const fixtures = readSource().kind === "fixtures";
   const [profileResult, assessmentResult] = await Promise.all([getApplication(id), getAssessment(id)]);
   const profileOutcome = outcomeOf(profileResult);
+  const assessmentOutcome = outcomeOf(assessmentResult);
   const profileState = stateOf({ endpoint: "profile", outcome: profileOutcome, classOf: () => undefined });
-  const assessmentState = stateOf({
-    endpoint: "assessment",
-    outcome: outcomeOf(assessmentResult),
-    classOf: () => undefined,
-  });
+  const assessmentState = stateOf({ endpoint: "assessment", outcome: assessmentOutcome, classOf: () => undefined });
   const pageState = PAGE_STATES.find((state) => state === profileState || state === assessmentState);
   const retry = <a className="button" href={`/ho-so/${encodeURIComponent(id)}`}>{RETRY_LABEL}</a>;
   const back = <Link className="button" href="/">{BACK_TO_LOOKUP}</Link>;
@@ -61,12 +69,15 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
     const sentence = OWN_SENTENCES["application-not-found"]?.({ identifier: id }, null);
     return <FullPageMessage heading={PROFILE_NOT_FOUND_HEADING} sentence={sentence} action={back} />;
   }
-  if (pageState === "ST-15" || profileState !== "loaded"
-      || profileOutcome.kind !== "response" || !profileOutcome.check.ok) {
+  if (pageState === "ST-15" || profileState !== "loaded" || profileOutcome.kind !== "response"
+      || !profileOutcome.check.ok || (assessmentState !== "loaded" && assessmentState !== "ST-7")) {
     return <FullPageMessage heading={SYSTEM_FAULT_HEADING} sentence={SYSTEM_FAULT_SENTENCE} />;
   }
 
   const profile = profileOutcome.check.envelope.result as ApplicationResult;
+  const assessment = assessmentState === "loaded" && assessmentOutcome.kind === "response" && assessmentOutcome.check.ok
+    ? (assessmentOutcome.check.envelope.result as AssessmentResult)
+    : null;
   const nameMark = fixtures ? { "data-api-path": "result.display_name" } : {};
 
   return (
@@ -80,6 +91,31 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
           {profile.synthetic === true ? <DemoDataBadge /> : null}
         </div>
       </div>
+      {assessment === null ? (
+        <>
+          <Notice kind="refusal">{ASSESSMENT_REFUSED_SENTENCE}</Notice>
+          <div className="main-grid">
+            <section className="panel" aria-labelledby={WHATIF_HEADING_ID}>
+              <h2 id={WHATIF_HEADING_ID}>{WHATIF_HEADING}</h2>
+              <Notice kind="info">{WHATIF_DISABLED_SENTENCE}</Notice>
+            </section>
+          </div>
+        </>
+      ) : (
+        <>
+          <Ledger result={assessment} mark={fixtures} />
+          <div className="main-grid">
+            <section className="panel" aria-labelledby={EXPLANATION_HEADING_ID}>
+              <h2 id={EXPLANATION_HEADING_ID}>{EXPLANATION_HEADING}</h2>
+              <ReasonList reasons={assessment.reason_codes} decimals={assessment.decimals} mark={fixtures} />
+              <Waterfall result={assessment} mark={fixtures} />
+            </section>
+            <section className="panel" aria-labelledby={WHATIF_HEADING_ID}>
+              <h2 id={WHATIF_HEADING_ID}>{WHATIF_HEADING}</h2>
+            </section>
+          </div>
+        </>
+      )}
     </main>
   );
 }

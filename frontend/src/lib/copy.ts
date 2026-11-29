@@ -152,3 +152,27 @@ export const FOOTER_STATEMENT =
   "Điểm, bậc và hạn mức trên đây là kết quả mô phỏng phục vụ nghiên cứu, không phải điểm tín dụng chính thức, không phải chính sách hay đề nghị cấp tín dụng.";
 export const AMOUNT_UNIT_NOTE = "ĐVT: đơn vị tiền của bộ dữ liệu gốc, không quy đổi.";
 export const WARNING_LEAD = "Cảnh báo.";
+
+// S2 texts: the ledger, the reasons and the waterfall (UI/UX sections 5, 6, 9.8 and 10).
+export const SCORE_LABEL = "Điểm tín dụng mô phỏng";
+export const SCORE_UNIT = "điểm";
+export const GRADE_LABEL = "Bậc rủi ro";
+export const LIMIT_LABEL = "Hạn mức mô phỏng";
+export const EXPLANATION_HEADING = "Vì sao có kết quả này";
+export const REASONS_HEADING = "Lý do chính";
+export const DIRECTION_RAISES_RISK = "Làm tăng rủi ro";
+export const DIRECTION_LOWERS_RISK = "Làm giảm rủi ro";
+export const DIRECTION_NO_EFFECT = "Không ảnh hưởng";
+export const WATERFALL_HEADING = "Từ điểm khởi đầu tới điểm mô phỏng";
+export const WATERFALL_START_ROW = "Điểm khởi đầu";
+export const WATERFALL_OTHERS_ROW = "Các yếu tố còn lại (gộp)";
+export const WATERFALL_TOTAL_ROW = "Điểm mô phỏng";
+export const WATERFALL_NOTE = "Đây là giải thích của mô hình, không phải nguyên nhân.";
+export const WATERFALL_HINT = "Tổng các thanh có thể lệch nhẹ so với điểm mô phỏng do làm tròn.";
+export const WATERFALL_CLIPPED_NOTE = "Điểm hiển thị đã chạm giới hạn thang điểm nên không bằng tổng các thanh.";
+export const READING_SUMMARY = "Cách đọc biểu đồ";
+export const READING_BODY =
+  "Thanh đầu tiên là điểm khởi đầu. Mỗi thanh tiếp theo bắt đầu ở chỗ thanh trước dừng lại và cộng hoặc trừ điểm của một yếu tố.";
+export const GRADE_READING =
+  "Bậc rủi ro là thứ hạng tương đối theo điểm mô phỏng, không phải mức rủi ro đã được kiểm định.";
+export const WHATIF_HEADING = "Thử kịch bản giả định";

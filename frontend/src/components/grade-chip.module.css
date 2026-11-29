@@ -1,0 +1,59 @@
+.grade {
+  min-width: 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.chip {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 64px;
+  height: 64px;
+  padding: 0 var(--space-2);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-chip-grade);
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-size: var(--text-grade-code);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.name {
+  min-width: 0;
+  font-size: var(--text-grade-name);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.scale {
+  display: flex;
+  gap: var(--space-1);
+  margin-top: var(--space-4);
+}
+
+.step {
+  flex: 1 1 0;
+  height: var(--space-2);
+  border-radius: 2px;
+}
+
+.inactive {
+  background: var(--rule);
+}
+
+.active {
+  background: var(--accent);
+}
+
+@media (max-width: 479px) {
+  .chip {
+    min-width: 56px;
+    height: 56px;
+  }
+}

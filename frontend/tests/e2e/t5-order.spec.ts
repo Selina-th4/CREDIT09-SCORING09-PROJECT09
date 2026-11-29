@@ -39,6 +39,19 @@ test("planted control: a sorted list is recognised as sorted", () => {
   expect(isSorted([3, 2, 1])).toBe(true);
 });
 
-test.fixme("the reasons on the screen are in the fixture order (waits for the S2 reason list and waterfall of STEP 9.2)", async () => {});
+// The short labels of the reason rows in a list named by its heading, in screen order.
+const REASON_LABELS = '[data-api-path^="result.reason_codes."][data-api-path$=".label_vi_short"]';
+
+test("the reasons on the screen are in the fixture order", async ({ page }) => {
+  const expected = (fixture("assessment-mh-01.json").result.reason_codes as { label_vi_short: string }[])
+    .map((reason) => reason.label_vi_short);
+  // Planted control: the same labels in a sorted order differ from the fixture order.
+  expect([...expected].sort()).not.toEqual(expected);
+  await page.goto("/ho-so/mh-01");
+  const list = page.getByRole("list", { name: "Lý do chính" }).locator(REASON_LABELS);
+  const bars = page.getByRole("list", { name: "Từ điểm khởi đầu tới điểm mô phỏng" }).locator(REASON_LABELS);
+  expect((await list.allInnerTexts()).map((text) => text.trim())).toEqual(expected);
+  expect((await bars.allInnerTexts()).map((text) => text.trim())).toEqual(expected);
+});
 
 test.fixme("the refusals and warnings on the screen are in the fixture order (waits for the S3 notices of STEP 9.2)", async () => {});

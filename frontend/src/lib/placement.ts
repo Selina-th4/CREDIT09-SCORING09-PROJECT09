@@ -103,3 +103,14 @@ export function railPlacement(input: RailInput): RailPlacement {
     typed: input.typed === null ? null : { "--marker-left": percent(at(input.typed)) },
   };
 }
+
+export type StepTone = "active" | "inactive";
+
+// The colour class of each step of the grade scale: `count` steps, step `rank` active, rank 1 the best grade on
+// the left. A rank that is not a whole step of a whole count gives no scale (the chip and the name are shown alone).
+export function gradeSteps(rank: number, count: number): readonly StepTone[] | null {
+  if (!Number.isInteger(rank) || !Number.isInteger(count) || count < 1 || rank < 1 || rank > count) {
+    return null;
+  }
+  return Array.from({ length: count }, (_, index): StepTone => (index + 1 === rank ? "active" : "inactive"));
+}

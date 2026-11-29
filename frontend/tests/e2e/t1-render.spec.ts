@@ -36,6 +36,33 @@ export function unresolved(table: Expectation): string[] {
   return table.values.filter((entry) => valueAt(fixture, entry.path) === undefined).map((entry) => entry.path);
 }
 
+// The empty-value mark. An expected "—" is also read as "no element carries this path": a display selection may
+// hide the entry (an editable field with empty points has no waterfall row).
+const EMPTY = "—";
+
+export interface FoundValue {
+  path: string;
+  text: string;
+}
+
+// Every problem between a table and the value elements found on the screen: a path with no element, or an element
+// whose text differs from the hand-written text of its path.
+export function mismatches(table: Expectation, found: readonly FoundValue[]): string[] {
+  const problems: string[] = [];
+  for (const entry of table.values) {
+    const texts = found.filter((value) => value.path === entry.path).map((value) => value.text);
+    if (texts.length === 0 && entry.text !== EMPTY) {
+      problems.push(`${entry.path}: no element`);
+    }
+    for (const text of texts) {
+      if (text !== entry.text) {
+        problems.push(`${entry.path}: "${text}" instead of "${entry.text}"`);
+      }
+    }
+  }
+  return problems;
+}
+
 const TABLES: Array<{ name: string; table: Expectation }> = readdirSync(EXPECTATIONS)
   .filter((name) => name.endsWith(".json"))
   .map((name) => ({ name, table: JSON.parse(readFileSync(join(EXPECTATIONS, name), "utf8")) as Expectation }));
@@ -63,6 +90,40 @@ test("the lookup page renders its heading", async ({ page }) => {
   await expect(page.locator("h1")).toHaveText("Tra cứu hồ sơ");
 });
 
-test.fixme("each value element shows the hand-written text of its API path (waits for the S2 ledger, reasons and waterfall of STEP 9.2)", async () => {});
+test("each value element shows the hand-written text of its API path", async ({ page }) => {
+  // Planted controls: a wrong text, a missing element and an element shown on a path expected empty are caught.
+  const planted: Expectation = {
+    fixture: "assessment-mh-01.json",
+    route: "/",
+    values: [
+      { path: "result.shown_score", text: "612,3" },
+      { path: "result.limit", text: "150.000 ĐVT" },
+      { path: "result.editable_points.1.points", text: EMPTY },
+    ],
+  };
+  expect(mismatches(planted, [
+    { path: "result.shown_score", text: "6123" },
+    { path: "result.editable_points.1.points", text: "0 điểm" },
+  ])).toEqual([
+    "result.shown_score: \"6123\" instead of \"612,3\"",
+    "result.limit: no element",
+    "result.editable_points.1.points: \"0 điểm\" instead of \"—\"",
+  ]);
+  expect(mismatches(planted, [
+    { path: "result.shown_score", text: "612,3" },
+    { path: "result.limit", text: "150.000 ĐVT" },
+  ])).toEqual([]);
+
+  const assessmentTables = TABLES.filter(({ table }) => table.fixture.startsWith("assessment-"));
+  expect(assessmentTables.length).toBeGreaterThan(0);
+  for (const { name, table } of assessmentTables) {
+    await page.goto(table.route);
+    const found = await page.locator("[data-api-path]").evaluateAll((elements) => elements.map((element) => ({
+      path: element.getAttribute("data-api-path") ?? "",
+      text: (element as HTMLElement).innerText.trim(),
+    })));
+    expect(mismatches(table, found), name).toEqual([]);
+  }
+});
 
 test.fixme("each What-if result value shows the hand-written text of its API path (waits for the S3 result of STEP 9.2)", async () => {});

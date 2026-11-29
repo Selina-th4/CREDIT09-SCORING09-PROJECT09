@@ -184,6 +184,15 @@ a {
   margin: var(--space-6) 0;
 }
 
+/* A panel of S2: the explanation and the What-if panel. */
+.panel {
+  min-width: 0;
+  padding: 22px var(--space-6);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+
 /* S1: the lookup page. */
 .lookup-search {
   display: grid;
@@ -245,6 +254,10 @@ a {
 @media (max-width: 819px) {
   .ledger-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel {
+    padding: 18px var(--space-4);
   }
 }
 
