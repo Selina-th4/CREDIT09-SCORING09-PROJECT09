@@ -1,25 +1,46 @@
 import { join } from "node:path";
 
-import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
+import { type APIRequestContext, type BrowserContext, expect, type Page, test } from "@playwright/test";
 
-// The screenshots of the QA pass, written only under the folder named by CREDIT09_QA_SHOT_DIR. On the fixtures:
-// every state and loaded screen at desktop width and at 390 × 844 in both themes, one pair set by the theme toggle,
-// and one tablet image per screen. On the synthetic service (fixture mode off): the profile page of each served
-// profile at desktop width and at 390 × 844, light theme only. The spec records; it judges no pixel, but each
-// 390 × 844 image is taken only after the layout viewport is checked to be 390 px wide.
+// The screenshots of the QA pass, written only under the folder named by CREDIT09_QA_SHOT_DIR. On the fixtures, in
+// Vietnamese and in English: every state and loaded screen at desktop width and at 390 × 844 in both themes, one
+// tablet image per screen, the open settings menu, and one pair of themes set from the menu. On the synthetic service
+// (fixture mode off): the profile page of each served profile at desktop width and at 390 × 844, light theme,
+// Vietnamese. The spec records; it judges no pixel, but each 390 × 844 image is taken only after the layout viewport
+// is checked to be 390 px wide. Vietnamese image names are as before; English ones end in "-en".
 
 const SHOT_DIR = process.env["CREDIT09_QA_SHOT_DIR"] ?? "";
 const SERVICE_MODE = process.env["CREDIT09_FIXTURE_MODE"] === "off";
+const COOKIE = "credit09-lang";
 
 test.skip(SHOT_DIR === "", "writes screenshots only when the screenshot folder setting is set");
 
+type Language = "vi" | "en";
+
 // Screen texts, written here by hand (never read from the copy module).
-const LOADING_SENTENCE = "Đang tải kết quả hồ sơ…";
-const EXPLANATION_HEADING = "Vì sao có kết quả này";
-const INCOME_LABEL = "Thu nhập minh hoạ";
-const RUN_LABEL = "Chạy kịch bản";
-const RESULT_HEADING = "Kết quả kịch bản";
-const THEME_TOGGLE_LABEL = "Đổi giao diện sáng / tối";
+const TEXTS: Readonly<Record<Language, { loading: string; explanation: string; run: string; result: string; settings: string; light: string; dark: string }>> = {
+  vi: {
+    loading: "Đang tải kết quả hồ sơ…",
+    explanation: "Vì sao có kết quả này",
+    run: "Chạy kịch bản",
+    result: "Kết quả kịch bản",
+    settings: "Cài đặt",
+    light: "Sáng",
+    dark: "Tối",
+  },
+  en: {
+    loading: "Loading the profile result…",
+    explanation: "Why this result",
+    run: "Run scenario",
+    result: "Scenario result",
+    settings: "Settings",
+    light: "Light",
+    dark: "Dark",
+  },
+};
+const LANGUAGES: readonly Language[] = ["vi", "en"];
+// A value inside both grammars, read as two hundred thousand by each (Vietnamese groups with ".", English with ",").
+const TYPED: Readonly<Record<Language, string>> = { vi: "200.000", en: "200,000" };
 
 type Width = "desktop" | "390" | "tablet";
 
@@ -61,23 +82,32 @@ const LOADED: readonly Visit[] = [
   { name: "stress", path: "/ho-so/mh-ho-so-minh-hoa-co-ma-rat-dai-de-kiem-tra-viec-xuong-dong-01" },
 ];
 
-async function visit(page: Page, item: Visit): Promise<void> {
+function suffix(language: Language): string {
+  return language === "vi" ? "" : "-en";
+}
+
+async function setLanguage(context: BrowserContext, baseURL: string, language: Language): Promise<void> {
+  await context.addCookies([{ name: COOKIE, value: language, url: baseURL }]);
+}
+
+async function visit(page: Page, item: Visit, language: Language): Promise<void> {
+  const texts = TEXTS[language];
   if (item.moment === "loading") {
     await page.goto(item.path, { waitUntil: "commit" });
-    await page.getByText(LOADING_SENTENCE).first().waitFor({ state: "visible" });
+    await page.getByText(texts.loading).first().waitFor({ state: "visible" });
     return;
   }
   await page.goto(item.path);
   if (item.moment === undefined) {
     return;
   }
-  await page.getByLabel(INCOME_LABEL, { exact: true }).fill("200.000");
-  await page.getByRole("button", { name: RUN_LABEL }).click();
+  await page.locator("#kich-ban-truong-0").fill(TYPED[language]);
+  await page.getByRole("button", { name: texts.run }).click();
   if (item.moment === "pending") {
     await page.locator("[aria-busy=\"true\"]").first().waitFor({ state: "visible" });
     return;
   }
-  await page.getByRole("heading", { name: RESULT_HEADING }).or(page.getByRole("alert")).first().waitFor({ state: "visible" });
+  await page.getByRole("heading", { name: texts.result }).or(page.getByRole("alert")).first().waitFor({ state: "visible" });
 }
 
 // Takes one full-page image; at 390 × 844 the layout viewport is checked first and a mismatch is recorded.
@@ -95,14 +125,21 @@ async function shoot(page: Page, file: string, width: Width, problems: string[],
   written.push(file);
 }
 
-async function shootAll(page: Page, width: Width): Promise<void> {
+// Every state and loaded screen in both languages and both themes, then the open settings menu on S2.
+async function shootAll(page: Page, baseURL: string, width: Width): Promise<void> {
   const problems: string[] = [];
   const written: string[] = [];
-  for (const theme of ["light", "dark"] as const) {
-    await page.emulateMedia({ colorScheme: theme });
-    for (const item of [...STATES, ...LOADED]) {
-      await visit(page, item);
-      await shoot(page, `${item.name}-${width}-${theme}.png`, width, problems, written);
+  for (const language of LANGUAGES) {
+    await setLanguage(page.context(), baseURL, language);
+    for (const theme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme: theme });
+      for (const item of [...STATES, ...LOADED]) {
+        await visit(page, item, language);
+        await shoot(page, `${item.name}-${width}-${theme}${suffix(language)}.png`, width, problems, written);
+      }
+      await page.goto("/ho-so/mh-01");
+      await page.getByRole("button", { name: TEXTS[language].settings }).click();
+      await shoot(page, `menu-open-${width}-${theme}${suffix(language)}.png`, width, problems, written);
     }
   }
   test.info().annotations.push({ type: "screenshots", description: `${written.length} written` });
@@ -137,8 +174,8 @@ async function shootServed(page: Page, request: APIRequestContext, width: Width)
   await page.emulateMedia({ colorScheme: "light" });
   for (const id of ids) {
     await page.goto(`/ho-so/${encodeURIComponent(id)}`);
-    await page.getByText(LOADING_SENTENCE).first().waitFor({ state: "hidden", timeout: 30000 });
-    await page.getByRole("heading", { name: EXPLANATION_HEADING }).waitFor({ state: "visible", timeout: 30000 });
+    await page.getByText(TEXTS.vi.loading).first().waitFor({ state: "hidden", timeout: 30000 });
+    await page.getByRole("heading", { name: TEXTS.vi.explanation }).waitFor({ state: "visible", timeout: 30000 });
     await shoot(page, `syn-${id.replace(/[^a-z0-9-]/gi, "-")}-${width}-light.png`, width, problems, written);
   }
   test.info().annotations.push({ type: "screenshots", description: `${written.length} written` });
@@ -148,21 +185,26 @@ async function shootServed(page: Page, request: APIRequestContext, width: Width)
 test.describe("desktop 1440 × 900", () => {
   test.use(DESKTOP);
 
-  test("fixture screenshots at desktop width, both themes, and the pair set by the theme toggle", async ({ page }) => {
+  test("fixture screenshots at desktop width, both languages and themes, and the pair set from the settings menu", async ({ page, baseURL }) => {
     test.skip(SERVICE_MODE, "fixture screenshots are taken with fixture mode on");
-    test.setTimeout(600000);
-    await shootAll(page, "desktop");
+    test.setTimeout(1200000);
+    await shootAll(page, baseURL ?? "", "desktop");
     const problems: string[] = [];
     const written: string[] = [];
+    await setLanguage(page.context(), baseURL ?? "", "vi");
     await page.emulateMedia({ colorScheme: "dark" });
     await page.goto("/ho-so/mh-01");
-    const toggle = page.getByRole("button", { name: THEME_TOGGLE_LABEL });
-    await toggle.click();
+    const settings = page.getByRole("button", { name: TEXTS.vi.settings });
+    await settings.click();
+    await page.getByRole("radio", { name: TEXTS.vi.light }).check();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    await shoot(page, "s2-mh-01-desktop-toggle-light.png", "desktop", problems, written);
-    await toggle.click();
+    await page.keyboard.press("Escape");
+    await shoot(page, "s2-mh-01-desktop-menu-light.png", "desktop", problems, written);
+    await settings.click();
+    await page.getByRole("radio", { name: TEXTS.vi.dark }).check();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await shoot(page, "s2-mh-01-desktop-toggle-dark.png", "desktop", problems, written);
+    await page.keyboard.press("Escape");
+    await shoot(page, "s2-mh-01-desktop-menu-dark.png", "desktop", problems, written);
     expect(problems).toEqual([]);
   });
 
@@ -176,10 +218,10 @@ test.describe("desktop 1440 × 900", () => {
 test.describe("phone 390 × 844", () => {
   test.use(PHONE);
 
-  test("fixture screenshots at 390 × 844, both themes", async ({ page }) => {
+  test("fixture screenshots at 390 × 844, both languages and themes", async ({ page, baseURL }) => {
     test.skip(SERVICE_MODE, "fixture screenshots are taken with fixture mode on");
-    test.setTimeout(600000);
-    await shootAll(page, "390");
+    test.setTimeout(1200000);
+    await shootAll(page, baseURL ?? "", "390");
   });
 
   test("synthetic-service screenshots of each served profile at 390 × 844, light theme", async ({ page, request }) => {
@@ -192,17 +234,20 @@ test.describe("phone 390 × 844", () => {
 test.describe("tablet 1024 × 1366", () => {
   test.use(TABLET);
 
-  test("fixture screenshots at tablet width, one per screen, light theme", async ({ page }) => {
+  test("fixture screenshots at tablet width, one per screen and language, light theme", async ({ page, baseURL }) => {
     test.skip(SERVICE_MODE, "fixture screenshots are taken with fixture mode on");
     const problems: string[] = [];
     const written: string[] = [];
     await page.emulateMedia({ colorScheme: "light" });
-    await visit(page, { name: "s1", path: "/" });
-    await shoot(page, "s1-tablet-light.png", "tablet", problems, written);
-    await visit(page, { name: "s2", path: "/ho-so/mh-01" });
-    await shoot(page, "s2-mh-01-tablet-light.png", "tablet", problems, written);
-    await visit(page, { name: "s3", path: "/ho-so/mh-01", moment: "after-run" });
-    await shoot(page, "s3-mh-01-tablet-light.png", "tablet", problems, written);
+    for (const language of LANGUAGES) {
+      await setLanguage(page.context(), baseURL ?? "", language);
+      await visit(page, { name: "s1", path: "/" }, language);
+      await shoot(page, `s1-tablet-light${suffix(language)}.png`, "tablet", problems, written);
+      await visit(page, { name: "s2", path: "/ho-so/mh-01" }, language);
+      await shoot(page, `s2-mh-01-tablet-light${suffix(language)}.png`, "tablet", problems, written);
+      await visit(page, { name: "s3", path: "/ho-so/mh-01", moment: "after-run" }, language);
+      await shoot(page, `s3-mh-01-tablet-light${suffix(language)}.png`, "tablet", problems, written);
+    }
     expect(problems).toEqual([]);
   });
 });

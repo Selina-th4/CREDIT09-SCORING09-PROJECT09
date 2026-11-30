@@ -51,9 +51,38 @@ test("planted control: the same assessment with simulated false is caught", () =
   expect(stateOfBody(planted)).toBe("ST-15");
 });
 
-test("the pages are in Vietnamese", async ({ page }) => {
+test("the page language follows the choice, Vietnamese by default", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "vi");
+  await page.context().addCookies([{ name: "credit09-lang", value: "en", url: page.url() }]);
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+});
+
+// The English badge, statement, footer and demo badge, written here by hand.
+const BADGE_EN = "Simulated";
+const EXPLANATION_HEADING_EN = "Why this result";
+const DEMO_BADGE_EN = "Illustrative data";
+const STATEMENT_EN = "A scenario result is a simulated response of the model, not a cause. The system recommends no action.";
+const FOOTER_EN =
+  "The score, grade and limit above are simulated results for research, not an official credit score, not a policy and not an offer of credit.";
+
+test("on English pages each score and limit has its badge, and the statement, footer and demo badge are English", async ({ page }) => {
+  await page.goto("/");
+  await page.context().addCookies([{ name: "credit09-lang", value: "en", url: page.url() }]);
+  for (const path of ["/ho-so/mh-01", "/ho-so/mh-02", "/ho-so/mh-03"]) {
+    await page.goto(path);
+    // Read only the loaded page, never the loading state.
+    await page.getByRole("heading", { name: EXPLANATION_HEADING_EN }).waitFor({ state: "visible", timeout: 30000 });
+    const ledger = await scoreAndLimitContexts(page);
+    expect(ledger.length, path).toBeGreaterThan(0);
+    expect(ledger.filter((item) => !item.context.includes(BADGE_EN)).map((item) => item.path), path).toEqual([]);
+    expect(await page.locator("footer").innerText(), path).toContain(FOOTER_EN);
+    expect(await page.locator("body").innerText(), path).toContain(STATEMENT_EN);
+    expect(await page.locator("body").innerText(), path).toContain(DEMO_BADGE_EN);
+  }
+  // Planted control: a context without the English badge is caught.
+  expect([{ path: "result.limit", context: "Hạn mức mô phỏng" }].filter((item) => !item.context.includes(BADGE_EN))).toHaveLength(1);
 });
 
 // The badge and the statement, written here by hand (never read from the copy module).

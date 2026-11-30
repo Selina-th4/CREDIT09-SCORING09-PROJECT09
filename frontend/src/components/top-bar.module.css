@@ -88,6 +88,13 @@
   font-size: var(--text-hint);
 }
 
+@media (max-width: 1099px) {
+  .source {
+    order: 3;
+    flex-basis: 100%;
+  }
+}
+
 @media (max-width: 819px) {
   .search {
     display: none;
@@ -98,12 +105,7 @@
     display: none;
   }
 
-  .source {
-    order: 3;
-    flex-basis: 100%;
-  }
-
-  .inner > button {
+  .settings {
     margin-left: auto;
   }
 }

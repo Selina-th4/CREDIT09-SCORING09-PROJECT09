@@ -48,6 +48,13 @@ test.describe("desktop 1440 × 900", () => {
     expect(await cutProblems(page)).toEqual([]);
   });
 
+  test("the stress profile wraps at desktop width with no cut text, in English", async ({ page, baseURL }) => {
+    await page.context().addCookies([{ name: "credit09-lang", value: "en", url: baseURL ?? "" }]);
+    await page.goto(STRESS_PATH);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    expect(await cutProblems(page)).toEqual([]);
+  });
+
   test("planted control: an element cut by an ellipsis is caught", async ({ page }) => {
     await page.goto(STRESS_PATH);
     await page.evaluate(() => {
@@ -68,6 +75,13 @@ test.describe("phone 390 × 844", () => {
 
   test("the stress profile wraps at 390 × 844 with no cut text", async ({ page }) => {
     await page.goto(STRESS_PATH);
+    expect(await cutProblems(page)).toEqual([]);
+  });
+
+  test("the stress profile wraps at 390 × 844 with no cut text, in English", async ({ page, baseURL }) => {
+    await page.context().addCookies([{ name: "credit09-lang", value: "en", url: baseURL ?? "" }]);
+    await page.goto(STRESS_PATH);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
     expect(await cutProblems(page)).toEqual([]);
   });
 });

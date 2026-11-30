@@ -3,19 +3,10 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
 import type { CodeEntry, CodeRecord, Envelope, ProfileField, RulesResult, WhatIfResult } from "../lib/api-types";
-import {
-  NO_SCENARIO_RESULT,
-  NOT_READY_SENTENCE,
-  OWN_SENTENCES,
-  REFUSED_INPUT_NOTICE,
-  RESULT_HEADING,
-  type SentenceValues,
-  SYSTEM_FAULT_SENTENCE,
-  UNREACHABLE_SENTENCE,
-  sentenceFor,
-} from "../lib/copy";
+import { copyFor, labelOf, ownSentence, type SentenceValues, sentenceFor } from "../lib/copy";
 import { checkEnvelope } from "../lib/envelope";
 import { formatNumber } from "../lib/format";
+import type { Language } from "../lib/language";
 import {
   comparisonFields,
   type IndexedRecord,
@@ -64,20 +55,24 @@ function outcomeOf(answer: unknown): Outcome {
 }
 
 // S3, the What-if panel: one field group per editable field, the comparison lines, the run, the messages placed by
-// the UI/UX rules and the result. It posts only to the proxy route of this profile and checks no typed value.
+// the UI/UX rules and the result, all in the page language. It posts only to the proxy route of this profile and
+// checks no typed value; typed values are read by the grammar of the page language.
 export function WhatIfPanel({
   id,
   rules,
   fields,
   codes,
   mark,
+  language,
 }: {
   id: string;
   rules: RulesResult;
   fields: readonly ProfileField[];
   codes: readonly CodeEntry[];
   mark: boolean;
+  language: Language;
 }) {
+  const copy = copyFor(language);
   const [typed, setTyped] = useState<Readonly<Record<string, string>>>({});
   const [pending, setPending] = useState(false);
   const [run, setRun] = useState<Run | null>(null);
@@ -106,7 +101,7 @@ export function WhatIfPanel({
     }
     sending.current = true;
     setPending(true);
-    const edits = requestEdits(rules.editable_fields, typed);
+    const edits = requestEdits(rules.editable_fields, typed, language);
     let answer: unknown = null;
     try {
       const response = await fetch(`/api/ho-so/${encodeURIComponent(id)}/kich-ban`, {
@@ -129,18 +124,21 @@ export function WhatIfPanel({
 
   const valuesFor = (record: CodeRecord): SentenceValues => {
     const rule = rules.editable_fields.find((entry) => entry.name === record.field);
-    const label = rule?.label_vi_short ?? fields.find((entry) => entry.name === record.field)?.label_vi_short;
+    const profileField = fields.find((entry) => entry.name === record.field);
+    const label = rule !== undefined ? labelOf(rule, language) : profileField === undefined ? undefined : labelOf(profileField, language);
     const ends = rule?.range_codes.find((entry) => entry.code === record.code)?.ends;
     const cross = rules.cross_field_rules.find((entry) => entry.code === record.code);
-    const base = cross === undefined ? undefined : fields.find((entry) => entry.name === cross.base_field)?.label_vi_short;
+    const baseField = cross === undefined ? undefined : fields.find((entry) => entry.name === cross.base_field);
+    const base = baseField === undefined ? undefined : labelOf(baseField, language);
     return {
       ...(label === undefined ? {} : { field: label }),
       ...(base === undefined ? {} : { base }),
-      ...(ends?.low === undefined ? {} : { a: formatNumber(ends.low) }),
-      ...(ends?.high === undefined ? {} : { b: formatNumber(ends.high) }),
+      ...(ends?.low === undefined ? {} : { a: formatNumber(ends.low, language) }),
+      ...(ends?.high === undefined ? {} : { b: formatNumber(ends.high, language) }),
     };
   };
-  const sentenceOf = (record: CodeRecord): string => sentenceFor(record, classOf(record.code), valuesFor(record), crossCodes);
+  const sentenceOf = (record: CodeRecord): string =>
+    sentenceFor(record, classOf(record.code), valuesFor(record), crossCodes, language);
 
   const refusedState = run !== null && (run.state === "ST-12" || run.state === "ST-13");
   const evaluatedState = run !== null && EVALUATED.includes(run.state);
@@ -150,7 +148,7 @@ export function WhatIfPanel({
   const kind: FieldMessage["kind"] = refusedState ? "refusal" : "warning";
   const noticeLines = systemFaultOnce(
     recordsInNotice(records, editableNames).map((item) => ({ index: item.index, sentence: sentenceOf(item.record) })),
-    SYSTEM_FAULT_SENTENCE,
+    copy.systemFaultSentence,
   );
   const difference = evaluatedState && run.envelope !== null
     ? (run.envelope.result as WhatIfResult | null)?.difference ?? null
@@ -159,15 +157,15 @@ export function WhatIfPanel({
 
   const failureSentence = (state: ScreenState): string => {
     if (state === "ST-5") {
-      return UNREACHABLE_SENTENCE;
+      return copy.unreachableSentence;
     }
     if (state === "ST-6") {
-      return NOT_READY_SENTENCE;
+      return copy.notReadySentence;
     }
     if (state === "ST-4") {
-      return OWN_SENTENCES["application-not-found"]?.({ identifier: id }, null) ?? SYSTEM_FAULT_SENTENCE;
+      return ownSentence("application-not-found", { identifier: id }, null, language) ?? copy.systemFaultSentence;
     }
-    return SYSTEM_FAULT_SENTENCE;
+    return copy.systemFaultSentence;
   };
 
   return (
@@ -188,33 +186,34 @@ export function WhatIfPanel({
             onTyped={(text) => setTyped({ ...typed, [rule.name]: text })}
             messages={messages}
             mark={mark}
+            language={language}
           />
         );
       })}
       {comparisonFields(fields, rules.cross_field_rules).map((field) => (
-        <ComparisonLine key={field.name} field={field} fieldIndex={fields.indexOf(field)} mark={mark} />
+        <ComparisonLine key={field.name} field={field} fieldIndex={fields.indexOf(field)} mark={mark} language={language} />
       ))}
-      <RunButton busy={pending} />
+      <RunButton busy={pending} language={language} />
 
       {run === null ? null : (
         <div className={styles.messages}>
           {refusedState ? (
-            <Notice kind="refusal" id={NOTICE_ID}>
-              {run.state === "ST-12" ? <span className={styles.line}>{REFUSED_INPUT_NOTICE}</span> : null}
+            <Notice kind="refusal" id={NOTICE_ID} language={language}>
+              {run.state === "ST-12" ? <span className={styles.line}>{copy.refusedInputNotice}</span> : null}
               {noticeLines.map((line) => (
                 <span key={`${line.index}`} className={styles.line} {...messageMark(line.index)}>{line.sentence}</span>
               ))}
             </Notice>
           ) : null}
           {evaluatedState ? noticeLines.map((line) => (
-            <Notice key={`${line.index}`} kind="warning">
+            <Notice key={`${line.index}`} kind="warning" language={language}>
               <span {...messageMark(line.index)}>{line.sentence}</span>
             </Notice>
           )) : null}
           {!refusedState && !evaluatedState ? (
-            <Notice kind="refusal" id={NOTICE_ID}>{failureSentence(run.state)}</Notice>
+            <Notice kind="refusal" id={NOTICE_ID} language={language}>{failureSentence(run.state)}</Notice>
           ) : null}
-          {evaluatedState ? null : <p className={styles.empty}>{NO_SCENARIO_RESULT}</p>}
+          {evaluatedState ? null : <p className={styles.empty}>{copy.noScenarioResult}</p>}
         </div>
       )}
 
@@ -222,14 +221,15 @@ export function WhatIfPanel({
         aria-live="polite">
         {difference === null || run === null ? null : (
           <>
-            <h3 id={RESULT_HEADING_ID} ref={resultHeading} className={styles.heading} tabIndex={-1}>{RESULT_HEADING}</h3>
-            <ResultTable difference={difference} mark={mark} />
-            <ReasonChips difference={difference} />
-            <EditedPointsTable difference={difference} fields={rules.editable_fields} sent={run.sent} mark={mark} />
+            <h3 id={RESULT_HEADING_ID} ref={resultHeading} className={styles.heading} tabIndex={-1}>{copy.resultHeading}</h3>
+            <ResultTable difference={difference} mark={mark} language={language} />
+            <ReasonChips difference={difference} language={language} />
+            <EditedPointsTable difference={difference} fields={rules.editable_fields} sent={run.sent} mark={mark}
+              language={language} />
           </>
         )}
       </div>
-      <Statement />
+      <Statement language={language} />
     </form>
   );
 }

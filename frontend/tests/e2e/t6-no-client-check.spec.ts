@@ -104,6 +104,53 @@ test("typed text below, above, zero, negative and not a number is sent as the gr
   }
 });
 
+// The same cases in the English grammar ("," between groups of three, "." before the fraction digits).
+const TYPED_EN: ReadonlyArray<{ name: string; text: string; value: unknown }> = [
+  { name: "below the accepted range", text: "500", value: 500 },
+  { name: "above the accepted range", text: "10,000,000", value: 10000000 },
+  { name: "zero", text: "0", value: 0 },
+  { name: "negative with the true minus", text: "−5", value: -5 },
+  { name: "not a number", text: "12 thousand", value: "12 thousand" },
+  { name: "a decimal in the English form", text: "1,000.5", value: 1000.5 },
+  { name: "the Vietnamese form, outside the English grammar, sent as typed", text: "1.000,5", value: "1.000,5" },
+];
+
+// Types into the first What-if field of an English page, runs, and returns the body the browser sent.
+async function sentBodyEn(page: Page, text: string): Promise<{ body: unknown; messages: number }> {
+  await page.goto("/ho-so/mh-01");
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let body: unknown = undefined;
+  await page.route("**/api/ho-so/*/kich-ban", async (route) => {
+    body = route.request().postDataJSON();
+    await held;
+    await route.continue();
+  });
+  await page.locator("#kich-ban-truong-0").fill(text);
+  await page.getByRole("button", { name: "Run scenario" }).click();
+  await expect.poll(() => body !== undefined).toBe(true);
+  const form = page.locator("form", { has: page.getByRole("button", { name: "Run scenario" }) });
+  const messages = await form.locator("[role=\"alert\"], [aria-invalid=\"true\"], [data-message]").count();
+  release();
+  await expect(page.locator("[aria-busy=\"true\"]")).toHaveCount(0);
+  await page.unroute("**/api/ho-so/*/kich-ban");
+  return { body, messages };
+}
+
+test("on English pages typed text is sent as the English grammar reads it, with no message before the answer", async ({ page, baseURL }) => {
+  await page.context().addCookies([{ name: "credit09-lang", value: "en", url: baseURL ?? "" }]);
+  // Planted control: the Vietnamese reading of the English decimal differs from the English one, so a page that kept
+  // the Vietnamese grammar would fail the table below.
+  expect(TYPED_EN.find((item) => item.text === "1,000.5")?.value).not.toBe(1.0005);
+  for (const item of TYPED_EN) {
+    const sent = await sentBodyEn(page, item.text);
+    expect(sent.body, item.name).toEqual({ edits: [{ field: "truong_thu_nhap_mh", value: item.value }] });
+    expect(sent.messages, item.name).toBe(0);
+  }
+});
+
 test("with nothing typed the request is an empty list", async ({ page }) => {
   expect((await sentBody(page, "/ho-so/mh-01", [])).body).toEqual({ edits: [] });
   // An input typed and then cleared counts as not typed.

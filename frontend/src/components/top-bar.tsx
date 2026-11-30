@@ -1,19 +1,15 @@
-import {
-  PRODUCT_BRAND,
-  PRODUCT_DESCRIPTOR,
-  SEARCH_LABEL,
-  SOURCE_FIXTURES,
-  SOURCE_SERVICE,
-} from "../lib/copy";
+import { copyFor, PRODUCT_BRAND } from "../lib/copy";
+import type { Language } from "../lib/language";
 import { DemoDataBadge } from "./demo-data-badge";
-import { ThemeToggle } from "./theme-toggle";
+import { SettingsMenu } from "./settings-menu";
 import styles from "./top-bar.module.css";
 
 export type SourceKind = "fixtures" | "service";
 
 // The top bar: brand, profile search, the line that names the source the interface calls (never an address), and
-// the theme toggle. With no source given (the root error page) only the brand is shown.
-export function TopBar({ source }: { source?: SourceKind }) {
+// the settings menu (language and theme). With no source given (the root error page) only the brand is shown.
+export function TopBar({ source, language }: { source?: SourceKind; language: Language }) {
+  const copy = copyFor(language);
   return (
     <header className={styles.bar}>
       <div className={styles.inner}>
@@ -27,7 +23,7 @@ export function TopBar({ source }: { source?: SourceKind }) {
           <span className={styles.name}>
             {PRODUCT_BRAND}
             <span className={styles.dot} aria-hidden="true"> · </span>
-            <small className={styles.descriptor}>{PRODUCT_DESCRIPTOR}</small>
+            <small className={styles.descriptor}>{copy.productDescriptor}</small>
           </span>
         </a>
         {source === undefined ? null : (
@@ -38,14 +34,16 @@ export function TopBar({ source }: { source?: SourceKind }) {
                 <circle cx="9" cy="9" r="6" stroke="currentColor" strokeWidth="1.6" />
                 <path d="M13.5 13.5L17 17" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
               </svg>
-              <input className={styles.searchInput} type="search" name="ma" aria-label={SEARCH_LABEL}
+              <input className={styles.searchInput} type="search" name="ma" aria-label={copy.searchLabel}
                 autoComplete="off" spellCheck={false} />
             </form>
             <p className={styles.source}>
-              <span>{source === "fixtures" ? SOURCE_FIXTURES : SOURCE_SERVICE}</span>
-              {source === "fixtures" ? <DemoDataBadge /> : null}
+              <span>{source === "fixtures" ? copy.sourceFixtures : copy.sourceService}</span>
+              {source === "fixtures" ? <DemoDataBadge language={language} /> : null}
             </p>
-            <ThemeToggle />
+            <div className={styles.settings}>
+              <SettingsMenu language={language} />
+            </div>
           </>
         )}
       </div>

@@ -114,6 +114,29 @@ test("every fixture state on the screens shows nothing technical", async ({ page
   }
 });
 
+test("on English pages every fixture state and the own not-found page show nothing technical", async ({ page, baseURL }) => {
+  // Planted control: the English pages use the same helper, so a status outside the values is still caught.
+  expect(screenLeaks("Error 500 while loading", [])).toEqual(["500"]);
+  test.setTimeout(120000);
+  await page.context().addCookies([{ name: "credit09-lang", value: "en", url: baseURL ?? "" }]);
+  const notFound = await page.goto("/duong-dan-khong-co-minh-hoa");
+  expect(notFound?.status()).toBe(404);
+  const notFoundText = await page.locator("body").innerText();
+  expect(notFoundText).toContain("This page cannot be found.");
+  expect(notFoundText).toContain("Back to profile lookup");
+  expect(leaks(notFoundText)).toEqual([]);
+  for (const state of STATES) {
+    await page.goto(state.path);
+    if (state.run) {
+      await page.locator("#kich-ban-truong-0").fill("200,000");
+      await page.getByRole("button", { name: "Run scenario" }).click();
+      await expect(page.locator("[aria-busy=\"true\"]")).toHaveCount(0, { timeout: 10000 });
+    }
+    const texts = await screenTexts(page);
+    expect(screenLeaks(texts.outside, texts.values), `${state.path} en`).toEqual([]);
+  }
+});
+
 test("a component that throws shows the own error boundary with no detail", async ({ page }) => {
   // Planted control: the text of the framework's own error page is caught by the same helper.
   expect(leaks("Application error: a server-side exception has occurred"))

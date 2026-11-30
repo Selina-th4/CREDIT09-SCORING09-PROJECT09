@@ -1,13 +1,15 @@
-import { AMOUNT_UNIT_NOTE, FOOTER_STATEMENT } from "../lib/copy";
+import { copyFor } from "../lib/copy";
+import type { Language } from "../lib/language";
 import styles from "./footer.module.css";
 
-// The footer statement of every page and the footnote of the amount unit.
-export function Footer() {
+// The footer statement of every page and the footnote of the amount unit, in the page language.
+export function Footer({ language }: { language: Language }) {
+  const copy = copyFor(language);
   return (
     <footer className={styles.footer}>
       <div className={styles.inner}>
-        <p className={styles.statement}>{FOOTER_STATEMENT}</p>
-        <p className={styles.note}>{AMOUNT_UNIT_NOTE}</p>
+        <p className={styles.statement}>{copy.footerStatement}</p>
+        <p className={styles.note}>{copy.amountUnitNote}</p>
       </div>
     </footer>
   );

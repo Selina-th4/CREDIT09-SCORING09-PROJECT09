@@ -54,6 +54,33 @@ const NUMBERS: ReadonlyArray<[number | null, string, string, string]> = [
   [Number.NaN, "—", "—", "—"],
 ];
 
+// English pages: the same digits with "," between groups of three and "." before the fraction digits; "pts" and "CU".
+const SCORES_EN: ReadonlyArray<[UnitCount & { approximate: boolean }, string]> = [
+  [{ units: 6123, decimals: 1, approximate: false }, "612.3"],
+  [{ units: 6123, decimals: 1, approximate: true }, "≈ 612.3"],
+  [{ units: 5, decimals: 2, approximate: false }, "0.05"],
+  [{ units: -5, decimals: 2, approximate: false }, "−0.05"],
+  [{ units: 0, decimals: 2, approximate: false }, "0"],
+  [{ units: 1234567, decimals: 2, approximate: false }, "12,345.67"],
+  [{ units: -1000, decimals: 0, approximate: false }, "−1,000"],
+];
+
+const POINTS_EN: ReadonlyArray<[UnitCount, string, string]> = [
+  [{ units: 215, decimals: 1 }, "21.5 pts", "+21.5 pts"],
+  [{ units: -380, decimals: 1 }, "−38.0 pts", "−38.0 pts"],
+  [{ units: 0, decimals: 1 }, "0 pts", "0 pts"],
+  [{ units: 5480, decimals: 0 }, "5,480 pts", "+5,480 pts"],
+];
+
+const NUMBERS_EN: ReadonlyArray<[number | null, string, string, string]> = [
+  [150000, "150,000", "+150,000", "150,000 CU"],
+  [12345.75, "12,345.75", "+12,345.75", "12,345.75 CU"],
+  [-12500, "−12,500", "−12,500", "−12,500 CU"],
+  [0.00042, "0.00042", "+0.00042", "0.00042 CU"],
+  [-0, "0", "0", "0 CU"],
+  [null, "—", "—", "—"],
+];
+
 function mismatches<T>(format: (value: T) => string, table: ReadonlyArray<readonly [T, string]>): number {
   return table.filter(([value, expected]) => format(value) !== expected).length;
 }
@@ -85,6 +112,28 @@ describe("formatting module", () => {
       expect(formatNumberChange(value)).toBe(change);
       expect(formatAmount(value)).toBe(amount);
     }
+  });
+
+  it("prints the same digits with the English separators and units on English pages", () => {
+    for (const [value, expected] of SCORES_EN) {
+      expect(formatScore(value, "en")).toBe(expected);
+    }
+    for (const [value, plain, withSign] of POINTS_EN) {
+      expect(formatPoints(value, "en")).toBe(plain);
+      expect(formatSignedPoints(value, "en")).toBe(withSign);
+    }
+    for (const [value, plain, change, amount] of NUMBERS_EN) {
+      expect(formatNumber(value, "en")).toBe(plain);
+      expect(formatNumberChange(value, "en")).toBe(change);
+      expect(formatAmount(value, "en")).toBe(amount);
+    }
+    expect(formatScoreChange({ units: 88, decimals: 1 }, "en")).toBe("+8.8");
+  });
+
+  it("planted control: the Vietnamese separators on an English page are caught by the table", () => {
+    const vietnamese = (value: UnitCount & { approximate: boolean }): string => formatScore(value, "vi");
+    expect(mismatches(vietnamese, SCORES_EN)).toBeGreaterThan(0);
+    expect(mismatches((value: UnitCount & { approximate: boolean }) => formatScore(value, "en"), SCORES_EN)).toBe(0);
   });
 
   it("planted control: a formatter that divides and rounds is caught by the table", () => {

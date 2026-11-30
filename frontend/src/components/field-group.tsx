@@ -1,9 +1,10 @@
 "use client";
 
 import type { EditableFieldRule, ProfileField } from "../lib/api-types";
-import { BASE_VALUE_LABEL, BASE_VALUE_MISSING, HARD_RANGE_LABEL, WARNING_RANGE_LABEL } from "../lib/copy";
+import { copyFor, labelOf } from "../lib/copy";
 import { formatAmount, formatNumber } from "../lib/format";
 import { readTypedValue } from "../lib/input-grammar";
+import type { Language } from "../lib/language";
 import styles from "./field-group.module.css";
 import { RangeRail } from "./range-rail";
 
@@ -14,8 +15,9 @@ export interface FieldMessage {
   readonly kind: "refusal" | "warning";
 }
 
-// One What-if field group: the label, the base value, an empty input, the range rail, the range text and the
-// messages placed under it. The typed text is never checked here; the API answers.
+// One What-if field group: the label of the page language (Vietnamese with the full label under it), the base value,
+// an empty input, the range rail, the range text and the messages placed under it. The typed text is never checked
+// here; the API answers.
 export function FieldGroup({
   rule,
   ruleIndex,
@@ -26,6 +28,7 @@ export function FieldGroup({
   onTyped,
   messages,
   mark,
+  language,
 }: {
   rule: EditableFieldRule;
   ruleIndex: number;
@@ -36,9 +39,11 @@ export function FieldGroup({
   onTyped: (text: string) => void;
   messages: readonly FieldMessage[];
   mark: boolean;
+  language: Language;
 }) {
+  const copy = copyFor(language);
   const at = (path: string) => (mark ? { "data-api-path": path } : {});
-  const read = readTypedValue(typed);
+  const read = readTypedValue(typed, language);
   const base = field === undefined ? null : field.value;
   const refused = messages.some((message) => message.kind === "refusal");
   const warned = messages.some((message) => message.kind === "warning");
@@ -50,13 +55,13 @@ export function FieldGroup({
 
   return (
     <div className={`${styles.group} ${refused ? styles.refused : ""} ${warned ? styles.warned : ""}`}>
-      <label className={styles.label} htmlFor={inputId}>{rule.label_vi_short}</label>
-      <p className={styles.full}>{rule.label_vi}</p>
+      <label className={styles.label} htmlFor={inputId}>{labelOf(rule, language)}</label>
+      {language === "vi" ? <p className={styles.full}>{rule.label_vi}</p> : null}
       <div className={styles.row}>
         <div className={styles.base}>
-          <span className={styles.baseLabel}>{BASE_VALUE_LABEL}</span>
+          <span className={styles.baseLabel}>{copy.baseValueLabel}</span>
           <span className={styles.baseValue} {...(basePath === null ? {} : at(basePath))}>
-            {base === null ? BASE_VALUE_MISSING : formatAmount(base)}
+            {base === null ? copy.baseValueMissing : formatAmount(base, language)}
           </span>
         </div>
         {readOnly ? null : (
@@ -77,15 +82,16 @@ export function FieldGroup({
         warning={rule.warning_range}
         base={base}
         typed={read.kind === "number" ? read.value : null}
+        language={language}
       />
       <p id={rangeId} className={styles.range}>
-        {WARNING_RANGE_LABEL}: <span {...at(`${rangePath}.warning_range.low`)}>{formatNumber(rule.warning_range.low)}</span>
+        {copy.warningRangeLabel}: <span {...at(`${rangePath}.warning_range.low`)}>{formatNumber(rule.warning_range.low, language)}</span>
         {" – "}
-        <span {...at(`${rangePath}.warning_range.high`)}>{formatNumber(rule.warning_range.high)}</span>
+        <span {...at(`${rangePath}.warning_range.high`)}>{formatNumber(rule.warning_range.high, language)}</span>
         {" · "}
-        {HARD_RANGE_LABEL}: <span {...at(`${rangePath}.hard_range.low`)}>{formatNumber(rule.hard_range.low)}</span>
+        {copy.hardRangeLabel}: <span {...at(`${rangePath}.hard_range.low`)}>{formatNumber(rule.hard_range.low, language)}</span>
         {" – "}
-        <span {...at(`${rangePath}.hard_range.high`)}>{formatNumber(rule.hard_range.high)}</span>
+        <span {...at(`${rangePath}.hard_range.high`)}>{formatNumber(rule.hard_range.high, language)}</span>
       </p>
       {messages.map((message) => (
         <p

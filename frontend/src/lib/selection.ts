@@ -8,6 +8,7 @@ import type {
   WhatIfEdit,
 } from "./api-types";
 import { readTypedValue, type TypedValue } from "./input-grammar";
+import type { Language } from "./language";
 
 // Display selections: which served entries a screen shows, in the API's order. Nothing is computed, sorted or
 // reordered here; each refused construct of the static boundary check has its line in t2-allow-list.txt.
@@ -43,12 +44,13 @@ function isTyped(entry: ReadField): entry is TypedField {
 
 // The request body of a run: only the inputs the officer typed in, in the order of `editable_fields`, each value as
 // the input grammar reads it (a number inside the grammar, the typed text otherwise). Nothing typed gives an empty
-// list. No type, sign, range or field check (protocol section 4 rule 3).
+// list. No type, sign, range or field check (protocol section 4 rule 3). The grammar is that of the page language.
 export function requestEdits(
   fields: readonly EditableFieldRule[],
   typed: Readonly<Record<string, string>>,
+  language: Language = "vi",
 ): WhatIfEdit[] {
-  const entries: ReadField[] = fields.map((field) => ({ field: field.name, read: readTypedValue(typed[field.name] ?? "") }));
+  const entries: ReadField[] = fields.map((field) => ({ field: field.name, read: readTypedValue(typed[field.name] ?? "", language) }));
   const typedOnly = entries.filter(isTyped);
   return typedOnly.map((entry) => ({ field: entry.field, value: entry.read.value }));
 }

@@ -1,16 +1,22 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
-// Accessibility by axe-core on every state and loaded screen of the fixtures, both themes, at desktop width and on a
-// 390 × 844 phone: no issue of impact serious or critical; issues of lower impact are listed as an annotation.
+// Accessibility by axe-core on every state and loaded screen of the fixtures, both themes, both languages, at desktop
+// width and on a 390 × 844 phone: no issue of impact serious or critical; issues of lower impact are listed as an
+// annotation.
 
 test.skip(process.env["CREDIT09_FIXTURE_MODE"] === "off", "runs on the fixtures only");
 
+type Language = "vi" | "en";
+const LANGUAGES: readonly Language[] = ["vi", "en"];
+
 // Screen texts, written here by hand (never read from the copy module).
-const LOADING_SENTENCE = "Đang tải kết quả hồ sơ…";
-const INCOME_LABEL = "Thu nhập minh hoạ";
-const RUN_LABEL = "Chạy kịch bản";
-const RESULT_HEADING = "Kết quả kịch bản";
+const TEXTS: Readonly<Record<Language, { loading: string; run: string; result: string }>> = {
+  vi: { loading: "Đang tải kết quả hồ sơ…", run: "Chạy kịch bản", result: "Kết quả kịch bản" },
+  en: { loading: "Loading the profile result…", run: "Run scenario", result: "Scenario result" },
+};
+// A value inside the grammar of each language, read as two hundred thousand.
+const TYPED: Readonly<Record<Language, string>> = { vi: "200.000", en: "200,000" };
 
 const BLOCKING_IMPACTS: readonly string[] = ["serious", "critical"];
 
@@ -45,23 +51,24 @@ const VISITS: readonly Visit[] = [
   { name: "stress", path: "/ho-so/mh-ho-so-minh-hoa-co-ma-rat-dai-de-kiem-tra-viec-xuong-dong-01" },
 ];
 
-async function visit(page: Page, item: Visit): Promise<void> {
+async function visit(page: Page, item: Visit, language: Language): Promise<void> {
+  const texts = TEXTS[language];
   if (item.moment === "loading") {
     await page.goto(item.path, { waitUntil: "commit" });
-    await page.getByText(LOADING_SENTENCE).first().waitFor({ state: "visible" });
+    await page.getByText(texts.loading).first().waitFor({ state: "visible" });
     return;
   }
   await page.goto(item.path);
   if (item.moment === undefined) {
     return;
   }
-  await page.getByLabel(INCOME_LABEL, { exact: true }).fill("200.000");
-  await page.getByRole("button", { name: RUN_LABEL }).click();
+  await page.locator("#kich-ban-truong-0").fill(TYPED[language]);
+  await page.getByRole("button", { name: texts.run }).click();
   if (item.moment === "pending") {
     await page.locator("[aria-busy=\"true\"]").first().waitFor({ state: "visible" });
     return;
   }
-  await page.getByRole("heading", { name: RESULT_HEADING }).or(page.getByRole("alert")).first().waitFor({ state: "visible" });
+  await page.getByRole("heading", { name: texts.result }).or(page.getByRole("alert")).first().waitFor({ state: "visible" });
 }
 
 // The axe issues of the page: blocking ones returned, the others added to `minor`.
@@ -80,13 +87,14 @@ async function axeProblems(page: Page, label: string, minor: string[]): Promise<
   return blocking;
 }
 
-async function runAll(page: Page, width: string, theme: "light" | "dark"): Promise<void> {
+async function runAll(page: Page, baseURL: string, width: string, theme: "light" | "dark", language: Language): Promise<void> {
+  await page.context().addCookies([{ name: "credit09-lang", value: language, url: baseURL }]);
   await page.emulateMedia({ colorScheme: theme });
   const blocking: string[] = [];
   const minor: string[] = [];
   for (const item of VISITS) {
-    await visit(page, item);
-    blocking.push(...await axeProblems(page, `${item.name} ${width} ${theme}`, minor));
+    await visit(page, item, language);
+    blocking.push(...await axeProblems(page, `${item.name} ${width} ${theme} ${language}`, minor));
   }
   test.info().annotations.push({ type: "axe-minor", description: minor.length === 0 ? "none" : minor.join("; ") });
   expect(blocking).toEqual([]);
@@ -95,11 +103,13 @@ async function runAll(page: Page, width: string, theme: "light" | "dark"): Promi
 test.describe("desktop 1440 × 900", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  for (const theme of ["light", "dark"] as const) {
-    test(`axe finds no serious or critical issue on any state at desktop width, ${theme} theme`, async ({ page }) => {
-      test.setTimeout(300000);
-      await runAll(page, "desktop", theme);
-    });
+  for (const language of LANGUAGES) {
+    for (const theme of ["light", "dark"] as const) {
+      test(`axe finds no serious or critical issue on any state at desktop width, ${theme} theme, ${language}`, async ({ page, baseURL }) => {
+        test.setTimeout(300000);
+        await runAll(page, baseURL ?? "", "desktop", theme, language);
+      });
+    }
   }
 
   test("planted control: text with no contrast and an image with no name are serious or critical issues", async ({ page }) => {
@@ -122,10 +132,12 @@ test.describe("desktop 1440 × 900", () => {
 test.describe("phone 390 × 844", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
 
-  for (const theme of ["light", "dark"] as const) {
-    test(`axe finds no serious or critical issue on any state at 390 × 844, ${theme} theme`, async ({ page }) => {
-      test.setTimeout(300000);
-      await runAll(page, "390", theme);
-    });
+  for (const language of LANGUAGES) {
+    for (const theme of ["light", "dark"] as const) {
+      test(`axe finds no serious or critical issue on any state at 390 × 844, ${theme} theme, ${language}`, async ({ page, baseURL }) => {
+        test.setTimeout(300000);
+        await runAll(page, baseURL ?? "", "390", theme, language);
+      });
+    }
   }
 });

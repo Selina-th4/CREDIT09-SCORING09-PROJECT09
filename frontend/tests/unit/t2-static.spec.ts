@@ -160,15 +160,39 @@ describe("static boundary check", () => {
     expect(violations("allowed.ts", allowedSnippet)).toEqual([]);
   });
 
-  it("the formatting module exports only functions of one value to a string", () => {
-    const text = readFileSync(join(ROOT, "src/lib/format.ts"), "utf8");
+  // Each exported function of a formatting source takes one value parameter and at most one more parameter, named
+  // `language` with the type `Language`, and returns `string`; every other shape is listed as a problem.
+  function formattingProblems(text: string): string[] {
     const source = ts.createSourceFile("format.ts", text, ts.ScriptTarget.Latest, true);
     const exported = source.statements.filter(ts.isFunctionDeclaration)
       .filter((fn) => fn.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword));
-    expect(exported.length).toBeGreaterThan(0);
+    const problems: string[] = exported.length === 0 ? ["no exported function"] : [];
     for (const fn of exported) {
-      expect(fn.parameters).toHaveLength(1);
-      expect(fn.type?.getText(source)).toBe("string");
+      const name = fn.name?.getText(source) ?? "(anonymous)";
+      const [, second, ...rest] = fn.parameters;
+      if (fn.parameters.length === 0 || rest.length > 0) {
+        problems.push(`${name}: ${fn.parameters.length} parameters`);
+      }
+      if (second !== undefined
+          && (second.name.getText(source) !== "language" || second.type?.getText(source) !== "Language")) {
+        problems.push(`${name}: second parameter ${second.getText(source)}`);
+      }
+      if (fn.type?.getText(source) !== "string") {
+        problems.push(`${name}: returns ${fn.type?.getText(source) ?? "an inferred type"}`);
+      }
     }
+    return problems;
+  }
+
+  it("the formatting module exports only functions of one value (and the page language) to a string", () => {
+    expect(formattingProblems(readFileSync(join(ROOT, "src/lib/format.ts"), "utf8"))).toEqual([]);
+  });
+
+  it("planted control: a second parameter of another name or type, or a third parameter, is refused", () => {
+    expect(formattingProblems("export function f(value: number, language: Language = \"vi\"): string { return \"\"; }")).toEqual([]);
+    expect(formattingProblems("export function f(value: number, scale: Language): string { return \"\"; }")).toHaveLength(1);
+    expect(formattingProblems("export function f(value: number, language: number): string { return \"\"; }")).toHaveLength(1);
+    expect(formattingProblems("export function f(value: number, language: Language, extra: number): string { return \"\"; }")).toHaveLength(1);
+    expect(formattingProblems("export function f(value: number): number { return 0; }")).toHaveLength(1);
   });
 });

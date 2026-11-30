@@ -1,7 +1,8 @@
 import type { CSSProperties } from "react";
 
 import type { Range } from "../lib/api-types";
-import { RAIL_BASE_MARK, RAIL_TYPED_MARK } from "../lib/copy";
+import { copyFor } from "../lib/copy";
+import type { Language } from "../lib/language";
 import { railPlacement } from "../lib/placement";
 import styles from "./range-rail.module.css";
 
@@ -12,12 +13,15 @@ export function RangeRail({
   warning,
   base,
   typed,
+  language,
 }: {
   hard: Range;
   warning: Range;
   base: number | null;
   typed: number | null;
+  language: Language;
 }) {
+  const copy = copyFor(language);
   const placed = railPlacement({
     hardLow: hard.low,
     hardHigh: hard.high,
@@ -32,12 +36,12 @@ export function RangeRail({
       <span className={styles.common} style={placed.warning as CSSProperties} />
       {placed.base === null ? null : (
         <span className={`${styles.marker} ${styles.base}`} style={placed.base as CSSProperties}>
-          <span className={styles.word}>{RAIL_BASE_MARK}</span>
+          <span className={styles.word}>{copy.railBaseMark}</span>
         </span>
       )}
       {placed.typed === null ? null : (
         <span className={`${styles.marker} ${styles.typed}`} style={placed.typed as CSSProperties}>
-          <span className={styles.word}>{RAIL_TYPED_MARK}</span>
+          <span className={styles.word}>{copy.railTypedMark}</span>
         </span>
       )}
     </div>

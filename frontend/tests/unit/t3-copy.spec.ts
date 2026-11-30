@@ -24,6 +24,8 @@ const CODES = fixture<{ codes: CodeEntry[] }>("codes.json").codes;
 const CROSS = fixture<{ cross_field_rules: CrossFieldRule[] }>("rules.json").cross_field_rules.map((rule) => rule.code);
 const CLASS_OF = new Map(CODES.map((entry) => [entry.code, entry.class]));
 const VALUES = { field: "Thu nhập minh hoạ", base: "Giá trị đối chiếu minh hoạ", a: "1.000", b: "9.000.000", identifier: "mh-09" };
+// Invented English labels and ends, written by hand.
+const VALUES_EN = { field: "Illustrative income", base: "Illustrative reference value", a: "1,000", b: "9,000,000", identifier: "mh-09" };
 
 function record(entry: CodeEntry): CodeRecord {
   return { code: entry.code, field: "truong_thu_nhap_mh", side: entry.side === "none" ? null : "scenario" };
@@ -65,6 +67,36 @@ describe("copy completeness", () => {
     expect(sentence("internal-error", null)).toBe(SYSTEM_FAULT_SENTENCE);
     expect(sentence("cut-points-differ", null)).toBe(NOT_READY_SENTENCE);
     expect(sentence("application-not-found", null)).toBe("Không tìm thấy hồ sơ có mã mh-09. Vui lòng kiểm tra lại mã.");
+  });
+
+  it("gives every code of /codes an English sentence that is not the fallback and does not show the code", () => {
+    const fallbackEn = sentenceFor({ code: "ma-chua-ho-tro-mh", field: null, side: null }, undefined, VALUES, CROSS, "en");
+    for (const entry of CODES) {
+      const sentence = sentenceFor(record(entry), CLASS_OF.get(entry.code), VALUES_EN, CROSS, "en");
+      expect(sentence, entry.code).not.toBe(fallbackEn);
+      expect(sentence, entry.code).not.toContain(entry.code);
+      expect(sentence.length, entry.code).toBeGreaterThan(0);
+    }
+  });
+
+  it("writes the English sentences of the copy table", () => {
+    const sentence = (code: string, side: "base" | "scenario" | null, values: SentenceValues = VALUES_EN): string =>
+      sentenceFor({ code, field: "truong_thu_nhap_mh", side }, CLASS_OF.get(code), values, CROSS, "en");
+    expect(sentence("value-below-hard-range", null)).toBe(
+      "Illustrative income is below the lowest value the system accepts (1,000). Please check the number you entered.");
+    expect(sentence("k-malformed", "scenario")).toBe("The system could not compute a result for the scenario of this profile.");
+    expect(sentence("cross-field-mh-tra-tren-doi-chieu", null)).toBe(
+      "Illustrative income is greater than the profile's Illustrative reference value. Please check; this is a warning, not a refusal.");
+    expect(sentence("application-not-found", null)).toBe("No profile was found with the ID mh-09. Please check the ID.");
+    expect(sentence("field-unknown", null)).toBe(
+      "The system ran into a problem while handling this request. Please try again later; if it still fails, tell the administrator.");
+  });
+
+  it("planted control: a code absent from /codes gets the English fallback, never its text", () => {
+    const absent: CodeRecord = { code: "ma-chua-ho-tro-mh", field: null, side: null };
+    const sentence = sentenceFor(absent, CLASS_OF.get(absent.code), VALUES_EN, CROSS, "en");
+    expect(sentence).toBe("The system returned a message that is not supported yet. Please try again later.");
+    expect(sentence).not.toContain(absent.code);
   });
 
   it("planted control: a code absent from /codes gets the fallback, never its text", () => {

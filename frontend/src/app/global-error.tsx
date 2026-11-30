@@ -1,26 +1,34 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 import { Footer } from "../components/footer";
 import { FullPageMessage } from "../components/full-page-message";
 import { TopBar } from "../components/top-bar";
-import { ERROR_PAGE_HEADING, PAGE_TITLE_ERROR, RETRY_LABEL, SYSTEM_FAULT_SENTENCE } from "../lib/copy";
+import { copyFor } from "../lib/copy";
+import { type Language, languageFromCookieText } from "../lib/language";
 import "../styles/globals.css";
 
 // ST-17 for the root layout: it renders its own document. The server setting cannot be read here, so the top bar
-// shows the brand only; one sentence, no detail of the error.
+// shows the brand only and the page language is read from the document cookie; one sentence, no detail of the error.
 export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  const [language, setLanguage] = useState<Language>("vi");
+  useEffect(() => {
+    setLanguage(languageFromCookieText(document.cookie));
+  }, []);
+  const copy = copyFor(language);
   return (
-    <html lang="vi">
+    <html lang={language}>
       <body>
-        <title>{PAGE_TITLE_ERROR}</title>
-        <TopBar />
+        <title>{copy.errorHeading}</title>
+        <TopBar language={language} />
         <FullPageMessage
-          heading={ERROR_PAGE_HEADING}
-          sentence={SYSTEM_FAULT_SENTENCE}
+          heading={copy.errorHeading}
+          sentence={copy.systemFaultSentence}
           alert
-          action={<button type="button" className="button" onClick={() => reset()}>{RETRY_LABEL}</button>}
+          action={<button type="button" className="button" onClick={() => reset()}>{copy.retryLabel}</button>}
         />
-        <Footer />
+        <Footer language={language} />
       </body>
     </html>
   );

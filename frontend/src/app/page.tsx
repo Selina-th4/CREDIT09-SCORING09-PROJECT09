@@ -6,28 +6,17 @@ import { DemoDataBadge } from "../components/demo-data-badge";
 import { FullPageMessage } from "../components/full-page-message";
 import { Notice } from "../components/notice";
 import type { ApplicationsResult } from "../lib/api-types";
-import {
-  EMPTY_LIST_SENTENCE,
-  EMPTY_SENTENCE,
-  LOOKUP_HEADING,
-  NOT_READY_HEADING,
-  NOT_READY_SENTENCE,
-  PAGE_TITLE_LOOKUP,
-  PROFILE_LIST_HEADING,
-  RETRY_LABEL,
-  SEARCH_LABEL,
-  SYSTEM_FAULT_HEADING,
-  SYSTEM_FAULT_SENTENCE,
-  UNREACHABLE_HEADING,
-  UNREACHABLE_SENTENCE,
-} from "../lib/copy";
+import { copyFor } from "../lib/copy";
 import { checkEnvelope } from "../lib/envelope";
 import { type Outcome, stateOf } from "../lib/state";
 import { getApplications, type UpstreamResult } from "../server/api-client";
 import { FIXTURE_SCENARIOS } from "../server/fixture-transport";
+import { pageLanguage } from "../server/language";
 import { readSource } from "../server/settings";
 
-export const metadata: Metadata = { title: PAGE_TITLE_LOOKUP };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: copyFor(await pageLanguage()).lookupHeading };
+}
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -49,27 +38,29 @@ function scenarioOf(name: string | undefined): string | undefined {
   return Object.hasOwn(FIXTURE_SCENARIOS, name) ? name : undefined;
 }
 
-// S1: the demo profiles, the search box, and the empty, empty-list and service states.
+// S1: the demo profiles, the search box, and the empty, empty-list and service states, in the page language.
 export default async function LookupPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const typed = single(params["ma"]);
   if (typed !== undefined && typed !== "") {
     redirect(`/ho-so/${encodeURIComponent(typed)}`);
   }
+  const language = await pageLanguage();
+  const copy = copyFor(language);
   const scenario = scenarioOf(single(params["kich-ban"]));
   const outcome = outcomeOf(await getApplications(scenario));
   const state = stateOf({ endpoint: "list", outcome, classOf: () => undefined });
   const here = scenario === undefined ? "/" : `/?kich-ban=${encodeURIComponent(scenario)}`;
-  const retry = <a className="button" href={here}>{RETRY_LABEL}</a>;
+  const retry = <a className="button" href={here}>{copy.retryLabel}</a>;
 
   if (state === "ST-5") {
-    return <FullPageMessage heading={UNREACHABLE_HEADING} sentence={UNREACHABLE_SENTENCE} action={retry} />;
+    return <FullPageMessage heading={copy.unreachableHeading} sentence={copy.unreachableSentence} action={retry} />;
   }
   if (state === "ST-6") {
-    return <FullPageMessage heading={NOT_READY_HEADING} sentence={NOT_READY_SENTENCE} action={retry} />;
+    return <FullPageMessage heading={copy.notReadyHeading} sentence={copy.notReadySentence} action={retry} />;
   }
   if (state !== "loaded" && state !== "ST-3") {
-    return <FullPageMessage heading={SYSTEM_FAULT_HEADING} sentence={SYSTEM_FAULT_SENTENCE} />;
+    return <FullPageMessage heading={copy.errorHeading} sentence={copy.systemFaultSentence} />;
   }
 
   const applications = state === "loaded" && outcome.kind === "response" && outcome.check.ok
@@ -80,25 +71,25 @@ export default async function LookupPage({ searchParams }: { searchParams: Searc
     <main className="page">
       <div className="page-head">
         <div>
-          <h1>{LOOKUP_HEADING}</h1>
-          <p className="lede">{EMPTY_SENTENCE}</p>
+          <h1>{copy.lookupHeading}</h1>
+          <p className="lede">{copy.emptySentence}</p>
         </div>
       </div>
       <form className="lookup-search" action="/" method="get">
-        <label htmlFor="ma-ho-so">{SEARCH_LABEL}</label>
+        <label htmlFor="ma-ho-so">{copy.searchLabel}</label>
         <input id="ma-ho-so" type="search" name="ma" autoComplete="off" spellCheck={false} />
       </form>
       <section aria-labelledby="danh-sach-ho-so">
-        <h2 id="danh-sach-ho-so">{PROFILE_LIST_HEADING}</h2>
+        <h2 id="danh-sach-ho-so">{copy.profileListHeading}</h2>
         {state === "ST-3" ? (
-          <Notice kind="info">{EMPTY_LIST_SENTENCE}</Notice>
+          <Notice kind="info" language={language}>{copy.emptyListSentence}</Notice>
         ) : (
           <ul className="profile-list">
             {applications.map((application) => (
               <li key={application.id}>
                 <Link className="profile-link" href={`/ho-so/${encodeURIComponent(application.id)}`}>
                   <span>{application.display_name}</span>
-                  {application.synthetic === true ? <DemoDataBadge /> : null}
+                  {application.synthetic === true ? <DemoDataBadge language={language} /> : null}
                 </Link>
               </li>
             ))}

@@ -1,17 +1,22 @@
 import { expect, type Page, test } from "@playwright/test";
 
-// The 390 px check: on every state and loaded screen of the fixtures, in both themes, the layout viewport of a
-// 390 × 844 phone is 390 px wide and the page is not wider than it.
+// The 390 px check: on every state and loaded screen of the fixtures, in both themes and both languages, the layout
+// viewport of a 390 × 844 phone is 390 px wide and the page is not wider than it.
 
 test.skip(process.env["CREDIT09_FIXTURE_MODE"] === "off", "runs on the fixtures only");
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
 
+type Language = "vi" | "en";
+const LANGUAGES: readonly Language[] = ["vi", "en"];
+
 // Screen texts, written here by hand (never read from the copy module).
-const LOADING_SENTENCE = "Đang tải kết quả hồ sơ…";
-const INCOME_LABEL = "Thu nhập minh hoạ";
-const RUN_LABEL = "Chạy kịch bản";
-const RESULT_HEADING = "Kết quả kịch bản";
+const TEXTS: Readonly<Record<Language, { loading: string; run: string; result: string }>> = {
+  vi: { loading: "Đang tải kết quả hồ sơ…", run: "Chạy kịch bản", result: "Kết quả kịch bản" },
+  en: { loading: "Loading the profile result…", run: "Run scenario", result: "Scenario result" },
+};
+// A value inside the grammar of each language, read as two hundred thousand.
+const TYPED: Readonly<Record<Language, string>> = { vi: "200.000", en: "200,000" };
 
 interface Visit {
   readonly name: string;
@@ -44,23 +49,24 @@ const VISITS: readonly Visit[] = [
   { name: "stress", path: "/ho-so/mh-ho-so-minh-hoa-co-ma-rat-dai-de-kiem-tra-viec-xuong-dong-01" },
 ];
 
-async function visit(page: Page, item: Visit): Promise<void> {
+async function visit(page: Page, item: Visit, language: Language): Promise<void> {
+  const texts = TEXTS[language];
   if (item.moment === "loading") {
     await page.goto(item.path, { waitUntil: "commit" });
-    await page.getByText(LOADING_SENTENCE).first().waitFor({ state: "visible" });
+    await page.getByText(texts.loading).first().waitFor({ state: "visible" });
     return;
   }
   await page.goto(item.path);
   if (item.moment === undefined) {
     return;
   }
-  await page.getByLabel(INCOME_LABEL, { exact: true }).fill("200.000");
-  await page.getByRole("button", { name: RUN_LABEL }).click();
+  await page.locator("#kich-ban-truong-0").fill(TYPED[language]);
+  await page.getByRole("button", { name: texts.run }).click();
   if (item.moment === "pending") {
     await page.locator("[aria-busy=\"true\"]").first().waitFor({ state: "visible" });
     return;
   }
-  await page.getByRole("heading", { name: RESULT_HEADING }).or(page.getByRole("alert")).first().waitFor({ state: "visible" });
+  await page.getByRole("heading", { name: texts.result }).or(page.getByRole("alert")).first().waitFor({ state: "visible" });
 }
 
 async function widthProblems(page: Page): Promise<string[]> {
@@ -78,17 +84,20 @@ async function widthProblems(page: Page): Promise<string[]> {
   return problems;
 }
 
-for (const theme of ["light", "dark"] as const) {
-  test(`every state at 390 × 844 in the ${theme} theme keeps the page inside a 390 px layout viewport`, async ({ page }) => {
-    test.setTimeout(180000);
-    await page.emulateMedia({ colorScheme: theme });
-    const problems: string[] = [];
-    for (const item of VISITS) {
-      await visit(page, item);
-      problems.push(...(await widthProblems(page)).map((problem) => `${item.name}: ${problem}`));
-    }
-    expect(problems).toEqual([]);
-  });
+for (const language of LANGUAGES) {
+  for (const theme of ["light", "dark"] as const) {
+    test(`every state at 390 × 844 in the ${theme} theme, ${language}, keeps the page inside a 390 px layout viewport`, async ({ page, baseURL }) => {
+      test.setTimeout(180000);
+      await page.context().addCookies([{ name: "credit09-lang", value: language, url: baseURL ?? "" }]);
+      await page.emulateMedia({ colorScheme: theme });
+      const problems: string[] = [];
+      for (const item of VISITS) {
+        await visit(page, item, language);
+        problems.push(...(await widthProblems(page)).map((problem) => `${item.name}: ${problem}`));
+      }
+      expect(problems).toEqual([]);
+    });
+  }
 }
 
 test("planted control: a page made wider than the phone viewport is caught", async ({ page }) => {

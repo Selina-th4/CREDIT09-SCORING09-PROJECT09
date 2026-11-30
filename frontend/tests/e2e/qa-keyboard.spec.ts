@@ -12,12 +12,14 @@ test.use({ viewport: { width: 1440, height: 900 } });
 const INCOME_LABEL = "Thu nhập minh hoạ";
 const RESULT_HEADING = "Kết quả kịch bản";
 
-// The focus targets of the top bar, as the descriptor below writes them.
+// The focus targets of the top bar, as the descriptor below writes them; the settings button is named by its visible
+// word and carries no aria-label, and its closed panel holds no focus target.
 const TOP_BAR = [
   "a[href=/]",
   "input[name=ma][type=search][aria-label=Mã hồ sơ]",
-  "button[type=button][aria-label=Đổi giao diện sáng / tối]",
+  "button[type=button]",
 ];
+const SETTINGS_LABEL = "Cài đặt";
 
 // tag, #id, then the name, type, href and aria-label attributes that are present.
 async function focusDescriptor(page: Page): Promise<string> {
@@ -127,6 +129,20 @@ test("after a refused run the focus moves to the refusal notice", async ({ page 
   await input.press("Enter");
   await page.getByRole("alert").first().waitFor({ state: "visible" });
   await expect.poll(() => focusDescriptor(page)).toBe("div#kich-ban-thong-bao");
+});
+
+test("the settings menu opens by keyboard, its radios are reached by Tab, and Escape returns the focus to its button", async ({ page }) => {
+  await page.goto("/ho-so/mh-01");
+  const button = page.getByRole("button", { name: SETTINGS_LABEL });
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(button).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Tab");
+  await expect.poll(() => focusDescriptor(page)).toMatch(/^input.*\[type=radio\]/);
+  expect(await focusProblems(page, "first radio")).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(button).toHaveAttribute("aria-expanded", "false");
+  await expect(button).toBeFocused();
 });
 
 test("planted control: a walk in another order than the expected one is caught", () => {

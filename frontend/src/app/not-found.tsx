@@ -2,16 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { FullPageMessage } from "../components/full-page-message";
-import { BACK_TO_LOOKUP, PAGE_NOT_FOUND_SENTENCE, PAGE_TITLE_NOT_FOUND } from "../lib/copy";
+import { copyFor } from "../lib/copy";
+import { pageLanguage } from "../server/language";
 
-export const metadata: Metadata = { title: PAGE_TITLE_NOT_FOUND };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: copyFor(await pageLanguage()).pageTitleNotFound };
+}
 
-// ST-16: an unknown path of the interface, in the shared layout.
-export default function NotFound() {
+// ST-16: an unknown path of the interface, in the shared layout and the page language.
+export default async function NotFound() {
+  const copy = copyFor(await pageLanguage());
   return (
     <FullPageMessage
-      heading={PAGE_NOT_FOUND_SENTENCE}
-      action={<Link className="button" href="/">{BACK_TO_LOOKUP}</Link>}
+      heading={copy.pageNotFoundSentence}
+      action={<Link className="button" href="/">{copy.backToLookup}</Link>}
     />
   );
 }
