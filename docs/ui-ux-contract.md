@@ -1,8 +1,8 @@
-# CREDIT09 UI/UX contract, version 4
+# CREDIT09 UI/UX contract, version 5
 
-**Status:** final text for commit (final-01) of `docs/ui-ux-contract.md`, version 4, built at 17:02 on 2026-11-29 (time from `date`) in turn 1C of the session "Phase 9 Step 9.2" (STEP 9.2 Pha 0) by one script from draft 01 `ui-ux-contract-v4-draft-01.md` (0db4db358c77a25e40832d4fdf1e7c520cc4eb9a1c02f7ca2593ec173f116b5d) with only: this status line; text 15 of section 9.8 and its source, by the Owner's decision of 22:50 on 2026-11-28 (`owner-words-p92-tab-texts-2250.txt`, 97d14933ecbb5f7d7a8e4374daef68aa6b33f358796dbc04b74cd5346c71cf44). Draft 01 was built from version 3 at HEAD 9f3235f (2dc63b30d887d9aece0c7b7487699bd9649a8a0c94790f09e30e69f5e6f7f943, row OD-P9-5) with only its title and status line and the new section 9.8 (interface texts), by the Owner's decision P92-a of 22:34 on 2026-11-28 (`owner-words-p92-pha0-plan-2234.txt`, 5a9a20ac63c487edc88aa5fe64951ff56da9859980d95cb9c88b613e541099bf). Committed by the Owner with row OD-P9-6. Every figure of a mockup or fixture is invented and marked "Dữ liệu minh hoạ"; no value of the data or of the locked entry appears here. File texts are in English; screen texts are quoted in Vietnamese.
+**Status:** final text for commit (final-01) of `docs/ui-ux-contract.md`, version 5, built at 22:44 on 2026-11-30 (time from `date`) in turn 2K of the session "Phase 9 Step 9.3" (STEP 9.3 Pha 3) by one script from draft 01 `ui-ux-contract-v5-draft-01.md` (2ab29e0f3f4545c115536be92a332778895b86f42968a703c9aa8209802c0140) with only: this status line; the three English texts of the Owner's decision of 22:39 (`owner-words-p93-english-texts-2239.txt` (757e3fc5d3a642b35de49aae9729659bbd1e59078e01d8d698683fee7f386d4c)): "The first bar shows the base points.", "Changes in main reasons" and the placeholder `{id}` of the not-found sentence; every English text marked as proposed in draft 01 now has the source "Owner 22:39". Draft 01 was built from version 4 at HEAD 52dc4ea (4224801673ded98f18d12d2ac9e3dbaed8a55e0242a85bb579be2d9342f066fe, row OD-P9-6) with only the changes listed in `changes-p93-v3v5-01.md` (e7324552f4aaa061c1c031b27db6173cdfc4828af0ceea877a2ba40cb91e8a8f; items U-1 to U-22): the bilingual interface of row OD-P9-7, by the Owner's approval of 22:21 on 2026-11-30 (`owner-words-p93-pha3-plan-2221.txt` (7a827e35ea436491f506f7d762abdbd9d05841100fb52581c0d9a271221f0214)) of `p93-pha3-plan-draft-01.md` (fdab3886e66c0653f40e253e29abb5c7bcce6f00b3b65f5e977bb4bf7b58094e) and its open points. The pair `--warn` on `--sunk` and the page description of `layout.tsx` stay for version 6 (open point P93-l). Committed by the Owner with row OD-P9-8. Every figure of a mockup or fixture is invented and marked "Dữ liệu minh hoạ"; no value of the data or of the locked entry appears here. File texts are in English; Vietnamese screen texts are quoted in Vietnamese and English screen texts in English.
 
-Short names: "API" = `docs/api-contract.md` version 3; "protocol" = the PHASE 9 protocol version 2.
+Short names: "API" = `docs/api-contract.md` version 3; "protocol" = the PHASE 9 protocol version 3.
 
 ## 1. Users, tasks, reading order
 
@@ -37,7 +37,7 @@ Reading order: verdict → reasons → explanation → What-if (direction A with
 | `--zone` | start bar, rail track (decorative) | #B7C4C0 | #36504B |
 | `--warn`, `--warn-bg` | warning text and fill; the warned input border uses `--warn` | #6F4500, #FFF3D6 | #F5CD7A, #302410 |
 
-Theme: follows the system setting, with a toggle that sets `data-theme` on the root; both themes defined for every token. The toggle choice is the only theme value kept in browser storage (section 14).
+Theme: follows the system setting, with a choice in the settings menu (section 3.1) that sets `data-theme` on the root; both themes defined for every token. The theme choice is kept in browser storage under the same key as before (section 14).
 
 ### 2.2 Contrast pairs
 
@@ -72,9 +72,28 @@ Ratios of draft 01 are hand computations of brief 02 section 10.3; every pair be
 
 ## 3. Components
 
-Top bar (brand, search, source line, theme toggle) · verdict ledger (three cells: label + badge, serif figure + unit, caption) · grade chip with the step scale · "Mô phỏng" badge · "Dữ liệu minh hoạ" badge · reason row (direction words, label, caption, signed points) · waterfall (grid lines, bar rows, sum row, "Cách đọc" disclosure) · What-if field group (label, base value, input, range rail, range text, error line) · comparison line · primary button with a busy state · notice (warning, refusal, info) · before/after table · reason-change chips (added, removed, kept) · edited-field points table · statement · skeleton · full-page message · own not-found page · own error boundary · footer statement.
+Top bar (brand, search, source line, settings menu) · settings menu (language, theme) · verdict ledger (three cells: label + badge, serif figure + unit, caption) · grade chip with the step scale · "Mô phỏng" badge · "Dữ liệu minh hoạ" badge · reason row (direction words, label, caption, signed points) · waterfall (grid lines, bar rows, sum row, "Cách đọc" disclosure) · What-if field group (label, base value, input, range rail, range text, error line) · comparison line · primary button with a busy state · notice (warning, refusal, info) · before/after table · reason-change chips (added, removed, kept) · edited-field points table · statement · skeleton · full-page message · own not-found page · own error boundary · footer statement.
 
 Each component takes API fields as props, formats them only through the formatting module, and places bars, markers and colour classes only through the placement module (protocol section 5).
+
+### 3.1 Settings menu
+
+| Item | Rule |
+|---|---|
+| place | the right end of the top bar, in place of the former theme toggle |
+| control | one button with a gear icon and the visible word "Cài đặt" / "Settings"; `aria-expanded`, `aria-controls` the panel (disclosure pattern, not `role="menu"`) |
+| panel | below the button, aligned right, about 260 px wide at desktop and tablet; below 820 px the full width of the bar between the gutters; `--surface`, the panel radius and the ledger shadow |
+| content | fieldset "Ngôn ngữ" / "Language": two radios "Tiếng Việt" (`lang="vi"`) and "English" (`lang="en"`), each written in its own language in both page languages; fieldset "Giao diện" / "Theme": two radios "Sáng" / "Light" and "Tối" / "Dark", the checked one the stored choice, or the system setting when none is stored |
+| keyboard | Tab reaches the button; Enter or Space opens; Tab moves into the radio groups, arrow keys change the choice; Escape closes and returns focus to the button; a click outside or Tab out of the panel closes it |
+| screen reader | the button's name is its visible word; each fieldset has its legend; a language change renders the page again in the new language and sets `<html lang>` |
+| top bar below 1100 px | the source line on its own second row, as below 820 px |
+
+### 3.2 Language
+
+- Vietnamese is the default; English is chosen in the settings menu. Every screen text of this contract exists in both languages: the Vietnamese text as quoted in sections 4 to 10, the English text in sections 5, 5.1, 9.9 and 9.10.
+- The choice is kept in the cookie `credit09-lang` (`vi` or `en`, `Path=/`, one year, `SameSite=Lax`), written by the settings menu in the browser, read on the server on every request; any other value, or none, means Vietnamese. `<html lang>` takes the chosen value; the first paint is in the chosen language.
+- After a change the page is refreshed by the router; the typed What-if values stay.
+- The address paths are the same in both languages (`/ho-so/…`, `?kich-ban=`); no language prefix.
 
 ## 4. Screens
 
@@ -84,33 +103,49 @@ Each component takes API fields as props, formats them only through the formatti
 | S2 Kết quả hồ sơ | `/applications/{id}`, `/applications/{id}/assessment` | ledger, reasons, waterfall, What-if panel |
 | S3 Thử kịch bản giả định (panel of S2; full width below 1100 px) | `/whatif/rules`, `/applications/{id}`, POST `/applications/{id}/whatif` | one field group per `editable_fields[]` entry, the comparison lines, the result |
 
-Product name: "CREDIT09 · Thẩm định tín dụng mô phỏng". Source line in the top bar (protocol section 3): "Nguồn: dữ liệu minh hoạ cố định" in fixture mode, "Nguồn: dịch vụ chấm điểm cục bộ" when a service is called; it never shows a URL, a host or a port.
+Product name: "CREDIT09 · Thẩm định tín dụng mô phỏng" ("CREDIT09 · Simulated credit assessment" on English pages). Source line in the top bar (protocol section 3): "Nguồn: dữ liệu minh hoạ cố định" ("Source: fixed illustrative data") in fixture mode, "Nguồn: dịch vụ chấm điểm cục bộ" ("Source: local scoring service") when a service is called; it never shows a URL, a host or a port. English screen names: S1 "Profile lookup", S2 "Profile result", S3 "Try a what-if scenario".
 
 ## 5. Labels on screen
 
-| Concept | API field | Screen text |
-|---|---|---|
-| score | `shown_score` | "Điểm tín dụng mô phỏng" |
-| grade | `grade_info.name_vi`, `grade_info.code` | "Bậc rủi ro" |
-| limit | `limit` | "Hạn mức mô phỏng" |
-| reasons | `reason_codes[]` | "Lý do chính" |
-| factor label | `label_vi_short` in the reason list, the waterfall and the chips; `label_vi` as the full text under it (API section 12); `label_en` as a small caption when `label_mark` is `official` | from the API only |
-| start of the waterfall | `start_points` | "Điểm khởi đầu" |
-| others bar | `other_points` | "Các yếu tố còn lại (gộp)" |
-| total | `shown_score` | "Điểm mô phỏng" |
-| What-if | — | "Thử kịch bản giả định" |
-| editable fields | `editable_fields[].label_vi_short` (full text `label_vi`) | from the API only; no period word |
-| comparison line | the `fields[]` entry with `editable` false whose `name` equals a `cross_field_rules[].base_field`; `label_vi_short` | label from the API, caption "chỉ để đối chiếu" |
-| common range | `warning_range` | "Khoảng thường gặp" |
-| accepted range | `hard_range` | "Khoảng hệ thống chấp nhận" |
-| direction `raises risk` | `reason_codes[].direction` | "Làm tăng rủi ro", words first, a filled marker in `--down`, no arrow |
-| direction `lowers risk` | same | "Làm giảm rủi ro", words first, a filled marker in `--up`, no arrow |
-| direction `no effect` | same | "Không ảnh hưởng", a hollow marker in `--muted` |
-| grade changed | `difference.grade_changed` | "Đổi bậc" / "Không đổi bậc" |
+| Concept | API field | Screen text (Vietnamese) | Screen text (English) |
+|---|---|---|---|
+| score | `shown_score` | "Điểm tín dụng mô phỏng" | "Simulated credit score" |
+| grade | `grade_info.name_vi`, `grade_info.code` | "Bậc rủi ro" | "Risk grade" |
+| limit | `limit` | "Hạn mức mô phỏng" | "Simulated limit" |
+| reasons | `reason_codes[]` | "Lý do chính" | "Main reasons" |
+| factor label | Vietnamese: `label_vi_short` in the reason list, the waterfall and the chips; `label_vi` as the full text under it in the reason list and the field group (API section 12); English: `label_en` in every place, no second line | from the API only | from the API only |
+| start of the waterfall | `start_points` | "Điểm khởi đầu" | "Base points" |
+| others bar | `other_points` | "Các yếu tố còn lại (gộp)" | "Other factors (combined)" |
+| total | `shown_score` | "Điểm mô phỏng" | "Simulated score" |
+| What-if | — | "Thử kịch bản giả định" | "Try a what-if scenario" |
+| editable fields | Vietnamese: `editable_fields[].label_vi_short` (full text `label_vi`); English: `editable_fields[].label_en` | from the API only; no period word | from the API only; no period word |
+| comparison line | the `fields[]` entry with `editable` false whose `name` equals a `cross_field_rules[].base_field`; `label_vi_short` (English: `label_en`) | label from the API, caption "chỉ để đối chiếu" | label from the API, caption "for comparison only" |
+| common range | `warning_range` | "Khoảng thường gặp" | "Common range" |
+| accepted range | `hard_range` | "Khoảng hệ thống chấp nhận" | "Accepted range" |
+| direction `raises risk` | `reason_codes[].direction` | "Làm tăng rủi ro", words first, a filled marker in `--down`, no arrow | "Raises risk", the same marker |
+| direction `lowers risk` | same | "Làm giảm rủi ro", words first, a filled marker in `--up`, no arrow | "Lowers risk", the same marker |
+| direction `no effect` | same | "Không ảnh hưởng", a hollow marker in `--muted` | "No effect", the same marker |
+| grade changed | `difference.grade_changed` | "Đổi bậc" / "Không đổi bậc" | "Grade changed" / "Grade unchanged" |
 
-No field name is written in the interface code or copy; every name, label and comparison line comes from `/whatif/rules` and `/applications/{id}` (API section 12; protocol test T-7). Only the `fields[]` entries that are a cross-field base field are shown as comparison lines.
+No field name is written in the interface code or copy; every name, label and comparison line comes from `/whatif/rules` and `/applications/{id}` (API section 12; protocol test T-7). Only the `fields[]` entries that are a cross-field base field are shown as comparison lines. `label_mark` is never shown, in either language (section 14). A profile's `display_name` is shown as served in both languages (it is served in Vietnamese only).
+
+### 5.1 Grade names
+
+Vietnamese pages show `grade_info.name_vi`. English pages look the name up by the served `grade_info.code` in this table (row OD-P9-7, Q2); a code outside the table shows the code alone, no name. Rank and count still come from `grade_info`.
+
+| Grade code | Vietnamese name (`docs/business-labels-vi.md` section 2) | English name | Source |
+|---|---|---|---|
+| G7 | Rủi ro rất thấp | Very low risk | Owner 22:39 |
+| G6 | Rủi ro thấp | Low risk | Owner 22:39 |
+| G5 | Rủi ro khá thấp | Fairly low risk | Owner 22:39 |
+| G4 | Rủi ro trung bình | Medium risk | Owner 22:39 |
+| G3 | Rủi ro khá cao | Fairly high risk | Owner 22:39 |
+| G2 | Rủi ro cao | High risk | Owner 22:39 |
+| G1 | Rủi ro rất cao | Very high risk | Owner 22:39 |
 
 ## 6. Screen rules
+
+Every quoted text of this section is the Vietnamese text; on English pages the text of the same place in sections 5, 9.9 and 9.10 is shown, and every `label_vi_short` or `label_vi` named here is `label_en` (section 5).
 
 - **Ledger.** Score cell: `shown_score` printed by the unit-count rule of section 7.1 with its `decimals` fraction digits; "≈" before it when `approximate`; the ledger clipped sentence under it when `clipped`. Grade cell: chip with `grade_info.code`, name `grade_info.name_vi`, and a step scale of `grade_info.count` steps with step `grade_info.rank` active, rank 1 the best grade (API 6.4; the grade table of `docs/business-labels-vi.md`); the scale carries no end words and is `aria-hidden`, the name carries the meaning. Limit cell: `limit` with all its served digits, or the ledger limit sentence when `limit_excluded`. The "Mô phỏng" badge beside the score and the limit is unconditional (section 10).
 - **Reasons.** `reason_codes[]` in the API's order, each with `label_vi_short`, its direction words and signed points "+N điểm" / "−N điểm".
@@ -132,15 +167,19 @@ No field name is written in the interface code or copy; every name, label and co
 
 - The formatter always sets its fraction-digit options explicitly; it never relies on a default.
 - Zero and negative zero print as "0", with no sign. Other changes are always signed, with the true minus "−".
-- Separators vi-VN: "." for thousands, "," for decimals. Points carry "điểm".
-- Amounts carry the unit "ĐVT" with the footnote "ĐVT: đơn vị tiền của bộ dữ liệu gốc, không quy đổi."
+- Separators of the page language (row OD-P9-7, Q3): Vietnamese (vi-VN) "." for thousands, "," for decimals; English "," for thousands, "." for decimals. Only the separator characters differ; the digits, the sign, "≈", "—" and the range dash " – " are the same in both languages.
+- Points carry "điểm" in Vietnamese; in English "pts" after a row or table value and "points" after the ledger figure (open point P93-n; no singular or plural choice by value).
+- Amounts carry the unit "ĐVT" with the footnote "ĐVT: đơn vị tiền của bộ dữ liệu gốc, không quy đổi."; on English pages "CU" with the footnote "CU: the currency unit of the source data, not converted." (Owner 22:39; the Owner's currency decision of 21:48: no currency name, no conversion).
+- Invented examples: "1.234,5 ĐVT" / "1,234.5 CU"; "+55 điểm" / "+55 pts"; "−0,05 điểm" / "−0.05 pts".
 - No period word on income or annuity. No date or time on screen (the API serves none).
 - Never truncated; long labels wrap.
 - The `decimals` of an assessment is its `decimals`; in a What-if result, `difference.base.decimals` for the base side, `difference.scenario.decimals` for the scenario side, and `difference.base.decimals` for `shown_score_change` and `edited_field_points` [INFERENCE: both sides are assessed with one cell set, so their `decimals` are equal].
-- Placing the point: with `decimals` 0 the digits print as served; otherwise leading zeros are added until one digit stands before the point (the count 5 with `decimals` 2 prints "0,05"); the sign of the count stays in front, with the true minus; a count of zero prints "0".
+- Placing the point: with `decimals` 0 the digits print as served; otherwise leading zeros are added until one digit stands before the point (the count 5 with `decimals` 2 prints "0,05", in English "0.05"); the sign of the count stays in front, with the true minus; a count of zero prints "0".
 - Rounding read at STEP 9.1 Pha 0 (`p91-pha0-plan-draft-01.md`, approved at 17:48 on 2026-11-28): the engine rounds the score and every point to an integer unit count (`src/scoring/score.py`, `to_units` and `shown_lines`) and floors the limit to the limit unit (`src/scoring/limit.py`, `floor_to_unit`); base values and range ends are served as held; the API rounds nothing (`src/api/projections.py`).
 
 ### 7.2 Input grammar (one value, typed in a What-if field)
+
+Vietnamese pages:
 
 | Rule | Accepted form |
 |---|---|
@@ -149,13 +188,22 @@ No field name is written in the interface code or copy; every name, label and co
 | decimal part | at most one ",", followed by at least one digit |
 | other | no space inside, no exponent, no other character |
 
-- Text inside the grammar is sent as the number it denotes; text outside it is sent as typed, and the API answers (`value-type-malformed` or another code).
-- A value with "," as the only separator and three digits after it (for example a thousands habit of another locale) is read as a decimal by the grammar; the value sent is shown back in the result so the officer sees how it was read.
-- Unit tests of the grammar from a hand-written table, ambiguous cases included (protocol section 5).
+English pages (open point P93-o):
+
+| Rule | Accepted form |
+|---|---|
+| sign | none, or one leading "-" or "−" |
+| integer part | digits, with "," only as a group mark between groups of exactly three digits after the first group |
+| decimal part | at most one ".", followed by at least one digit |
+| other | no space inside, no exponent, no other character |
+
+- Text inside the grammar of the page language is sent as the number it denotes; text outside it is sent as typed, and the API answers (`value-type-malformed` or another code).
+- A value with "," as the only separator and three digits after it (for example a thousands habit of another locale) is read as a decimal by the Vietnamese grammar; a value with "." as the only separator and three digits after it is read as a decimal by the English grammar; the value sent is shown back in the result so the officer sees how it was read.
+- Unit tests of each grammar from a hand-written table, ambiguous cases included (protocol section 5).
 
 ## 8. States (one list; protocol section 7 and gate P9-C2 refer to it)
 
-The state is chosen by the HTTP status and the envelope `status` only; the sentence by the code; a code with no sentence of its own takes the sentence of its class, the class read from `/codes`; only a code absent from `/codes` takes the fallback (section 9.7).
+The state is chosen by the HTTP status and the envelope `status` only; the sentence by the code; a code with no sentence of its own takes the sentence of its class, the class read from `/codes`; only a code absent from `/codes` takes the fallback (section 9.7). The sentences below are the Vietnamese ones; the English ones are in sections 9.9 and 9.10.
 
 | ID | State | Trigger | Screen |
 |---|---|---|---|
@@ -174,14 +222,14 @@ The state is chosen by the HTTP status and the envelope `status` only; the sente
 | ST-13 | Refused, evaluation | `refused` with evaluation codes and a side | the notice with the side sentence (9.2) |
 | ST-14 | Partial failure | the result loaded and `/whatif/rules` failing | result shown; What-if panel "Chưa tải được quy tắc thử kịch bản. Vui lòng thử lại." + "Thử lại" |
 | ST-15 | System fault | 400 `request-malformed`, 500 `internal-error`, 404 `path-not-found`, 405 `method-not-allowed`, a body that is not the envelope, an `api_version` other than `v1`, an envelope whose `simulated` is not true, a system-fault code | the system-fault sentence (9.3); no result shown; no reference (version 1 has none) |
-| ST-16 | App path not found | an unknown path of the interface | own page, Vietnamese, same layout: "Không tìm thấy trang này." + link "Về trang tra cứu" |
+| ST-16 | App path not found | an unknown path of the interface | own page, in the page language, same layout: "Không tìm thấy trang này." + link "Về trang tra cứu" |
 | ST-17 | Render error | a component throws | own error boundary, same layout, the system-fault sentence, no detail |
 
 The interface does not call `/health` in version 1; the not-ready state comes from the 503 of the business endpoints (protocol section 11).
 
 ## 9. Copy table (message key = code, API section 8)
 
-`{field}` = the field's `label_vi_short`; `{base}` = the `label_vi_short` of the `base_field` of the cross-field rule whose `code` equals the warning code; `{a}`, `{b}` = the ends from `range_codes` of `/whatif/rules`, formatted by section 7; `{phía}` = "hồ sơ gốc" for side `base`, "kịch bản" for side `scenario`.
+`{field}` = the field's `label_vi_short` (English: `label_en`); `{base}` = the `label_vi_short` (English: `label_en`) of the `base_field` of the cross-field rule whose `code` equals the warning code; `{a}`, `{b}` = the ends from `range_codes` of `/whatif/rules`, formatted by section 7 in the page language; `{phía}` = "hồ sơ gốc" for side `base`, "kịch bản" for side `scenario` (English `{side}`: "the base profile", "the scenario"). Sections 9.1 to 9.8 hold the Vietnamese texts; sections 9.9 and 9.10 the English ones.
 
 ### 9.1 Input refusals the officer can meet
 
@@ -232,13 +280,17 @@ Classes `base row`, `base row, Development` and `API layer` other than `applicat
 
 A code absent from `/codes`: "Hệ thống trả về một thông báo chưa được hỗ trợ. Vui lòng thử lại sau." The code is never shown (protocol test T-3).
 
-### 9.8 Interface texts (version 4)
+### 9.8 Interface texts (version 4, with the settings menu of version 5)
 
-Texts of the interface that carry no API value, each printed as written. Source: "mockup" = `direction-ab-01.html`, the design reference of row OD-P9-1; "proposed" = proposed in STEP 9.2 Pha 0 and approved with row OD-P9-6.
+Texts of the interface that carry no API value, each printed as written. Source: "mockup" = `direction-ab-01.html`, the design reference of row OD-P9-1; "proposed" = proposed in STEP 9.2 Pha 0 and approved with row OD-P9-6; "row OD-P9-7" = the settings menu of version 5.
 
 | Place | Text | Source |
 |---|---|---|
-| theme toggle, accessible name | "Đổi giao diện sáng / tối" | mockup |
+| settings menu, button | "Cài đặt" | row OD-P9-7 |
+| settings menu, language legend | "Ngôn ngữ" | row OD-P9-7 |
+| settings menu, language options | "Tiếng Việt" · "English" | row OD-P9-7 |
+| settings menu, theme legend | "Giao diện" | row OD-P9-7 |
+| settings menu, theme options | "Sáng" · "Tối" | row OD-P9-7 |
 | S1, heading of the profile list | "Danh sách hồ sơ" | proposed |
 | page title of S1 | "Tra cứu hồ sơ" | proposed (screen name, section 4) |
 | page title of S2 | "Kết quả hồ sơ" | proposed (screen name, section 4) |
@@ -266,20 +318,121 @@ Texts of the interface that carry no API value, each printed as written. Source:
 | label of the value sent, shown back in the result | "Giá trị đã gửi" | proposed |
 | warning notice, lead word before its sentence | "Cảnh báo." | mockup |
 
+### 9.9 English interface texts (version 5)
+
+Each English text of the interface that carries no API value, at the place of the Vietnamese text named. Source: "Owner 22:39" = approved by the Owner at 22:39 on 2026-11-30 (`owner-words-p93-english-texts-2239.txt`); "Owner 22:21" = the Owner's text of 22:21.
+
+| Place (Vietnamese text) | English text | Source |
+|---|---|---|
+| product descriptor ("Thẩm định tín dụng mô phỏng") | Simulated credit assessment | Owner 22:39 |
+| source line, fixtures ("Nguồn: dữ liệu minh hoạ cố định") | Source: fixed illustrative data | Owner 22:39 |
+| source line, service ("Nguồn: dịch vụ chấm điểm cục bộ") | Source: local scoring service | Owner 22:39 |
+| search box label ("Mã hồ sơ") | Profile ID | Owner 22:39 |
+| settings menu, button ("Cài đặt") | Settings | Owner 22:39 |
+| settings menu, language legend ("Ngôn ngữ") | Language | Owner 22:39 |
+| settings menu, language options | "Tiếng Việt" · "English" (each in its own language) | Owner 22:39 |
+| settings menu, theme legend ("Giao diện") | Theme | Owner 22:39 |
+| settings menu, theme options ("Sáng" · "Tối") | Light · Dark | Owner 22:39 |
+| S1 heading and page title ("Tra cứu hồ sơ") | Profile lookup | Owner 22:39 |
+| S2 heading and page title ("Kết quả hồ sơ") | Profile result | Owner 22:39 |
+| S1, heading of the profile list ("Danh sách hồ sơ") | Profile list | Owner 22:39 |
+| page title of ST-16 ("Không tìm thấy trang") | Page not found | Owner 22:39 |
+| page title and heading of the error pages, heading of ST-15 ("Đã xảy ra sự cố") | Something went wrong | Owner 22:39 |
+| heading of ST-4 ("Không tìm thấy hồ sơ") | Profile not found | Owner 22:39 |
+| heading of ST-5 ("Không kết nối được tới dịch vụ chấm điểm") | Cannot reach the scoring service | Owner 22:39 |
+| heading of ST-6 ("Dịch vụ chấm điểm chưa sẵn sàng") | The scoring service is not ready | Owner 22:39 |
+| link of ST-4 and ST-16 ("Về trang tra cứu") | Back to profile lookup | Owner 22:39 |
+| retry button ("Thử lại") | Try again | Owner 22:39 |
+| ST-1 ("Đang tải kết quả hồ sơ…") | Loading the profile result… | Owner 22:39 |
+| ST-2 ("Chưa có hồ sơ nào được chọn. …") | No profile is selected. Choose an illustrative profile or enter a profile ID. | Owner 22:39 |
+| ST-3 ("Hiện chưa có hồ sơ nào để tra cứu.") | There are no profiles to look up yet. | Owner 22:39 |
+| ST-5 sentence | The scoring service cannot be reached. Please try again in a few minutes. | Owner 22:39 |
+| ST-6 sentence | The scoring service is starting or not ready yet. Please try again in a few minutes. | Owner 22:39 |
+| ST-7, ledger area | The system could not compute a simulated result for this profile. | Owner 22:39 |
+| ST-7, What-if disabled | What-if scenarios are not available for this profile yet. | Owner 22:39 |
+| ST-12, notice | The scenario could not run. Please see the message under each field. | Owner 22:39 |
+| ST-12, no result ("Chưa có kết quả kịch bản") | No scenario result yet | Owner 22:39 |
+| ST-14, What-if panel | The what-if rules could not be loaded. Please try again. | Owner 22:39 |
+| ST-16 sentence ("Không tìm thấy trang này.") | This page cannot be found. | Owner 22:39 |
+| ledger, unit after the score figure ("điểm") | points | Owner 22:39 |
+| points unit after row and table values ("điểm") | pts | Owner 22:39 |
+| amount unit ("ĐVT") | CU | Owner 22:39 |
+| "Mô phỏng" badge | Simulated | Owner 22:39 |
+| "Dữ liệu minh hoạ" badge | Illustrative data | Owner 22:39 |
+| heading of the explanation panel ("Vì sao có kết quả này") | Why this result | Owner 22:39 |
+| waterfall heading ("Từ điểm khởi đầu tới điểm mô phỏng") | From the base points to the simulated score | Owner 22:39 |
+| waterfall start row ("Điểm khởi đầu") | Base points | Owner 22:21 |
+| waterfall note ("Đây là giải thích của mô hình, không phải nguyên nhân.") | This is an explanation of the model, not a cause. | Owner 22:39 |
+| waterfall hint ("Tổng các thanh có thể lệch nhẹ …") | The bars may not add up exactly to the simulated score because of rounding. | Owner 22:39 |
+| waterfall clipped note ("Điểm hiển thị đã chạm giới hạn …") | The shown score reached the limit of the score scale, so it does not equal the sum of the bars. | Owner 22:39 |
+| "Cách đọc" disclosure, summary ("Cách đọc biểu đồ") | How to read the chart | Owner 22:39 |
+| "Cách đọc" disclosure, body ("Thanh đầu tiên là điểm khởi đầu. …") | The first bar shows the base points. Each next bar starts where the previous one stops and adds or subtracts the points of one factor. | Owner 22:39 |
+| "Cách đọc" disclosure, grade sentence of section 10 | The risk grade is a relative rank by simulated score, not a validated level of risk. | Owner 22:39 |
+| What-if field group, label of the base value ("Hồ sơ gốc") | Base profile | Owner 22:39 |
+| base value missing ("Chưa có trong hồ sơ") | Not in the profile | Owner 22:39 |
+| comparison caption ("chỉ để đối chiếu") | for comparison only | Owner 22:39 |
+| range text, common range ("Khoảng thường gặp") | Common range | Owner 22:39 |
+| range text, accepted range ("Khoảng hệ thống chấp nhận") | Accepted range | Owner 22:21 |
+| range rail, base marker ("gốc") | base | Owner 22:39 |
+| range rail, typed marker ("mới") | new | Owner 22:39 |
+| run button ("Chạy kịch bản") | Run scenario | Owner 22:39 |
+| What-if result heading ("Kết quả kịch bản") | Scenario result | Owner 22:39 |
+| before/after table, first column ("Chỉ tiêu") | Item | Owner 22:39 |
+| base column ("Gốc") | Base | Owner 22:39 |
+| scenario column ("Kịch bản") | Scenario | Owner 22:39 |
+| change column ("Thay đổi") | Change | Owner 22:39 |
+| reason-change chips heading ("Lý do chính thay đổi") | Changes in main reasons | Owner 22:39 |
+| chip "Mới xuất hiện" | New | Owner 22:39 |
+| chip "Không còn" | Dropped | Owner 22:39 |
+| chip "Giữ nguyên" | Kept | Owner 22:39 |
+| edited-field table, first column ("Điểm của trường đã sửa") | Points of the edited fields | Owner 22:39 |
+| value sent ("Giá trị đã gửi") | Value sent | Owner 22:39 |
+| warning lead word ("Cảnh báo.") | Warning. | Owner 22:39 |
+| footer statement (section 10) | The score, grade and limit above are simulated results for research, not an official credit score, not a policy and not an offer of credit. | Owner 22:39 |
+| amount footnote (section 7.1) | CU: the currency unit of the source data, not converted. | Owner 22:39 |
+| What-if statement (section 10) | A scenario result is a simulated response of the model, not a cause. The system recommends no action. | Owner 22:39 |
+
+The English texts of section 5 (labels, directions, grade change) are the same as the rows above where they share a place, and are counted with them; their sources are those of this table, with "Simulated credit score", "Risk grade", "Simulated limit", "Main reasons", "Other factors (combined)", "Simulated score", "Try a what-if scenario", "Raises risk", "Lowers risk", "No effect", "Grade changed" and "Grade unchanged" Owner 22:39.
+
+### 9.10 English code sentences (version 5)
+
+| Code | English sentence | Without a label or side | Source |
+|---|---|---|---|
+| `value-below-hard-range` | {field} is below the lowest value the system accepts ({a}). Please check the number you entered. | The value is below the lowest value the system accepts. Please check the number you entered. | Owner 22:39 |
+| `value-above-hard-range` | {field} is above the highest value the system accepts ({b}). You may have typed extra digits; please check. | The value is above the highest value the system accepts. Please check. | Owner 22:39 |
+| `value-sign-not-allowed` | {field} must be greater than 0. | The value must be greater than 0. | Owner 22:39 |
+| `value-missing-not-allowed` | Please enter {field}. This field cannot be empty. | Please enter a value. This field cannot be empty. | Owner 22:39 |
+| `value-type-malformed` | {field} must be a number, made only of digits and separators. | The value must be a number, made only of digits and separators. | Owner 22:39 |
+| `value-not-finite` | {field} is not a valid number. | The value is not a valid number. | Owner 22:39 |
+| `residual-above-tau`, side `scenario` | The system cannot explain the scenario reliably enough, so no result is shown. Try a different value. | — | Owner 22:39 |
+| `residual-above-tau`, side `base` | The system cannot explain the base profile reliably enough, so no result is shown. Choose another profile. | The system cannot explain this profile reliably enough, so no result is shown. | Owner 22:39 |
+| `production-value-not-finite` | The system could not compute a result for {side}. Try again or choose another profile. | The system could not compute a result for this profile. Try again or choose another profile. | Owner 22:39 |
+| any other code of class `evaluation` | The system could not compute a result for {side} of this profile. | The system could not compute a result for this profile. | Owner 22:39 |
+| system fault (9.3) | The system ran into a problem while handling this request. Please try again later; if it still fails, tell the administrator. | — | Owner 22:39 |
+| `application-not-found` (ST-4) | No profile was found with the ID {id}. Please check the ID. | No profile was found. Please check the ID. | Owner 22:39 |
+| `value-outside-warning-range` | {field} is outside the common range ({a} – {b}). The result is still computed but is less reliable, because the model has seen few such values. | The value is outside the common range. The result is still computed but is less reliable. | Owner 22:39 |
+| any code equal to a `cross_field_rules[].code` | {field} is greater than the profile's {base}. Please check; this is a warning, not a refusal. | Two values of the profile need checking; this is a warning, not a refusal. | Owner 22:39 |
+| `score-clipped` | The score of {side} reached the limit of the score scale, so it is shown at that limit. | The score reached the limit of the score scale, so it is shown at that limit. | Owner 22:39 |
+| `limit-excluded` | No simulated limit is shown for this profile, so there is no limit change. | — | Owner 22:39 |
+| `no-change` | The scenario changes no value of the base profile; the result is the same as the base profile. | — | Owner 22:39 |
+| `value-beyond-model-clip` | {field} is outside the region the model learned from; the result is less reliable. | The value is outside the region the model learned from; the result is less reliable. | Owner 22:39 |
+| ledger, limit excluded (9.6) | No simulated limit is shown for this profile. | — | Owner 22:39 |
+| fallback (9.7) | The system returned a message that is not supported yet. Please try again later. | — | Owner 22:39 |
+
 ## 10. Simulated wording (plan.md principle 7)
 
-- Badge "Mô phỏng" beside every score and limit, in every state, **unconditional**. An envelope whose `simulated` is not true is a system fault (ST-15) and shows no result.
-- Footer: "Điểm, bậc và hạn mức trên đây là kết quả mô phỏng phục vụ nghiên cứu, không phải điểm tín dụng chính thức, không phải chính sách hay đề nghị cấp tín dụng."
-- On every What-if result: "Kết quả kịch bản là phản ứng mô phỏng của mô hình, không phải nguyên nhân. Hệ thống không khuyến nghị hành động nào." (the meaning of the envelope `statement`, which the interface does not print raw; the API serves it in every assessment and What-if response).
+- Badge "Mô phỏng" ("Simulated" on English pages) beside every score and limit, in every state, **unconditional**. An envelope whose `simulated` is not true is a system fault (ST-15) and shows no result.
+- Footer: "Điểm, bậc và hạn mức trên đây là kết quả mô phỏng phục vụ nghiên cứu, không phải điểm tín dụng chính thức, không phải chính sách hay đề nghị cấp tín dụng." (English in section 9.9.)
+- On every What-if result: "Kết quả kịch bản là phản ứng mô phỏng của mô hình, không phải nguyên nhân. Hệ thống không khuyến nghị hành động nào." (the meaning of the envelope `statement`, which the interface does not print raw; the API serves it in every assessment and What-if response; English in section 9.9).
 - Under the waterfall: the note of section 6.
-- Badge "Dữ liệu minh hoạ" on every profile whose `synthetic` is true and on every fixture screen.
-- The grade is a relative order of the simulated score, not a validated level of risk (row OD-P8-7); the "Cách đọc" disclosure says so: "Bậc rủi ro là thứ hạng tương đối theo điểm mô phỏng, không phải mức rủi ro đã được kiểm định."
+- Badge "Dữ liệu minh hoạ" ("Illustrative data") on every profile whose `synthetic` is true and on every fixture screen.
+- The grade is a relative order of the simulated score, not a validated level of risk (row OD-P8-7); the "Cách đọc" disclosure says so: "Bậc rủi ro là thứ hạng tương đối theo điểm mô phỏng, không phải mức rủi ro đã được kiểm định." (English in section 9.9.)
 
 ## 11. Accessibility (WCAG 2.2 AA, as these checks show)
 
 - Contrast as section 2.2, computed by the unit test of protocol section 8; no colour-only meaning (every change has a sign and words; each grade has its code and name; each bar has its value in text).
-- Keyboard: every action by Tab in reading order; focus ring 2 px `--accent`, 2 px offset, never hidden by the top bar; Enter runs the scenario; after a run, focus moves to the notice (refused) or to the result heading (evaluated).
-- Screen readers: the What-if result region `aria-live="polite"`; refusals `role="alert"`; inputs with an error `aria-invalid="true"`; hints and errors linked by `aria-describedby`; the rail, the scale and the waterfall bars `aria-hidden`, their values in text; one `h1` per page, headings in order; a page title per screen; table header cells for every column; `lang="vi"`.
+- Keyboard: every action by Tab in reading order; focus ring 2 px `--accent`, 2 px offset, never hidden by the top bar; Enter runs the scenario; after a run, focus moves to the notice (refused) or to the result heading (evaluated); the settings menu as section 3.1.
+- Screen readers: the What-if result region `aria-live="polite"`; refusals `role="alert"`; inputs with an error `aria-invalid="true"`; hints and errors linked by `aria-describedby`; the rail, the scale and the waterfall bars `aria-hidden`, their values in text; one `h1` per page, headings in order; a page title per screen; table header cells for every column; `lang` of the page from the language choice, `vi` by default; the two language options carry their own `lang`.
 - Text resize to 200 % without loss; targets: inputs and main buttons ≥ 44 px high, chips ≥ 32 px; inputs ≥ 16 px text.
 - Claim: these checks pass; a full conformance audit is not made.
 
@@ -300,14 +453,14 @@ Measures from `direction-ab-01.html` (the design reference; the design review co
 - Desktop ≥ 1100 px: ledger of three cells; explanation and What-if side by side.
 - Tablet 820–1099 px: ledger of three cells; explanation, then What-if.
 - Phone < 820 px: ledger cells stacked; waterfall rows with label and value on one line, bar under them; range-rail middle label on its own line; base value and input stacked below 480 px.
-- 390 px check: Playwright device emulation at 390 × 844, light and dark, every state; each test asserts the layout viewport width equals 390 and the page is not wider than the viewport. One tablet-width screenshot per screen, or "not checked" recorded.
-- Real phone (Owner, once at STEP 9.3): fixture mode only, a production build, reachable from the phone only for that check, never while the locked-entry service runs (protocol section 9).
+- 390 px check: Playwright device emulation at 390 × 844, light and dark, every state, in both languages; each test asserts the layout viewport width equals 390 and the page is not wider than the viewport. One tablet-width screenshot per screen and language, or "not checked" recorded.
+- Real phone (Owner, once at STEP 9.3): fixture mode only, a production build, reachable from the phone only for that check, never while the locked-entry service runs (protocol section 9); one short English pass after the STEP 9.3 Pha 4 fix round.
 
 ## 13. Quality bar (checks)
 
 1. Static check: no colour literal, font size, radius or spacing value outside the tokens file and the scales of section 2.
 2. No unstyled browser control and no framework default page reachable (ST-16, ST-17).
-3. No text cut by an ellipsis: a stress fixture with the longest `label_vi_short` and `label_vi` of the committed `docs/business-labels-vi.md` (document text, not an output of the locked entry), the largest invented figures and a long identifier wraps at desktop and at 390 px.
+3. No text cut by an ellipsis: a stress fixture with the longest `label_vi_short` and `label_vi` of the committed `docs/business-labels-vi.md` (document text, not an output of the locked entry), the largest invented figures and a long identifier wraps at desktop and at 390 px, in both languages.
 4. Figures in tables use the tabular mono font and align right.
 5. No layout shift between ST-1 and the loaded state (same boxes, checked by Playwright).
 6. The three font families load from the local files with Vietnamese glyphs (font check in Playwright).
@@ -317,7 +470,7 @@ Measures from `direction-ab-01.html` (the design reference; the design review co
 ## 14. Never shown, never stored
 
 - Never shown: internal URLs, hosts, ports, HTTP status codes, stack traces, exception names, framework names, raw codes, column names, `label_mark` text, the raw `direction` strings, model or file names, hashes (the `/health` commit included), run identifiers, the unclipped `score`, `score_change`, the probability of default, the label and fairness-only columns, any statistic of the data, the raw envelope `statement`, and the texts "undefined", "null", "NaN", "Infinity", "[object Object]".
-- Browser storage holds only profile identifiers of recent look-ups and the theme choice, never a result.
+- Browser storage holds only profile identifiers of recent look-ups, the theme choice and the language choice (the cookie of section 3.2), never a result.
 
 ## 15. Empty and unexpected values
 
@@ -330,3 +483,4 @@ Measures from `direction-ab-01.html` (the design reference; the design review co
 | a body that is not the envelope, or `api_version` other than `v1` | ST-15 |
 | a rules field with `levels` not null | read-only field |
 | "≈" and the clipped sentence | per side of the before/after table |
+| a grade code outside the English table (English pages) | the code alone, no name |
