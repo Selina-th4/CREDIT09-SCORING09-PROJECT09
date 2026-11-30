@@ -106,7 +106,7 @@ export function sentenceFor(
   crossFieldCodes: readonly string[],
 ): string {
   if (codeClass === undefined) {
-    return FALLBACK_SENTENCE;
+    return crossFieldCodes.includes(record.code) ? crossField(values) : FALLBACK_SENTENCE;
   }
   const own = OWN_SENTENCES[record.code];
   if (own !== undefined) {

@@ -77,4 +77,17 @@ describe("copy completeness", () => {
   it("planted control: a copy key absent from /codes is caught", () => {
     expect(keysMissingFromCodes([...Object.keys(OWN_SENTENCES), "ma-gia-mh"], CODES)).toEqual(["ma-gia-mh"]);
   });
+
+  it("gives a cross-field rule code absent from /codes the cross-field sentence", () => {
+    const onlyInRules: CodeRecord = { code: "cross-field-mh-chi-trong-quy-tac", field: "truong_khoan_tra_mh", side: null };
+    expect(sentenceFor(onlyInRules, CLASS_OF.get(onlyInRules.code), VALUES, [...CROSS, onlyInRules.code])).toBe(
+      "Thu nhập minh hoạ đang lớn hơn Giá trị đối chiếu minh hoạ của hồ sơ. Vui lòng kiểm tra lại; đây là cảnh báo, không phải từ chối.");
+  });
+
+  it("planted control: the same code absent from the cross-field codes gets the fallback, never its text", () => {
+    const onlyInRules: CodeRecord = { code: "cross-field-mh-chi-trong-quy-tac", field: "truong_khoan_tra_mh", side: null };
+    const sentence = sentenceFor(onlyInRules, CLASS_OF.get(onlyInRules.code), VALUES, CROSS);
+    expect(sentence).toBe(FALLBACK_SENTENCE);
+    expect(sentence).not.toContain(onlyInRules.code);
+  });
 });
