@@ -1,4 +1,4 @@
-// Types of the API bodies, written from the API contract (envelope, request and payloads).
+// Types of the API bodies (envelope, request and payloads).
 // Points and the shown score are integer counts of units of 10^-decimals; every other number is served as held.
 
 export type EnvelopeStatus = "ready" | "not-ready" | "evaluated" | "refused" | "error";

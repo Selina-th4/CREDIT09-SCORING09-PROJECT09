@@ -20,8 +20,10 @@
   font-size: var(--text-secondary);
 }
 
+/* The size container of both result tables: each table draws four columns or two-line rows by this area's width. */
 .result {
   margin-top: var(--space-4);
+  container-type: inline-size;
 }
 
 .heading {
@@ -35,6 +37,8 @@
   opacity: 0.5;
 }
 
+/* ST-11: the result is shown greyed (no colour, secondary text), every value still readable. */
 .unchanged {
   color: var(--muted);
+  filter: grayscale(1);
 }

@@ -1,6 +1,7 @@
+/* Room above the track for the base word and below it for the typed word. */
 .rail {
   position: relative;
-  height: 34px;
+  height: 52px;
   margin-top: var(--space-3);
 }
 
@@ -10,7 +11,7 @@
   left: 0;
   right: 0;
   height: 6px;
-  border-radius: 3px;
+  border-radius: var(--radius-mark);
   background: var(--zone);
 }
 
@@ -48,4 +49,10 @@
   color: var(--muted);
   font-size: var(--text-mark);
   white-space: nowrap;
+}
+
+/* The two words never sit on each other, whatever the order of the two values: the base word stays above the track
+   and the typed word below it, each centred on its own marker. */
+.typed .word {
+  top: calc(100% + var(--space-hair));
 }

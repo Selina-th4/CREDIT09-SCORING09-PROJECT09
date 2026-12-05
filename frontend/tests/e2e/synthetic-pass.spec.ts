@@ -14,6 +14,7 @@ import type {
 import { FALLBACK_SENTENCE, OWN_SENTENCES, sentenceFor } from "../../src/lib/copy";
 import { checkEnvelope } from "../../src/lib/envelope";
 import { formatNumber, formatPoints, formatScore, formatSignedPoints } from "../../src/lib/format";
+import { gotoLoaded } from "./support/page-checks";
 
 // The pass on the synthetic service: the shape of every body the screens read, the copy of the service code list,
 // and the screens with no fixture behind them. Bodies stay in memory; a failure names only the endpoint, the API
@@ -100,8 +101,8 @@ function idsOf(answer: Answer): string[] {
   return resultOf<ApplicationsResult>(answer, "GET /applications").applications.map((application) => application.id);
 }
 
-// Shapes written by hand from the API contract: a kind, a nullable shape, a fixed set of strings, a list, a map
-// keyed by name, or an object with named fields.
+// Answer shapes written by hand: a kind, a nullable shape, a fixed set of strings, a list, a map keyed by name, or
+// an object with named fields.
 type Shape =
   | "any"
   | "string"
@@ -824,7 +825,7 @@ test("an unknown identifier on the service shows the not-found state", async ({ 
   if (!check.ok || check.envelope.refusals[0]?.code !== "application-not-found") {
     problems.push(`GET /applications/${unknown}: the first refusal is not application-not-found`);
   }
-  await page.goto(`/ho-so/${unknown}`);
+  await gotoLoaded(page, `/ho-so/${unknown}`);
   if (!(await page.locator("body").innerText()).includes(NOT_FOUND_HEADING)) {
     problems.push(`/ho-so/${unknown}: no not-found heading`);
   }

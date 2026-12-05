@@ -6,18 +6,20 @@
   "refusals": [],
   "warnings": [
     {"code": "value-outside-warning-range", "field": "truong_thu_nhap_mh", "side": null},
+    {"code": "value-outside-warning-range", "field": "truong_khoan_tra_mh", "side": null},
     {"code": "cross-field-mh-tra-tren-doi-chieu", "field": "truong_khoan_tra_mh", "side": null},
-    {"code": "score-clipped", "field": null, "side": "scenario"},
-    {"code": "limit-excluded", "field": null, "side": null}
+    {"code": "score-clipped", "field": null, "side": "base"},
+    {"code": "score-clipped", "field": null, "side": "scenario"}
   ],
   "result": {
     "status": "evaluated",
     "refusals": [],
     "warnings": [
       {"code": "value-outside-warning-range", "field": "truong_thu_nhap_mh", "side": null},
+      {"code": "value-outside-warning-range", "field": "truong_khoan_tra_mh", "side": null},
       {"code": "cross-field-mh-tra-tren-doi-chieu", "field": "truong_khoan_tra_mh", "side": null},
-      {"code": "score-clipped", "field": null, "side": "scenario"},
-      {"code": "limit-excluded", "field": null, "side": null}
+      {"code": "score-clipped", "field": null, "side": "base"},
+      {"code": "score-clipped", "field": null, "side": "scenario"}
     ],
     "difference": {
       "simulated": true,
@@ -25,7 +27,7 @@
       "base": {
         "score": 931.25, "shown_score": 9000, "decimals": 1, "clipped": true, "approximate": true,
         "grade": "G5", "grade_info": {"code": "G5", "name_vi": "Bậc minh hoạ năm", "rank": 1, "count": 5},
-        "limit": 20000, "limit_excluded": false,
+        "limit": 200000, "limit_excluded": false,
         "reason_codes": [
           {"feature": "yeu_to_mh_b", "direction": "lowers risk", "points": 1210, "label_en": "Illustrative factor B", "label_mark": "derived", "label_vi": "Yếu tố minh hoạ B của hồ sơ vay", "label_vi_short": "Yếu tố minh hoạ B"},
           {"feature": "yeu_to_mh_d", "direction": "no effect", "points": 0, "label_en": "Illustrative factor D", "label_mark": "derived", "label_vi": "Yếu tố minh hoạ D của hồ sơ vay", "label_vi_short": "Yếu tố minh hoạ D"}
@@ -34,7 +36,7 @@
       "scenario": {
         "score": 1012.5, "shown_score": 9000, "decimals": 1, "clipped": true, "approximate": true,
         "grade": "G5", "grade_info": {"code": "G5", "name_vi": "Bậc minh hoạ năm", "rank": 1, "count": 5},
-        "limit": null, "limit_excluded": true,
+        "limit": 200000, "limit_excluded": false,
         "reason_codes": [
           {"feature": "yeu_to_mh_b", "direction": "lowers risk", "points": 1305, "label_en": "Illustrative factor B", "label_mark": "derived", "label_vi": "Yếu tố minh hoạ B của hồ sơ vay", "label_vi_short": "Yếu tố minh hoạ B"},
           {"feature": "yeu_to_mh_d", "direction": "no effect", "points": 0, "label_en": "Illustrative factor D", "label_mark": "derived", "label_vi": "Yếu tố minh hoạ D của hồ sơ vay", "label_vi_short": "Yếu tố minh hoạ D"}
@@ -43,7 +45,7 @@
       "score_change": 81.25,
       "shown_score_change": 0,
       "grade_changed": false,
-      "limit_change": null,
+      "limit_change": 0,
       "reason_codes": {"added": [], "removed": [], "kept": ["yeu_to_mh_b", "yeu_to_mh_d"]},
       "edited_field_points": {
         "truong_thu_nhap_mh": {"base": 2085, "scenario": 2790, "change": 705},

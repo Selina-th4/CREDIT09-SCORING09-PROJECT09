@@ -7,8 +7,8 @@
     {"path": "result.limit", "text": "—"},
     {"path": "result.reason_codes.0.points", "text": "−61,5 điểm"},
     {"path": "result.reason_codes.1.points", "text": "−9,8 điểm"},
-    {"path": "result.other_points", "text": "27,2 điểm"},
+    {"path": "result.other_points", "text": "+27,2 điểm"},
     {"path": "result.editable_points.0.points", "text": "—"},
-    {"path": "result.editable_points.1.points", "text": "3,1 điểm"}
+    {"path": "result.editable_points.1.points", "text": "—"}
   ]
 }

@@ -1,9 +1,15 @@
 import type { CodeRecord, GradeInfo, Labels, Side } from "./api-types";
 import type { Language } from "./language";
 
-// The screen sentences of the UI/UX contract, keyed by code, in Vietnamese (the default) and English. A code with no
-// sentence of its own takes the sentence of its class, the class read from /codes; a code absent from /codes takes
-// the fallback, unless it is a served cross-field rule code. A raw code is never part of a sentence.
+// The screen sentences, keyed by code, in Vietnamese (the default) and English. A code with no sentence of its own
+// takes the sentence of its class, the class read from /codes; a code absent from /codes takes the fallback, unless it
+// is a served cross-field rule code. A raw code is never part of a sentence.
+
+// A range inside a sentence keeps its two ends on one line: no-break spaces stand on both sides of its dash, and a
+// word joiner follows the dash, since a line may otherwise break right after a dash.
+const NO_BREAK_SPACE = String.fromCharCode(160);
+const WORD_JOINER = String.fromCharCode(0x2060);
+const RANGE_DASH = `${NO_BREAK_SPACE}–${WORD_JOINER}${NO_BREAK_SPACE}`;
 
 export interface SentenceValues {
   // The label of the record's field in the page language (label_vi_short or label_en), when it can be found.
@@ -77,7 +83,7 @@ export const OWN_SENTENCES: Readonly<Record<string, Template>> = {
     ? "Hệ thống không tính được kết quả cho hồ sơ này. Hãy thử lại hoặc chọn hồ sơ khác."
     : `Hệ thống không tính được kết quả cho ${sideWord(side)}. Hãy thử lại hoặc chọn hồ sơ khác.`),
   "value-outside-warning-range": (v) => (v.field !== undefined && v.a !== undefined && v.b !== undefined
-    ? `${v.field} nằm ngoài khoảng thường gặp (${v.a} – ${v.b}). Kết quả vẫn được tính nhưng kém tin cậy hơn, vì mô hình ít gặp giá trị như vậy.`
+    ? `${v.field} nằm ngoài khoảng thường gặp (${v.a}${RANGE_DASH}${v.b}). Kết quả vẫn được tính nhưng kém tin cậy hơn, vì mô hình ít gặp giá trị như vậy.`
     : "Giá trị nằm ngoài khoảng thường gặp. Kết quả vẫn được tính nhưng kém tin cậy hơn."),
   "score-clipped": (_v, side) => (side === null
     ? "Điểm đã chạm giới hạn của thang điểm nên được hiển thị ở mức giới hạn."
@@ -97,7 +103,7 @@ function crossField(values: SentenceValues): string {
     : "Có hai giá trị của hồ sơ cần kiểm tra lại; đây là cảnh báo, không phải từ chối.";
 }
 
-// English sentences (UI/UX contract section 9.10), the same codes and the same branches as the Vietnamese ones.
+// English sentences, the same codes and the same branches as the Vietnamese ones.
 function sideWordEn(side: Side): string {
   return side === "base" ? "the base profile" : "the scenario";
 }
@@ -137,7 +143,7 @@ export const OWN_SENTENCES_EN: Readonly<Record<string, Template>> = {
     ? "The system could not compute a result for this profile. Try again or choose another profile."
     : `The system could not compute a result for ${sideWordEn(side)}. Try again or choose another profile.`),
   "value-outside-warning-range": (v) => (v.field !== undefined && v.a !== undefined && v.b !== undefined
-    ? `${v.field} is outside the common range (${v.a} – ${v.b}). The result is still computed but is less reliable, because the model has seen few such values.`
+    ? `${v.field} is outside the common range (${v.a}${RANGE_DASH}${v.b}). The result is still computed but is less reliable, because the model has seen few such values.`
     : "The value is outside the common range. The result is still computed but is less reliable."),
   "score-clipped": (_v, side) => (side === null
     ? "The score reached the limit of the score scale, so it is shown at that limit."
@@ -205,7 +211,8 @@ export function sentenceFor(
   if (codeClass === undefined) {
     return crossFieldCodes.includes(record.code) ? set.crossField(values) : set.fallback;
   }
-  const own = set.own[record.code];
+  // A served code is looked up as an own key only, so a code equal to an inherited key gets no function of it.
+  const own = Object.hasOwn(set.own, record.code) ? set.own[record.code] : undefined;
   if (own !== undefined) {
     return own(values, record.side);
   }
@@ -223,12 +230,14 @@ export function sentenceFor(
 
 // The own sentence of a code in the page language (for the states that name a code directly).
 export function ownSentence(code: string, values: SentenceValues, side: Side | null, language: Language): string | undefined {
-  return SENTENCES[language].own[code]?.(values, side);
+  const own = SENTENCES[language].own;
+  return Object.hasOwn(own, code) ? own[code]?.(values, side) : undefined;
 }
 
-// Interface texts of the UI/UX contract (sections 4, 5, 7.1, 8, 9.8 and 10), printed as written.
+// Interface texts, printed as written.
 export const PRODUCT_BRAND = "CREDIT09";
 export const PRODUCT_DESCRIPTOR = "Thẩm định tín dụng mô phỏng";
+export const PAGE_DESCRIPTION = "Thẩm định tín dụng mô phỏng trên hồ sơ minh hoạ.";
 export const SOURCE_FIXTURES = "Nguồn: dữ liệu minh hoạ cố định";
 export const SOURCE_SERVICE = "Nguồn: dịch vụ chấm điểm cục bộ";
 export const SEARCH_LABEL = "Mã hồ sơ";
@@ -252,7 +261,7 @@ export const FOOTER_STATEMENT =
 export const AMOUNT_UNIT_NOTE = "ĐVT: đơn vị tiền của bộ dữ liệu gốc, không quy đổi.";
 export const WARNING_LEAD = "Cảnh báo.";
 
-// S2 texts: the ledger, the reasons and the waterfall (UI/UX sections 5, 6, 9.8 and 10).
+// S2 texts: the ledger, the reasons and the waterfall.
 export const SCORE_LABEL = "Điểm tín dụng mô phỏng";
 export const SCORE_UNIT = "điểm";
 export const GRADE_LABEL = "Bậc rủi ro";
@@ -276,7 +285,7 @@ export const GRADE_READING =
   "Bậc rủi ro là thứ hạng tương đối theo điểm mô phỏng, không phải mức rủi ro đã được kiểm định.";
 export const WHATIF_HEADING = "Thử kịch bản giả định";
 
-// S3 texts: the What-if panel and its result (UI/UX sections 5, 6, 7.1, 9.8 and 10).
+// S3 texts: the What-if panel and its result.
 export const BASE_VALUE_LABEL = "Hồ sơ gốc";
 export const BASE_VALUE_MISSING = "Chưa có trong hồ sơ";
 export const COMPARISON_CAPTION = "chỉ để đối chiếu";
@@ -305,10 +314,10 @@ export const WHATIF_STATEMENT =
 // The language options of the settings menu, each written in its own language in both page languages.
 export const LANGUAGE_NAMES: Readonly<Record<Language, string>> = { vi: "Tiếng Việt", en: "English" };
 
-// Every interface text in one set per language (UI/UX sections 3.1, 4, 5, 7.1, 9.8, 9.9 and 10); the type makes a
-// key missing from either set a compile error.
+// Every interface text in one set per language; the type makes a key missing from either set a compile error.
 export interface Copy {
   readonly productDescriptor: string;
+  readonly pageDescription: string;
   readonly sourceFixtures: string;
   readonly sourceService: string;
   readonly searchLabel: string;
@@ -394,6 +403,7 @@ export interface Copy {
 
 export const COPY_VI: Copy = {
   productDescriptor: PRODUCT_DESCRIPTOR,
+  pageDescription: PAGE_DESCRIPTION,
   sourceFixtures: SOURCE_FIXTURES,
   sourceService: SOURCE_SERVICE,
   searchLabel: SEARCH_LABEL,
@@ -479,6 +489,7 @@ export const COPY_VI: Copy = {
 
 export const COPY_EN: Copy = {
   productDescriptor: "Simulated credit assessment",
+  pageDescription: "Simulated credit assessment on illustrative profiles.",
   sourceFixtures: "Source: fixed illustrative data",
   sourceService: "Source: local scoring service",
   searchLabel: "Profile ID",
@@ -568,7 +579,7 @@ export function copyFor(language: Language): Copy {
   return COPY[language];
 }
 
-// The English grade names of UI/UX section 5.1, looked up by the served grade code.
+// The English grade names, looked up by the served grade code.
 export const GRADE_NAMES_EN: Readonly<Record<string, string>> = {
   G7: "Very low risk",
   G6: "Low risk",

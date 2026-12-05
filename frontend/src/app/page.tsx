@@ -6,7 +6,7 @@ import { DemoDataBadge } from "../components/demo-data-badge";
 import { FullPageMessage } from "../components/full-page-message";
 import { Notice } from "../components/notice";
 import type { ApplicationsResult } from "../lib/api-types";
-import { copyFor } from "../lib/copy";
+import { copyFor, ownSentence } from "../lib/copy";
 import { checkEnvelope } from "../lib/envelope";
 import { type Outcome, stateOf } from "../lib/state";
 import { getApplications, type UpstreamResult } from "../server/api-client";
@@ -42,11 +42,21 @@ function scenarioOf(name: string | undefined): string | undefined {
 export default async function LookupPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const typed = single(params["ma"]);
+  const language = await pageLanguage();
+  const copy = copyFor(language);
+  // "." and ".." are not one path segment (an address would resolve them away), and neither is an identifier holding
+  // "/" (a server that decodes the path reads two segments), so they are answered here as a profile not found, with
+  // no upstream call.
+  if (typed === "." || typed === ".." || (typed !== undefined && typed.includes("/"))) {
+    const sentence = ownSentence("application-not-found", { identifier: typed }, null, language);
+    return (
+      <FullPageMessage heading={copy.profileNotFoundHeading} sentence={sentence}
+        action={<Link className="button" href="/">{copy.backToLookup}</Link>} />
+    );
+  }
   if (typed !== undefined && typed !== "") {
     redirect(`/ho-so/${encodeURIComponent(typed)}`);
   }
-  const language = await pageLanguage();
-  const copy = copyFor(language);
   const scenario = scenarioOf(single(params["kich-ban"]));
   const outcome = outcomeOf(await getApplications(scenario));
   const state = stateOf({ endpoint: "list", outcome, classOf: () => undefined });
@@ -72,7 +82,7 @@ export default async function LookupPage({ searchParams }: { searchParams: Searc
       <div className="page-head">
         <div>
           <h1>{copy.lookupHeading}</h1>
-          <p className="lede">{copy.emptySentence}</p>
+          {state === "ST-3" ? null : <p className="lede">{copy.emptySentence}</p>}
         </div>
       </div>
       <form className="lookup-search" action="/" method="get">

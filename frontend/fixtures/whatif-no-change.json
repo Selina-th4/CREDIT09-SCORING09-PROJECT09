@@ -15,24 +15,28 @@
       "base": {
         "score": 612.3417, "shown_score": 6123, "decimals": 1, "clipped": false, "approximate": false,
         "grade": "G3", "grade_info": {"code": "G3", "name_vi": "Bậc minh hoạ ba", "rank": 3, "count": 5},
-        "limit": 15000, "limit_excluded": false,
+        "limit": 150000, "limit_excluded": false,
         "reason_codes": [
-          {"feature": "yeu_to_mh_c", "direction": "lowers risk", "points": 215, "label_en": "Illustrative factor C", "label_mark": "derived", "label_vi": "Yếu tố minh hoạ C của hồ sơ vay", "label_vi_short": "Yếu tố minh hoạ C"}
+          {"feature": "yeu_to_mh_c", "direction": "lowers risk", "points": 215, "label_en": "Illustrative factor C", "label_mark": "derived", "label_vi": "Yếu tố minh hoạ C của hồ sơ vay", "label_vi_short": "Yếu tố minh hoạ C"},
+          {"feature": "yeu_to_mh_a", "direction": "raises risk", "points": -380, "label_en": "Illustrative factor A", "label_mark": "official", "label_vi": "Yếu tố minh hoạ A của hồ sơ vay", "label_vi_short": "Yếu tố minh hoạ A"},
+          {"feature": "yeu_to_mh_b", "direction": "lowers risk", "points": 42, "label_en": "Illustrative factor B", "label_mark": "derived", "label_vi": "Yếu tố minh hoạ B của hồ sơ vay", "label_vi_short": "Yếu tố minh hoạ B"}
         ]
       },
       "scenario": {
         "score": 612.3417, "shown_score": 6123, "decimals": 1, "clipped": false, "approximate": false,
         "grade": "G3", "grade_info": {"code": "G3", "name_vi": "Bậc minh hoạ ba", "rank": 3, "count": 5},
-        "limit": 15000, "limit_excluded": false,
+        "limit": 150000, "limit_excluded": false,
         "reason_codes": [
-          {"feature": "yeu_to_mh_c", "direction": "lowers risk", "points": 215, "label_en": "Illustrative factor C", "label_mark": "derived", "label_vi": "Yếu tố minh hoạ C của hồ sơ vay", "label_vi_short": "Yếu tố minh hoạ C"}
+          {"feature": "yeu_to_mh_c", "direction": "lowers risk", "points": 215, "label_en": "Illustrative factor C", "label_mark": "derived", "label_vi": "Yếu tố minh hoạ C của hồ sơ vay", "label_vi_short": "Yếu tố minh hoạ C"},
+          {"feature": "yeu_to_mh_a", "direction": "raises risk", "points": -380, "label_en": "Illustrative factor A", "label_mark": "official", "label_vi": "Yếu tố minh hoạ A của hồ sơ vay", "label_vi_short": "Yếu tố minh hoạ A"},
+          {"feature": "yeu_to_mh_b", "direction": "lowers risk", "points": 42, "label_en": "Illustrative factor B", "label_mark": "derived", "label_vi": "Yếu tố minh hoạ B của hồ sơ vay", "label_vi_short": "Yếu tố minh hoạ B"}
         ]
       },
       "score_change": 0,
       "shown_score_change": 0,
       "grade_changed": false,
       "limit_change": 0,
-      "reason_codes": {"added": [], "removed": [], "kept": ["yeu_to_mh_c"]},
+      "reason_codes": {"added": [], "removed": [], "kept": ["yeu_to_mh_c", "yeu_to_mh_a", "yeu_to_mh_b"]},
       "edited_field_points": {}
     }
   }

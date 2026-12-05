@@ -1,13 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type {
-  CodeRecord,
-  CrossFieldRule,
-  EditableFieldRule,
-  EditablePoints,
-  ProfileField,
-  ReasonCode,
-} from "../../src/lib/api-types";
+import type { CodeRecord, CrossFieldRule, EditableFieldRule, ProfileField } from "../../src/lib/api-types";
 import {
   comparisonFields,
   type IndexedRecord,
@@ -15,80 +8,29 @@ import {
   recordsUnderField,
   requestEdits,
   systemFaultOnce,
-  waterfallEditableRows,
+  typedTextOf,
 } from "../../src/lib/selection";
 
-// Inputs and expected rows are written by hand; field and feature names are invented.
-function reason(feature: string): ReasonCode {
-  return {
-    feature, direction: "lowers risk", points: 10,
-    label_en: "x", label_mark: "derived", label_vi: "x", label_vi_short: "x",
-  };
-}
+// Inputs and expected values are written by hand; field names are invented.
 
-function editable(field: string, points: number | null): EditablePoints {
-  return { field, points, label_en: "x", label_mark: "official", label_vi: "x", label_vi_short: "x" };
-}
+describe("the typed text of a field", () => {
+  it("is the text typed under the field's own name", () => {
+    expect(typedTextOf({ truong_thu_nhap_mh: "1.000" }, "truong_thu_nhap_mh")).toBe("1.000");
+  });
 
-const CASES: ReadonlyArray<{
-  name: string;
-  reasons: ReasonCode[];
-  editable: EditablePoints[];
-  expected: Array<{ index: number; field: string }>;
-}> = [
-  {
-    name: "keeps every entry with points whose field is no reason's feature, in API order",
-    reasons: [reason("yeu_to_mh_c"), reason("yeu_to_mh_a")],
-    editable: [editable("truong_thu_nhap_mh", 155), editable("truong_khoan_tra_mh", -45)],
-    expected: [{ index: 0, field: "truong_thu_nhap_mh" }, { index: 1, field: "truong_khoan_tra_mh" }],
-  },
-  {
-    name: "does not repeat an entry whose field is also a reason's feature",
-    reasons: [reason("truong_thu_nhap_mh"), reason("yeu_to_mh_a")],
-    editable: [editable("truong_thu_nhap_mh", 155), editable("truong_khoan_tra_mh", 31)],
-    expected: [{ index: 1, field: "truong_khoan_tra_mh" }],
-  },
-  {
-    name: "gives no row for an entry with empty points",
-    reasons: [reason("yeu_to_mh_c")],
-    editable: [editable("truong_thu_nhap_mh", null), editable("truong_khoan_tra_mh", 31)],
-    expected: [{ index: 1, field: "truong_khoan_tra_mh" }],
-  },
-  {
-    name: "keeps an entry with zero points",
-    reasons: [],
-    editable: [editable("truong_khoan_tra_mh", 0)],
-    expected: [{ index: 0, field: "truong_khoan_tra_mh" }],
-  },
-  {
-    name: "keeps the API order, not an order of size",
-    reasons: [],
-    editable: [editable("truong_khoan_tra_mh", 3), editable("truong_thu_nhap_mh", 900)],
-    expected: [{ index: 0, field: "truong_khoan_tra_mh" }, { index: 1, field: "truong_thu_nhap_mh" }],
-  },
-  {
-    name: "gives no row when there is no entry",
-    reasons: [reason("yeu_to_mh_c")],
-    editable: [],
-    expected: [],
-  },
-];
+  it("is empty for a field with nothing typed", () => {
+    expect(typedTextOf({}, "truong_thu_nhap_mh")).toBe("");
+  });
 
-function rowsOf(reasons: ReasonCode[], entries: EditablePoints[]): Array<{ index: number; field: string }> {
-  return waterfallEditableRows(reasons, entries).map((row) => ({ index: row.index, field: row.entry.field }));
-}
+  it("is empty for a field named like an inherited key, as nothing was typed under that name", () => {
+    expect(typedTextOf({}, "constructor")).toBe("");
+    expect(typedTextOf({}, "toString")).toBe("");
+  });
 
-describe("waterfall editable-field rows", () => {
-  for (const item of CASES) {
-    it(item.name, () => {
-      expect(rowsOf(item.reasons, item.editable)).toEqual(item.expected);
-    });
-  }
-
-  it("planted control: a selection that keeps every entry is caught", () => {
-    const keepsAll = [{ index: 0, field: "truong_thu_nhap_mh" }, { index: 1, field: "truong_khoan_tra_mh" }];
-    expect(rowsOf([reason("truong_thu_nhap_mh")], [editable("truong_thu_nhap_mh", 155), editable("truong_khoan_tra_mh", null)]))
-      .not.toEqual(keepsAll);
+  it("planted control: a text typed under the name \"constructor\" itself is read", () => {
+    const typed: Record<string, string> = {};
+    Object.defineProperty(typed, "constructor", { value: "5", enumerable: true });
+    expect(typedTextOf(typed, "constructor")).toBe("5");
   });
 });
 
@@ -140,7 +82,14 @@ describe("request composition", () => {
   }
 
   it("planted control: a composition that drops the typed text outside the grammar is caught", () => {
-    expect(requestEdits(FIELDS, { truong_khoan_tra_mh: "abc" })).not.toEqual([]);
+    const item = REQUESTS.find((request) => request.name === "a text outside the grammar is sent as typed");
+    if (item === undefined) {
+      throw new Error("the table case of a text outside the grammar is missing");
+    }
+    const real = requestEdits(FIELDS, item.typed);
+    expect(real).toEqual(item.expected);
+    const planted = real.filter((edit) => typeof edit.value !== "string");
+    expect(planted).not.toEqual(item.expected);
   });
 });
 
@@ -171,7 +120,14 @@ describe("placing codes", () => {
   });
 
   it("planted control: a placing that keeps the codes of a field in the notice is caught", () => {
-    expect(recordsInNotice(RECORDS, ["truong_thu_nhap_mh"]).map((item) => item.index)).not.toContain(0);
+    const under = recordsUnderField(RECORDS, "truong_thu_nhap_mh").map((item) => item.index);
+    const notice = recordsInNotice(RECORDS, ["truong_thu_nhap_mh", "truong_khoan_tra_mh"]).map((item) => item.index);
+    expect(under).toEqual([0, 4]);
+    expect(notice).toEqual([2, 3]);
+    const plantedUnder = under.filter((index) => index !== 0);
+    const plantedNotice = [0, ...notice];
+    expect(plantedUnder).not.toEqual([0, 4]);
+    expect(plantedNotice).not.toEqual([2, 3]);
   });
 
   it("shows the system-fault sentence once, at its first place", () => {
@@ -208,7 +164,15 @@ describe("comparison lines", () => {
     expect(comparisonFields([profileField("truong_doi_chieu_mh", false)], [])).toEqual([]);
   });
 
-  it("planted control: an editable base field is not shown as a comparison line", () => {
-    expect(comparisonFields([profileField("truong_doi_chieu_mh", true)], CROSS)).toEqual([]);
+  it("planted control: an editable base field shown as a comparison line is caught", () => {
+    const fields = [
+      profileField("truong_thu_nhap_mh", true),
+      profileField("truong_khac_mh", false),
+      profileField("truong_doi_chieu_mh", false),
+    ];
+    const real = comparisonFields(fields, CROSS);
+    expect(real.map((field) => field.name)).toEqual(["truong_doi_chieu_mh"]);
+    const planted = [...real, profileField("truong_doi_chieu_mh", true)];
+    expect(planted.map((field) => field.name)).not.toEqual(["truong_doi_chieu_mh"]);
   });
 });

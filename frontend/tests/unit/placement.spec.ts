@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { gradeSteps, railPlacement, waterfallPlacement, type WaterfallPlacement } from "../../src/lib/placement";
+import { gradeSteps, railPlacement, waterfallPlacement } from "../../src/lib/placement";
 
 // Expected fractions are written by hand from the inputs.
-const PLAIN_ROW: WaterfallPlacement = {
+const PLAIN_ROW = {
   start: { style: { "--bar-left": "0.0000%", "--bar-width": "71.4286%" }, tone: "start" },
   bars: [
     { style: { "--bar-left": "71.4286%", "--bar-width": "28.5714%" }, tone: "positive" },
@@ -43,7 +43,7 @@ describe("placement module", () => {
   });
 
   it("planted control: a placement that colours by position instead of sign is caught", () => {
-    const byPosition = (): WaterfallPlacement => ({
+    const byPosition = () => ({
       ...PLAIN_ROW,
       bars: PLAIN_ROW.bars.map((bar, index) => ({ ...bar, tone: index === 0 ? "negative" : "positive" })),
     });

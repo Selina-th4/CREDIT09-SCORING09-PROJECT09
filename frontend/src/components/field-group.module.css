@@ -13,14 +13,15 @@
 }
 
 .full {
-  margin: 2px 0 0;
+  margin: var(--space-hair) 0 0;
   color: var(--muted);
   font-size: var(--text-hint);
 }
 
+/* The base value's column is never narrower than its value, which does not wrap; the input's column gives way. */
 .row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(min-content, 1fr) minmax(0, 1fr);
   align-items: end;
   gap: var(--space-3);
   margin-top: var(--space-2);
@@ -28,7 +29,7 @@
 
 .base {
   display: grid;
-  gap: 2px;
+  gap: var(--space-hair);
   color: var(--muted);
   font-size: var(--text-hint);
 }
@@ -42,6 +43,13 @@
   font-family: var(--font-mono);
   font-size: var(--text-input);
   font-weight: 500;
+  white-space: nowrap;
+}
+
+/* "Chưa có trong hồ sơ" / "Not in the profile" are words, set in the text face. */
+.baseValue.missing {
+  font-family: var(--font-sans);
+  white-space: normal;
 }
 
 .input {
@@ -75,6 +83,11 @@
   font-size: var(--text-hint);
 }
 
+/* A range ("{a} – {b}") never breaks inside itself; the line may break only between the two parts. */
+.rangeValues {
+  white-space: nowrap;
+}
+
 .error,
 .warning {
   margin: var(--space-2) 0 0;
@@ -93,5 +106,16 @@
 @media (max-width: 479px) {
   .row {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* At phone width each part of the range text starts its own line. */
+@media (max-width: 819px) {
+  .rangePart {
+    display: block;
+  }
+
+  .rangeDot {
+    display: none;
   }
 }

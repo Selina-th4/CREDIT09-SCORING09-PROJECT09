@@ -4,9 +4,13 @@
 
 export type Tone = "start" | "positive" | "negative" | "neutral" | "total";
 
+// The brand of a placement style. It exists only in the types: a style built here carries it, so a component can
+// hand the style to a `style` attribute but can neither read one of its properties nor print it.
+declare const placementStyle: unique symbol;
+
+// The custom properties of a bar (left edge and width as fractions of the track), with no readable member.
 export interface BarStyle {
-  readonly "--bar-left": string;
-  readonly "--bar-width": string;
+  readonly [placementStyle]: "bar";
 }
 
 export interface BarPlacement {
@@ -28,8 +32,9 @@ export interface WaterfallPlacement {
   readonly total: BarPlacement | null;
 }
 
+// The custom property of a marker (its left edge as a fraction of the track), with no readable member.
 export interface MarkerStyle {
-  readonly "--marker-left": string;
+  readonly [placementStyle]: "marker";
 }
 
 export interface RailInput {
@@ -49,6 +54,14 @@ export interface RailPlacement {
 
 function percent(fraction: number): string {
   return `${(fraction * 100).toFixed(4)}%`;
+}
+
+function barStyle(left: number, width: number): BarStyle {
+  return { "--bar-left": percent(left), "--bar-width": percent(width) } as unknown as BarStyle;
+}
+
+function markerStyle(left: number): MarkerStyle {
+  return { "--marker-left": percent(left) } as unknown as MarkerStyle;
 }
 
 function clamp(fraction: number): number {
@@ -77,10 +90,7 @@ export function waterfallPlacement(input: WaterfallInput): WaterfallPlacement {
   const high = Math.max(0, ...ends);
   const span = high - low === 0 ? 1 : high - low;
   const place = (segment: { from: number; to: number; tone: Tone }): BarPlacement => ({
-    style: {
-      "--bar-left": percent((Math.min(segment.from, segment.to) - low) / span),
-      "--bar-width": percent(Math.abs(segment.to - segment.from) / span),
-    },
+    style: barStyle((Math.min(segment.from, segment.to) - low) / span, Math.abs(segment.to - segment.from) / span),
     tone: segment.tone,
   });
   const placed = segments.map(place);
@@ -98,9 +108,9 @@ export function railPlacement(input: RailInput): RailPlacement {
   const left = at(input.warningLow);
   const right = at(input.warningHigh);
   return {
-    warning: { "--bar-left": percent(left), "--bar-width": percent(Math.max(0, right - left)) },
-    base: input.base === null ? null : { "--marker-left": percent(at(input.base)) },
-    typed: input.typed === null ? null : { "--marker-left": percent(at(input.typed)) },
+    warning: barStyle(left, Math.max(0, right - left)),
+    base: input.base === null ? null : markerStyle(at(input.base)),
+    typed: input.typed === null ? null : markerStyle(at(input.typed)),
   };
 }
 

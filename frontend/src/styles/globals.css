@@ -78,7 +78,8 @@ body {
   font-family: var(--font-sans);
   font-size: var(--text-body);
   line-height: 1.5;
-  overflow-wrap: anywhere;
+  /* A long word may break only when it cannot fit its line; figures and ranges never break (no-wrap groups). */
+  overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -88,6 +89,7 @@ h3 {
   font-family: var(--font-serif);
   font-weight: 600;
   margin: 0;
+  text-wrap: balance;
 }
 
 h1 {
@@ -169,25 +171,47 @@ a {
   cursor: pointer;
 }
 
-/* The verdict ledger frame (three cells) and the main grid (explanation and What-if), shared by the loaded page
-   and its loading state so the boxes do not move between the two. */
+/* The frame of the loading ledger: it holds the ledger frame of the loading state, so its box is the ledger box. */
 .ledger-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.1fr);
-  gap: var(--space-4);
+  display: block;
 }
 
+/* Kept in the layout, never seen: holds the size of a mark the loaded page shows. */
+.placeholder-hidden {
+  visibility: hidden;
+}
+
+/* The grade chip of the loading ledger: the chip's box without its accent border. */
+.placeholder-chip {
+  border-color: transparent;
+}
+
+/* S1 holds its own labelled search form, so the top-bar search is not drawn on that page. */
+body:has(.lookup-search) .top-bar-search {
+  display: none;
+}
+
+/* The main grid (explanation and What-if), shared by the loaded page and its loading state so the boxes do not
+   move between the two. It is at least one screen high in both states, so the footer starts below the first screen
+   whatever the panels hold; side by side, each panel card is as high as its own content. */
 .main-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: start;
   gap: var(--space-6);
+  min-height: 100svh;
   margin: var(--space-6) 0;
+}
+
+/* A main grid with one panel only (ST-7): the panel takes the whole width. */
+.main-grid-single {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 /* A panel of S2: the explanation and the What-if panel. */
 .panel {
   min-width: 0;
-  padding: 22px var(--space-6);
+  padding: var(--space-pad) var(--space-6);
   border: 1px solid var(--rule);
   border-radius: var(--radius-panel);
   background: var(--surface);
@@ -248,16 +272,19 @@ a {
 @media (max-width: 1099px) {
   .main-grid {
     grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  /* With the panels one under the other, the first panel is at least one screen high in both states, so the second
+     panel always starts below the first screen. */
+  .main-grid > :first-child {
+    min-height: 100svh;
   }
 }
 
 @media (max-width: 819px) {
-  .ledger-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .panel {
-    padding: 18px var(--space-4);
+    padding: var(--space-phone-cell) var(--space-4);
   }
 }
 

@@ -47,7 +47,7 @@
 
 .text {
   display: grid;
-  gap: 2px;
+  gap: var(--space-hair);
   min-width: 0;
 }
 
@@ -88,4 +88,16 @@
   font-weight: 500;
   text-align: right;
   white-space: nowrap;
+}
+
+/* Below 480 px the signed points go under the label, right-aligned in the label column, so the label keeps the
+   whole row beside its marker. */
+@media (max-width: 479px) {
+  .row {
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+
+  .points {
+    grid-column: 2;
+  }
 }

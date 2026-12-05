@@ -2,12 +2,14 @@ import { join } from "node:path";
 
 import { type APIRequestContext, type BrowserContext, expect, type Page, test } from "@playwright/test";
 
+import { fillScenario, waitForRunOutcome } from "./support/page-checks";
+
 // The screenshots of the QA pass, written only under the folder named by CREDIT09_QA_SHOT_DIR. On the fixtures, in
 // Vietnamese and in English: every state and loaded screen at desktop width and at 390 × 844 in both themes, one
 // tablet image per screen, the open settings menu, and one pair of themes set from the menu. On the synthetic service
 // (fixture mode off): the profile page of each served profile at desktop width and at 390 × 844, light theme,
 // Vietnamese. The spec records; it judges no pixel, but each 390 × 844 image is taken only after the layout viewport
-// is checked to be 390 px wide. Vietnamese image names are as before; English ones end in "-en".
+// is checked to be 390 px wide. Vietnamese image names carry no language suffix; English ones end in "-en".
 
 const SHOT_DIR = process.env["CREDIT09_QA_SHOT_DIR"] ?? "";
 const SERVICE_MODE = process.env["CREDIT09_FIXTURE_MODE"] === "off";
@@ -18,10 +20,11 @@ test.skip(SHOT_DIR === "", "writes screenshots only when the screenshot folder s
 type Language = "vi" | "en";
 
 // Screen texts, written here by hand (never read from the copy module).
-const TEXTS: Readonly<Record<Language, { loading: string; explanation: string; run: string; result: string; settings: string; light: string; dark: string }>> = {
+const TEXTS: Readonly<Record<Language, { loading: string; explanation: string; error: string; run: string; result: string; settings: string; light: string; dark: string }>> = {
   vi: {
     loading: "Đang tải kết quả hồ sơ…",
     explanation: "Vì sao có kết quả này",
+    error: "Đã xảy ra sự cố",
     run: "Chạy kịch bản",
     result: "Kết quả kịch bản",
     settings: "Cài đặt",
@@ -31,6 +34,7 @@ const TEXTS: Readonly<Record<Language, { loading: string; explanation: string; r
   en: {
     loading: "Loading the profile result…",
     explanation: "Why this result",
+    error: "Something went wrong",
     run: "Run scenario",
     result: "Scenario result",
     settings: "Settings",
@@ -39,8 +43,6 @@ const TEXTS: Readonly<Record<Language, { loading: string; explanation: string; r
   },
 };
 const LANGUAGES: readonly Language[] = ["vi", "en"];
-// A value inside both grammars, read as two hundred thousand by each (Vietnamese groups with ".", English with ",").
-const TYPED: Readonly<Record<Language, string>> = { vi: "200.000", en: "200,000" };
 
 type Width = "desktop" | "390" | "tablet";
 
@@ -53,6 +55,9 @@ interface Visit {
   readonly path: string;
   // "loading": shot while the page is held; "pending": shot while the run is held; "after-run": shot after a run.
   readonly moment?: "loading" | "pending" | "after-run";
+  // "explanation": a loaded profile page, shot only once its explanation heading is shown; "error": the own error
+  // boundary, shot only once its heading is shown.
+  readonly ready?: "explanation" | "error";
 }
 
 const STATES: readonly Visit[] = [
@@ -69,17 +74,17 @@ const STATES: readonly Visit[] = [
   { name: "st-11", path: "/ho-so/kb-khong-doi", moment: "after-run" },
   { name: "st-12", path: "/ho-so/mh-03", moment: "after-run" },
   { name: "st-13", path: "/ho-so/kb-tu-choi-tinh", moment: "after-run" },
-  { name: "st-14", path: "/ho-so/kb-quy-tac-loi" },
+  { name: "st-14", path: "/ho-so/kb-quy-tac-loi", ready: "explanation" },
   { name: "st-15", path: "/ho-so/kb-loi-he-thong" },
   { name: "st-16", path: "/duong-dan-khong-co-minh-hoa" },
-  { name: "st-17", path: "/ho-so/kb-loi-hien-thi" },
+  { name: "st-17", path: "/ho-so/kb-loi-hien-thi", ready: "error" },
 ];
 
 const LOADED: readonly Visit[] = [
-  { name: "s2-mh-01", path: "/ho-so/mh-01" },
-  { name: "s2-mh-02", path: "/ho-so/mh-02" },
-  { name: "s2-mh-03", path: "/ho-so/mh-03" },
-  { name: "stress", path: "/ho-so/mh-ho-so-minh-hoa-co-ma-rat-dai-de-kiem-tra-viec-xuong-dong-01" },
+  { name: "s2-mh-01", path: "/ho-so/mh-01", ready: "explanation" },
+  { name: "s2-mh-02", path: "/ho-so/mh-02", ready: "explanation" },
+  { name: "s2-mh-03", path: "/ho-so/mh-03", ready: "explanation" },
+  { name: "stress", path: "/ho-so/mh-ho-so-minh-hoa-co-ma-rat-dai-de-kiem-tra-viec-xuong-dong-01", ready: "explanation" },
 ];
 
 function suffix(language: Language): string {
@@ -99,15 +104,26 @@ async function visit(page: Page, item: Visit, language: Language): Promise<void>
   }
   await page.goto(item.path);
   if (item.moment === undefined) {
+    // A profile page streams its loading state first: wait until it is replaced, and for a loaded page until its
+    // explanation heading is shown, so the image never shows the loading state.
+    if (item.path.startsWith("/ho-so/")) {
+      await page.getByText(texts.loading).first().waitFor({ state: "hidden", timeout: 30000 });
+    }
+    if (item.ready === "explanation") {
+      await page.getByRole("heading", { name: texts.explanation }).waitFor({ state: "visible", timeout: 30000 });
+    }
+    if (item.ready === "error") {
+      await page.getByRole("heading", { name: texts.error }).first().waitFor({ state: "visible", timeout: 30000 });
+    }
     return;
   }
-  await page.locator("#kich-ban-truong-0").fill(TYPED[language]);
+  await fillScenario(page, item.path, language);
   await page.getByRole("button", { name: texts.run }).click();
   if (item.moment === "pending") {
     await page.locator("[aria-busy=\"true\"]").first().waitFor({ state: "visible" });
     return;
   }
-  await page.getByRole("heading", { name: texts.result }).or(page.getByRole("alert")).first().waitFor({ state: "visible" });
+  await waitForRunOutcome(page, texts.result);
 }
 
 // Takes one full-page image; at 390 × 844 the layout viewport is checked first and a mismatch is recorded.
@@ -121,6 +137,9 @@ async function shoot(page: Page, file: string, width: Width, problems: string[],
       problems.push(`${file}: layout viewport ${found.layout} px, page ${found.page} px`);
     }
   }
+  // The sticky top bar is drawn once at the top of a full-page image (a style of this spec only; the product keeps
+  // the bar sticky). It stays a positioned box, so the settings panel keeps its place against it.
+  await page.addStyleTag({ content: "header { position: relative !important; }" });
   await page.screenshot({ path: join(SHOT_DIR, file), fullPage: true, animations: "disabled" });
   written.push(file);
 }
@@ -138,6 +157,7 @@ async function shootAll(page: Page, baseURL: string, width: Width): Promise<void
         await shoot(page, `${item.name}-${width}-${theme}${suffix(language)}.png`, width, problems, written);
       }
       await page.goto("/ho-so/mh-01");
+      await page.getByRole("heading", { name: TEXTS[language].explanation }).waitFor({ state: "visible", timeout: 30000 });
       await page.getByRole("button", { name: TEXTS[language].settings }).click();
       await shoot(page, `menu-open-${width}-${theme}${suffix(language)}.png`, width, problems, written);
     }
@@ -194,6 +214,7 @@ test.describe("desktop 1440 × 900", () => {
     await setLanguage(page.context(), baseURL ?? "", "vi");
     await page.emulateMedia({ colorScheme: "dark" });
     await page.goto("/ho-so/mh-01");
+    await page.getByRole("heading", { name: TEXTS.vi.explanation }).waitFor({ state: "visible", timeout: 30000 });
     const settings = page.getByRole("button", { name: TEXTS.vi.settings });
     await settings.click();
     await page.getByRole("radio", { name: TEXTS.vi.light }).check();
@@ -243,10 +264,14 @@ test.describe("tablet 1024 × 1366", () => {
       await setLanguage(page.context(), baseURL ?? "", language);
       await visit(page, { name: "s1", path: "/" }, language);
       await shoot(page, `s1-tablet-light${suffix(language)}.png`, "tablet", problems, written);
-      await visit(page, { name: "s2", path: "/ho-so/mh-01" }, language);
+      await visit(page, { name: "s2", path: "/ho-so/mh-01", ready: "explanation" }, language);
       await shoot(page, `s2-mh-01-tablet-light${suffix(language)}.png`, "tablet", problems, written);
       await visit(page, { name: "s3", path: "/ho-so/mh-01", moment: "after-run" }, language);
       await shoot(page, `s3-mh-01-tablet-light${suffix(language)}.png`, "tablet", problems, written);
+      for (const item of LOADED.filter((entry) => entry.name === "stress")) {
+        await visit(page, item, language);
+        await shoot(page, `stress-tablet-light${suffix(language)}.png`, "tablet", problems, written);
+      }
     }
     expect(problems).toEqual([]);
   });

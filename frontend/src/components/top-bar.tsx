@@ -28,14 +28,14 @@ export function TopBar({ source, language }: { source?: SourceKind; language: La
         </a>
         {source === undefined ? null : (
           <>
-            <form className={styles.search} action="/" method="get" role="search">
+            <form className={`${styles.search} top-bar-search`} action="/" method="get" role="search">
               <svg className={styles.searchIcon} width="18" height="18" viewBox="0 0 20 20" fill="none"
                 aria-hidden="true">
                 <circle cx="9" cy="9" r="6" stroke="currentColor" strokeWidth="1.6" />
                 <path d="M13.5 13.5L17 17" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
               </svg>
               <input className={styles.searchInput} type="search" name="ma" aria-label={copy.searchLabel}
-                autoComplete="off" spellCheck={false} />
+                placeholder={copy.searchLabel} autoComplete="off" spellCheck={false} />
             </form>
             <p className={styles.source}>
               <span>{source === "fixtures" ? copy.sourceFixtures : copy.sourceService}</span>

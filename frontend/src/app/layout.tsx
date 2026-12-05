@@ -8,13 +8,12 @@ import { pageLanguage } from "../server/language";
 import { readSource } from "../server/settings";
 import "../styles/globals.css";
 
-// The description stays as written in Vietnamese; in English the product descriptor stands for it.
+// The page title and the page description of the page language, both from the copy module.
 export async function generateMetadata(): Promise<Metadata> {
-  const language = await pageLanguage();
-  const copy = copyFor(language);
+  const copy = copyFor(await pageLanguage());
   return {
     title: `${PRODUCT_BRAND} · ${copy.productDescriptor}`,
-    description: language === "vi" ? "Thẩm định tín dụng mô phỏng trên hồ sơ minh hoạ." : copy.productDescriptor,
+    description: copy.pageDescription,
   };
 }
 

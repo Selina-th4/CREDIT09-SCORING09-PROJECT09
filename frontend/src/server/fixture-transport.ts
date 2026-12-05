@@ -47,7 +47,7 @@ const PROFILES: Record<string, Partial<Record<RouteKind, FixtureRoute>>> = {
   "mh-ho-so-minh-hoa-co-ma-rat-dai-de-kiem-tra-viec-xuong-dong-01": {
     profile: { file: "application-mh-01.json", httpStatus: 200 },
     assessment: { file: "stress-long-labels.json", httpStatus: 200 },
-    whatif: { file: "whatif-evaluated.json", httpStatus: 200 },
+    whatif: { file: "whatif-long-labels.json", httpStatus: 200 },
   },
 };
 
@@ -76,6 +76,7 @@ export const FIXTURE_SCENARIOS: Readonly<Record<string, Scenario>> = {
   "kb-tu-choi-danh-gia": { standsFor: "mh-01", overrides: { assessment: { file: "assessment-refused.json", httpStatus: 422 } } },
   "kb-cho-kich-ban": { standsFor: "mh-01", held: "POST", overrides: {} },
   "kb-khong-doi": { standsFor: "mh-01", overrides: { whatif: { file: "whatif-no-change.json", httpStatus: 200 } } },
+  "kb-khong-han-muc": { standsFor: "mh-03", overrides: { whatif: { file: "whatif-limit-excluded.json", httpStatus: 200 } } },
   "kb-tu-choi-tinh": { standsFor: "mh-01", overrides: { whatif: { file: "whatif-refused-evaluation.json", httpStatus: 422 } } },
   "kb-quy-tac-loi": { standsFor: "mh-01", overrides: { rules: { file: "rules-internal-error.json", httpStatus: 500 } } },
   "kb-loi-he-thong": { standsFor: "mh-01", overrides: { assessment: { file: "error-internal.json", httpStatus: 500 } } },
@@ -131,7 +132,8 @@ function defaultRoute(kind: RouteKind, identifier: string | undefined): FixtureR
   if (kind === "list" || kind === "rules" || kind === "codes") {
     return COMMON[kind];
   }
-  const files = identifier === undefined ? undefined : PROFILES[identifier];
+  // Only the table's own keys count: an identifier such as "constructor" is a profile not found.
+  const files = identifier === undefined || !Object.hasOwn(PROFILES, identifier) ? undefined : PROFILES[identifier];
   return files?.[kind] ?? NOT_FOUND;
 }
 
@@ -139,7 +141,8 @@ export async function fixtureRequest(method: "GET" | "POST", path: string, scena
   const found = routeKind(method, path);
   let route = PATH_NOT_FOUND;
   if (found !== null) {
-    const chosen = FIXTURE_SCENARIOS[scenario ?? found.identifier ?? ""];
+    const key = scenario ?? found.identifier ?? "";
+    const chosen = Object.hasOwn(FIXTURE_SCENARIOS, key) ? FIXTURE_SCENARIOS[key] : undefined;
     if (chosen !== undefined) {
       if (chosen.unreachable === true) {
         return { kind: "unreachable" };

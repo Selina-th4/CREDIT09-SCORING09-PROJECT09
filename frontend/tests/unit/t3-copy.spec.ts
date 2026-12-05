@@ -12,8 +12,8 @@ import {
   sentenceFor,
 } from "../../src/lib/copy";
 
-// Copy completeness against the /codes fixture written from the API contract: every code has its sentence, its
-// class sentence or its state; a code absent from /codes gets the fallback and is never shown raw.
+// Copy completeness against the /codes fixture: every code has its sentence, its class sentence or its state; a code
+// absent from /codes gets the fallback and is never shown raw.
 
 function fixture<T>(name: string): T {
   const envelope = JSON.parse(readFileSync(new URL(`../../fixtures/${name}`, import.meta.url), "utf8")) as { result: T };
@@ -114,6 +114,16 @@ describe("copy completeness", () => {
     const onlyInRules: CodeRecord = { code: "cross-field-mh-chi-trong-quy-tac", field: "truong_khoan_tra_mh", side: null };
     expect(sentenceFor(onlyInRules, CLASS_OF.get(onlyInRules.code), VALUES, [...CROSS, onlyInRules.code])).toBe(
       "Thu nhập minh hoạ đang lớn hơn Giá trị đối chiếu minh hoạ của hồ sơ. Vui lòng kiểm tra lại; đây là cảnh báo, không phải từ chối.");
+  });
+
+  it("a served code equal to an inherited key of the copy table gets the fallback, not a function of the table", () => {
+    const inherited: CodeRecord = { code: "constructor", field: null, side: null };
+    expect(sentenceFor(inherited, "warning", VALUES, CROSS)).toBe(FALLBACK_SENTENCE);
+    expect(sentenceFor(inherited, "warning", VALUES_EN, CROSS, "en"))
+      .toBe("The system returned a message that is not supported yet. Please try again later.");
+    // Planted control: a served code that has its own sentence still gets it through the same lookup.
+    expect(sentenceFor({ code: "score-clipped", field: null, side: null }, "warning", VALUES, CROSS)).toBe(
+      "Điểm đã chạm giới hạn của thang điểm nên được hiển thị ở mức giới hạn.");
   });
 
   it("planted control: the same code absent from the cross-field codes gets the fallback, never its text", () => {

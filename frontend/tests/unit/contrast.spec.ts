@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-// Contrast pairs of the UI/UX contract (section 2.2), computed from the tokens file in both themes.
+// Contrast pairs of the design, computed from the tokens file in both themes.
 // The two pairs marked decorative there carry their values in text and are not measured.
 const PAIRS: ReadonlyArray<{ fore: string; back: string; need: number }> = [
   { fore: "ink", back: "surface", need: 4.5 },
@@ -20,6 +20,8 @@ const PAIRS: ReadonlyArray<{ fore: string; back: string; need: number }> = [
   { fore: "down", back: "down-bg", need: 4.5 },
   { fore: "down", back: "sunk", need: 4.5 },
   { fore: "field-line", back: "sunk", need: 3 },
+  // Warning text and the warned input border inside a field group.
+  { fore: "warn", back: "sunk", need: 4.5 },
 ];
 
 const TOKENS = readFileSync(new URL("../../src/styles/tokens.css", import.meta.url), "utf8");

@@ -33,14 +33,14 @@ export function RangeRail({
   return (
     <div className={styles.rail} aria-hidden="true">
       <span className={styles.track} />
-      <span className={styles.common} style={placed.warning as CSSProperties} />
+      <span className={styles.common} style={placed.warning as unknown as CSSProperties} />
       {placed.base === null ? null : (
-        <span className={`${styles.marker} ${styles.base}`} style={placed.base as CSSProperties}>
+        <span className={`${styles.marker} ${styles.base}`} style={placed.base as unknown as CSSProperties}>
           <span className={styles.word}>{copy.railBaseMark}</span>
         </span>
       )}
       {placed.typed === null ? null : (
-        <span className={`${styles.marker} ${styles.typed}`} style={placed.typed as CSSProperties}>
+        <span className={`${styles.marker} ${styles.typed}`} style={placed.typed as unknown as CSSProperties}>
           <span className={styles.word}>{copy.railTypedMark}</span>
         </span>
       )}

@@ -3,7 +3,7 @@
 }
 
 .heading {
-  margin: 0 0 2px;
+  margin: 0 0 var(--space-hair);
   font-family: var(--font-sans);
   font-size: var(--text-lede);
   font-weight: 600;
@@ -15,18 +15,23 @@
   font-size: var(--text-hint);
 }
 
+/* One column template for the whole chart: label, track and value in the ratio 1.1 : 2.4, the value column at least
+   56 px and as wide as the widest value of the chart. Every row takes these columns (subgrid), so the grid lines
+   and the bar ends line up from row to row. */
 .rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 2.4fr) minmax(56px, max-content);
+  column-gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Label, track and value columns in the ratio 1.1 : 2.4, the value column at least 56 px and as wide as its text. */
 .row {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 2.4fr) minmax(56px, max-content);
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
-  column-gap: var(--space-3);
   min-height: 34px;
   font-size: var(--text-table);
 }
@@ -49,12 +54,13 @@
 
 .bar {
   position: absolute;
-  top: 3px;
+  top: 50%;
   left: var(--bar-left);
   width: var(--bar-width);
   min-width: 1px;
   height: 14px;
-  border-radius: 2px;
+  border-radius: var(--radius-mark);
+  transform: translateY(-50%);
 }
 
 .start {
@@ -104,17 +110,33 @@
   font-size: var(--text-secondary);
 }
 
+/* The summary keeps its disclosure marker, so it reads as a control. */
 .summary {
-  display: flex;
-  align-items: center;
+  display: list-item;
   min-height: 32px;
+  padding: var(--space-1) 0;
   cursor: pointer;
 }
 
+/* At 820 px and wider a label may wrap over several lines beside its bar: each row keeps a small step above and below
+   its content and a rule between rows, so the end of one label never runs into the start of the next. */
+@media (min-width: 820px) {
+  .row:not(.sum) {
+    padding-block: var(--space-1);
+  }
+
+  .row + .row:not(.sum) {
+    border-top: 1px solid var(--rule);
+  }
+}
+
 @media (max-width: 819px) {
-  .row {
+  .rows {
     grid-template-columns: minmax(0, 1fr) max-content;
-    row-gap: 2px;
+  }
+
+  .row {
+    row-gap: var(--space-hair);
     padding: var(--space-1) 0;
   }
 

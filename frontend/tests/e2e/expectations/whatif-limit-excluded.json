@@ -1,0 +1,15 @@
+{
+  "fixture": "whatif-limit-excluded.json",
+  "route": "/ho-so/kb-khong-han-muc",
+  "values": [
+    {"path": "result.difference.base.shown_score", "text": "503,9"},
+    {"path": "result.difference.scenario.shown_score", "text": "502,3"},
+    {"path": "result.difference.shown_score_change", "text": "−1,6"},
+    {"path": "result.difference.base.limit", "text": "—"},
+    {"path": "result.difference.scenario.limit", "text": "—"},
+    {"path": "result.difference.limit_change", "text": "—"},
+    {"path": "result.difference.edited_field_points.truong_khoan_tra_mh.base", "text": "+3,1 điểm"},
+    {"path": "result.difference.edited_field_points.truong_khoan_tra_mh.scenario", "text": "+1,5 điểm"},
+    {"path": "result.difference.edited_field_points.truong_khoan_tra_mh.change", "text": "−1,6 điểm"}
+  ]
+}

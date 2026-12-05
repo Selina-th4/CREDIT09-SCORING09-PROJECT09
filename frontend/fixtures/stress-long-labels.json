@@ -16,11 +16,11 @@
     "limit": 98765432101.25,
     "limit_excluded": false,
     "reason_codes": [
-      {"feature": "yeu_to_mh_dai_1", "direction": "raises risk", "points": -9876543, "label_en": "Illustrative factor with a long label", "label_mark": "official", "label_vi": "Số khoản tín dụng ghi nhận ở Credit Bureau của khách hàng có loại khoản tín dụng Credit Bureau (ô tô, tiền mặt, …) là “loan for purchase of shares margin lending”", "label_vi_short": "Toà nhà: diện tích không để ở, giá trị phổ biến, chuẩn hoá"},
-      {"feature": "yeu_to_mh_dai_2", "direction": "lowers risk", "points": 8765432, "label_en": "Illustrative factor with a long label", "label_mark": "derived", "label_vi": "Số khoản tín dụng ghi nhận ở Credit Bureau của khách hàng có loại khoản tín dụng Credit Bureau (ô tô, tiền mặt, …) là “loan for working capital replenishment”", "label_vi_short": "Toà nhà: năm bắt đầu sử dụng, giá trị phổ biến, chuẩn hoá"}
+      {"feature": "yeu_to_mh_dai_1", "direction": "raises risk", "points": -9876543, "label_en": "Illustrative number of credit bureau records of the applicant whose credit type (car, cash, …) is a loan for the purchase of shares on margin, written long to test line wrapping", "label_mark": "official", "label_vi": "Số khoản tín dụng ghi nhận ở Credit Bureau của khách hàng có loại khoản tín dụng Credit Bureau (ô tô, tiền mặt, …) là “loan for purchase of shares margin lending”", "label_vi_short": "Toà nhà: diện tích không để ở, giá trị phổ biến, chuẩn hoá"},
+      {"feature": "yeu_to_mh_dai_2", "direction": "lowers risk", "points": 8765432, "label_en": "Illustrative number of credit bureau records of the applicant whose credit type (car, cash, …) is a loan for working capital replenishment, written long to test line wrapping", "label_mark": "derived", "label_vi": "Số khoản tín dụng ghi nhận ở Credit Bureau của khách hàng có loại khoản tín dụng Credit Bureau (ô tô, tiền mặt, …) là “loan for working capital replenishment”", "label_vi_short": "Toà nhà: năm bắt đầu sử dụng, giá trị phổ biến, chuẩn hoá"}
     ],
     "start_points": 5480,
-    "other_points": 101115040,
+    "other_points": 101105630,
     "editable_points": [
       {"field": "truong_thu_nhap_mh", "points": 12345678, "label_en": "Illustrative income field", "label_mark": "official", "label_vi": "Thu nhập minh hoạ của người đề nghị vay", "label_vi_short": "Thu nhập minh hoạ"},
       {"field": "truong_khoan_tra_mh", "points": -1234567, "label_en": "Illustrative instalment field", "label_mark": "official", "label_vi": "Khoản trả định kỳ minh hoạ của khoản vay", "label_vi_short": "Khoản trả minh hoạ"}

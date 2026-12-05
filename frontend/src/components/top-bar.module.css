@@ -61,21 +61,28 @@
 
 .searchIcon {
   position: absolute;
-  top: 11px;
+  top: 50%;
+  transform: translateY(-50%);
   left: 11px;
   color: var(--muted);
 }
 
 .searchInput {
   width: 100%;
-  height: 40px;
-  padding: 0 var(--space-3) 0 36px;
+  height: 44px;
+  padding: 0 var(--space-3) 0 calc(var(--space-6) + var(--space-3));
   border: 1px solid var(--field-line);
   border-radius: var(--radius-control);
   background: var(--sunk);
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: var(--text-input);
+}
+
+/* The visible hint of the search box is its label, in the secondary text colour. */
+.searchInput::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 
 .source {
@@ -88,10 +95,25 @@
   font-size: var(--text-hint);
 }
 
+/* On S1 the top-bar search is not drawn, so the next item on the first row takes the push to the right edge that the
+   search gives on other pages: the source line at desktop width, the settings button where the source line has its
+   own row. */
+:global(body:has(.lookup-search)) .source {
+  margin-left: auto;
+}
+
 @media (max-width: 1099px) {
   .source {
     order: 3;
     flex-basis: 100%;
+  }
+
+  :global(body:has(.lookup-search)) .source {
+    margin-left: 0;
+  }
+
+  :global(body:has(.lookup-search)) .settings {
+    margin-left: auto;
   }
 }
 

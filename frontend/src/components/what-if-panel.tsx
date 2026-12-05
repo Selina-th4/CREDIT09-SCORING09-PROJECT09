@@ -14,6 +14,7 @@ import {
   recordsUnderField,
   requestEdits,
   systemFaultOnce,
+  typedTextOf,
 } from "../lib/selection";
 import { type Outcome, type ScreenState, stateOf } from "../lib/state";
 import { ComparisonLine } from "./comparison-line";
@@ -54,8 +55,8 @@ function outcomeOf(answer: unknown): Outcome {
   return { kind: "unreachable" };
 }
 
-// S3, the What-if panel: one field group per editable field, the comparison lines, the run, the messages placed by
-// the UI/UX rules and the result, all in the page language. It posts only to the proxy route of this profile and
+// S3, the What-if panel: one field group per editable field, the comparison lines, the run, the messages placed under
+// their fields or in the notice, and the result, all in the page language. It posts only to the proxy route of this profile and
 // checks no typed value; typed values are read by the grammar of the page language.
 export function WhatIfPanel({
   id,
@@ -182,7 +183,7 @@ export function WhatIfPanel({
             field={fields[fieldIndex]}
             fieldIndex={fieldIndex}
             inputId={`kich-ban-truong-${ruleIndex}`}
-            typed={typed[rule.name] ?? ""}
+            typed={typedTextOf(typed, rule.name)}
             onTyped={(text) => setTyped({ ...typed, [rule.name]: text })}
             messages={messages}
             mark={mark}

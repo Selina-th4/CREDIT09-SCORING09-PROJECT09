@@ -5,22 +5,30 @@
   font-size: var(--text-table);
 }
 
+/* Each figure keeps a full spacing step on both sides, so neighbouring figures never run together; the outer cells
+   sit on the table edges. */
 .table th,
 .table td {
-  padding: var(--space-2) var(--space-1);
+  padding: var(--space-2);
   border-bottom: 1px solid var(--rule);
   text-align: right;
   vertical-align: top;
+}
+
+.table th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: 0;
 }
 
 .table thead th {
   color: var(--muted);
   font-size: var(--text-hint);
   font-weight: 500;
-}
-
-.table th:first-child {
-  text-align: left;
 }
 
 .table tbody th {
@@ -31,4 +39,41 @@
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/* When the result area is narrower than the table's columns, they do not fit beside each other: each row is drawn in
+   two lines, the field name and the value sent on the first, the base, scenario and change points in three equal
+   columns on the second, the same in the header row. A cell is never narrower than its figure: a figure wider than
+   its third grows its cell, and when the line has no room left the whole cell moves to the next line, so a figure is
+   never split or drawn past its cell. */
+@container (width < 663px) {
+  .table {
+    display: block;
+    font-size: var(--text-hint);
+  }
+
+  .table thead,
+  .table tbody {
+    display: block;
+  }
+
+  /* A spacing step between the value cells keeps neighbouring figures apart; the cell padding stays. */
+  .table tr {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-2);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .table th,
+  .table td {
+    flex: 1 0 30%;
+    padding: var(--space-2) var(--space-hair);
+    border-bottom: 0;
+  }
+
+  .table tr > :first-child {
+    flex: 2 0 60%;
+    padding: var(--space-2) var(--space-hair) 0;
+  }
 }

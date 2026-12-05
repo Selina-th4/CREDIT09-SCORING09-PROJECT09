@@ -1,0 +1,43 @@
+{
+  "api_version": "v1",
+  "simulated": true,
+  "statement": "simulated model response, not a cause",
+  "status": "evaluated",
+  "refusals": [],
+  "warnings": [{"code": "limit-excluded", "field": null, "side": null}],
+  "result": {
+    "status": "evaluated",
+    "refusals": [],
+    "warnings": [{"code": "limit-excluded", "field": null, "side": null}],
+    "difference": {
+      "simulated": true,
+      "statement": "simulated model response, not a cause",
+      "base": {
+        "score": 503.9, "shown_score": 5039, "decimals": 1, "clipped": false, "approximate": false,
+        "grade": "G2", "grade_info": {"code": "G2", "name_vi": "Bậc minh hoạ hai", "rank": 4, "count": 5},
+        "limit": null, "limit_excluded": true,
+        "reason_codes": [
+          {"feature": "yeu_to_mh_a", "direction": "raises risk", "points": -615, "label_en": "Illustrative factor A", "label_mark": "official", "label_vi": "Yếu tố minh hoạ A của hồ sơ vay", "label_vi_short": "Yếu tố minh hoạ A"},
+          {"feature": "yeu_to_mh_c", "direction": "raises risk", "points": -98, "label_en": "Illustrative factor C", "label_mark": "derived", "label_vi": "Yếu tố minh hoạ C của hồ sơ vay", "label_vi_short": "Yếu tố minh hoạ C"}
+        ]
+      },
+      "scenario": {
+        "score": 502.3, "shown_score": 5023, "decimals": 1, "clipped": false, "approximate": false,
+        "grade": "G2", "grade_info": {"code": "G2", "name_vi": "Bậc minh hoạ hai", "rank": 4, "count": 5},
+        "limit": null, "limit_excluded": true,
+        "reason_codes": [
+          {"feature": "yeu_to_mh_a", "direction": "raises risk", "points": -615, "label_en": "Illustrative factor A", "label_mark": "official", "label_vi": "Yếu tố minh hoạ A của hồ sơ vay", "label_vi_short": "Yếu tố minh hoạ A"},
+          {"feature": "yeu_to_mh_c", "direction": "raises risk", "points": -98, "label_en": "Illustrative factor C", "label_mark": "derived", "label_vi": "Yếu tố minh hoạ C của hồ sơ vay", "label_vi_short": "Yếu tố minh hoạ C"}
+        ]
+      },
+      "score_change": -1.6,
+      "shown_score_change": -16,
+      "grade_changed": false,
+      "limit_change": null,
+      "reason_codes": {"added": [], "removed": [], "kept": ["yeu_to_mh_a", "yeu_to_mh_c"]},
+      "edited_field_points": {
+        "truong_khoan_tra_mh": {"base": 31, "scenario": 15, "change": -16}
+      }
+    }
+  }
+}

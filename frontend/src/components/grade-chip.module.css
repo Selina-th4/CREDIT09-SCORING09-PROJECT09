@@ -4,12 +4,17 @@
 
 .row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-4);
+  row-gap: var(--space-2);
 }
 
+/* The chip keeps to the top of its row: a name taller than the chip (three lines in a narrow cell) grows the row
+   downward and never pushes the chip below the top line of the other ledger cells. */
 .chip {
   flex: none;
+  align-self: flex-start;
   display: grid;
   place-items: center;
   min-width: 64px;
@@ -24,11 +29,17 @@
   line-height: 1;
 }
 
+/* The grade name stays beside the chip when its whole one-line text fits there; otherwise it moves under the chip and
+   takes the full width of the cell, its lines balanced so that no line holds one word alone. It sets no least width
+   of its own: the least width of the grade cell comes from the chip or from the longest word of the name, whichever
+   is wider. */
 .name {
+  flex: 1 1 auto;
   min-width: 0;
   font-size: var(--text-grade-name);
   font-weight: 600;
   line-height: 1.3;
+  text-wrap: balance;
 }
 
 .scale {
@@ -40,7 +51,7 @@
 .step {
   flex: 1 1 0;
   height: var(--space-2);
-  border-radius: 2px;
+  border-radius: var(--radius-mark);
 }
 
 .inactive {

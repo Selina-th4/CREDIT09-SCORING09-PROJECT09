@@ -3,8 +3,12 @@ import { join } from "node:path";
 
 import { expect, type Page, test } from "@playwright/test";
 
+import { fillScenario, gotoLoaded } from "./support/page-checks";
+
 // T-5 order: the fixtures hold reasons, refusals and warnings in an order no sort would give, so a screen that
 // sorts them cannot pass; the screen order must equal the fixture order.
+
+test.skip(process.env["CREDIT09_FIXTURE_MODE"] === "off", "runs on the fixtures only");
 
 const FIXTURES = join(process.cwd(), "fixtures");
 
@@ -45,21 +49,28 @@ const REASON_LABELS = '[data-api-path^="result.reason_codes."][data-api-path$=".
 test("the reasons on the screen are in the fixture order", async ({ page }) => {
   const expected = (fixture("assessment-mh-01.json").result.reason_codes as { label_vi_short: string }[])
     .map((reason) => reason.label_vi_short);
-  // Planted control: the same labels in a sorted order differ from the fixture order.
-  expect([...expected].sort()).not.toEqual(expected);
-  await page.goto("/ho-so/mh-01");
+  await gotoLoaded(page, "/ho-so/mh-01");
   const list = page.getByRole("list", { name: "Lý do chính" }).locator(REASON_LABELS);
   const bars = page.getByRole("list", { name: "Từ điểm khởi đầu tới điểm mô phỏng" }).locator(REASON_LABELS);
   expect((await list.allInnerTexts()).map((text) => text.trim())).toEqual(expected);
   expect((await bars.allInnerTexts()).map((text) => text.trim())).toEqual(expected);
+  // Planted control: the same read on the reason list with its rows put in reverse order differs from the fixture order.
+  await page.getByRole("list", { name: "Lý do chính" }).evaluate((element) => {
+    Array.from(element.children).reverse().forEach((item) => element.append(item));
+  });
+  expect((await list.allInnerTexts()).map((text) => text.trim())).not.toEqual(expected);
 });
 
-// The positions in the API's list of the messages shown, in screen order (under the inputs, then in the notice).
-async function messageOrder(page: Page, path: string): Promise<number[]> {
-  await page.goto(path);
-  await page.getByLabel("Thu nhập minh hoạ", { exact: true }).fill("200.000");
+// Runs the What-if panel of a profile once and waits until its messages are shown.
+async function showMessages(page: Page, path: string): Promise<void> {
+  await gotoLoaded(page, path);
+  await fillScenario(page, path, "vi");
   await page.getByRole("button", { name: "Chạy kịch bản" }).click();
   await expect(page.locator("[data-message]").first()).toBeVisible();
+}
+
+// The positions in the API's list of the messages shown, in screen order (under the inputs, then in the notice).
+async function messageOrder(page: Page): Promise<number[]> {
   const order = await page.locator("[data-message]").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-message") ?? ""));
   return order.map((value) => Number(value));
 }
@@ -68,10 +79,19 @@ test("the refusals and warnings on the screen are in the fixture order", async (
   const refusals = fixture("whatif-refused-input.json").refusals as { code: string }[];
   const warnings = fixture("whatif-warnings.json").warnings as { code: string }[];
   const inOrder = (list: readonly unknown[]): number[] => list.map((_item, index) => index);
-  // Planted control: the warnings sorted by code are in another order than the fixture's.
-  const sortedPositions = warnings.map((warning, index) => ({ code: warning.code, index }))
-    .sort((left, right) => left.code.localeCompare(right.code)).map((item) => item.index);
-  expect(sortedPositions).not.toEqual(inOrder(warnings));
-  expect(await messageOrder(page, "/ho-so/mh-03")).toEqual(inOrder(refusals));
-  expect(await messageOrder(page, "/ho-so/mh-02")).toEqual(inOrder(warnings));
+  await showMessages(page, "/ho-so/mh-03");
+  expect(await messageOrder(page)).toEqual(inOrder(refusals));
+  await showMessages(page, "/ho-so/mh-02");
+  expect(await messageOrder(page)).toEqual(inOrder(warnings));
+  // Planted control: the same read, with the first message moved after the last one on the page, differs from the
+  // fixture order.
+  await page.evaluate(() => {
+    const messages = Array.from(document.querySelectorAll("[data-message]"));
+    const first = messages[0];
+    const last = messages[messages.length - 1];
+    if (first !== undefined && last !== undefined && first !== last) {
+      last.after(first);
+    }
+  });
+  expect(await messageOrder(page)).not.toEqual(inOrder(warnings));
 });

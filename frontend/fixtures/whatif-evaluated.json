@@ -15,7 +15,7 @@
       "base": {
         "score": 612.3417, "shown_score": 6123, "decimals": 1, "clipped": false, "approximate": false,
         "grade": "G3", "grade_info": {"code": "G3", "name_vi": "Bậc minh hoạ ba", "rank": 3, "count": 5},
-        "limit": 15000, "limit_excluded": false,
+        "limit": 150000, "limit_excluded": false,
         "reason_codes": [
           {"feature": "yeu_to_mh_c", "direction": "lowers risk", "points": 215, "label_en": "Illustrative factor C", "label_mark": "derived", "label_vi": "Yếu tố minh hoạ C của hồ sơ vay", "label_vi_short": "Yếu tố minh hoạ C"},
           {"feature": "yeu_to_mh_a", "direction": "raises risk", "points": -380, "label_en": "Illustrative factor A", "label_mark": "official", "label_vi": "Yếu tố minh hoạ A của hồ sơ vay", "label_vi_short": "Yếu tố minh hoạ A"},
@@ -25,7 +25,7 @@
       "scenario": {
         "score": 621.0917, "shown_score": 6211, "decimals": 1, "clipped": false, "approximate": false,
         "grade": "G4", "grade_info": {"code": "G4", "name_vi": "Bậc minh hoạ bốn", "rank": 2, "count": 5},
-        "limit": 27500, "limit_excluded": false,
+        "limit": 275000, "limit_excluded": false,
         "reason_codes": [
           {"feature": "yeu_to_mh_a", "direction": "raises risk", "points": -352, "label_en": "Illustrative factor A", "label_mark": "official", "label_vi": "Yếu tố minh hoạ A của hồ sơ vay", "label_vi_short": "Yếu tố minh hoạ A"},
           {"feature": "yeu_to_mh_d", "direction": "lowers risk", "points": 97, "label_en": "Illustrative factor D", "label_mark": "derived", "label_vi": "Yếu tố minh hoạ D của hồ sơ vay", "label_vi_short": "Yếu tố minh hoạ D"},
@@ -35,7 +35,7 @@
       "score_change": 8.75,
       "shown_score_change": 88,
       "grade_changed": true,
-      "limit_change": 12500,
+      "limit_change": 125000,
       "reason_codes": {"added": ["yeu_to_mh_d"], "removed": ["yeu_to_mh_b"], "kept": ["yeu_to_mh_a", "yeu_to_mh_c"]},
       "edited_field_points": {
         "truong_thu_nhap_mh": {"base": 155, "scenario": 243, "change": 88}

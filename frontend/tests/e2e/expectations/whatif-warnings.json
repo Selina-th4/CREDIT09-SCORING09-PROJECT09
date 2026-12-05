@@ -5,8 +5,8 @@
     {"path": "result.difference.base.shown_score", "text": "≈ 900,0"},
     {"path": "result.difference.scenario.shown_score", "text": "≈ 900,0"},
     {"path": "result.difference.shown_score_change", "text": "0"},
-    {"path": "result.difference.scenario.limit", "text": "—"},
-    {"path": "result.difference.limit_change", "text": "—"},
+    {"path": "result.difference.scenario.limit", "text": "200.000 ĐVT"},
+    {"path": "result.difference.limit_change", "text": "0 ĐVT"},
     {"path": "result.difference.edited_field_points.truong_thu_nhap_mh.change", "text": "+70,5 điểm"},
     {"path": "result.difference.edited_field_points.truong_khoan_tra_mh.base", "text": "−4,5 điểm"},
     {"path": "result.difference.edited_field_points.truong_khoan_tra_mh.change", "text": "−1,6 điểm"}

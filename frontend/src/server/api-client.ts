@@ -16,8 +16,11 @@ export type UpstreamResult =
   | { kind: "misconfigured" };
 
 // The typed identifier becomes exactly one encoded path segment, or is refused locally (shown as not found).
+// "." and ".." are refused too: an address resolves them away, so they are never one segment. An identifier holding
+// "/" is refused as well: a server that decodes the path before routing would read it as two segments.
 export function identifierSegment(identifier: string): string | null {
-  if (identifier === "" || identifier.length > MAX_IDENTIFIER_LENGTH) {
+  if (identifier === "" || identifier === "." || identifier === ".." || identifier.includes("/")
+    || identifier.length > MAX_IDENTIFIER_LENGTH) {
     return null;
   }
   return encodeURIComponent(identifier);
@@ -46,9 +49,15 @@ async function call(method: "GET" | "POST", path: string, body?: string, scenari
     let parsed: unknown;
     try {
       parsed = await response.json();
-    } catch {
+    } catch (error) {
       // A body that is not JSON is passed on as "no body"; the envelope check turns it into a system fault.
-      parsed = undefined;
+      if (error instanceof SyntaxError) {
+        parsed = undefined;
+      } else {
+        // Any other failure while the body is read (a time-out, an abort, a lost connection) is the same failure as
+        // one before the answer arrives.
+        return { kind: "unreachable" };
+      }
     }
     return { kind: "response", httpStatus: response.status, body: parsed };
   } catch {

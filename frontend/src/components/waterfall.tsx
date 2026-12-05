@@ -5,7 +5,6 @@ import { copyFor, labelField, labelOf } from "../lib/copy";
 import { formatPoints, formatScore, formatSignedPoints } from "../lib/format";
 import type { Language } from "../lib/language";
 import { type BarPlacement, waterfallPlacement } from "../lib/placement";
-import { waterfallEditableRows } from "../lib/selection";
 import { SimulatedBadge } from "./simulated-badge";
 import styles from "./waterfall.module.css";
 
@@ -24,16 +23,16 @@ function Bar({ placement }: { placement: BarPlacement | null | undefined }) {
   return (
     <span className={styles.track} aria-hidden="true">
       {placement === null || placement === undefined ? null : (
-        <span className={`${styles.bar} ${styles[placement.tone]}`} style={placement.style as CSSProperties} />
+        <span className={`${styles.bar} ${styles[placement.tone]}`} style={placement.style as unknown as CSSProperties} />
       )}
     </span>
   );
 }
 
-// The waterfall in score points: the start, each reason in API order, each editable field that is not a reason and
-// has points, the other factors when served, and the sum row that prints the served score. Bars are placed by the
-// placement module; the axis has grid lines and no tick number; every value is printed in its own row, in the page
-// language.
+// The waterfall in score points: the start, each reason in API order, the other factors when served, and the sum row
+// that prints the served score. There is no row for an editable field: the other factors already hold the points of
+// every predictor that is not a reason, so such a row would count them twice. Bars are placed by the placement module;
+// the axis has grid lines and no tick number; every value is printed in its own row, in the page language.
 export function Waterfall({ result, mark, language }: { result: AssessmentResult; mark: boolean; language: Language }) {
   const copy = copyFor(language);
   const at = (path: string | null) => (mark && path !== null ? { "data-api-path": path } : {});
@@ -47,23 +46,15 @@ export function Waterfall({ result, mark, language }: { result: AssessmentResult
     valuePath: `result.reason_codes.${index}.points`,
     points: reason.points,
   }));
-  const editableRows: Row[] = waterfallEditableRows(result.reason_codes, result.editable_points).map((row) => ({
-    key: `editable-${row.index}`,
-    label: labelOf(row.entry, language),
-    labelPath: `result.editable_points.${row.index}.${labelKey}`,
-    value: formatPoints({ units: row.entry.points, decimals }, language),
-    valuePath: `result.editable_points.${row.index}.points`,
-    points: row.entry.points,
-  }));
   const otherRows: Row[] = result.other_points === null ? [] : [{
     key: "others",
     label: copy.waterfallOthersRow,
     labelPath: null,
-    value: formatPoints({ units: result.other_points, decimals }, language),
+    value: formatSignedPoints({ units: result.other_points, decimals }, language),
     valuePath: "result.other_points",
     points: result.other_points,
   }];
-  const rows = [...reasonRows, ...editableRows, ...otherRows];
+  const rows = [...reasonRows, ...otherRows];
   const placed = waterfallPlacement({
     start: result.start_points,
     bars: rows.map((row) => row.points),
@@ -94,8 +85,11 @@ export function Waterfall({ result, mark, language }: { result: AssessmentResult
             {copy.waterfallTotalRow} <SimulatedBadge language={language} />
           </span>
           <Bar placement={placed.total} />
-          <span className={styles.value} {...at("result.shown_score")}>
-            {formatScore({ units: result.shown_score, decimals, approximate: result.approximate }, language)}
+          <span className={styles.value}>
+            <span {...at("result.shown_score")}>
+              {formatScore({ units: result.shown_score, decimals, approximate: result.approximate }, language)}
+            </span>{" "}
+            {copy.pointsUnit}
           </span>
         </li>
       </ol>

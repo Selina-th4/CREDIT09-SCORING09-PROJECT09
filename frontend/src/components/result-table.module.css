@@ -7,7 +7,7 @@
 
 .table th,
 .table td {
-  padding: var(--space-2) var(--space-1);
+  padding: var(--space-2);
   border-bottom: 1px solid var(--rule);
   text-align: right;
   vertical-align: top;
@@ -21,6 +21,18 @@
 
 .table th:first-child {
   text-align: left;
+}
+
+/* In four columns each figure keeps a full spacing step on both sides, as in the edited-points table; the outer cells sit on the table edges. */
+@container (width >= 568px) {
+  .table th:first-child {
+    padding-left: 0;
+  }
+
+  .table th:last-child,
+  .table td:last-child {
+    padding-right: 0;
+  }
 }
 
 .table tbody th {
@@ -37,11 +49,60 @@
   font-weight: 600;
 }
 
+/* A figure with its unit stays on one line. */
+.figure {
+  white-space: nowrap;
+}
+
+/* Words (grade names, the grade change) are set in the text face; only figures use the mono face. */
+.table td.text {
+  font-family: var(--font-sans);
+  font-variant-numeric: normal;
+}
+
 .note {
   display: block;
-  margin-top: 2px;
+  margin-top: var(--space-hair);
   color: var(--muted);
   font-family: var(--font-sans);
   font-size: var(--text-mark);
   text-align: right;
+  white-space: normal;
+}
+
+/* When the result area is narrower than the table's four columns, they do not fit beside each other in the card: each
+   row is drawn in two lines, the item label across the row on the first, the base, scenario and change values in three
+   equal columns on the second, the same in the header row. A cell is never narrower than its figure: a figure wider
+   than its third grows its cell, and when the line has no room left the whole cell moves to the next line, so a figure
+   is never split or drawn past its cell or the card. A spacing step between the value cells keeps neighbouring
+   figures apart; the cell padding stays. */
+@container (width < 568px) {
+  .table {
+    display: block;
+    font-size: var(--text-hint);
+  }
+
+  .table thead,
+  .table tbody {
+    display: block;
+  }
+
+  .table tr {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-2);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .table th,
+  .table td {
+    flex: 1 0 30%;
+    padding: var(--space-2) var(--space-hair);
+    border-bottom: 0;
+  }
+
+  .table tr > :first-child {
+    flex: 1 0 100%;
+    padding: var(--space-2) var(--space-hair) 0;
+  }
 }

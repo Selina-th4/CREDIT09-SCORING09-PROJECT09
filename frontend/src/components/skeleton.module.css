@@ -9,8 +9,10 @@
   height: 120px;
 }
 
+/* A panel placeholder: side by side it keeps this height, as a loaded panel keeps the height of its content; with the
+   panels one under the other the first placeholder is one screen high, as the first loaded panel is. */
 .panel {
-  height: 320px;
+  min-height: 320px;
 }
 
 .line {

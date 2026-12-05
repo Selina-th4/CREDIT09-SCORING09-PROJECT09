@@ -1,10 +1,15 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
+
+import { fillScenario } from "./support/page-checks";
 
 // T-7 field names: the fixtures use invented field names and an invented cross-field rule only; the screens take
-// every name and label from /whatif/rules and /applications/{id}.
+// every name and label from /whatif/rules and /applications/{id}; every field label of the What-if form names an
+// element that is on the page.
+
+test.skip(process.env["CREDIT09_FIXTURE_MODE"] === "off", "runs on the fixtures only");
 
 const FIXTURES = join(process.cwd(), "fixtures");
 const INVENTED = new Set(["truong_thu_nhap_mh", "truong_khoan_tra_mh", "truong_doi_chieu_mh"]);
@@ -59,16 +64,71 @@ test("the screens render the comparison line and the cross-field sentence from t
   // The texts below are built by hand from the labels of application-mh-02.json and rules.json.
   const comparison = "Giá trị đối chiếu minh hoạ (chỉ để đối chiếu)";
   const cross = "Khoản trả minh hoạ đang lớn hơn Giá trị đối chiếu minh hoạ của hồ sơ. Vui lòng kiểm tra lại; đây là cảnh báo, không phải từ chối.";
-  // Planted control: the sentence without its labels is another text.
-  expect("Có hai giá trị của hồ sơ cần kiểm tra lại; đây là cảnh báo, không phải từ chối.").not.toBe(cross);
   await page.goto("/ho-so/mh-02");
+  await page.getByRole("heading", { name: "Vì sao có kết quả này" }).waitFor({ state: "visible", timeout: 30000 });
   const text = await page.locator("body").innerText();
   expect(text).toContain(comparison);
   for (const name of INVENTED) {
     expect(text, name).not.toContain(name);
   }
-  await page.getByLabel("Thu nhập minh hoạ", { exact: true }).fill("200.000");
+  await fillScenario(page, "/ho-so/mh-02", "vi");
   await page.getByRole("button", { name: "Chạy kịch bản" }).click();
   await expect(page.getByText(cross)).toBeVisible();
   expect(await page.locator("body").innerText()).not.toContain("cross-field-mh-tra-tren-doi-chieu");
+  // Planted control: the same sentence shown without its labels is caught by the same check.
+  await page.evaluate((sentence) => {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+      if (node.textContent === sentence) {
+        node.textContent = "Có hai giá trị của hồ sơ cần kiểm tra lại; đây là cảnh báo, không phải từ chối.";
+      }
+    }
+  }, cross);
+  expect(await page.getByText(cross).count()).toBe(0);
+});
+
+type Language = "vi" | "en";
+const LANGUAGES: readonly Language[] = ["vi", "en"];
+// Screen texts, written here by hand (never read from the copy module).
+const EXPLANATION: Readonly<Record<Language, string>> = { vi: "Vì sao có kết quả này", en: "Why this result" };
+const PROFILES = ["/ho-so/mh-01", "/ho-so/mh-02", "/ho-so/mh-03", "/ho-so/mh-ho-so-minh-hoa-co-ma-rat-dai-de-kiem-tra-viec-xuong-dong-01"];
+const WHATIF_FORM = "form:has(#kich-ban-truong-0)";
+
+async function openProfile(page: Page, baseURL: string, path: string, language: Language): Promise<void> {
+  await page.context().addCookies([{ name: "credit09-lang", value: language, url: baseURL }]);
+  await page.goto(path);
+  await page.getByRole("heading", { name: EXPLANATION[language] }).waitFor({ state: "visible", timeout: 30000 });
+}
+
+// Every label of the What-if form whose `for` names an element that is not on the page.
+async function labelsWithoutTarget(page: Page, path: string, language: Language): Promise<string[]> {
+  const found = await page.locator(WHATIF_FORM).evaluate((form) => Array.from(form.querySelectorAll("label[for]"))
+    .map((label) => ({ id: label.getAttribute("for") ?? "", text: (label.textContent ?? "").trim() }))
+    .filter((label) => document.getElementById(label.id) === null));
+  return found.map((label) => `${path} ${language}: label "${label.text}" points to #${label.id}, which is not on the page`);
+}
+
+test.describe("desktop 1440 × 900, field labels", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  for (const language of LANGUAGES) {
+    test(`every field label of the What-if form points to an element of the page, ${language}`, async ({ page, baseURL }) => {
+      const problems: string[] = [];
+      for (const path of PROFILES) {
+        await openProfile(page, baseURL ?? "", path, language);
+        expect(await page.locator(`${WHATIF_FORM} label[for]`).count(), path).toBeGreaterThan(0);
+        problems.push(...(await labelsWithoutTarget(page, path, language)));
+      }
+      expect(problems).toEqual([]);
+    });
+  }
+
+  test("planted control: a field label whose input is taken off the page is caught", async ({ page, baseURL }) => {
+    await openProfile(page, baseURL ?? "", "/ho-so/mh-01", "vi");
+    expect(await labelsWithoutTarget(page, "/ho-so/mh-01", "vi")).toEqual([]);
+    await page.locator("#kich-ban-truong-1").evaluate((input) => {
+      input.remove();
+    });
+    expect((await labelsWithoutTarget(page, "/ho-so/mh-01", "vi")).length).toBeGreaterThan(0);
+  });
 });

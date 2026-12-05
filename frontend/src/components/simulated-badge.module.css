@@ -1,7 +1,7 @@
 .badge {
   display: inline-flex;
   align-items: center;
-  padding: 3px var(--space-2);
+  padding: var(--space-hair) var(--space-2);
   border-radius: var(--radius-pill);
   background: var(--brass-bg);
   color: var(--brass);

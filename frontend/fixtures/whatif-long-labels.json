@@ -1,0 +1,43 @@
+{
+  "api_version": "v1",
+  "simulated": true,
+  "statement": "simulated model response, not a cause",
+  "status": "evaluated",
+  "refusals": [],
+  "warnings": [],
+  "result": {
+    "status": "evaluated",
+    "refusals": [],
+    "warnings": [],
+    "difference": {
+      "simulated": true,
+      "statement": "simulated model response, not a cause",
+      "base": {
+        "score": 99999999.87, "shown_score": 99999999, "decimals": 1, "clipped": false, "approximate": false,
+        "grade": "G1", "grade_info": {"code": "G1", "name_vi": "Bậc minh hoạ một có tên dài để kiểm tra việc xuống dòng của nhãn bậc", "rank": 5, "count": 5},
+        "limit": 98765432101.25, "limit_excluded": false,
+        "reason_codes": [
+          {"feature": "yeu_to_mh_dai_1", "direction": "raises risk", "points": -9876543, "label_en": "Illustrative number of credit bureau records of the applicant whose credit type (car, cash, …) is a loan for the purchase of shares on margin, written long to test line wrapping", "label_mark": "official", "label_vi": "Số khoản tín dụng ghi nhận ở Credit Bureau của khách hàng có loại khoản tín dụng Credit Bureau (ô tô, tiền mặt, …) là “loan for purchase of shares margin lending”", "label_vi_short": "Toà nhà: diện tích không để ở, giá trị phổ biến, chuẩn hoá"},
+          {"feature": "yeu_to_mh_dai_2", "direction": "lowers risk", "points": 8765432, "label_en": "Illustrative number of credit bureau records of the applicant whose credit type (car, cash, …) is a loan for working capital replenishment, written long to test line wrapping", "label_mark": "derived", "label_vi": "Số khoản tín dụng ghi nhận ở Credit Bureau của khách hàng có loại khoản tín dụng Credit Bureau (ô tô, tiền mặt, …) là “loan for working capital replenishment”", "label_vi_short": "Toà nhà: năm bắt đầu sử dụng, giá trị phổ biến, chuẩn hoá"}
+        ]
+      },
+      "scenario": {
+        "score": 100000008.62, "shown_score": 100000087, "decimals": 1, "clipped": false, "approximate": false,
+        "grade": "G1", "grade_info": {"code": "G1", "name_vi": "Bậc minh hoạ một có tên dài để kiểm tra việc xuống dòng của nhãn bậc", "rank": 5, "count": 5},
+        "limit": 98765432101.25, "limit_excluded": false,
+        "reason_codes": [
+          {"feature": "yeu_to_mh_dai_1", "direction": "raises risk", "points": -9876543, "label_en": "Illustrative number of credit bureau records of the applicant whose credit type (car, cash, …) is a loan for the purchase of shares on margin, written long to test line wrapping", "label_mark": "official", "label_vi": "Số khoản tín dụng ghi nhận ở Credit Bureau của khách hàng có loại khoản tín dụng Credit Bureau (ô tô, tiền mặt, …) là “loan for purchase of shares margin lending”", "label_vi_short": "Toà nhà: diện tích không để ở, giá trị phổ biến, chuẩn hoá"},
+          {"feature": "yeu_to_mh_dai_2", "direction": "lowers risk", "points": 8765432, "label_en": "Illustrative number of credit bureau records of the applicant whose credit type (car, cash, …) is a loan for working capital replenishment, written long to test line wrapping", "label_mark": "derived", "label_vi": "Số khoản tín dụng ghi nhận ở Credit Bureau của khách hàng có loại khoản tín dụng Credit Bureau (ô tô, tiền mặt, …) là “loan for working capital replenishment”", "label_vi_short": "Toà nhà: năm bắt đầu sử dụng, giá trị phổ biến, chuẩn hoá"}
+        ]
+      },
+      "score_change": 8.75,
+      "shown_score_change": 88,
+      "grade_changed": false,
+      "limit_change": 0,
+      "reason_codes": {"added": [], "removed": [], "kept": ["yeu_to_mh_dai_1", "yeu_to_mh_dai_2"]},
+      "edited_field_points": {
+        "truong_thu_nhap_mh": {"base": 12345678, "scenario": 12345766, "change": 88}
+      }
+    }
+  }
+}

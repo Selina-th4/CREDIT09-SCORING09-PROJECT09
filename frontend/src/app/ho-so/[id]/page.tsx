@@ -118,7 +118,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
       {assessment === null ? (
         <>
           <Notice kind="refusal" language={language}>{copy.assessmentRefusedSentence}</Notice>
-          <div className="main-grid">
+          <div className="main-grid main-grid-single">
             <section className="panel" aria-labelledby={WHATIF_HEADING_ID}>
               <h2 id={WHATIF_HEADING_ID}>{copy.whatifHeading}</h2>
               <Notice kind="info" language={language}>{copy.whatifDisabledSentence}</Notice>

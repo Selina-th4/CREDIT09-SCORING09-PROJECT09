@@ -1,24 +1,48 @@
+/* Three cells in the ratio 1.25 : 1 : 1.1; a cell is never narrower than its own content (a figure never splits),
+   so when the three cannot share a row, a cell wraps whole to the next row, where it grows to the full row.
+   Each cell's flex basis is its grow factor times its two side paddings: the padding is then shared in the same ratio
+   as the free space, so the cell boxes themselves, not only the space beyond their padding, keep the ratio.
+   Each cell draws a divider on its left and top edges, outside its own box; the ledger clips at its rounded padding
+   edge, so the dividers of cells on the outer edges fall on the border and vanish, and the dividers follow the rows
+   however the cells wrap. Cells stretch to the height of their row, so a divider is as tall as its row. */
 .ledger {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.1fr);
-  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  overflow: clip;
   border: 1px solid var(--rule);
   border-radius: var(--radius-panel);
   background: var(--surface);
-  box-shadow: 0 1px 0 var(--rule), 0 8px 24px -12px var(--rule);
+  box-shadow: var(--shadow-raised);
 }
 
 .cell {
-  min-width: 0;
-  padding: 22px 26px;
+  flex: 1 1 calc(2 * var(--space-cell));
+  min-width: min-content;
+  padding: var(--space-pad) var(--space-cell);
+  box-shadow: -1px 0 0 var(--rule), 0 -1px 0 var(--rule);
 }
 
-.cell + .cell {
-  border-left: 1px solid var(--rule);
+.cell:nth-child(1) {
+  flex-grow: 1.25;
+  flex-basis: calc(2.5 * var(--space-cell));
 }
 
+.cell:nth-child(3) {
+  flex-grow: 1.1;
+  flex-basis: calc(2.2 * var(--space-cell));
+}
+
+/* The grade content starts as low as the figure text of the other cells: the same room the figure's block padding
+   (0.25em of the figure size) leaves above its text. */
+.cell > div {
+  padding-top: calc(var(--text-verdict) * 0.25);
+}
+
+/* Every label is as tall as one with the simulated badge (its line box plus its block padding), so the contents of
+   the three cells start on one line whether or not a label carries the badge. */
 .label {
   display: flex;
+  min-height: calc(var(--text-badge) * 1.4 + 2 * var(--space-hair));
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
@@ -29,18 +53,26 @@
   font-weight: 500;
 }
 
+/* A figure and its unit stay on one line and are never split. The serif glyphs (and the marks above the letters of
+   the unit) are taller than the tight line box by a fixed share of the figure size; the block padding, in em so it
+   grows with the figure size, holds them at every width, so a figure never scrolls or clips up or down, also where it
+   scrolls sideways. */
+/* Each unit starts with a no-break space of its own, so the figure reads as digits, a space and the unit; the gap and
+   that space together keep the unit one spacing step from the digits. */
 .figure {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: baseline;
-  gap: var(--space-2);
+  gap: var(--space-1);
   margin: 0;
+  padding-block: 0.25em;
   font-family: var(--font-serif);
   font-size: var(--text-verdict);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
   line-height: 1.05;
+  white-space: nowrap;
 }
 
 .unit {
@@ -57,17 +89,68 @@
   font-size: var(--text-secondary);
 }
 
+/* The loading state: the same cells, each value replaced by a quiet block of the same line height. */
+.placeholder {
+  border-radius: var(--radius-control);
+  background: var(--sunk);
+  color: transparent;
+}
+
 @media (max-width: 819px) {
   .ledger {
-    grid-template-columns: minmax(0, 1fr);
+    flex-direction: column;
+    flex-wrap: nowrap;
   }
 
-  .cell {
-    padding: 18px var(--space-4);
+  .cell,
+  .cell:nth-child(1),
+  .cell:nth-child(3) {
+    flex: none;
+    width: 100%;
+    min-width: 0;
+    padding: var(--space-phone-cell) var(--space-4);
   }
 
-  .cell + .cell {
-    border-left: 0;
-    border-top: 1px solid var(--rule);
+  /* A figure wider than its stacked cell scrolls inside the cell, whole and with its unit; one that fits does not
+     scroll. The page itself never scrolls sideways. */
+  /* The cue that a figure continues: a shadow in the field-line colour on each edge the figure runs past. The two
+     surface-coloured covers move with the content (local) and hide each shadow (fixed to the box) once that end of the
+     figure is in view, so a figure that fits shows no cue and the digits are drawn above every layer. While the end of
+     a figure is out of view, its last visible digits fade out under the cue (a mask bound to the figure's own sideways
+     scroll), so a cut digit does not read as the last digit of the value; a figure that fits has no scroll timeline
+     and no mask. */
+  .figure {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    background:
+      linear-gradient(to right, var(--surface), var(--surface)) left center / var(--space-6) 100% no-repeat local,
+      linear-gradient(to left, var(--surface), var(--surface)) right center / var(--space-6) 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, var(--field-line), transparent) left center / var(--space-6) 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, var(--field-line), transparent) right center / var(--space-6) 100% no-repeat scroll;
+    background-color: var(--surface);
+    animation: ledger-figure-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+
+/* The fade follows the figure's own sideways scroll and never changes over time, so it stays under reduced motion.
+   This rule outranks the global reduced-motion rule (a class over the universal selector among important
+   declarations); the `animation` shorthand resets `animation-timeline`, so the timeline is set again after it. */
+@media (max-width: 819px) and (prefers-reduced-motion: reduce) {
+  .figure {
+    animation: ledger-figure-fade linear both !important;
+    animation-timeline: scroll(self inline) !important;
+  }
+}
+
+@keyframes ledger-figure-fade {
+  0%,
+  99% {
+    mask-image: linear-gradient(to left, transparent, var(--ink) var(--space-6));
+  }
+
+  100% {
+    mask-image: none;
   }
 }

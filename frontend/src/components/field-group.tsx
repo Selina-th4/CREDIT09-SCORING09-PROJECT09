@@ -46,7 +46,9 @@ export function FieldGroup({
   const read = readTypedValue(typed, language);
   const base = field === undefined ? null : field.value;
   const refused = messages.some((message) => message.kind === "refusal");
-  const warned = messages.some((message) => message.kind === "warning");
+  // The warned border marks only an input the officer typed in; a warning placed under an empty input keeps its
+  // sentence and leaves the border as it is.
+  const warned = messages.some((message) => message.kind === "warning") && typed !== "";
   const rangeId = `${inputId}-khoang`;
   const describedBy = [rangeId, ...messages.map((message) => `${inputId}-thong-bao-${message.index}`)].join(" ");
   const basePath = fieldIndex === -1 ? null : `result.fields.${fieldIndex}.value`;
@@ -55,12 +57,15 @@ export function FieldGroup({
 
   return (
     <div className={`${styles.group} ${refused ? styles.refused : ""} ${warned ? styles.warned : ""}`}>
-      <label className={styles.label} htmlFor={inputId}>{labelOf(rule, language)}</label>
+      {readOnly
+        ? <span className={styles.label}>{labelOf(rule, language)}</span>
+        : <label className={styles.label} htmlFor={inputId}>{labelOf(rule, language)}</label>}
       {language === "vi" ? <p className={styles.full}>{rule.label_vi}</p> : null}
       <div className={styles.row}>
         <div className={styles.base}>
           <span className={styles.baseLabel}>{copy.baseValueLabel}</span>
-          <span className={styles.baseValue} {...(basePath === null ? {} : at(basePath))}>
+          <span className={`${styles.baseValue} ${base === null ? styles.missing : ""}`}
+            {...(basePath === null ? {} : at(basePath))}>
             {base === null ? copy.baseValueMissing : formatAmount(base, language)}
           </span>
         </div>
@@ -85,13 +90,23 @@ export function FieldGroup({
         language={language}
       />
       <p id={rangeId} className={styles.range}>
-        {copy.warningRangeLabel}: <span {...at(`${rangePath}.warning_range.low`)}>{formatNumber(rule.warning_range.low, language)}</span>
-        {" – "}
-        <span {...at(`${rangePath}.warning_range.high`)}>{formatNumber(rule.warning_range.high, language)}</span>
-        {" · "}
-        {copy.hardRangeLabel}: <span {...at(`${rangePath}.hard_range.low`)}>{formatNumber(rule.hard_range.low, language)}</span>
-        {" – "}
-        <span {...at(`${rangePath}.hard_range.high`)}>{formatNumber(rule.hard_range.high, language)}</span>
+        <span className={styles.rangePart}>
+          {copy.warningRangeLabel}:{" "}
+          <span className={styles.rangeValues}>
+            <span {...at(`${rangePath}.warning_range.low`)}>{formatNumber(rule.warning_range.low, language)}</span>
+            {" – "}
+            <span {...at(`${rangePath}.warning_range.high`)}>{formatNumber(rule.warning_range.high, language)}</span>
+          </span>
+        </span>
+        <span className={styles.rangeDot}>{" · "}</span>
+        <span className={styles.rangePart}>
+          {copy.hardRangeLabel}:{" "}
+          <span className={styles.rangeValues}>
+            <span {...at(`${rangePath}.hard_range.low`)}>{formatNumber(rule.hard_range.low, language)}</span>
+            {" – "}
+            <span {...at(`${rangePath}.hard_range.high`)}>{formatNumber(rule.hard_range.high, language)}</span>
+          </span>
+        </span>
       </p>
       {messages.map((message) => (
         <p

@@ -1,31 +1,14 @@
-import type {
-  CodeRecord,
-  CrossFieldRule,
-  EditableFieldRule,
-  EditablePoints,
-  ProfileField,
-  ReasonCode,
-  WhatIfEdit,
-} from "./api-types";
+import type { CodeRecord, CrossFieldRule, EditableFieldRule, ProfileField, WhatIfEdit } from "./api-types";
 import { readTypedValue, type TypedValue } from "./input-grammar";
 import type { Language } from "./language";
 
 // Display selections: which served entries a screen shows, in the API's order. Nothing is computed, sorted or
 // reordered here; each refused construct of the static boundary check has its line in t2-allow-list.txt.
 
-export interface WaterfallEditableRow {
-  // The position of the entry in `editable_points`, which names its API path.
-  readonly index: number;
-  readonly entry: EditablePoints & { readonly points: number };
-}
-
-// The editable-field rows of the waterfall: an entry whose field is also a reason's feature is not repeated, and an
-// entry with empty points has no row (UI/UX contract section 6; protocol section 4 rule 1).
-export function waterfallEditableRows(
-  reasons: readonly ReasonCode[],
-  editable: readonly EditablePoints[],
-): readonly WaterfallEditableRow[] {
-  return editable.map((entry, index) => ({ entry, index })).filter((row): row is WaterfallEditableRow => row.entry.points !== null && !reasons.some((reason) => reason.feature === row.entry.field));
+// The text typed in the input of a field, looked up as an own key only, so a field name equal to an inherited key
+// ("constructor") reads as nothing typed.
+export function typedTextOf(typed: Readonly<Record<string, string>>, fieldName: string): string {
+  return (Object.hasOwn(typed, fieldName) ? typed[fieldName] : undefined) ?? "";
 }
 
 interface ReadField {
@@ -44,13 +27,16 @@ function isTyped(entry: ReadField): entry is TypedField {
 
 // The request body of a run: only the inputs the officer typed in, in the order of `editable_fields`, each value as
 // the input grammar reads it (a number inside the grammar, the typed text otherwise). Nothing typed gives an empty
-// list. No type, sign, range or field check (protocol section 4 rule 3). The grammar is that of the page language.
+// list. No type, sign, range or field check: the API answers. The grammar is that of the page language.
 export function requestEdits(
   fields: readonly EditableFieldRule[],
   typed: Readonly<Record<string, string>>,
   language: Language = "vi",
 ): WhatIfEdit[] {
-  const entries: ReadField[] = fields.map((field) => ({ field: field.name, read: readTypedValue(typed[field.name] ?? "", language) }));
+  const entries: ReadField[] = fields.map((field) => ({
+    field: field.name,
+    read: readTypedValue(typedTextOf(typed, field.name), language),
+  }));
   const typedOnly = entries.filter(isTyped);
   return typedOnly.map((entry) => ({ field: entry.field, value: entry.read.value }));
 }
@@ -72,7 +58,7 @@ export function recordsInNotice(records: readonly IndexedRecord[], editableNames
 }
 
 // The comparison lines: each profile field that is not editable and is the base field of a cross-field rule, in the
-// order of the profile's fields (UI/UX contract sections 5 and 6, decision R90-2).
+// order of the profile's fields.
 export function comparisonFields(fields: readonly ProfileField[], rules: readonly CrossFieldRule[]): readonly ProfileField[] {
   return fields.filter((field) => !field.editable && rules.some((rule) => rule.base_field === field.name));
 }
