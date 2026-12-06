@@ -203,8 +203,8 @@ def test_the_nan_and_infinity_tokens_reach_the_engine_as_floats(served, monkeypa
     assert math.isnan(received) if math.isnan(value) else received == value
 
 
-MALFORMED = {
-    "mapping": lambda c: {c.income: 1.0},
+# An array holding an element that is not an object with exactly "field" and "value": refused before the engine.
+REFUSED_BEFORE_THE_ENGINE = {
     "element-without-value": lambda c: [{"field": c.income}],
     "element-with-another-key": lambda c: [{"field": c.income, "value": 1.0, "other": 1}],
     "element-without-field": lambda c: [{"value": 1.0}],
@@ -212,6 +212,12 @@ MALFORMED = {
     "number-element": lambda c: [3],
     "null-element": lambda c: [None],
     "short-array-element": lambda c: [[c.income]],
+    "two-item-array-element": lambda c: [[c.income, c.form(c.income, "W4 mid")]],
+    "nested-array-element": lambda c: [[[c.income, c.form(c.income, "W4 mid")]]],
+}
+# An edits value that is not an array, or an array of such objects: the engine gives the refusal.
+REACHES_THE_ENGINE = {
+    "mapping": lambda c: {c.income: 1.0},
     "field-not-a-string": lambda c: [{"field": 3, "value": 1.0}],
     "edits-a-string": lambda c: c.income,
     "edits-a-number": lambda c: 3,
@@ -219,11 +225,47 @@ MALFORMED = {
 }
 
 
-@pytest.mark.parametrize("case", sorted(MALFORMED))
-def test_a_malformed_scenario_reaches_the_engine_and_the_engine_refuses_it(served, monkeypatch, case):
-    edits = MALFORMED[case](served["context"])
+def post_edits(served, edits):
+    return post(served, "demo-a", json.dumps({"edits": edits}).encode("utf-8"))
+
+
+def refused_before_the_engine(reply, calls) -> list:
+    """Return what differs from a scenario-malformed refusal answered without any engine call."""
+    content = reply.json()
+    failures = []
+    if reply.status_code != 422 or content["status"] != R:
+        failures.append("status")
+    if content["refusals"] != records([(whatif.SCENARIO_MALFORMED, None)]) or content["warnings"] != []:
+        failures.append("codes")
+    if content.get("statement") != whatif.STATEMENT:
+        failures.append("statement")
+    if content["result"] != {"status": R, "refusals": content["refusals"], "warnings": [], "difference": None}:
+        failures.append("result")
+    if calls:
+        failures.append("engine called")
+    return failures
+
+
+@pytest.mark.parametrize("case", sorted(REFUSED_BEFORE_THE_ENGINE))
+def test_a_non_object_edit_element_is_refused_before_the_engine(served, monkeypatch, case):
     calls = spy_on_the_engine(monkeypatch)
-    reply = post(served, "demo-a", json.dumps({"edits": edits}).encode("utf-8"))
+    reply = post_edits(served, REFUSED_BEFORE_THE_ENGINE[case](served["context"]))
+    assert refused_before_the_engine(reply, calls) == []
+
+
+@pytest.mark.parametrize("case", ["two-item-array-element", "nested-array-element", "string-element"])
+def test_a_route_that_passes_a_non_object_element_on_fails_the_check(served, monkeypatch, case):
+    monkeypatch.setattr(envelope, "edits_malformed", lambda edits: False)
+    calls = spy_on_the_engine(monkeypatch)
+    reply = post_edits(served, REFUSED_BEFORE_THE_ENGINE[case](served["context"]))
+    assert "engine called" in refused_before_the_engine(reply, calls)
+
+
+@pytest.mark.parametrize("case", sorted(REACHES_THE_ENGINE))
+def test_a_malformed_scenario_of_objects_reaches_the_engine_and_the_engine_refuses_it(served, monkeypatch, case):
+    edits = REACHES_THE_ENGINE[case](served["context"])
+    calls = spy_on_the_engine(monkeypatch)
+    reply = post_edits(served, edits)
     assert reply.status_code == 422 and reply.json()["status"] == R
     assert reply.json()["refusals"] == records([(whatif.SCENARIO_MALFORMED, None)])
     assert len(calls) == 1 and calls[0]["edits"] == envelope.pairs(edits)

@@ -88,6 +88,38 @@ PLANTED = (
     "whatif_runs.assessment.assess(1)\n",
     "from src.pipeline.whatif_runs import round_outward\nround_outward(1)\n",
 )
+CONVERSIONS_AND_ORDERINGS = {"int", "float", "sorted", "reversed", "len", "getattr"}
+# The modules whose names an alias may hide; the last one is the locked-model loader, of which only the refusal
+# class may be named.
+ALIASED_MODULES = {*ALLOWED_CALLS, "opening"}
+# Each site of the API package where a stricter construct is kept, by (module, function, construct), with its reason.
+ALLOWED_CONSTRUCTS = {
+    ("constants.py", "_code_list", "numeric-addition"): ("joins the lists of the code classes into the one code "
+                                                         "list; the operands are lists"),
+    ("envelope.py", "plain", "int"): "the JSON writer turns a numpy integer into a Python integer",
+    ("envelope.py", "plain", "float"): "the JSON writer turns a numpy float into a Python float",
+    ("projections.py", "application", "comprehension-filter"): "selects the display name of the requested identifier",
+    ("projections.py", "rules", "numeric-addition"): "joins the cross-field code prefix and the rule name, two strings",
+}
+# One planted module per stricter construct; each passes the older checks and must be refused by the stricter ones.
+PLANTED_CONSTRUCTS = (
+    "x = a + b\n",
+    "x = a + 1.5\n",
+    "x += a\n",
+    "x = int(a)\n",
+    "x = float(a)\n",
+    "x = sorted(a)\n",
+    "x = reversed(a)\n",
+    "x = len(a)\n",
+    "x = getattr(a, 'b')\n",
+    "x = a[1:]\n",
+    "x = [item for item in a if item]\n",
+    "x = f'{a:.2f}'\n",
+    "from src.explain import whatif as w\nw.scenario_rows(1)\n",
+    "import src.explain.whatif as w\nw.scenario_rows(1)\n",
+    "from src.models import opening\nopening.calibrated_predictions(1)\n",
+    "from src.models import opening\nx = opening.scorer._git\n",
+)
 PLANTED_TEST_MODULES = (
     "from src.api import serve\n",
     "import src.api.serve\n",
@@ -194,8 +226,79 @@ def name_violations(source) -> list:
     return found
 
 
-def violations(source, allowed=ALLOWED_IMPORTS) -> list:
+def _is_text(node) -> bool:
+    return isinstance(node, ast.JoinedStr) or (isinstance(node, ast.Constant) and isinstance(node.value, str))
+
+
+def _scoped(tree):
+    """Yield (name of the innermost enclosing function, node) for every node; ``<module>`` outside any function."""
+    stack = [(tree, "<module>")]
+    while stack:
+        node, scope = stack.pop()
+        yield scope, node
+        inner = node.name if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) else scope
+        stack.extend((child, inner) for child in ast.iter_child_nodes(node))
+
+
+def construct_violations(source) -> list:
+    """Return (function, construct) for each addition without a text operand, conversion or ordering call, slice,
+    comprehension filter and format specification of ``source``."""
+    found = []
+    for scope, node in _scoped(ast.parse(source)):
+        if (isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add)
+                and not (_is_text(node.left) or _is_text(node.right))):
+            found.append((scope, "numeric-addition"))
+        if isinstance(node, ast.AugAssign) and isinstance(node.op, ast.Add) and not _is_text(node.value):
+            found.append((scope, "numeric-addition"))
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in CONVERSIONS_AND_ORDERINGS:
+            found.append((scope, node.func.id))
+        if isinstance(node, ast.Subscript) and isinstance(node.slice, ast.Slice):
+            found.append((scope, "slice"))
+        if isinstance(node, ast.comprehension) and node.ifs:
+            found.append((scope, "comprehension-filter"))
+        if isinstance(node, ast.FormattedValue) and node.format_spec is not None:
+            found.append((scope, "format-spec"))
+    return found
+
+
+def _aliases(tree) -> dict:
+    """Return the module each import alias names, by its last dotted part, for the modules whose use is checked."""
+    found = {}
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            for alias in node.names:
+                name = alias.name.rsplit(".", 1)[-1]
+                if alias.asname and name in ALIASED_MODULES:
+                    found[alias.asname] = name
+    return found
+
+
+def alias_and_chain_violations(source) -> list:
+    """Return each call through an alias of an engine, start-check, profile or label module outside its allowed
+    calls, and each attribute of the locked-model loader module other than its refusal class."""
+    tree = ast.parse(source)
+    aliases = _aliases(tree)
+    found = []
+    for node in ast.walk(tree):
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                and isinstance(node.func.value, ast.Name) and node.func.value.id in aliases):
+            module = aliases[node.func.value.id]
+            if node.func.attr not in ALLOWED_CALLS.get(module, set()):
+                found.append(f"{module}.{node.func.attr}")
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
+            module = aliases.get(node.value.id, node.value.id)
+            if module == "opening" and node.attr not in ALLOWED_FROM["src.models.opening"]:
+                found.append(f"opening.{node.attr}")
+    return found
+
+
+def older_violations(source, allowed=ALLOWED_IMPORTS) -> list:
     return import_violations(source, allowed) + call_violations(source) + name_violations(source)
+
+
+def violations(source, allowed=ALLOWED_IMPORTS) -> list:
+    return (older_violations(source, allowed) + alias_and_chain_violations(source)
+            + [construct for _, construct in construct_violations(source)])
 
 
 def names_configuration(source) -> bool:
@@ -234,6 +337,26 @@ def test_the_api_package_holds_no_forbidden_name_and_no_arithmetic():
 @pytest.mark.parametrize("source", PLANTED)
 def test_each_planted_forbidden_import_call_or_name_is_refused(source):
     assert violations(source), source
+
+
+def test_the_api_package_keeps_stricter_constructs_only_at_the_named_sites():
+    found = {(name, scope, construct) for name, source in api_sources().items()
+             for scope, construct in construct_violations(source)}
+    assert found - set(ALLOWED_CONSTRUCTS) == set()
+    assert set(ALLOWED_CONSTRUCTS) - found == set()
+    assert all(reason.strip() for reason in ALLOWED_CONSTRUCTS.values())
+
+
+def test_the_api_package_reaches_no_engine_module_through_an_alias_or_the_loader_module():
+    found = {name: alias_and_chain_violations(source) for name, source in api_sources().items()}
+    assert all(not items for items in found.values()), found
+
+
+@pytest.mark.parametrize("source", PLANTED_CONSTRUCTS)
+def test_each_planted_stricter_construct_is_refused_only_by_the_stricter_checks(source):
+    assert older_violations(source) == [], source
+    assert violations(source), source
+    assert violations("x = a\n") == []
 
 
 def test_only_the_serve_module_names_the_configuration_module():

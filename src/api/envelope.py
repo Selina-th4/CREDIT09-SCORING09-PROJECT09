@@ -83,9 +83,19 @@ def read_edits(raw):
     return parsed["edits"]
 
 
+def edits_malformed(edits) -> bool:
+    """Return whether ``edits`` is an array holding an element that is not an object with exactly ``field`` and
+    ``value``; such an array is refused before the engine, which would read any two-item array as an edit."""
+    return isinstance(edits, list) and not all(isinstance(item, dict) and set(item) == EDIT_KEYS for item in edits)
+
+
 def pairs(edits):
     """Return each element that is an object with exactly ``field`` and ``value`` as a pair; every other element,
-    and an ``edits`` value that is not an array, unchanged, so the engine gives its own refusal."""
+    and an ``edits`` value that is not an array, unchanged, so the engine gives its own refusal.
+
+    ``edits_malformed`` is checked first, so an array reaches this function only when every element is such an
+    object.
+    """
     if not isinstance(edits, list):
         return edits
     return [(item["field"], item["value"]) if isinstance(item, dict) and set(item) == EDIT_KEYS else item

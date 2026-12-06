@@ -21,7 +21,8 @@ from . import constants, envelope, projections
 from .start import start
 
 EVALUATION_REFUSALS = (ExplanationRefused, ScoringRefused, OpeningRefused)
-# The request body is read as bytes and checked by the engine; these entries only describe it on the OpenAPI page.
+# The request body is read as bytes; an edit element that is not an object is refused by the route and every other
+# value is checked by the engine. These entries only describe the body on the OpenAPI page.
 WHATIF_OPENAPI = {"requestBody": {"required": True, "content": {"application/json": {
     "schema": constants.WHATIF_REQUEST_SCHEMA, "example": constants.WHATIF_REQUEST_EXAMPLE}}}}
 ASSESSMENT_RESPONSES = {200: {"content": {"application/json": {"example": constants.ASSESSMENT_EXAMPLE}}}}
@@ -129,13 +130,19 @@ def create_app(*, repository_root, config_source, refit_manifest_path, calibrato
             if refused is not None:
                 return refused
             try:
-                edits = envelope.pairs(envelope.read_edits(raw))
+                edits = envelope.read_edits(raw)
             except envelope.RequestMalformed:
                 return envelope.error(400, constants.REQUEST_MALFORMED)
-            result = whatif.run_scenario(
-                state.entry, row, edits, whatif_cells=state.whatif_cells, cells=state.cells,
-                cut_points=state.cut_points, tau=state.tau, k=state.k, order=state.order,
-                non_predictors=whatif_runs.NON_PREDICTORS)
+            if envelope.edits_malformed(edits):
+                # The engine reads any two-item array as an edit, so an element that is not an object stops here,
+                # with the body of an engine refusal.
+                result = {"status": whatif.REFUSED, "refusals": [envelope.record(whatif.SCENARIO_MALFORMED)],
+                          "warnings": [], "difference": None}
+            else:
+                result = whatif.run_scenario(
+                    state.entry, row, envelope.pairs(edits), whatif_cells=state.whatif_cells, cells=state.cells,
+                    cut_points=state.cut_points, tau=state.tau, k=state.k, order=state.order,
+                    non_predictors=whatif_runs.NON_PREDICTORS)
             status_code = 200 if result["status"] == whatif.EVALUATED else 422
             return envelope.response(status_code, envelope.body(
                 result["status"], refusals=result["refusals"], warnings=result["warnings"],
