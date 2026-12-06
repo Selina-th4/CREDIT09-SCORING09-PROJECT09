@@ -117,6 +117,37 @@ Kiểm tra môi trường và dữ liệu:
 **Ràng buộc đã kiểm chứng:** `shap 0.49.1` không đọc được model của `xgboost 3.x`. Dự án
 dùng cả LightGBM lẫn XGBoost nên bắt buộc `shap >= 0.52.0`.
 
+## Interface (`frontend/`)
+
+The web interface is a Next.js application in `frontend/`, in Vietnamese (the default) and
+English. It needs **Node.js 22.12.0**, the version pinned in `frontend/package.json`. By default
+it runs in fixture mode: every screen shows invented, illustrative profiles from
+`frontend/fixtures/` and no service is called. Every score, grade and limit on the screen is
+simulated.
+
+Install, check and start, inside `frontend/`:
+
+```bash
+npm ci
+npx --no-install playwright install chromium
+npm run typecheck
+npm run test:unit
+npm run build
+npm run start
+```
+
+`npm ci` installs the exact packages of the committed `frontend/package-lock.json`. The second
+command installs the Chromium browser that the end-to-end suite uses; that suite runs with
+`npm run test:e2e` after `npm run build`, with no server left on port 3000: the suite starts its
+own `npm run start` on `127.0.0.1:3000`. `npm run start` serves the interface on the loopback
+address `127.0.0.1` only.
+
+To read the local scoring service instead of the fixtures, set `CREDIT09_FIXTURE_MODE=off` and
+`CREDIT09_API_BASE=http://127.0.0.1:8000/api/v1` in the environment of the interface; both are
+read on the server only. The service and its answers are described in `docs/api-contract.md`.
+The end-to-end check through the interface, the proxy, the API and the scoring engine, its
+timing and a one-command launch belong to PHASE 10.
+
 ## Cấu trúc
 
 ```
@@ -131,7 +162,7 @@ src/          lõi nghiệp vụ, importable, testable
   explain/    SHAP, What-if
   pipeline/   điều phối
 src/api/      vỏ HTTP FastAPI, chỉ gọi vào lõi src/; hợp đồng: docs/api-contract.md
-frontend/     Next.js
+frontend/     Next.js interface (fixture mode by default; reads the API of docs/api-contract.md)
 data/         raw, interim, processed — không commit
 artifacts/    model, hiệu chuẩn, hợp đồng, SHAP — không commit
 notebooks/    khám phá, không phải dependency
