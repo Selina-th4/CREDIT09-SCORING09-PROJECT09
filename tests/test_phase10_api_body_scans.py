@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 from src.api import constants, projections
 from src.api.app import create_app
 from src.pipeline import demo_profiles, scoring_runs
+from src.pipeline import whatif_runs as runs
 from src.scoring.score import ScoringRefused
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -71,7 +72,8 @@ def _failing(*arguments, **options):
 
 @pytest.fixture(scope="module")
 def collected(tmp_path_factory):
-    """Every body of every endpoint, stored profile and What-if edit form, and one body of each error class."""
+    """Every body of every endpoint, stored profile and What-if edit form, a two-edit scenario, a refused assessment
+    and one body of each error class."""
     directory = tmp_path_factory.mktemp("body-scans")
     world = api.world(directory)
     app = build(world)
@@ -92,6 +94,13 @@ def collected(tmp_path_factory):
             for form, value in demo_profiles.edit_values(state.whatif, field).items():
                 keep(f"whatif {identifier} {field} {form}", client.post(
                     f"{P}/applications/{identifier}/whatif", content=_request([{"field": field, "value": value}])))
+    editable = list(state.whatif["editable"])[:2]
+    two_edits = [{"field": field, "value": next(iter(demo_profiles.edit_values(state.whatif, field).values()))}
+                 for field in editable]
+    keep("whatif two edits", client.post(f"{P}/applications/demo-a/whatif", content=_request(two_edits)))
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(runs, "phase6_composition", _failing)
+        keep("assessment refused", client.get(f"{P}/applications/demo-a/assessment"))
     keep("request malformed", client.post(f"{P}/applications/demo-a/whatif", content=b"not a json document"))
     keep("element not an object", client.post(f"{P}/applications/demo-a/whatif", content=_request([["N1", 1.0]])))
     keep("application not found", client.get(f"{P}/applications/not-a-profile"))

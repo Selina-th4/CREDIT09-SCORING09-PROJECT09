@@ -1,5 +1,6 @@
 """Constants of the API: version, prefix, address, statuses, API-layer and start codes, demo profiles, the OpenAPI
-request schema and examples, and the code list in the order of section 8 of the API contract."""
+request schema and examples, and the code list served by /codes, each code with its class, HTTP status, side,
+message key and test kind."""
 
 from __future__ import annotations
 
@@ -108,6 +109,9 @@ _EVALUATION_REASONS = (
     "per-grade-cells-differ-in-length", "income-malformed", "income-differs-from-the-grades",
     "predictor-lists-missing", "excluded-column-among-predictors", "forest-clipping-bound-missing",
 )
+# Evaluation reasons the service cannot reach: the start always builds the cell object, and a booster has a
+# margin, so it needs no forest clipping bound.
+_EVALUATION_TESTS = {"cells-malformed": NOT_REACHABLE, "forest-clipping-bound-missing": NOT_REACHABLE}
 _API_LAYER = (
     (REQUEST_MALFORMED, 400), (APPLICATION_NOT_FOUND, 404), (SERVICE_NOT_READY, 503), (INTERNAL_ERROR, 500),
     (PATH_NOT_FOUND, 404), (METHOD_NOT_ALLOWED, 405),
@@ -171,7 +175,8 @@ def _code_list() -> tuple:
                      None if code == whatif.BASE_ROW_NOT_DEVELOPMENT else 422, _SIDES.get(code, NO_SIDE),
                      _REFUSAL_TESTS.get(code, API_TEST)) for code in whatif.REFUSAL_CODES]
     codes += [_record(code, WARNING, 200, side, test) for code, side, test in _WARNINGS]
-    codes += [_record(code, EVALUATION, 422, EITHER_SIDE, ENGINE_TEST) for code in _EVALUATION_REASONS]
+    codes += [_record(code, EVALUATION, 422, EITHER_SIDE, _EVALUATION_TESTS.get(code, ENGINE_TEST))
+              for code in _EVALUATION_REASONS]
     codes += [_record(code, API_LAYER, status, NO_SIDE, API_TEST) for code, status in _API_LAYER]
     codes += [_record(code, START, 503, NO_SIDE, _start_test(code)) for code in _START]
     return tuple(codes)

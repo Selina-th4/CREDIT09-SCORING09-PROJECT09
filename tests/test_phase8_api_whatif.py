@@ -214,6 +214,8 @@ REFUSED_BEFORE_THE_ENGINE = {
     "short-array-element": lambda c: [[c.income]],
     "two-item-array-element": lambda c: [[c.income, c.form(c.income, "W4 mid")]],
     "nested-array-element": lambda c: [[[c.income, c.form(c.income, "W4 mid")]]],
+    "object-then-string-element": lambda c: [{"field": c.income, "value": c.form(c.income, "W4 mid")}, c.income],
+    "boolean-element": lambda c: [True],
 }
 # An edits value that is not an array, or an array of such objects: the engine gives the refusal.
 REACHES_THE_ENGINE = {
@@ -253,7 +255,8 @@ def test_a_non_object_edit_element_is_refused_before_the_engine(served, monkeypa
     assert refused_before_the_engine(reply, calls) == []
 
 
-@pytest.mark.parametrize("case", ["two-item-array-element", "nested-array-element", "string-element"])
+@pytest.mark.parametrize("case", ["two-item-array-element", "nested-array-element", "string-element",
+                                  "object-then-string-element", "boolean-element"])
 def test_a_route_that_passes_a_non_object_element_on_fails_the_check(served, monkeypatch, case):
     monkeypatch.setattr(envelope, "edits_malformed", lambda edits: False)
     calls = spy_on_the_engine(monkeypatch)

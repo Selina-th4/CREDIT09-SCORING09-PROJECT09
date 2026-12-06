@@ -92,6 +92,15 @@ CONVERSIONS_AND_ORDERINGS = {"int", "float", "sorted", "reversed", "len", "getat
 # The modules whose names an alias may hide; the last one is the locked-model loader, of which only the refusal
 # class may be named.
 ALIASED_MODULES = {*ALLOWED_CALLS, "opening"}
+# The full dotted path of each of those modules, by which an import without an alias reaches it.
+MODULE_PATHS = {
+    "src.explain.whatif": "whatif", "src.explain.locked_model": "locked_model",
+    "src.pipeline.whatif_runs": "whatif_runs", "src.pipeline.scoring_runs": "scoring_runs",
+    "src.pipeline.demo_profiles": "demo_profiles", "src.pipeline.display_labels": "display_labels",
+    "src.models.opening": "opening",
+}
+# The one test module that names the artifacts folder, because it looks for it in the bodies it scans.
+ARTIFACT_NAME_SCANNER = "test_phase10_api_body_scans.py"
 # Each site of the API package where a stricter construct is kept, by (module, function, construct), with its reason.
 ALLOWED_CONSTRUCTS = {
     ("constants.py", "_code_list", "numeric-addition"): ("joins the lists of the code classes into the one code "
@@ -119,6 +128,10 @@ PLANTED_CONSTRUCTS = (
     "import src.explain.whatif as w\nw.scenario_rows(1)\n",
     "from src.models import opening\nopening.calibrated_predictions(1)\n",
     "from src.models import opening\nx = opening.scorer._git\n",
+    "import src.explain.whatif\nsrc.explain.whatif.scenario_rows(1)\n",
+    "import src.models.opening\nsrc.models.opening.calibrated_predictions(1)\n",
+    "from src.explain import whatif\nw = whatif\nw.scenario_rows(1)\n",
+    "from src.models import opening\nalias = opening\nalias.calibrated_predictions(1)\n",
 )
 PLANTED_TEST_MODULES = (
     "from src.api import serve\n",
@@ -261,8 +274,36 @@ def construct_violations(source) -> list:
     return found
 
 
+def _dotted(node):
+    """Return the parts of a dotted name such as ``src.explain.whatif``, or None when the chain does not start at a
+    plain name."""
+    parts = []
+    while isinstance(node, ast.Attribute):
+        parts.append(node.attr)
+        node = node.value
+    if not isinstance(node, ast.Name):
+        return None
+    return [node.id, *reversed(parts)]
+
+
+def _reached(parts, aliases, direct=()):
+    """Return (module, remaining parts) when ``parts`` starts at a checked module, through an alias, through a name in
+    ``direct`` or through the full dotted path of an import; otherwise None."""
+    if not parts:
+        return None
+    if parts[0] in aliases:
+        return aliases[parts[0]], parts[1:]
+    if parts[0] in direct:
+        return parts[0], parts[1:]
+    path = ".".join(parts[:3])
+    if path in MODULE_PATHS:
+        return MODULE_PATHS[path], parts[3:]
+    return None
+
+
 def _aliases(tree) -> dict:
-    """Return the module each import alias names, by its last dotted part, for the modules whose use is checked."""
+    """Return the module each name stands for through an import alias or a plain assignment of a checked module, for
+    the modules whose use is checked."""
     found = {}
     for node in ast.walk(tree):
         if isinstance(node, (ast.Import, ast.ImportFrom)):
@@ -270,25 +311,34 @@ def _aliases(tree) -> dict:
                 name = alias.name.rsplit(".", 1)[-1]
                 if alias.asname and name in ALIASED_MODULES:
                     found[alias.asname] = name
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            reached = _reached(_dotted(node.value), found, ALIASED_MODULES)
+            if reached and not reached[1]:
+                found[node.targets[0].id] = reached[0]
     return found
 
 
 def alias_and_chain_violations(source) -> list:
-    """Return each call through an alias of an engine, start-check, profile or label module outside its allowed
-    calls, and each attribute of the locked-model loader module other than its refusal class."""
+    """Return each call of an engine, start-check, profile or label module outside its allowed calls, and each
+    attribute chain through such a module, when the module is reached through an alias, an assignment of it or its
+    full dotted path; and each attribute of the locked-model loader module other than its refusal class."""
     tree = ast.parse(source)
     aliases = _aliases(tree)
+    called = {id(node.func) for node in ast.walk(tree) if isinstance(node, ast.Call)}
     found = []
     for node in ast.walk(tree):
-        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
-                and isinstance(node.func.value, ast.Name) and node.func.value.id in aliases):
-            module = aliases[node.func.value.id]
-            if node.func.attr not in ALLOWED_CALLS.get(module, set()):
-                found.append(f"{module}.{node.func.attr}")
-        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
-            module = aliases.get(node.value.id, node.value.id)
-            if module == "opening" and node.attr not in ALLOWED_FROM["src.models.opening"]:
-                found.append(f"opening.{node.attr}")
+        if not isinstance(node, ast.Attribute):
+            continue
+        reached = _reached(_dotted(node), aliases, ("opening",))
+        if reached is None or not reached[1]:
+            continue
+        module, rest = reached
+        if module == "opening":
+            if rest[0] not in ALLOWED_FROM["src.models.opening"]:
+                found.append(f"opening.{rest[0]}")
+        elif len(rest) > 1 or (id(node) in called and rest[0] not in ALLOWED_CALLS[module]):
+            found.append(f"{module}.{'.'.join(rest)}")
     return found
 
 
@@ -381,11 +431,37 @@ def module_violations(source) -> list:
     return found
 
 
-def test_no_phase8_test_module_reaches_the_launchers_or_the_artifacts_folder():
-    paths = [path for path in sorted((ROOT / "tests").glob("test_phase8_api_*.py")) if path.name != Path(__file__).name]
-    assert len(paths) >= 6
-    found = {path.name: module_violations(_source(path)) for path in paths}
+def module_findings(name, source) -> list:
+    """Return the findings of ``module_violations``, leaving out the artifacts folder for the one test module that
+    scans bodies for its name."""
+    found = module_violations(source)
+    if name == ARTIFACT_NAME_SCANNER:
+        found = [item for item in found if item != "artifacts folder"]
+    return found
+
+
+def test_no_api_test_module_reaches_the_launchers_or_the_artifacts_folder():
+    folder = ROOT / "tests"
+    paths = [path for pattern in ("test_phase8_api_*.py", "test_phase10_api_*.py") for path in sorted(folder.glob(pattern))
+             if path.name != Path(__file__).name]
+    assert len(paths) >= 8
+    assert ARTIFACT_NAME_SCANNER in {path.name for path in paths}
+    found = {path.name: module_findings(path.name, _source(path)) for path in paths}
     assert all(not items for items in found.values()), found
+
+
+@pytest.mark.parametrize("name, source", [("test_phase10_api_other.py", "ROOT = 'artifacts/phase8'\n"),
+                                          (ARTIFACT_NAME_SCANNER, "import run_synthetic_api\n"),
+                                          (ARTIFACT_NAME_SCANNER, "from src.api import serve\n")],
+                         ids=["another-module-names-the-folder", "scanner-names-the-launcher",
+                              "scanner-imports-the-serve-module"])
+def test_the_artifact_marker_exception_hides_nothing_else(name, source):
+    assert module_findings(name, source)
+
+
+def test_the_scanner_may_name_the_artifacts_folder():
+    assert module_violations("x = 'artifacts/'\n") == ["artifacts folder"]
+    assert module_findings(ARTIFACT_NAME_SCANNER, "x = 'artifacts/'\n") == []
 
 
 @pytest.mark.parametrize("source", PLANTED_TEST_MODULES)

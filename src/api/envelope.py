@@ -90,11 +90,11 @@ def edits_malformed(edits) -> bool:
 
 
 def pairs(edits):
-    """Return each element that is an object with exactly ``field`` and ``value`` as a pair; every other element,
-    and an ``edits`` value that is not an array, unchanged, so the engine gives its own refusal.
+    """Return the pairs of an array of edit objects, and an ``edits`` value that is not an array unchanged.
 
-    ``edits_malformed`` is checked first, so an array reaches this function only when every element is such an
-    object.
+    ``edits_malformed`` is checked first, so an array reaches this function only when every element is an object with
+    exactly ``field`` and ``value``; the branch that would pass any other element on unchanged is a second guard, kept
+    so that the engine still gives its own refusal if that check were bypassed.
     """
     if not isinstance(edits, list):
         return edits
