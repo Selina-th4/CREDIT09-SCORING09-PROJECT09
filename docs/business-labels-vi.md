@@ -23,9 +23,9 @@ Notes for the Owner: `AMT_REQ_CREDIT_BUREAU_YEAR` (the official English text rea
 | `OWN_CAR_AGE` | F1 | official | Tuổi xe ô tô của khách hàng | Tuổi xe ô tô | translation |
 | `FLAG_MOBIL` | F1 | official | Khách hàng có cung cấp số điện thoại di động không (1 = có, 0 = không) | Có số điện thoại di động | translation |
 | `FLAG_EMP_PHONE` | F1 | official | Khách hàng có cung cấp điện thoại nơi làm việc không (1 = có, 0 = không) | Có điện thoại nơi làm việc | translation |
-| `FLAG_WORK_PHONE` | F1 | official | Khách hàng có cung cấp điện thoại nhà không (1 = có, 0 = không) (cột FLAG_WORK_PHONE) | Có điện thoại nhà (cờ 1) | translation |
+| `FLAG_WORK_PHONE` | F1 | official | Khách hàng có cung cấp điện thoại nhà không (1 = có, 0 = không) — Có điện thoại nhà (cờ 1) | Có điện thoại nhà (cờ 1) | translation |
 | `FLAG_CONT_MOBILE` | F1 | official | Điện thoại di động có liên lạc được không (1 = có, 0 = không) | Điện thoại di động liên lạc được | translation |
-| `FLAG_PHONE` | F1 | official | Khách hàng có cung cấp điện thoại nhà không (1 = có, 0 = không) (cột FLAG_PHONE) | Có điện thoại nhà (cờ 2) | translation |
+| `FLAG_PHONE` | F1 | official | Khách hàng có cung cấp điện thoại nhà không (1 = có, 0 = không) — Có điện thoại nhà (cờ 2) | Có điện thoại nhà (cờ 2) | translation |
 | `FLAG_EMAIL` | F1 | official | Khách hàng có cung cấp email không (1 = có, 0 = không) | Có thư điện tử | translation |
 | `CNT_FAM_MEMBERS` | F1 | official | Số thành viên trong gia đình khách hàng | Số thành viên gia đình | translation |
 | `REGION_RATING_CLIENT` | F1 | official | Xếp hạng của bên cho vay về vùng khách hàng sống (1, 2, 3) | Xếp hạng vùng sống | translation |
@@ -37,52 +37,52 @@ Notes for the Owner: `AMT_REQ_CREDIT_BUREAU_YEAR` (the official English text rea
 | `REG_CITY_NOT_LIVE_CITY` | F1 | official | Cờ địa chỉ thường trú khác địa chỉ liên lạc (1 = khác, 0 = giống, cấp thành phố) | Thành phố thường trú khác thành phố liên lạc | translation |
 | `REG_CITY_NOT_WORK_CITY` | F1 | official | Cờ địa chỉ thường trú khác địa chỉ nơi làm việc (1 = khác, 0 = giống, cấp thành phố) | Thành phố thường trú khác thành phố làm việc | translation |
 | `LIVE_CITY_NOT_WORK_CITY` | F1 | official | Cờ địa chỉ liên lạc khác địa chỉ nơi làm việc (1 = khác, 0 = giống, cấp thành phố) | Thành phố liên lạc khác thành phố làm việc | translation |
-| `EXT_SOURCE_1` | F1 | official | Điểm chuẩn hoá từ nguồn dữ liệu bên ngoài (cột EXT_SOURCE_1) | Điểm nguồn ngoài số 1, chuẩn hoá | translation |
-| `EXT_SOURCE_2` | F1 | official | Điểm chuẩn hoá từ nguồn dữ liệu bên ngoài (cột EXT_SOURCE_2) | Điểm nguồn ngoài số 2, chuẩn hoá | translation |
-| `EXT_SOURCE_3` | F1 | official | Điểm chuẩn hoá từ nguồn dữ liệu bên ngoài (cột EXT_SOURCE_3) | Điểm nguồn ngoài số 3, chuẩn hoá | translation |
-| `APARTMENTS_AVG` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột APARTMENTS_AVG) | Toà nhà: căn hộ, trung bình, chuẩn hoá | translation |
-| `BASEMENTAREA_AVG` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột BASEMENTAREA_AVG) | Toà nhà: diện tích tầng hầm, trung bình, chuẩn hoá | translation |
-| `YEARS_BEGINEXPLUATATION_AVG` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột YEARS_BEGINEXPLUATATION_AVG) | Toà nhà: năm bắt đầu sử dụng, trung bình, chuẩn hoá | translation |
-| `YEARS_BUILD_AVG` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột YEARS_BUILD_AVG) | Toà nhà: năm xây, trung bình, chuẩn hoá | translation |
-| `COMMONAREA_AVG` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột COMMONAREA_AVG) | Toà nhà: diện tích chung, trung bình, chuẩn hoá | translation |
-| `ELEVATORS_AVG` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột ELEVATORS_AVG) | Toà nhà: thang máy, trung bình, chuẩn hoá | translation |
-| `ENTRANCES_AVG` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột ENTRANCES_AVG) | Toà nhà: lối vào, trung bình, chuẩn hoá | translation |
-| `FLOORSMAX_AVG` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột FLOORSMAX_AVG) | Toà nhà: số tầng cao nhất, trung bình, chuẩn hoá | translation |
-| `FLOORSMIN_AVG` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột FLOORSMIN_AVG) | Toà nhà: số tầng thấp nhất, trung bình, chuẩn hoá | translation |
-| `LANDAREA_AVG` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột LANDAREA_AVG) | Toà nhà: diện tích đất, trung bình, chuẩn hoá | translation |
-| `LIVINGAPARTMENTS_AVG` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột LIVINGAPARTMENTS_AVG) | Toà nhà: căn hộ để ở, trung bình, chuẩn hoá | translation |
-| `LIVINGAREA_AVG` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột LIVINGAREA_AVG) | Toà nhà: diện tích để ở, trung bình, chuẩn hoá | translation |
-| `NONLIVINGAPARTMENTS_AVG` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột NONLIVINGAPARTMENTS_AVG) | Toà nhà: căn hộ không để ở, trung bình, chuẩn hoá | translation |
-| `NONLIVINGAREA_AVG` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột NONLIVINGAREA_AVG) | Toà nhà: diện tích không để ở, trung bình, chuẩn hoá | translation |
-| `APARTMENTS_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột APARTMENTS_MODE) | Toà nhà: căn hộ, giá trị phổ biến, chuẩn hoá | translation |
-| `BASEMENTAREA_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột BASEMENTAREA_MODE) | Toà nhà: diện tích tầng hầm, giá trị phổ biến, chuẩn hoá | translation |
-| `YEARS_BEGINEXPLUATATION_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột YEARS_BEGINEXPLUATATION_MODE) | Toà nhà: năm bắt đầu sử dụng, giá trị phổ biến, chuẩn hoá | translation |
-| `YEARS_BUILD_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột YEARS_BUILD_MODE) | Toà nhà: năm xây, giá trị phổ biến, chuẩn hoá | translation |
-| `COMMONAREA_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột COMMONAREA_MODE) | Toà nhà: diện tích chung, giá trị phổ biến, chuẩn hoá | translation |
-| `ELEVATORS_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột ELEVATORS_MODE) | Toà nhà: thang máy, giá trị phổ biến, chuẩn hoá | translation |
-| `ENTRANCES_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột ENTRANCES_MODE) | Toà nhà: lối vào, giá trị phổ biến, chuẩn hoá | translation |
-| `FLOORSMAX_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột FLOORSMAX_MODE) | Toà nhà: số tầng cao nhất, giá trị phổ biến, chuẩn hoá | translation |
-| `FLOORSMIN_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột FLOORSMIN_MODE) | Toà nhà: số tầng thấp nhất, giá trị phổ biến, chuẩn hoá | translation |
-| `LANDAREA_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột LANDAREA_MODE) | Toà nhà: diện tích đất, giá trị phổ biến, chuẩn hoá | translation |
-| `LIVINGAPARTMENTS_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột LIVINGAPARTMENTS_MODE) | Toà nhà: căn hộ để ở, giá trị phổ biến, chuẩn hoá | translation |
-| `LIVINGAREA_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột LIVINGAREA_MODE) | Toà nhà: diện tích để ở, giá trị phổ biến, chuẩn hoá | translation |
-| `NONLIVINGAPARTMENTS_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột NONLIVINGAPARTMENTS_MODE) | Toà nhà: căn hộ không để ở, giá trị phổ biến, chuẩn hoá | translation |
-| `NONLIVINGAREA_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột NONLIVINGAREA_MODE) | Toà nhà: diện tích không để ở, giá trị phổ biến, chuẩn hoá | translation |
-| `APARTMENTS_MEDI` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột APARTMENTS_MEDI) | Toà nhà: căn hộ, trung vị, chuẩn hoá | translation |
-| `BASEMENTAREA_MEDI` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột BASEMENTAREA_MEDI) | Toà nhà: diện tích tầng hầm, trung vị, chuẩn hoá | translation |
-| `YEARS_BEGINEXPLUATATION_MEDI` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột YEARS_BEGINEXPLUATATION_MEDI) | Toà nhà: năm bắt đầu sử dụng, trung vị, chuẩn hoá | translation |
-| `YEARS_BUILD_MEDI` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột YEARS_BUILD_MEDI) | Toà nhà: năm xây, trung vị, chuẩn hoá | translation |
-| `COMMONAREA_MEDI` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột COMMONAREA_MEDI) | Toà nhà: diện tích chung, trung vị, chuẩn hoá | translation |
-| `ELEVATORS_MEDI` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột ELEVATORS_MEDI) | Toà nhà: thang máy, trung vị, chuẩn hoá | translation |
-| `ENTRANCES_MEDI` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột ENTRANCES_MEDI) | Toà nhà: lối vào, trung vị, chuẩn hoá | translation |
-| `FLOORSMAX_MEDI` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột FLOORSMAX_MEDI) | Toà nhà: số tầng cao nhất, trung vị, chuẩn hoá | translation |
-| `FLOORSMIN_MEDI` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột FLOORSMIN_MEDI) | Toà nhà: số tầng thấp nhất, trung vị, chuẩn hoá | translation |
-| `LANDAREA_MEDI` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột LANDAREA_MEDI) | Toà nhà: diện tích đất, trung vị, chuẩn hoá | translation |
-| `LIVINGAPARTMENTS_MEDI` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột LIVINGAPARTMENTS_MEDI) | Toà nhà: căn hộ để ở, trung vị, chuẩn hoá | translation |
-| `LIVINGAREA_MEDI` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột LIVINGAREA_MEDI) | Toà nhà: diện tích để ở, trung vị, chuẩn hoá | translation |
-| `NONLIVINGAPARTMENTS_MEDI` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột NONLIVINGAPARTMENTS_MEDI) | Toà nhà: căn hộ không để ở, trung vị, chuẩn hoá | translation |
-| `NONLIVINGAREA_MEDI` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột NONLIVINGAREA_MEDI) | Toà nhà: diện tích không để ở, trung vị, chuẩn hoá | translation |
-| `TOTALAREA_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột TOTALAREA_MODE) | Toà nhà: tổng diện tích, giá trị phổ biến, chuẩn hoá | translation |
+| `EXT_SOURCE_1` | F1 | official | Điểm chuẩn hoá từ nguồn dữ liệu bên ngoài — Điểm nguồn ngoài số 1, chuẩn hoá | Điểm nguồn ngoài số 1, chuẩn hoá | translation |
+| `EXT_SOURCE_2` | F1 | official | Điểm chuẩn hoá từ nguồn dữ liệu bên ngoài — Điểm nguồn ngoài số 2, chuẩn hoá | Điểm nguồn ngoài số 2, chuẩn hoá | translation |
+| `EXT_SOURCE_3` | F1 | official | Điểm chuẩn hoá từ nguồn dữ liệu bên ngoài — Điểm nguồn ngoài số 3, chuẩn hoá | Điểm nguồn ngoài số 3, chuẩn hoá | translation |
+| `APARTMENTS_AVG` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: căn hộ, trung bình, chuẩn hoá | Toà nhà: căn hộ, trung bình, chuẩn hoá | translation |
+| `BASEMENTAREA_AVG` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: diện tích tầng hầm, trung bình, chuẩn hoá | Toà nhà: diện tích tầng hầm, trung bình, chuẩn hoá | translation |
+| `YEARS_BEGINEXPLUATATION_AVG` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: năm bắt đầu sử dụng, trung bình, chuẩn hoá | Toà nhà: năm bắt đầu sử dụng, trung bình, chuẩn hoá | translation |
+| `YEARS_BUILD_AVG` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: năm xây, trung bình, chuẩn hoá | Toà nhà: năm xây, trung bình, chuẩn hoá | translation |
+| `COMMONAREA_AVG` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: diện tích chung, trung bình, chuẩn hoá | Toà nhà: diện tích chung, trung bình, chuẩn hoá | translation |
+| `ELEVATORS_AVG` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: thang máy, trung bình, chuẩn hoá | Toà nhà: thang máy, trung bình, chuẩn hoá | translation |
+| `ENTRANCES_AVG` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: lối vào, trung bình, chuẩn hoá | Toà nhà: lối vào, trung bình, chuẩn hoá | translation |
+| `FLOORSMAX_AVG` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: số tầng cao nhất, trung bình, chuẩn hoá | Toà nhà: số tầng cao nhất, trung bình, chuẩn hoá | translation |
+| `FLOORSMIN_AVG` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: số tầng thấp nhất, trung bình, chuẩn hoá | Toà nhà: số tầng thấp nhất, trung bình, chuẩn hoá | translation |
+| `LANDAREA_AVG` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: diện tích đất, trung bình, chuẩn hoá | Toà nhà: diện tích đất, trung bình, chuẩn hoá | translation |
+| `LIVINGAPARTMENTS_AVG` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: căn hộ để ở, trung bình, chuẩn hoá | Toà nhà: căn hộ để ở, trung bình, chuẩn hoá | translation |
+| `LIVINGAREA_AVG` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: diện tích để ở, trung bình, chuẩn hoá | Toà nhà: diện tích để ở, trung bình, chuẩn hoá | translation |
+| `NONLIVINGAPARTMENTS_AVG` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: căn hộ không để ở, trung bình, chuẩn hoá | Toà nhà: căn hộ không để ở, trung bình, chuẩn hoá | translation |
+| `NONLIVINGAREA_AVG` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: diện tích không để ở, trung bình, chuẩn hoá | Toà nhà: diện tích không để ở, trung bình, chuẩn hoá | translation |
+| `APARTMENTS_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: căn hộ, giá trị phổ biến, chuẩn hoá | Toà nhà: căn hộ, giá trị phổ biến, chuẩn hoá | translation |
+| `BASEMENTAREA_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: diện tích tầng hầm, giá trị phổ biến, chuẩn hoá | Toà nhà: diện tích tầng hầm, giá trị phổ biến, chuẩn hoá | translation |
+| `YEARS_BEGINEXPLUATATION_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: năm bắt đầu sử dụng, giá trị phổ biến, chuẩn hoá | Toà nhà: năm bắt đầu sử dụng, giá trị phổ biến, chuẩn hoá | translation |
+| `YEARS_BUILD_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: năm xây, giá trị phổ biến, chuẩn hoá | Toà nhà: năm xây, giá trị phổ biến, chuẩn hoá | translation |
+| `COMMONAREA_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: diện tích chung, giá trị phổ biến, chuẩn hoá | Toà nhà: diện tích chung, giá trị phổ biến, chuẩn hoá | translation |
+| `ELEVATORS_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: thang máy, giá trị phổ biến, chuẩn hoá | Toà nhà: thang máy, giá trị phổ biến, chuẩn hoá | translation |
+| `ENTRANCES_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: lối vào, giá trị phổ biến, chuẩn hoá | Toà nhà: lối vào, giá trị phổ biến, chuẩn hoá | translation |
+| `FLOORSMAX_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: số tầng cao nhất, giá trị phổ biến, chuẩn hoá | Toà nhà: số tầng cao nhất, giá trị phổ biến, chuẩn hoá | translation |
+| `FLOORSMIN_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: số tầng thấp nhất, giá trị phổ biến, chuẩn hoá | Toà nhà: số tầng thấp nhất, giá trị phổ biến, chuẩn hoá | translation |
+| `LANDAREA_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: diện tích đất, giá trị phổ biến, chuẩn hoá | Toà nhà: diện tích đất, giá trị phổ biến, chuẩn hoá | translation |
+| `LIVINGAPARTMENTS_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: căn hộ để ở, giá trị phổ biến, chuẩn hoá | Toà nhà: căn hộ để ở, giá trị phổ biến, chuẩn hoá | translation |
+| `LIVINGAREA_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: diện tích để ở, giá trị phổ biến, chuẩn hoá | Toà nhà: diện tích để ở, giá trị phổ biến, chuẩn hoá | translation |
+| `NONLIVINGAPARTMENTS_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: căn hộ không để ở, giá trị phổ biến, chuẩn hoá | Toà nhà: căn hộ không để ở, giá trị phổ biến, chuẩn hoá | translation |
+| `NONLIVINGAREA_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: diện tích không để ở, giá trị phổ biến, chuẩn hoá | Toà nhà: diện tích không để ở, giá trị phổ biến, chuẩn hoá | translation |
+| `APARTMENTS_MEDI` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: căn hộ, trung vị, chuẩn hoá | Toà nhà: căn hộ, trung vị, chuẩn hoá | translation |
+| `BASEMENTAREA_MEDI` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: diện tích tầng hầm, trung vị, chuẩn hoá | Toà nhà: diện tích tầng hầm, trung vị, chuẩn hoá | translation |
+| `YEARS_BEGINEXPLUATATION_MEDI` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: năm bắt đầu sử dụng, trung vị, chuẩn hoá | Toà nhà: năm bắt đầu sử dụng, trung vị, chuẩn hoá | translation |
+| `YEARS_BUILD_MEDI` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: năm xây, trung vị, chuẩn hoá | Toà nhà: năm xây, trung vị, chuẩn hoá | translation |
+| `COMMONAREA_MEDI` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: diện tích chung, trung vị, chuẩn hoá | Toà nhà: diện tích chung, trung vị, chuẩn hoá | translation |
+| `ELEVATORS_MEDI` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: thang máy, trung vị, chuẩn hoá | Toà nhà: thang máy, trung vị, chuẩn hoá | translation |
+| `ENTRANCES_MEDI` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: lối vào, trung vị, chuẩn hoá | Toà nhà: lối vào, trung vị, chuẩn hoá | translation |
+| `FLOORSMAX_MEDI` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: số tầng cao nhất, trung vị, chuẩn hoá | Toà nhà: số tầng cao nhất, trung vị, chuẩn hoá | translation |
+| `FLOORSMIN_MEDI` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: số tầng thấp nhất, trung vị, chuẩn hoá | Toà nhà: số tầng thấp nhất, trung vị, chuẩn hoá | translation |
+| `LANDAREA_MEDI` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: diện tích đất, trung vị, chuẩn hoá | Toà nhà: diện tích đất, trung vị, chuẩn hoá | translation |
+| `LIVINGAPARTMENTS_MEDI` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: căn hộ để ở, trung vị, chuẩn hoá | Toà nhà: căn hộ để ở, trung vị, chuẩn hoá | translation |
+| `LIVINGAREA_MEDI` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: diện tích để ở, trung vị, chuẩn hoá | Toà nhà: diện tích để ở, trung vị, chuẩn hoá | translation |
+| `NONLIVINGAPARTMENTS_MEDI` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: căn hộ không để ở, trung vị, chuẩn hoá | Toà nhà: căn hộ không để ở, trung vị, chuẩn hoá | translation |
+| `NONLIVINGAREA_MEDI` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: diện tích không để ở, trung vị, chuẩn hoá | Toà nhà: diện tích không để ở, trung vị, chuẩn hoá | translation |
+| `TOTALAREA_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: tổng diện tích, giá trị phổ biến, chuẩn hoá | Toà nhà: tổng diện tích, giá trị phổ biến, chuẩn hoá | translation |
 | `OBS_30_CNT_SOCIAL_CIRCLE` | F1 | official | Số quan sát trong môi trường xã hội của khách hàng có thể thấy quá hạn 30 ngày | Số người quen có quá hạn 30 ngày | translation |
 | `DEF_30_CNT_SOCIAL_CIRCLE` | F1 | official | Số quan sát trong môi trường xã hội của khách hàng đã vỡ nợ quá hạn 30 ngày | Số người quen vỡ nợ ở mức quá hạn 30 ngày | translation |
 | `OBS_60_CNT_SOCIAL_CIRCLE` | F1 | official | Số quan sát trong môi trường xã hội của khách hàng có thể thấy quá hạn 60 ngày | Số người quen có quá hạn 60 ngày | translation |
@@ -509,10 +509,10 @@ Notes for the Owner: `AMT_REQ_CREDIT_BUREAU_YEAR` (the official English text rea
 | `OCCUPATION_TYPE` | F1 | official | Nghề nghiệp của khách hàng | Nghề nghiệp | translation |
 | `WEEKDAY_APPR_PROCESS_START` | F1 | official | Ngày trong tuần khách hàng nộp hồ sơ vay | Ngày trong tuần nộp hồ sơ | translation |
 | `ORGANIZATION_TYPE` | F1 | official | Loại tổ chức nơi khách hàng làm việc | Loại tổ chức nơi làm việc | translation |
-| `FONDKAPREMONT_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột FONDKAPREMONT_MODE) | Toà nhà: quỹ sửa chữa lớn, giá trị phổ biến, chuẩn hoá | translation |
-| `HOUSETYPE_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột HOUSETYPE_MODE) | Toà nhà: loại nhà, giá trị phổ biến, chuẩn hoá | translation |
-| `WALLSMATERIAL_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột WALLSMATERIAL_MODE) | Toà nhà: vật liệu tường, giá trị phổ biến, chuẩn hoá | translation |
-| `EMERGENCYSTATE_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống (cột EMERGENCYSTATE_MODE) | Toà nhà: tình trạng khẩn cấp, giá trị phổ biến, chuẩn hoá | translation |
+| `FONDKAPREMONT_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: quỹ sửa chữa lớn, giá trị phổ biến, chuẩn hoá | Toà nhà: quỹ sửa chữa lớn, giá trị phổ biến, chuẩn hoá | translation |
+| `HOUSETYPE_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: loại nhà, giá trị phổ biến, chuẩn hoá | Toà nhà: loại nhà, giá trị phổ biến, chuẩn hoá | translation |
+| `WALLSMATERIAL_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: vật liệu tường, giá trị phổ biến, chuẩn hoá | Toà nhà: vật liệu tường, giá trị phổ biến, chuẩn hoá | translation |
+| `EMERGENCYSTATE_MODE` | F1 | official | Thông tin chuẩn hoá về toà nhà nơi khách hàng sống — Toà nhà: tình trạng khẩn cấp, giá trị phổ biến, chuẩn hoá | Toà nhà: tình trạng khẩn cấp, giá trị phổ biến, chuẩn hoá | translation |
 
 ## 2. Grades
 

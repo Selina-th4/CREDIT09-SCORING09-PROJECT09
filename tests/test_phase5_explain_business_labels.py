@@ -39,9 +39,9 @@ DICTIONARY = "\n".join([
     "| MATCHED | — |",
     "| `application_train.csv` | `AMOUNT_W` | Second" + chr(0x85) + "amount | `application_{train\\|test}.csv` #4 "
     "| MATCHED | — |",
-    "| `application_train.csv` | `AMOUNT_V` | Shared synthetic description | `application_{train\\|test}.csv` #8 "
+    "| `application_train.csv` | `FLAG_WORK_PHONE` | Shared synthetic description | `application_{train\\|test}.csv` #8 "
     "| MATCHED | — |",
-    "| `application_train.csv` | `AMOUNT_U` | Shared synthetic description | `application_{train\\|test}.csv` #9 "
+    "| `application_train.csv` | `FLAG_PHONE` | Shared synthetic description | `application_{train\\|test}.csv` #9 "
     "| MATCHED | — |",
     "| `bureau.csv` | `AMOUNT_Y` | Synthetic bureau amount | `bureau.csv` #5 | MATCHED | — |",
     "| `previous_application.csv` | `STATUS_Z` | Synthetic status of the application | "
@@ -111,20 +111,28 @@ def test_each_family_fills_its_template(official, name):
 
 def test_every_label_is_the_output_of_the_label_function(official):
     names = [name for name, case in CASES.items() if case is not None]
-    names += ["AMOUNT_V", "AMOUNT_U"]
+    names += ["FLAG_WORK_PHONE", "FLAG_PHONE"]
     entries = bl.dictionary(names, official)
     assert [name for name, _ in entries] == names
     shared = bl.shared_official_names(names, official)
     assert all(label == bl.label_for(name, official, shared) for name, label in entries)
 
 
-def test_shared_official_description_is_followed_by_the_column_name(official):
-    entries = dict(bl.dictionary(["AMOUNT_V", "AMOUNT_U", "AMOUNT_X"], official))
-    assert entries["AMOUNT_V"].text == "Shared synthetic description (column AMOUNT_V)"
-    assert entries["AMOUNT_U"].text == "Shared synthetic description (column AMOUNT_U)"
+def test_shared_official_description_is_followed_by_fixed_words_not_the_column_name(official):
+    entries = dict(bl.dictionary(["FLAG_WORK_PHONE", "FLAG_PHONE", "AMOUNT_X"], official))
+    assert entries["FLAG_WORK_PHONE"].text == "Shared synthetic description (home phone, flag 1)"
+    assert entries["FLAG_PHONE"].text == "Shared synthetic description (home phone, flag 2)"
     assert entries["AMOUNT_X"].text == "Amount of the synthetic thing"
     assert all(label.mark == bl.OFFICIAL for label in entries.values())
-    assert bl.label_for("AMOUNT_V", official).text == "Shared synthetic description"
+    assert not any(name in label.text for name, label in entries.items())
+    assert bl.label_for("FLAG_WORK_PHONE", official).text == "Shared synthetic description"
+
+
+def test_shared_qualifiers_cover_each_family_of_shared_names_and_refuse_the_rest():
+    assert bl.shared_qualifier("EXT_SOURCE_2") == "outside source no. 2"
+    assert bl.shared_qualifier("YEARS_BEGINEXPLUATATION_MEDI") == "year of start of use, median"
+    with pytest.raises(ExplanationRefused, match="shared-description-without-qualifier"):
+        bl.shared_qualifier("AMOUNT_V")
 
 
 def test_group_counts_of_two_tables_get_different_labels(official):

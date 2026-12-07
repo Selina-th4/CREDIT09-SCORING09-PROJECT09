@@ -26,6 +26,17 @@ AGG_WORDS = {"SUM": "total", "MEAN": "average", "MIN": "minimum", "MAX": "maximu
 UNLISTED = "UNLISTED"
 UNLISTED_WORDS = "a value not in the recorded list"
 CONTROL_AS_SPACE = chr(0x85)
+SHARED_LEVEL_WORDS = {"AVG": "average", "MODE": "most common value", "MEDI": "median"}
+SHARED_BUILDING_WORDS = {
+    "APARTMENTS": "apartments", "BASEMENTAREA": "basement area", "YEARS_BEGINEXPLUATATION": "year of start of use",
+    "YEARS_BUILD": "year built", "COMMONAREA": "common area", "ELEVATORS": "elevators", "ENTRANCES": "entrances",
+    "FLOORSMAX": "highest floor", "FLOORSMIN": "lowest floor", "LANDAREA": "land area",
+    "LIVINGAPARTMENTS": "living apartments", "LIVINGAREA": "living area",
+    "NONLIVINGAPARTMENTS": "non-living apartments", "NONLIVINGAREA": "non-living area", "TOTALAREA": "total area",
+    "FONDKAPREMONT": "major repair fund", "HOUSETYPE": "house type", "WALLSMATERIAL": "wall material",
+    "EMERGENCYSTATE": "emergency state"}
+SHARED_PHONE_WORDS = {"FLAG_WORK_PHONE": "home phone, flag 1", "FLAG_PHONE": "home phone, flag 2"}
+_OUTSIDE_SOURCE = re.compile(r"^EXT_SOURCE_(\d)$")
 
 _PREFIX = "BUR|BB|PREV|INST|POS|CC"
 _AGG = "SUM|MEAN|MIN|MAX"
@@ -175,17 +186,30 @@ def _f6(name, official) -> Label:
     return _derived(text, "F6", found)
 
 
+def shared_qualifier(name) -> str:
+    """Return the fixed words that tell apart a source feature whose official description is shared; no column name."""
+    if name in SHARED_PHONE_WORDS:
+        return SHARED_PHONE_WORDS[name]
+    found = _OUTSIDE_SOURCE.match(name)
+    if found:
+        return f"outside source no. {found.group(1)}"
+    base, _, level = name.rpartition("_")
+    if base in SHARED_BUILDING_WORDS and level in SHARED_LEVEL_WORDS:
+        return f"{SHARED_BUILDING_WORDS[base]}, {SHARED_LEVEL_WORDS[level]}"
+    raise ExplanationRefused(["shared-description-without-qualifier"])
+
+
 def label_for(name, official, shared_official=frozenset()) -> Label:
     """Return the label of the source feature ``name``; the only function that writes a label.
 
     ``shared_official`` names the F1 source features whose official description another source feature also has;
-    their label is the description verbatim followed by the column name.
+    their label is the description verbatim followed by the words of ``shared_qualifier`` in parentheses.
     """
     family = family_of(name)
     if family == "F1":
         text, source = _official(official, "APP", name)
         if name in shared_official:
-            text = f"{text} (column {name})"
+            text = f"{text} ({shared_qualifier(name)})"
         return Label(text=text, mark=OFFICIAL, family="F1", sources=(source,))
     if family == "F2":
         return _f2(name, official)
