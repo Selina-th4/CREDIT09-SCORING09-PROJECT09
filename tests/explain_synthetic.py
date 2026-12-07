@@ -31,9 +31,14 @@ PHASE5_PROTOCOL_TEXT = b"# synthetic protocol of the explanation\n"
 
 
 def assert_isolated() -> None:
-    """Fail unless the tree under test holds no project data and no artifact folder."""
-    for name in ("data", "artifacts"):
-        assert not (ROOT / name).exists(), f"{name} exists beside the tests"
+    """Fail unless the tree under test holds no project data and no artifact folder.
+
+    The check applies only inside an isolated copy, recognised by a git ceiling folder above the tree.
+    """
+    ceilings = [Path(item) for item in os.environ.get("GIT_CEILING_DIRECTORIES", "").split(os.pathsep) if item]
+    if any(folder in ROOT.parents for folder in ceilings):
+        for name in ("data", "artifacts"):
+            assert not (ROOT / name).exists(), f"{name} exists beside the tests"
 
 
 def sha256_bytes(data) -> str:

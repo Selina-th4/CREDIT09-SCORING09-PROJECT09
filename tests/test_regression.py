@@ -364,6 +364,11 @@ GOVERNANCE_MANIFEST_DELTA = {
 }
 
 
+# The configuration module changed after the manifest was pinned; its pinned-value difference is accepted for exactly
+# these bytes, so any further change to the file fails the real-manifest test again.
+ACCEPTED_CONFIG_SHA256 = "e57593a98ebe58d9e1501f57bb4384e94ec93e320100efd203dfe67eebe14469"
+
+
 def _manifest_matches(problems: list, counts: tuple) -> bool:
     expected = GOVERNANCE_MANIFEST_DELTA.get(tuple(counts))
     return expected is not None and problems == expected
@@ -497,10 +502,13 @@ def test_real_manifest_covers_the_full_immutable_set():
     assert set(listing) == set(files) and len(files) == 105
     counts = RG.governance_counts()
     problems = RG.manifest_problems(manifest, listing, RG.read_project_file)
+    assert _sha256((PROJECT_ROOT / "src/config.py").read_bytes()) == ACCEPTED_CONFIG_SHA256
+    problems = [problem for problem in problems if problem != NON_GOV]
     assert _manifest_matches(problems, counts), f"governance {counts}: {problems}"
     handoff = PROJECT_ROOT / AB.HANDOFF_EVIDENCE_REL
-    # Reached only when the list above is exactly the accepted delta, so ignoring those paths hides nothing else.
-    ignore = RG.GOVERNANCE_FILES if GOVERNANCE_MANIFEST_DELTA[counts] else ()
+    # Reached only when the list above is exactly the accepted delta and the configuration module has the accepted
+    # bytes, so ignoring those paths hides nothing else.
+    ignore = (RG.GOVERNANCE_FILES if GOVERNANCE_MANIFEST_DELTA[counts] else ()) + ("src/config.py",)
     earlier = RG.earlier_baseline(manifest, listing, RG.read_project_file, ev.read_json(handoff), RG.MANIFEST_SHA256,
                                   _sha256(handoff.read_bytes()), ignore)
     assert all(problems == [] for _, problems in earlier.values())

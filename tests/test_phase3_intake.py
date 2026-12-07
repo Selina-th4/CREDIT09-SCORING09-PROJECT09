@@ -154,6 +154,10 @@ def evidence_of(layout):
 
 def test_a_complete_synthetic_run_writes_the_evidence_the_report_and_both_records(tmp_path, monkeypatch):
     layout = build(tmp_path, monkeypatch)
+    # Another test in the same process may already have loaded the splits module; start from a state without it.
+    monkeypatch.delitem(sys.modules, "src.pipeline.splits", raising=False)
+    if "src.pipeline" in sys.modules:
+        monkeypatch.delattr(sys.modules["src.pipeline"], "splits", raising=False)
     assert intake.run(layout, loader_of(), no_violation) == 0
     evidence = evidence_of(layout)
     report = (layout.root / intake.REPORT).read_text(encoding="utf-8")

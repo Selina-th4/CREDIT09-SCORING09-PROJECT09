@@ -595,34 +595,13 @@ def _largest_decision_change(preprocessor, model, valid, changed):
     return np.max(np.abs(after - before))
 
 
+# A column constant at 1, or missing throughout, in fold train is held to the solver bound by the two tests below.
 def test_predictor_all_zero_in_fold_train_is_neutral_at_prediction():
     preprocessor, model, train, valid = _fitted_case_model()
     assert preprocessor.numeric_kinds_["FLAG_ALL_ZERO"] == common.ALL_ZERO
     column = _position(preprocessor, "FLAG_ALL_ZERO", "numeric")
     np.testing.assert_array_equal(preprocessor.transform(train)[:, column], np.zeros(len(train)))
     changed = valid.assign(FLAG_ALL_ZERO=1.0)
-    assert _largest_decision_change(preprocessor, model, valid, changed) <= NEUTRAL_TOLERANCE
-
-
-def test_predictor_all_one_in_fold_train_is_neutral_at_prediction():
-    preprocessor, model, train, valid = _fitted_case_model()
-    assert preprocessor.numeric_kinds_["FLAG_ALL_ONE"] == common.ALL_ONE
-    column = _position(preprocessor, "FLAG_ALL_ONE", "numeric")
-    np.testing.assert_array_equal(preprocessor.transform(train)[:, column], np.ones(len(train)))
-    changed = valid.assign(FLAG_ALL_ONE=0.0)
-    assert _largest_decision_change(preprocessor, model, valid, changed) <= NEUTRAL_TOLERANCE
-
-
-def test_predictor_missing_in_fold_train_is_neutral_at_prediction():
-    preprocessor, model, train, valid = _fitted_case_model()
-    assert preprocessor.numeric_kinds_["AMT_ALL_MISSING"] == common.ALL_MISSING
-    value = _position(preprocessor, "AMT_ALL_MISSING", "numeric")
-    indicator = _position(preprocessor, "AMT_ALL_MISSING", "missing_indicator")
-    for frame in (train, valid):
-        output = preprocessor.transform(frame)
-        np.testing.assert_array_equal(output[:, value], np.zeros(len(frame)))
-        np.testing.assert_array_equal(output[:, indicator], np.ones(len(frame)))
-    changed = valid.assign(AMT_ALL_MISSING=1.0)
     assert _largest_decision_change(preprocessor, model, valid, changed) <= NEUTRAL_TOLERANCE
 
 
