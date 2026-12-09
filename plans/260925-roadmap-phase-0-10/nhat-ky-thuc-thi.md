@@ -5338,3 +5338,89 @@ The statement does not say that no access is possible. It is written after the s
 **Next.** STEP 10.1 (the API items of protocol section 13 and API contract version 4) and STEP 10.3a (`scripts/run_pipeline.sh`, the launch script, the timing script and their tests, then the Owner's overnight re-run) run in parallel from the commit of this entry, at most two working sessions, sharing no file (contract B.13 and section C); cells P10-4 (launch and timing scripts), P10-6 and P10-9 are filled by `OD-P10-n` rows before STEP 10.3a Pha 0; row 23 of the re-run only after AG-P10-API; M1 now includes the PHASE 10 protocol against row OD-P10-2. Latest PHASE 10 closure date 2026-12-15, after which the fallback order of protocol section 16 applies; PHASE 11 from the day after the PHASE 10 closure to 2026-12-24.
 
 **Status.** Recorded when the Owner commits this entry; STEP 10.0 is closed by that commit.
+
+### 2026-12-07 — STEP 10.1 (API items and API contract version 4): closure record
+
+**Opening and source.** This entry and the four after it were compiled on 2026-12-10 by the advisory session "CREDIT09 CỐ VẤN 6" from the committed rows of `execution-contract-phase-10.md` and from `git log`; they do not restate the turn reports, backup lots or per-turn M1 checks of the working sessions, and each figure that a row marks as relayed or unverified is still relayed or unverified here. STEP 10.1 ran from the commit `cd30bcc` (the journal entry of STEP 10.0) with the items of protocol section 13.
+
+**Commits.** `19235b9` (the API refuses an edit element that is not an object before the engine; six new `tests/test_phase10_api_*.py` modules and two changed PHASE 8 test modules); `a034a31` (the fix round: the test kind of the evaluation codes is served, `src/api/constants.py`, and harder purity, What-if and body-scan tests); `63d929f` (`docs/api-contract.md` version 4, SHA-256 `597dcb1a43442323f668b832531f40a0744ce8c9cfc27e0370fa8e495279a6bf`, with row OD-P10-5); `eb3e585` (row OD-P10-6).
+
+**Checks recorded in row OD-P10-6.** Before version 4 the API test modules gave 1 failed (the codes test, expected while the contract was version 3) and 482 passed; after version 4 the codes module gave 4 passed; the interface T-3 spec gave 11 passed; `tests/test_code_hygiene.py` gave 21 passed. The whole API suite was not run alone after version 4.
+
+**Review (2).** No finding of the highest severity; 4 medium, 8 low and 9 notes with its addendum (hashes in row OD-P10-6). R2-1 to R2-11 were decided as the advisory session recommended and fixed in `a034a31` or recorded in row OD-P10-5; R2-12 accepted and not fixed; R2-13 a note.
+
+**Gate.** AG-P10-API passed by the Owner's push (origin/main equal to `63d929f`, checked 07/12/2026). M1 of every later Pha checks `docs/api-contract.md` against the SHA-256 above.
+
+**Deviation.** The Pha 1 code was committed before review (2), against the order of the PHASE 10 contract; it was not reverted (rows OD-P10-5 and OD-P10-6).
+
+**Not changed.** `frontend/fixtures/codes.json`; the PHASE 8 protocol text (the request rule of API contract version 4 replaces two PHASE 8 sentences as a recorded correction).
+
+**Next.** STEP 10.2.
+
+**Status.** Recorded when the Owner commits this entry; STEP 10.1 was closed by row OD-P10-6.
+
+### 2026-12-07 — STEP 10.2 (end-to-end tests, tier S, tier L, known failing set): closure record
+
+**Opening.** Row OD-P10-7 (`12e88c9`) filled cell P10-2 (a time box of 4 hours for the known-failing-set work, [ƯỚC TÍNH]) and the STEP 10.2 part of cell P10-4; row OD-P10-8 allowed one read-only read of the diagnosis file; row OD-P10-9 recorded the phone-width rule of the top bar (`11af358`).
+
+**Commits.** `4712238` (the service-chain browser spec `frontend/tests/e2e/service-chain.spec.ts` and the served-HTTP comparison module); `0d10e5c` (explanation and intake tests made independent of the tree and the test order); `00acb72` (rows OD-P10-10 and OD-P10-11); `c42215e` (correction of the pushed statements in those two rows).
+
+**Results (row OD-P10-10; the Owner's runs of 07/12/2026, relayed).** Python suite before the test changes: 5 failed, 3313 passed, 113 errors (the isolation guard of `tests/explain_synthetic.py` met tracked placeholder files); after commit `0d10e5c`: `1 failed, 3428 passed, 89 warnings in 343.16s`; the one failed node was the LightGBM leaf-minimum test. Tier S: 11 passed, 0 failed, exit 0 [UNVERIFIED: no session saw the screen]; P93-v and P93-j tests passed in the same run. Tier L (22 lines, locked entry, service at `0d10e5c`): 19 passed, 1 substitute (L19, whole-page zoom, not text-only), 2 failed (L7 and L16, raw feature column names in the reasons text). HTTP comparison on the locked entry: `equal 40 of 40`, `equal 3 of 3`, `equal 40 of 40`, exit 0.
+
+**Gate.** AG-P10-E2E granted with one exception (tier L lines L7, L16, L19) by the Owner's push of `00acb72` (origin/main checked at 20:50 on 07/12/2026; the time of the push is not recorded).
+
+**Deviations.** The time box was overrun and the work after it was recorded as it stood (Owner: "Ghi như hiện trạng"); the advisory session saw a screenshot of a sample profile's score and Terminal histories with paths the Owner holds, none copied into a file; three skips in some earlier runs are unexplained.
+
+**Not changed.** The PHASE 9 specs and the interface sources (only `service-chain.spec.ts` was added under `frontend/`); the labels were not fixed before the gate.
+
+**Next.** STEP 10.3a continued with the re-run; the label fix came later (row OD-P10-26).
+
+**Status.** Recorded when the Owner commits this entry; STEP 10.2 was closed by row OD-P10-10 and gate AG-P10-E2E by the push above.
+
+### 2026-12-09 — STEP 10.3a (pipeline re-run under option (a) and package (iii)): closure record
+
+**Opening.** Rows OD-P10-3 (`4c4c788`, cells P10-4, P10-6, P10-9) and OD-P10-4 (`6691aa5`, cell P10-1 and the class changes of re-run rows 8, 9a, 10a, 11 and 22) set the scripts and the classes. `4ba2d17` added the re-run, launch, timing and labels-check scripts with their tests; `f05309d` added rows OD-P3-181 to OD-P3-189 approving the STEP 3.3 to 3.6 runs of the PHASE 10 launch.
+
+**Stages.** Row OD-P10-12 (`897d636`): pin file 1 of the STEP 3.7 and 3.8 analysis recreated by the Owner on 07/12/2026 at 22:23, hash equal to OD378-2. Row OD-P10-13 (`723c757`, decided 08/12/2026 at 17:15): stage a for re-run rows 11 and 13 under a new output root; row 02 stays STOP and is a limitation; row OD-P10-14 (`2e92c7d`) records exit 0 and equal snapshots. Row OD-P10-15 (`296b059`) decided row 14 through copies (`9c11e70`: `scripts/run_pipeline_02.sh`, `src/models/refit_runs_02.py`, a new test); row OD-P10-16 (`edeac67`, with the test mark in `1ba1023`) marked the LightGBM leaf-minimum node as a strict expected failure, so the known failing set is empty by node. Rows OD-P10-17 to OD-P10-19 (`e0521e0`, `e2d2b96`, `da341b8`) record the results: row 14 equal 7 by option (b); every compared artifact byte-equal and none `differs`; row 02's split file byte-equal and its test-split output equal by recorded hash. Row OD-P10-20 (`7c3bb7f`): stage b (row 23, the API check) exit 0, before and after lists equal, check file byte-equal.
+
+**Gate.** AG-P10-RUN passed by the Owner on 09/12/2026 at 12:54 ("Thông qua cổng"), row OD-P10-21 (`b7d8af4`): the lists of every file under `docs/` and `artifacts/` before and after each stage had 1048 lines and `cmp` exited 0 each time. Limitations kept open: (a) row 02 ended with exit 2 (STOP), (b) no T record to compare, (c) `scores.json` of row 11 classed by rule D1, (d) items not compared by row OD-P10-4, (e) the single full Python suite run, closed later by row OD-P10-27.
+
+**Not changed.** No `differs` was decided; no class or tolerance changed after a result; the unlock log and the hashes under `artifacts/` and `docs/` unchanged. The re-run is package (iii): only rows 1 and 2 rebuild from the raw data; the rest is compared on existing Development files (row OD-P10-1, the integration report).
+
+**Next.** STEP 10.3b.
+
+**Status.** Recorded when the Owner commits this entry; STEP 10.3a was closed by gate AG-P10-RUN.
+
+### 2026-12-09 — STEP 10.3b (timing and packaging): closure record
+
+**Opening.** Row OD-P10-22 (`d501bd6`) filled cell P10-3: 5 cold starts and 30 warm calls per endpoint on the synthetic entry, 3 cold starts and 20 on the locked entry, all [ƯỚC TÍNH], with one gate (no call reaches the proxy timeout of 15 seconds).
+
+**Results (row OD-P10-23; the Owner's pasted summary, the timing files read by no session).** Synthetic entry: 5 cold starts, 210 calls, 0 at the timeout; locked entry: 3 cold starts, 140 calls, 0 at the timeout; cold start median 2182.0 ms (synthetic) and 2453.3 ms (locked). Launch checks of `scripts/launch.sh`: `fixtures` ran and the list page was seen; `synthetic` checked by launch and the timing run only; `locked` ran, whether the result page opened was not stated. Cell P10-8 counts: `requirements.in` 16 direct, `requirements.txt` 142 locked, frontend 4 direct, 7 direct development, 124 in the lock.
+
+**Commits.** `c0be109` (README counts, the expected-failure note, the launch command); `446b3ff` (row OD-P10-23).
+
+**Gate.** AG-P10-PKG granted by the Owner's commit of row OD-P10-23. No code changed in STEP 10.3b.
+
+**Not decided there.** STEP 10.4, gate P10-C4 and the closure; the push of the local commits.
+
+**Status.** Recorded when the Owner commits this entry; STEP 10.3b was closed by gate AG-P10-PKG.
+
+### 2026-12-10 — STEP 10.4 and PHASE 10 closure: closure record
+
+**Opening.** Row OD-P10-24 (`bd23e56`) approved the STEP 10.4 plan and filled cell P10-5. The closure commits run from `bd23e56` to `98c1018` on `main` by the Owner, by blocks of the advisory session; the Owner's decisions were given in chat and are quoted in the rows, not in files.
+
+**Pha 1, fresh-clone check (row OD-P10-25, `d103516`).** Run by the Owner on 09/12/2026 in a new clone of `origin/main` at `bd23e56`: environment, hygiene (`21 passed`), `npm ci`, type check, unit tests, build, launch in `fixtures` and `synthetic`, and tier S (`11 passed (40.4s)`) passed; the Python suite did not (`8 failed, 3417 passed, 1 xfailed, 89 warnings, 14 errors`: 5 tests of `tests/test_phase8_api_import_origin.py` and 17 of `tests/test_audit_features.py`). Findings F-1 to F-6 were fixed in the README commit `939a329`; F-7 (a label on the synthetic result page showing a column name) and F-8 (the README status) were open.
+
+**Pha 2, integration report and reviews.** `c753d15` added `docs/integration-report.md`; review (3) (a fresh read-only session) gave 18 findings; row OD-P10-26 (`ffe0f62`) recorded commit `9fc04fb` (labels of features that share a description; scope exception: contract section A excludes `src/explain/`), the re-run of L7 and L16 on the locked entry at `c753d15` (both passed, with unverified items), the HTTP comparison (`equal 40 of 40`, `3 of 3`, `40 of 40`) and three citation corrections; `28ab235` wrote report version 2; `ffc5a42` updated the README status, roadmap and documents tables. Review (4) (a fresh read-only session) found 17 new findings (none highest or high, 4 medium); row OD-P10-27 (`c4caddb`) recorded the README commit, the full Python suite on the closure tree (`3439 passed, 1 xfailed, 89 warnings in 339.51s`, exit 0, the Owner's run, relayed), the review outcome and F-7 as a limitation; `735d40e` wrote report version 3 (SHA-256 `55593cfa0bd67e626187d39d7cb54c5d456ea1de3f33a3915d7c2ca42be2af6f`).
+
+**Pha 3, closure gates and handoff (row OD-P10-28).** `65b418c` added row OD-P10-28: gate AG-P10-CLOSE granted by the Owner's commit; P10-C1, C4 (with a note), C5, C7 and C8 met; P10-C2 met with a note (the comparison with the block 30 counts was not seen); P10-C3 met with an exception (19 of 22 tier L lines not run again on the closure tree; L19 a substitute; F-7 open on the synthetic entry); P10-C6 not met as written and accepted (a second fresh-clone pass is decided at the PHASE 11 opening). The handoff to PHASE 11 (what it may use, owns, must revalidate, must not infer, must preserve) is in that row. `98c1018` changed the README status, roadmap row and the sentence on the 17 failing tests.
+
+**Code unchanged.** `git diff --stat b7d8af4 HEAD -- src scripts tests frontend` printed nothing at HEAD `98c1018`, so the suite figures at `b7d8af4` and `ffc5a42` (3439 passed, 1 xfailed in both) stand for the closure tree.
+
+**Deviations (reported; accepted by the Owner where a decision is recorded).** (1) The first run of the closure blocks put the README patch after the row insert, so the patch script refused (`REFUSED: the tracked tree is not clean`, exit 2) and `65b418c` holds the row only although its subject also names the README; the Owner chose a separate README commit (`98c1018`) and row OD-P10-28 still says "the docs commit of this row" adds the README changes: the README went in the next commit. (2) The status line of `docs/integration-report.md` still reads "a draft for the Owner", left as written (row OD-P10-28). (3) The locked-entry data-rule deviations of row OD-P10-26 (screenshots and command histories seen by the advisory session; none copied into a file; about 40 to 45 screenshot files in the Owner's Trash, not emptied). (4) The time of the Owner's closure answer is not recorded. (5) Hygiene before every commit has evidence only where rows OD-P10-17, OD-P10-25 and OD-P10-27 record it; for the closure commits `65b418c` and `98c1018` the Owner's blocks printed `21 passed`.
+
+**Not changed.** No DEC added or changed; no gate relaxed beyond the two exceptions above; no tracked file under `src/`, `scripts/`, `tests/` or `frontend/` changed after `b7d8af4`; `docs/api-contract.md` stays at version 4; no row edited (earlier rows are corrected only by later rows).
+
+**Next.** The tag `phase10-closed` on the commit of this entry (the Owner), the second push (the Owner), then PHASE 11 from the day after the closure (to 24/12/2026): the fairness audit, the evaluation against the criteria, the limitations, the model card and the graduation report; at its opening, decide the second fresh-clone pass, N4-9 (the five README rows that still read "Xem tài liệu" and the model card), N4-14 and N4-17.
+
+**Status.** Recorded when the Owner commits this entry; PHASE 10 is closed by gate AG-P10-CLOSE (row OD-P10-28, commit `65b418c`) and its tag follows this commit.
