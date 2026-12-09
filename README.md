@@ -13,7 +13,9 @@ Luồng: 7 bảng nguồn → feature table cấp khách hàng → mô hình + h
 
 ## Trạng thái
 
-**PHASE 0 — Khởi tạo và khóa phạm vi: xong. PHASE 1 — Khảo sát dữ liệu và nghiệp vụ: xong (bàn giao READY WITH CARRY-FORWARD). PHASE 2: chưa bắt đầu.**
+**PHASE 0 đến PHASE 9: xong. PHASE 10 — Tích hợp và kiểm thử hệ thống: đang đóng (STEP 10.4); báo cáo tại [docs/integration-report.md](docs/integration-report.md). PHASE 11: chưa bắt đầu.** Ngày đóng của từng PHASE là ngày của thẻ git `phaseN-closed` (bảng Lộ trình bên dưới).
+
+Bảng dưới chỉ liệt kê các STEP của PHASE 0 và PHASE 1.
 
 | STEP | Nội dung | Trạng thái |
 |---|---|---|
@@ -53,23 +55,52 @@ Chi tiết trạng thái từng STEP và execution breakdown của PHASE 1:
 | [docs/05-temporal-semantics.md](docs/05-temporal-semantics.md) | **Temporal semantics** — 219/219 classification, evidence and consistency axes, discrepancy registry D1–D8, `MONTHS_BALANCE` case study, `365243` investigation |
 | [docs/06-leakage-evidence.md](docs/06-leakage-evidence.md) | **Leakage evidence** — OUTCOME and AVAILABILITY evidence for 40 assessment units, evidence-only statuses, D1–D8 cross-reference, questions handed to PHASE 2; no leak-free, safety or feature-approval conclusion |
 | [docs/07-phase-1-handoff.md](docs/07-phase-1-handoff.md) | **PHASE 1 handoff** — customer coverage of the seven tables (STEP 1.3 erratum), relationship/key audit, dictionary reconciliation, provenance register, carry-forward register, PHASE 2 Entry Contract, readiness verdict |
+| [docs/08-input-staging.md](docs/08-input-staging.md) | **Input validation and data preparation** |
+| [docs/09-holdout-seal.md](docs/09-holdout-seal.md) | **Development/Holdout split and Holdout seal** |
+| [docs/10-application-block.md](docs/10-application-block.md) | **Application block, feature contract and leakage-audit template** |
+| [docs/11-bureau-aggregation.md](docs/11-bureau-aggregation.md) | **Bureau and bureau_balance aggregation** |
+| [docs/12-installments-aggregation.md](docs/12-installments-aggregation.md) | **installments_payments aggregation** |
+| [docs/12-previous-aggregation.md](docs/12-previous-aggregation.md) | **previous_application aggregation** |
+| [docs/13-pos-card-aggregation.md](docs/13-pos-card-aggregation.md) | **POS_CASH_balance and credit_card_balance aggregation** |
+| [docs/14-feature-assembly.md](docs/14-feature-assembly.md) | **Feature-table assembly and final feature contract** |
+| [docs/15-leakage-threshold.md](docs/15-leakage-threshold.md) | **Fixed diagnostic baseline for the leakage-warning threshold** |
+| [docs/15-quality-leakage-audit.md](docs/15-quality-leakage-audit.md) | **Data quality, leakage audit and eligibility evidence** |
+| [docs/16-phase-2-handoff.md](docs/16-phase-2-handoff.md) | **STEP 2.9, PHASE 2 closure and PHASE 3 handoff** |
+| [docs/17-phase-3-intake.md](docs/17-phase-3-intake.md) | **Handoff intake and evidence** |
+| [docs/18-phase-3-model-code.md](docs/18-phase-3-model-code.md) | **Model code and PHASE 3 runner** |
+| [docs/19-phase-3-timing-and-baseline.md](docs/19-phase-3-timing-and-baseline.md) | **Timing run and baseline scoring** |
+| [docs/20-phase-3-tuning.md](docs/20-phase-3-tuning.md) | **PHASE 3, STEP 3.4: Tuning** |
+| [docs/21-phase-3-imbalance-and-ablations.md](docs/21-phase-3-imbalance-and-ablations.md) | **PHASE 3, STEP 3.5 and STEP 3.6: Imbalance variants and ablations** |
+| [docs/22-phase-3-analysis-and-handoff.md](docs/22-phase-3-analysis-and-handoff.md) | **PHASE 3, STEP 3.7 and STEP 3.8: Analysis and handoff to PHASE 4** |
+| [docs/explanation-report.md](docs/explanation-report.md) | Xem tài liệu |
+| [docs/scoring-report.md](docs/scoring-report.md) | Xem tài liệu |
+| [docs/model-card.md](docs/model-card.md) | Xem tài liệu |
+| [docs/khao-sat-chi-so-credit-scoring.md](docs/khao-sat-chi-so-credit-scoring.md) | Xem tài liệu |
+| [docs/quyet-dinh-da-chot.md](docs/quyet-dinh-da-chot.md) | Xem tài liệu |
+| [docs/business-labels.md](docs/business-labels.md) | **Business labels** |
+| [docs/business-labels-vi.md](docs/business-labels-vi.md) | **Vietnamese business labels** |
+| [docs/whatif-business-logic-contract.md](docs/whatif-business-logic-contract.md) | **What-if business-logic contract** |
+| [docs/whatif-demo-fixtures.md](docs/whatif-demo-fixtures.md) | **What-if demo-fixture spec** |
+| [docs/api-contract.md](docs/api-contract.md) | **CREDIT09 API contract, version 4** |
+| [docs/ui-ux-contract.md](docs/ui-ux-contract.md) | **CREDIT09 UI/UX contract, version 10** |
+| [docs/integration-report.md](docs/integration-report.md) | **Integration report: PHASE 10** |
 
 ## Lộ trình
 
-| PHASE | Nội dung |
-|---|---|
-| 0 | Khởi tạo và khóa phạm vi |
-| 1 | Khảo sát dữ liệu và nghiệp vụ |
-| 2 | Feature engineering và kiểm định dữ liệu |
-| 3 | Huấn luyện và tinh chỉnh mô hình |
-| 4 | Đánh giá, hiệu chuẩn và đối chuẩn ngành |
-| 5 | Giải thích mô hình |
-| 6 | Tầng nghiệp vụ: điểm, bậc rủi ro, hạn mức |
-| 7 | What-if Analysis |
-| 8 | Backend FastAPI |
-| 9 | Frontend Next.js |
-| 10 | Tích hợp và kiểm thử hệ thống |
-| 11 | Fairness, hạn chế và báo cáo |
+| PHASE | Nội dung | Trạng thái |
+|---|---|---|
+| 0 | Khởi tạo và khóa phạm vi | Xong |
+| 1 | Khảo sát dữ liệu và nghiệp vụ | Xong, thẻ `phase1-closed` (2026-09-30) |
+| 2 | Feature engineering và kiểm định dữ liệu | Xong, thẻ `phase2-closed` (2026-10-17) |
+| 3 | Huấn luyện và tinh chỉnh mô hình | Xong, thẻ `phase3-closed` (2026-11-18) |
+| 4 | Đánh giá, hiệu chuẩn và đối chuẩn ngành | Xong, thẻ `phase4-closed` (2026-11-21) |
+| 5 | Giải thích mô hình | Xong, thẻ `phase5-closed` (2026-11-22) |
+| 6 | Tầng nghiệp vụ: điểm, bậc rủi ro, hạn mức | Xong, thẻ `phase6-closed` (2026-11-24) |
+| 7 | What-if Analysis | Xong, thẻ `phase7-closed` (2026-11-26) |
+| 8 | Backend FastAPI | Xong, thẻ `phase8-closed` (2026-11-28) |
+| 9 | Frontend Next.js | Xong, thẻ `phase9-closed` (2026-12-06) |
+| 10 | Tích hợp và kiểm thử hệ thống | Đang đóng (STEP 10.4), chưa có thẻ |
+| 11 | Fairness, hạn chế và báo cáo | Chưa bắt đầu |
 
 ## Dữ liệu
 
@@ -160,23 +191,25 @@ To read the local scoring service instead of the fixtures, set `CREDIT09_FIXTURE
 `CREDIT09_API_BASE=http://127.0.0.1:8000/api/v1` in the environment of the interface; both are
 read on the server only. The service and its answers are described in `docs/api-contract.md`.
 The interface declares 4 direct dependencies and 7 development dependencies, and its lock file
-lists 124 packages; `npm ci` installs the subset that fits the platform (68 packages on macOS).
+lists 124 entries; on macOS `npm ci` printed `added 68 packages`, and the difference is not explained here.
 
 One command starts the interface, and in the service modes the service as well:
 
 ```bash
 bash scripts/launch.sh             # fixtures (default): the interface alone, on its fixtures
-CREDIT09_API_BASE=http://127.0.0.1:8000/api/v1 bash scripts/launch.sh synthetic
+CREDIT09_API_BASE=http://127.0.0.1:8000/api/v1 bash scripts/launch.sh synthetic --python /absolute/path/to/credit09-venv/bin/python
 ```
 
-The script is not an executable file, so it is started with `bash`. It starts the service with the Python
-interpreter named on its `PYTHON` line; to use another environment, such as the one made in the install
-step, add `--python` with the absolute path of its interpreter.
+The script is not an executable file, so it is started with `bash`. Its default Python interpreter is a path
+that exists only on the machine of the project's author, so in a clone the service modes (`synthetic` and
+`locked`) need `--python` with the absolute path of the interpreter of the environment made in the install
+step, as in the example above.
 
 `synthetic` starts the synthetic service and then the interface calling it. `locked` starts the
 locked-entry service and needs `--refit-manifest` and `--calibrator` with absolute paths. Every
 process binds `127.0.0.1`; the script installs nothing, fetches nothing, runs no pipeline and
-refuses to start when port 8000 or 3000 already answers. Stop it with Ctrl-C, which stops both
+refuses to start when port 8000 or 3000 already answers. It runs `npm run build` on every start, with the output hidden, and a failed build stops
+it. Stop it with Ctrl-C, which stops both
 processes. `scripts/measure_timing.py` measures the cold start and the warm calls per endpoint of
 the service over HTTP and writes its record to a file outside the repository.
 
