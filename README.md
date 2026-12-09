@@ -111,8 +111,13 @@ Kiểm tra môi trường và dữ liệu:
 .venv/bin/python scripts/verify_raw_data.py
 ```
 
-`requirements.in` khai báo 14 dependency trực tiếp kèm lý do ghim.
-`requirements.txt` là bản khóa đầy đủ 132 gói, sinh từ `pip freeze`.
+`requirements.in` khai báo 16 dependency trực tiếp kèm lý do ghim.
+`requirements.txt` là bản khóa đầy đủ 142 gói, sinh từ `pip freeze`.
+
+Bộ test kết thúc với một test được đánh dấu `xfail` có chủ ý: LightGBM áp `min_child_samples`
+lên số lá ước tính từ hessian, nên một lá có thể chứa ít dòng hơn mức tối thiểu; test kiểm tra
+đúng điều thư viện không bảo đảm. Đánh dấu `strict`, nên nếu một bản LightGBM sau này làm test
+đạt thì bộ test báo lỗi để bỏ dấu `xfail`.
 
 **Ràng buộc đã kiểm chứng:** `shap 0.49.1` không đọc được model của `xgboost 3.x`. Dự án
 dùng cả LightGBM lẫn XGBoost nên bắt buộc `shap >= 0.52.0`.
@@ -145,8 +150,22 @@ address `127.0.0.1` only.
 To read the local scoring service instead of the fixtures, set `CREDIT09_FIXTURE_MODE=off` and
 `CREDIT09_API_BASE=http://127.0.0.1:8000/api/v1` in the environment of the interface; both are
 read on the server only. The service and its answers are described in `docs/api-contract.md`.
-The end-to-end check through the interface, the proxy, the API and the scoring engine, its
-timing and a one-command launch belong to PHASE 10.
+The interface declares 4 direct dependencies and 7 development dependencies, and its lock file
+pins 124 packages.
+
+One command starts the interface, and in the service modes the service as well:
+
+```bash
+scripts/launch.sh                  # fixtures (default): the interface alone, on its fixtures
+CREDIT09_API_BASE=http://127.0.0.1:8000/api/v1 scripts/launch.sh synthetic
+```
+
+`synthetic` starts the synthetic service and then the interface calling it. `locked` starts the
+locked-entry service and needs `--refit-manifest` and `--calibrator` with absolute paths. Every
+process binds `127.0.0.1`; the script installs nothing, fetches nothing, runs no pipeline and
+refuses to start when port 8000 or 3000 already answers. Stop it with Ctrl-C, which stops both
+processes. `scripts/measure_timing.py` measures the cold start and the warm calls per endpoint of
+the service over HTTP and writes its record to a file outside the repository.
 
 ## Cấu trúc
 
