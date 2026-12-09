@@ -99,17 +99,26 @@ SHA-256 tham chiếu nằm ở `data/raw/CHECKSUMS.txt`, có trong repo.
 Cần **Python 3.12** và khoảng 4 GB đĩa trống (2,5 GB dữ liệu thô + môi trường ảo).
 
 ```bash
-python3.12 -m venv .venv
-.venv/bin/python -m pip install --upgrade pip
-.venv/bin/python -m pip install -r requirements.txt
+python3.12 -m venv ../credit09-venv
+../credit09-venv/bin/python -m pip install --upgrade pip
+../credit09-venv/bin/python -m pip install -r requirements.txt
 ```
+
+Môi trường ảo nằm **ngoài** thư mục repo (ở đây là thư mục `credit09-venv` cạnh repo): test
+`tests/test_phase8_api_import_origin.py` từ chối các gói cài bên trong cây thư mục của repo, nên một
+môi trường `.venv` đặt trong repo làm 5 test của tệp đó thất bại. Các lệnh dưới đây chạy từ thư mục gốc
+của repo.
 
 Kiểm tra môi trường và dữ liệu:
 
 ```bash
-.venv/bin/python -m pytest tests/ -q
-.venv/bin/python scripts/verify_raw_data.py
+../credit09-venv/bin/python -m pytest tests/ -q
+../credit09-venv/bin/python scripts/verify_raw_data.py
 ```
+
+Trong một bản clone mới, chưa có `data/` và `artifacts/` (không được commit, `artifacts/` do pipeline tạo
+ra), 17 test của `tests/test_audit_features.py` không đạt vì `FileNotFoundError` trên tệp trong
+`artifacts/`; các nhóm test khác không bị ảnh hưởng. `verify_raw_data.py` cần tám tệp CSV trong `data/raw/`.
 
 `requirements.in` khai báo 16 dependency trực tiếp kèm lý do ghim.
 `requirements.txt` là bản khóa đầy đủ 142 gói, sinh từ `pip freeze`.
@@ -151,14 +160,18 @@ To read the local scoring service instead of the fixtures, set `CREDIT09_FIXTURE
 `CREDIT09_API_BASE=http://127.0.0.1:8000/api/v1` in the environment of the interface; both are
 read on the server only. The service and its answers are described in `docs/api-contract.md`.
 The interface declares 4 direct dependencies and 7 development dependencies, and its lock file
-pins 124 packages.
+lists 124 packages; `npm ci` installs the subset that fits the platform (68 packages on macOS).
 
 One command starts the interface, and in the service modes the service as well:
 
 ```bash
-scripts/launch.sh                  # fixtures (default): the interface alone, on its fixtures
-CREDIT09_API_BASE=http://127.0.0.1:8000/api/v1 scripts/launch.sh synthetic
+bash scripts/launch.sh             # fixtures (default): the interface alone, on its fixtures
+CREDIT09_API_BASE=http://127.0.0.1:8000/api/v1 bash scripts/launch.sh synthetic
 ```
+
+The script is not an executable file, so it is started with `bash`. It starts the service with the Python
+interpreter named on its `PYTHON` line; to use another environment, such as the one made in the install
+step, add `--python` with the absolute path of its interpreter.
 
 `synthetic` starts the synthetic service and then the interface calling it. `locked` starts the
 locked-entry service and needs `--refit-manifest` and `--calibrator` with absolute paths. Every
@@ -166,6 +179,24 @@ process binds `127.0.0.1`; the script installs nothing, fetches nothing, runs no
 refuses to start when port 8000 or 3000 already answers. Stop it with Ctrl-C, which stops both
 processes. `scripts/measure_timing.py` measures the cold start and the warm calls per endpoint of
 the service over HTTP and writes its record to a file outside the repository.
+
+The service-chain check runs the interface, the proxy and the synthetic service together, with fixture
+mode off. It needs two terminals and ports 3000 and 8000 free; do not start it with `launch.sh`, because the
+suite starts its own interface. In the first terminal, from the repository root, start the service:
+
+```bash
+../credit09-venv/bin/python -B tests/run_synthetic_api.py
+```
+
+In the second terminal, after `npm run build`:
+
+```bash
+cd frontend
+CREDIT09_FIXTURE_MODE=off CREDIT09_API_BASE=http://127.0.0.1:8000/api/v1 npm run test:e2e -- tests/e2e/service-chain.spec.ts
+```
+
+The 11 tests of the spec run and pass; without `CREDIT09_FIXTURE_MODE=off` they are skipped. Stop the service
+in the first terminal with Ctrl-C.
 
 ## Cấu trúc
 
