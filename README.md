@@ -13,7 +13,7 @@ Luồng: 7 bảng nguồn → feature table cấp khách hàng → mô hình + h
 
 ## Trạng thái
 
-**PHASE 0 đến PHASE 9: xong. PHASE 10 — Tích hợp và kiểm thử hệ thống: đang đóng (STEP 10.4); báo cáo tại [docs/integration-report.md](docs/integration-report.md). PHASE 11: chưa bắt đầu.** Ngày đóng của từng PHASE là ngày của thẻ git `phaseN-closed` (bảng Lộ trình bên dưới).
+**PHASE 0 đến PHASE 10: xong. PHASE 10 — Tích hợp và kiểm thử hệ thống: báo cáo tại [docs/integration-report.md](docs/integration-report.md). PHASE 11: chưa bắt đầu.** Ngày đóng của từng PHASE là ngày của thẻ git `phaseN-closed` (bảng Lộ trình bên dưới).
 
 Bảng dưới chỉ liệt kê các STEP của PHASE 0 và PHASE 1.
 
@@ -99,7 +99,7 @@ Chi tiết trạng thái từng STEP và execution breakdown của PHASE 1:
 | 7 | What-if Analysis | Xong, thẻ `phase7-closed` (2026-11-26) |
 | 8 | Backend FastAPI | Xong, thẻ `phase8-closed` (2026-11-28) |
 | 9 | Frontend Next.js | Xong, thẻ `phase9-closed` (2026-12-06) |
-| 10 | Tích hợp và kiểm thử hệ thống | Đang đóng (STEP 10.4), chưa có thẻ |
+| 10 | Tích hợp và kiểm thử hệ thống | Xong, thẻ `phase10-closed` |
 | 11 | Fairness, hạn chế và báo cáo | Chưa bắt đầu |
 
 ## Dữ liệu
@@ -148,8 +148,10 @@ Kiểm tra môi trường và dữ liệu:
 ```
 
 Trong một bản clone mới, chưa có `data/` và `artifacts/` (không được commit, `artifacts/` do pipeline tạo
-ra), 17 test của `tests/test_audit_features.py` không đạt vì `FileNotFoundError` trên tệp trong
-`artifacts/`; các nhóm test khác không bị ảnh hưởng. `verify_raw_data.py` cần tám tệp CSV trong `data/raw/`.
+ra), trong lần kiểm tra bản clone ngày 09/12/2026, 17 test của `tests/test_audit_features.py` không đạt
+với `FileNotFoundError`; nguyên nhân là thiếu tệp trong `artifacts/`, suy ra từ tên lớp ngoại lệ và tên test,
+chưa kiểm từng tên tệp thiếu. Các nhóm test khác không bị ảnh hưởng ở lần đó. `verify_raw_data.py` cần tám
+tệp CSV trong `data/raw/`.
 
 `requirements.in` khai báo 16 dependency trực tiếp kèm lý do ghim.
 `requirements.txt` là bản khóa đầy đủ 142 gói, sinh từ `pip freeze`.
