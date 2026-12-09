@@ -585,6 +585,11 @@ def test_random_forest_float_leaf_share_with_bootstrap_and_float_max_samples(tmp
     )
 
 
+@pytest.mark.xfail(
+    strict=True,
+    reason="LightGBM applies min_child_samples to a leaf-count estimate computed from the hessians, "
+    "so a leaf can hold fewer rows than the minimum; the check passes only if the library counts rows",
+)
 def test_lightgbm_leaf_minimum_counts_the_bagged_rows_of_each_tree(tmp_path_factory):
     rows = 20000
     train, labels = _continuous_rows(rows, -3.0)
