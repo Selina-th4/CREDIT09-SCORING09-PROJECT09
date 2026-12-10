@@ -5424,3 +5424,25 @@ The statement does not say that no access is possible. It is written after the s
 **Next.** The tag `phase10-closed` on the commit of this entry (the Owner), the second push (the Owner), then PHASE 11 from the day after the closure (to 24/12/2026): the fairness audit, the evaluation against the criteria, the limitations, the model card and the graduation report; at its opening, decide the second fresh-clone pass, N4-9 (the five README rows that still read "Xem tài liệu" and the model card), N4-14 and N4-17.
 
 **Status.** Recorded when the Owner commits this entry; PHASE 10 is closed by gate AG-P10-CLOSE (row OD-P10-28, commit `65b418c`) and its tag follows this commit.
+
+### 2026-12-10 — STEP 11.0 (PHASE 11 opening, contract and fairness protocol): closure record
+
+- **Gate:** AG-P11-0 is granted by the docs commit `c79d729bbca9ab2947c295882c3e2fd1be209dc1`, which adds `execution-contract-phase-11.md` and `protocol-phase-11-fairness.md` in this folder, with rows OD-P11-1 to OD-P11-4 inside the contract. This entry is the journal-only record commit that follows it.
+- **Done:** brainstorm, plan and question drafts; the Owner's answers recorded; an inventory of the inputs of the fairness audit (column names, types and category names, no counts); drafts 01 to 05 of the contract, the fairness protocol, the opening row and the reading-rights row, with the register spec and the thesis-track rules; an independent review and a short re-check, both by read-only sessions; the Owner's decisions applied (D1 to D19 and E1 to E15, as the contract records them); the final texts, built twice, the second time with the Owner's answers E12 to E15.
+- **Not done:** no PHASE 11 code, test or script, no audit run, no register file. The sessions of STEP 11.0 wrote no file of the repository. The facts of the key join come from a check the Owner ran; the advisory session wrote its script, read its output and relayed the facts; the drafting sessions saw neither.
+- **SHA-256 of the texts** (the register spec, the thesis rules and the two review reports are kept outside the repository):
+  - contract: `6b814bf88c01f3ad59b2b81e50275eb93a25a80c0fa44d25f914db61afca7dfc`
+  - fairness protocol, version 1: `28dba05f66760188b37c04a218a0615f693a90396485277ff8d1b7804f0ef90c`
+  - register spec `register-skeleton-spec-p110-05.md`: `c1c6ae8559dca16fce7f62847450ba8ac030dc4f1e35b3c9f1d5c96d719c976d`
+  - thesis-track rules `thesis-track-rules-p110-05.md`: `07d9f476cdec55c7df00dd17f06ca5426863a8b169027530100d537f4e5b7577`
+  - review (1) `review-report-p110-01.md`: `5f0fceb2d1b7f2c4fb7f63ebf3b0f4adcf7947e998369c020325823fae7e68fa`
+  - re-check `review-report-p110-02.md`: `a5a0e77b63aff8a4015954594d09e18fb26823903a6a9cfb16d9b0e22aa0cb13`
+- **Open items:**
+  - the display floor for a very small group and for the rows of a group inside a band (STEP 11.1);
+  - which committed record holds the SHA-256 of the run manifest of the prediction file, and who finds it (the row of the 11.1 values);
+  - the committee rubric, A-6 (before STEP 11.2 Pha 0);
+  - what the Owner-run check of D11 examines (the row that names it);
+  - the four documents behind the five README rows (before STEP 11.3);
+  - whether the loopback check is part of the second fresh-clone pass;
+  - from the reading rights: the hash column of the inventory, web access for the citation check and the list of unverified citations, headings-only reads, the reads of the review sessions for the claim audit.
+- **Next:** STEP 11.1 Pha 0 (M1, the file names, the row of the 11.1 values). The thesis track may start under its rules.
