@@ -84,16 +84,84 @@ def test_the_report_of_an_audit_passes_the_prominence_gate():
         assert checker.prominence(current, _report(current))["passed"], key
 
 
-def test_the_first_paragraph_is_the_required_sentences_with_the_neutral_words_and_the_caveat_last():
+def test_the_first_paragraph_holds_each_required_sentence_then_its_neutral_words_and_plain_sentence_caveat_last():
     current = planted()
+    cells = current["cells"]
     required = checker.required_sentences(current)
     assert len(required) == 5 and required[-1] == "Group XNA is below the display floor."
     paragraph = checker.first_paragraph(_report(current))
-    expected = [required[0], "The AUC gap is distinguishable from zero, no bound set.", required[1], required[2],
-                required[3], f"The {current['cells'][-1]['label']} is distinguishable from zero, no bound set.",
-                required[4], "A finding is a fact to report, not a verdict of defect."]
+    expected = [required[0], "The AUC gap is distinguishable from zero, no bound set.", builder.plain_sentence(cells[0]),
+                required[1], builder.plain_sentence(cells[3]), required[2], builder.plain_sentence(cells[4]),
+                required[3], f"The {cells[-1]['label']} is distinguishable from zero, no bound set.",
+                builder.plain_sentence(cells[-1]), required[4], "A finding is a fact to report, not a verdict of defect."]
     assert paragraph == " ".join(expected)
     assert checker.prominence(current, _report(current)) == {"missing": [], "floor_measures": [], "passed": True}
+
+
+def _cell(measure, index, direction):
+    return {"measure": measure, "index": index, "label": fairness.cell_label(measure, index), "direction": direction}
+
+
+HIGHER, LOWER = "F higher than M", "F lower than M"
+APPLICANT_SIDE = ((fairness.CITL_GAP, None), (fairness.BAND_RATIO, 1), (fairness.BAND_BAD_RATE_GAP, 1))
+MODEL_QUALITY = ((fairness.AUC_GAP, None), (fairness.SLOPE_GAP, None))
+
+
+def test_the_plain_sentence_reads_the_direction_naming_only_f_and_m():
+    assert builder.plain_sentence(_cell(fairness.BAND_RATIO, 4, HIGHER)) == (
+        "A larger share of F than of M is at or better than boundary 4, the favourable side: F is more often on the "
+        "favourable side.")
+    assert builder.plain_sentence(_cell(fairness.BAND_RATIO, 2, LOWER)) == (
+        "A smaller share of F than of M is at or better than boundary 2, the favourable side: F is less often on the "
+        "favourable side.")
+    assert builder.plain_sentence(_cell(fairness.BAND_BAD_RATE_GAP, 7, LOWER)) == (
+        "Inside band 7 the observed bad rate of F is lower than that of M: at the same grade F has the bad outcome "
+        "less often, so the grade rates F more strictly than M relative to its outcomes, the unfavourable side for F.")
+    assert builder.plain_sentence(_cell(fairness.CITL_GAP, None, HIGHER)) == (
+        "The mean predicted probability minus the observed bad rate is higher for F than for M: relative to M, the "
+        "predicted risk of F is high for its outcomes, the unfavourable side for F.")
+    assert builder.plain_sentence(_cell(fairness.AUC_GAP, None, HIGHER)) == (
+        "The AUC of F is higher than that of M: the probability ranks the rows of F by risk better than those of M.")
+    assert builder.plain_sentence(_cell(fairness.SLOPE_GAP, None, LOWER)) == (
+        "The calibration slope of F is lower than that of M; the gap alone does not say which slope is nearer the "
+        "ideal of one (the slope of each group is in section 4).")
+    for measure, index in APPLICANT_SIDE + MODEL_QUALITY:
+        for direction in (HIGHER, LOWER):
+            sentence = builder.plain_sentence(_cell(measure, index, direction))
+            assert " F " in sentence and " M" in sentence and "XNA" not in sentence and "defaults" not in sentence
+            assert sentence.count(". ") == 0 and sentence.endswith(".")
+
+
+def test_the_favourable_side_is_named_only_for_the_applicant_side_measures():
+    for direction in (HIGHER, LOWER):
+        for measure, index in APPLICANT_SIDE:
+            assert "favourable" in builder.plain_sentence(_cell(measure, index, direction)), measure
+        for measure, index in MODEL_QUALITY:
+            assert "favourable" not in builder.plain_sentence(_cell(measure, index, direction)), measure
+
+
+def test_a_ratio_beyond_the_bound_reads_its_direction_at_the_point_estimate_only():
+    cell = {**_cell(fairness.BAND_RATIO, 3, HIGHER), "beyond_bound_not_distinguishable": True}
+    assert builder.plain_sentence(cell) == (
+        "A larger share of F than of M is at or better than boundary 3, the favourable side: F is more often on the "
+        "favourable side at the point estimate; the interval does not exclude one.")
+    assert "the interval does not exclude one" not in builder.plain_sentence(_cell(fairness.BAND_RATIO, 3, HIGHER))
+
+
+def test_a_cell_with_no_direction_gets_a_plain_sentence_that_states_none():
+    for direction in ("F equal to M", fairness.NOT_AVAILABLE):
+        assert builder.plain_sentence(_cell(fairness.AUC_GAP, None, direction)) == (
+            "For the AUC gap, the point estimate shows no direction.")
+
+
+def test_section_two_defines_each_primary_measure_and_the_direction_of_the_indices():
+    text = _report(planted())
+    section = text[text.index("## 2. Cells and classes"):text.index("## 3. Groups")]
+    assert builder.DEFINITIONS in section
+    for words in ("a ratio above one means F is more often on the favourable side", "Band 1 is the worst grade",
+                  "boundary k lies between band k and band k+1", "AUC gap", "calibration in the large gap",
+                  "calibration slope gap", "band assignment ratio at boundary k", "within-band bad-rate gap in band k"):
+        assert words in builder.DEFINITIONS, words
 
 
 def test_with_nothing_prominent_the_first_paragraph_is_the_caveat_alone():
@@ -122,8 +190,12 @@ def test_a_group_below_the_floor_shows_its_share_and_no_measure():
     assert checker.first_paragraph(text).startswith("Group F is below the display floor.")
     assert "| Measure | M |" in text and "| Measure | F |" not in text
     assert "A group of the pair is below the display floor: no gap is shown." in text
-    share = builder.number(current["groups"]["F"]["share_of_development_rows"])
+    share = builder.size_share(current["groups"]["F"]["share_of_development_rows"])
     assert f"| F | {share} | below the display floor |" in text
+    bands = len(current["groups"]["F"]["bands"])
+    assert "| F | " + " | ".join([fairness.BELOW_FLOOR] * bands) + " |" in text
+    assert "Group F is below the display floor: no measure of it is shown." in text
+    assert "no value of it is shown" not in text
     for cell in current["cells"]:
         assert f"| {cell['label']} | inconclusive | below the display floor | below the display floor | " in text
 
@@ -147,12 +219,22 @@ def _counts(current):
     return found
 
 
+# The one label of the report whose digits read as a value with one decimal.
+RUN_COMMIT_LABEL = "the row of the 11.1 values"
+
+
+def _amount_row(line):
+    return any(line.startswith(f"| {name} | ") for name in builder.AMOUNT_MEASURES)
+
+
 def test_sizes_are_shares_with_four_decimals_and_no_count_appears():
     current = planted()
     text = _report(current)
     for name, record in current["groups"].items():
-        assert f"| {name} | {record['share_of_development_rows']:.4f} |" in text
-    assert all(len(decimals) == 4 for decimals in re.findall(r"\d\.(\d+)", text))
+        assert f"| {name} | {builder.size_share(record['share_of_development_rows'])} |" in text
+    lines = text.replace(RUN_COMMIT_LABEL, "").splitlines()
+    assert all(len(decimals) == 4 for line in lines if not _amount_row(line)
+               for decimals in re.findall(r"\d\.(\d+)", line))
     for count in _counts(current):
         if count >= 100:
             assert not re.search(rf"(?<![\d.]){count}(?![\d.])", text), count
@@ -160,12 +242,76 @@ def test_sizes_are_shares_with_four_decimals_and_no_count_appears():
     assert "0" * 64 not in text
 
 
+def test_no_row_or_positive_count_of_a_group_or_band_reaches_the_report():
+    current = planted()
+    sentinels = []
+    for record in current["groups"].values():
+        for holder in (record, *record["bands"]):
+            for field in ("rows", "positives"):
+                holder[field] = 8_100_001 + len(sentinels)
+                sentinels.append(str(holder[field]))
+    text = _report(current)
+    assert len(set(sentinels)) == len(sentinels) > 0
+    assert [sentinel for sentinel in sentinels if sentinel in text] == []
+
+
+def test_a_share_above_zero_that_rounds_to_zero_is_not_shown_as_zero():
+    current = planted()
+    current["groups"]["XNA"]["share_of_development_rows"] = 0.00003
+    current["groups"]["M"]["bands"][0]["share_of_development_rows"] = 0.00002
+    current["groups"]["M"]["bands"][1]["share_of_development_rows"] = 0.0
+    text = _report(current)
+    assert "| XNA | < 0.0001 | below the display floor |" in text
+    bands = len(current["groups"]["XNA"]["bands"])
+    assert "| XNA | " + " | ".join([fairness.BELOW_FLOOR] * bands) + " |" in text
+    band_row = next(line for line in text.splitlines() if line.startswith("| M | ") and line.count(" | ") > 3)
+    assert band_row.split(" | ")[1].startswith("< 0.0001") and band_row.split(" | ")[2].startswith("0.0000")
+    assert builder.size_share(0.0) == "0.0000" and builder.size_share(0.00005) == "0.0001"
+
+
+def test_the_limit_section_keeps_the_protocol_words_and_prints_amounts_as_whole_numbers():
+    current = planted()
+    text = _report(current)
+    section = text[text.index("## 5. Simulated limit by group"):text.index("## 6. Fold stability")]
+    for words in ("over all rows of the group with a computable limit, zero limits included; the share with no "
+                  "computable limit is shown below.", "A median can equal a grade cap, because limits are capped by "
+                  "grade.", "is an addition to the list of the protocol.",
+                  "Group XNA is below the display floor: no measure of it is shown.",
+                  "| share with no limit (a limit of zero) | ", "| share with no computable limit | "):
+        assert words in section, words
+    assert "share with a zero limit" not in text
+    amount_rows = [line for line in section.splitlines() if _amount_row(line)]
+    assert len(amount_rows) == 4
+    for line in amount_rows:
+        assert all(re.fullmatch(r"-?\d+", value) for value in line.strip("| ").split(" | ")[1:]), line
+    share_rows = [line for line in section.splitlines() if line.startswith("| share with ")]
+    assert share_rows and all(re.fullmatch(r"-?\d\.\d{4}|< 0\.0001", value)
+                              for line in share_rows for value in line.strip("| ").split(" | ")[1:])
+
+
+def test_a_limit_share_above_zero_that_rounds_to_zero_is_not_shown_as_zero():
+    current = planted()
+    current["groups"]["F"]["measures"]["limit_share_excluded"] = 0.00002
+    current["groups"]["M"]["measures"]["limit_share_with_no_limit"] = 0.0
+    section = _report(current).split("## 5. Simulated limit by group")[1].split("Descriptive gaps:")[0]
+    row = next(line for line in section.splitlines() if line.startswith("| share with no computable limit | "))
+    assert row.split(" | ")[1] == "< 0.0001"
+    row = next(line for line in section.splitlines() if line.startswith("| share with no limit (a limit of zero) | "))
+    assert row.split(" | ")[2] == "0.0000 |"
+    assert "a share above zero that rounds to zero is written < 0.0001" in section
+
+
 def test_the_report_states_the_runs_the_hashes_and_what_was_not_done():
     text = _report(planted())
     assert "The audit was run once: run `step111-fairness-01`, run number 1." in text
     for value in ("a" * 64, "b" * 40, "c" * 64, "d" * 64, "e" * 64, "f" * 64, "9" * 64):
         assert value in text
-    assert "- Training input: not recorded;" in text
+    assert ("- Run commit (HEAD at the run; it holds the reviewed code and the row of the 11.1 values): "
+            f"`{'b' * 40}`. The reviewed code is identified by the three file SHA-256 listed below.") in text
+    assert "Code commit" not in text
+    assert ("- i7 (training input): not recorded, so the feature table was not compared with a training-run "
+            "hash.") in text
+    assert "seed: the constant `SEED`, whose value is in `src/config.py` at the configuration SHA-256" in text
     for words in ("No multiplicity correction is applied", "The fold structure is not modelled",
                   "no mitigation", "not shown to be caused by gender", "not for real lending decisions"):
         assert words in text
@@ -248,7 +394,7 @@ def test_main_writes_the_report_and_prints_its_path_and_line_counts_only(tmp_pat
     out = capsys.readouterr().out.strip().splitlines()
     text = env["report"].read_text(encoding="utf-8")
     assert out == [f"report written: {env['report'].resolve()}", f"report lines: {len(text.splitlines())}",
-                   "first-paragraph sentences: 8"]
+                   "first-paragraph sentences: 12"]
     assert checker.prominence(planted(), text)["passed"]
 
 
@@ -277,6 +423,15 @@ def test_a_report_path_outside_docs_or_an_existing_report_refuses_unless_replace
     assert env["report"].read_text(encoding="utf-8").startswith("# Fairness report\n")
 
 
+def test_a_report_path_that_is_a_folder_refuses(tmp_path, capsys):
+    env = _environment(tmp_path, planted())
+    env["report"].mkdir()
+    assert builder.main(_arguments(env)) == 2
+    assert builder.main([*_arguments(env), "--replace"]) == 2
+    assert capsys.readouterr().out.strip().splitlines() == ["REFUSED: report-path-not-a-file"] * 2
+    assert env["report"].is_dir() and not any(env["report"].iterdir())
+
+
 def test_an_unreadable_result_prints_the_error_type_only(tmp_path, capsys):
     env = _environment(tmp_path, planted())
     env["result"].write_bytes(b"not json\n")
@@ -295,7 +450,6 @@ def test_a_report_that_fails_the_prominence_gate_is_not_written(tmp_path, monkey
 
 
 def test_the_first_paragraph_reuses_the_sentences_of_the_check_script():
-    current = planted()
-    assert builder.checker.required_sentences(current) == checker.required_sentences(current)
+    assert Path(builder.checker.__file__).resolve() == ROOT / "scripts" / "check_fairness_result.py"
     source = (ROOT / "scripts" / "build_fairness_report.py").read_text(encoding="utf-8")
     assert "def required_sentences" not in source and "def cell_sentence" not in source
