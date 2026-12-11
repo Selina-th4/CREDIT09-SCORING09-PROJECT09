@@ -88,6 +88,7 @@ Chi tiết trạng thái từng STEP và execution breakdown của PHASE 1:
 | [docs/integration-report.md](docs/integration-report.md) | **Integration report: PHASE 10** |
 | [docs/fairness-report.md](docs/fairness-report.md) | **Fairness report:** descriptive differences between gender groups, with no verdict |
 | [docs/evaluation-report.md](docs/evaluation-report.md) | **Evaluation report:** the project against its own criteria, and 18 limitations |
+| [docs/23-income-outliers.md](docs/23-income-outliers.md) | **Income outliers:** share of unusually high incomes on Development rows and how the pipeline treats them |
 
 ## Lộ trình
 
