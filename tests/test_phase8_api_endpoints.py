@@ -63,7 +63,8 @@ def written(value):
 def document_labels(served, name):
     """Return the labels of ``name`` as the synthetic documents write them, not as the label module parsed them."""
     rows = {feature: (full, short) for feature, full, short in api.label_rows(served["world"]["names"])}
-    return {"label_en": f"Synthetic label of {name}", "label_mark": "official", "label_vi": rows[name][0],
+    english = dict(api.english_rows(served["world"]["names"]))
+    return {"label_en": english[name], "label_mark": "official", "label_vi": rows[name][0],
             "label_vi_short": rows[name][1]}
 
 

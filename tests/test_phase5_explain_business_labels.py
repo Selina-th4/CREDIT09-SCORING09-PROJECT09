@@ -21,6 +21,7 @@ def _helper():
 
 
 syn = _helper()
+ROOT = _Path(__file__).resolve().parents[1]
 
 DICTIONARY = "\n".join([
     "# Synthetic dictionary",
@@ -192,3 +193,66 @@ def test_rendered_document_parses_back_to_the_labels(official):
     piped = ("PIPED", bl.Label(text="a | b", mark=bl.DERIVED, family="F2", sources=("t #1",)))
     rows = bl.parse_document(bl.render([*entries, piped]))
     assert rows == [(name, label.family, label.mark, label.text) for name, label in [*entries, piped]]
+
+
+PREVIOUS_CREDIT_WORDS = ("the final amount of credit of the previous application, which may differ from the amount the "
+                         "client first applied for")
+PREVIOUS_CREDIT_LABELS = {
+    f"PREV_AMT_CREDIT_{agg}": f"{words} over the client's previous applications of: {PREVIOUS_CREDIT_WORDS}"
+    for agg, words in (("SUM", "Total"), ("MEAN", "Average"), ("MIN", "Minimum"), ("MAX", "Maximum"))}
+
+
+@pytest.fixture(scope="module")
+def committed():
+    """Return the rows and the bytes of the labels document and the official texts of the dictionary beside it."""
+    document = (ROOT / "docs" / "business-labels.md").read_bytes()
+    dictionary = (ROOT / "docs" / "tu-dien-du-lieu.md").read_text(encoding="utf-8")
+    return {"document": document, "rows": bl.parse_document(document.decode("utf-8")),
+            "official": bl.official_texts(dictionary)}
+
+
+def test_no_label_of_the_document_holds_a_column_name(committed):
+    names = {column for _, column in committed["official"]} | {row[0] for row in committed["rows"]}
+    holding = [name for name, _, _, text in committed["rows"] if names & set(re.findall(r"\w+", text))]
+    assert holding == []
+
+
+def test_the_previous_credit_labels_have_their_fixed_words(committed):
+    texts = {name: text for name, _, _, text in committed["rows"]}
+    assert {name: texts[name] for name in PREVIOUS_CREDIT_LABELS} == PREVIOUS_CREDIT_LABELS
+    for name, text in PREVIOUS_CREDIT_LABELS.items():
+        label = bl.label_for(name, committed["official"])
+        assert (label.text, label.mark, label.family) == (text, bl.DERIVED, "F2")
+        assert label.sources == (committed["official"][("previous_application.csv", "AMT_CREDIT")][1],)
+
+
+def test_the_document_is_rendered_again_byte_for_byte_from_its_names_and_the_dictionary(committed):
+    entries = bl.dictionary([row[0] for row in committed["rows"]], committed["official"])
+    # Compared outside the assert so that a failure does not print the whole document.
+    equal = bl.render(entries).encode("utf-8") == committed["document"]
+    assert equal
+
+
+def _with_description(official, text):
+    return {**official, ("bureau.csv", "AMOUNT_Y"): (text, "bureau.csv #5")}
+
+
+@pytest.mark.parametrize("text", ["Differs from AMOUNT_X of the client", "Amount - STATUS_Z", "AMOUNT_Y",
+                                  "Value (`COUNT_Q`), monthly", "Differs from BUR_AMOUNT_Y_SUM"])
+def test_a_label_that_holds_a_column_name_is_refused_without_quoting_it(official, text):
+    with pytest.raises(ExplanationRefused) as refused:
+        bl.label_for("BUR_AMOUNT_Y_SUM", _with_description(official, text))
+    assert refused.value.reasons == ["label-holds-a-column-name"]
+
+
+def test_a_label_that_holds_the_name_of_another_source_feature_is_refused(official):
+    changed = _with_description(official, "Follows PREV_ROW_COUNT of the client")
+    assert bl.label_for("BUR_AMOUNT_Y_SUM", changed).family == "F2"
+    with pytest.raises(ExplanationRefused, match="^label-holds-a-column-name$"):
+        bl.dictionary(["BUR_AMOUNT_Y_SUM", "PREV_ROW_COUNT"], changed)
+
+
+@pytest.mark.parametrize("text", ["Average (_AVG suffix), median (_MEDI suffix)", "The amount_x in lower case",
+                                  "AMOUNT_X1 is no column", "Income and STATUS of the client"])
+def test_words_that_are_no_column_name_are_accepted(official, text):
+    assert bl.label_for("BUR_AMOUNT_Y_SUM", _with_description(official, text)).text.endswith(text)

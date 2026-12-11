@@ -2,8 +2,9 @@
 
 A source feature is classified by its name into exactly one family. Family F1 quotes the official description of an
 application column verbatim and is marked ``official``; families F2 to F6 fill one fixed template with the official
-description of the column they are built on and fixed words of their table, and are marked ``derived``. A name in no
-family, or in several, is refused; no free text is written.
+description of the column they are built on and fixed words of their table, and are marked ``derived``. Where an
+official description names other columns, the derived label holds the words of ``REPLACED_DESCRIPTIONS`` instead. A name
+in no family, or in several, is refused, and so is a label that holds a column name; no free text is written.
 """
 
 from __future__ import annotations
@@ -36,6 +37,10 @@ SHARED_BUILDING_WORDS = {
     "FONDKAPREMONT": "major repair fund", "HOUSETYPE": "house type", "WALLSMATERIAL": "wall material",
     "EMERGENCYSTATE": "emergency state"}
 SHARED_PHONE_WORDS = {"FLAG_WORK_PHONE": "home phone, flag 1", "FLAG_PHONE": "home phone, flag 2"}
+REPLACED_DESCRIPTIONS = {
+    ("previous_application.csv", "AMT_CREDIT"): "the final amount of credit of the previous application, which may "
+                                                "differ from the amount the client first applied for"}
+HOLDS_A_COLUMN_NAME = "label-holds-a-column-name"
 _OUTSIDE_SOURCE = re.compile(r"^EXT_SOURCE_(\d)$")
 
 _PREFIX = "BUR|BB|PREV|INST|POS|CC"
@@ -57,6 +62,7 @@ _PER_GROUP_COUNT = re.compile(r"^(BB|INST|POS)_LOAN_(?:MONTH_COUNT|ROW_COUNT)_(M
 _TWO_LEVEL = re.compile(r"^(INST|POS|CC)_([A-Z0-9_]+)_(?:LOAN|ACCOUNT)_(MEAN|MIN|MAX)_(MEAN|MIN|MAX)$")
 _SECTION_7 = "## 7."
 _CELL_SPLIT = re.compile(r"(?<!\\)\|")
+_WORD = re.compile(r"\w+")
 
 
 @dataclass(frozen=True)
@@ -126,7 +132,8 @@ def _f2(name, official) -> Label:
         column, currency = column[: -len("_CUR1")], " in currency 1"
     found = _official(official, prefix, column)
     words = AGG_WORDS[agg].capitalize()
-    return _derived(f"{words} over the client's {RECORD_WORDS[prefix]}{currency} of: {found[0]}", "F2", found)
+    description = REPLACED_DESCRIPTIONS.get((TABLES[prefix], column), found[0])
+    return _derived(f"{words} over the client's {RECORD_WORDS[prefix]}{currency} of: {description}", "F2", found)
 
 
 def _f3(name, official) -> Label:
@@ -199,12 +206,24 @@ def shared_qualifier(name) -> str:
     raise ExplanationRefused(["shared-description-without-qualifier"])
 
 
+def _refuse_a_column_name(text, names) -> None:
+    """Refuse a label text that holds one of ``names`` as a whole word in the same letter case."""
+    if not names.isdisjoint(_WORD.findall(text)):
+        raise ExplanationRefused([HOLDS_A_COLUMN_NAME])
+
+
 def label_for(name, official, shared_official=frozenset()) -> Label:
-    """Return the label of the source feature ``name``; the only function that writes a label.
+    """Return the label of the source feature ``name``; a label that holds an official column name is refused.
 
     ``shared_official`` names the F1 source features whose official description another source feature also has;
     their label is the description verbatim followed by the words of ``shared_qualifier`` in parentheses.
     """
+    label = _family_label(name, official, shared_official)
+    _refuse_a_column_name(label.text, {name, *(column for _, column in official)})
+    return label
+
+
+def _family_label(name, official, shared_official) -> Label:
     family = family_of(name)
     if family == "F1":
         text, source = _official(official, "APP", name)
@@ -223,12 +242,16 @@ def label_for(name, official, shared_official=frozenset()) -> Label:
 
 
 def dictionary(source_features, official) -> list:
-    """Return (source feature, label) for each source feature, in the order given; a repeated name is refused."""
+    """Return (source feature, label) for each source feature, in the order given; a repeated name is refused, and so
+    is a label that holds the name of a source feature."""
     names = list(source_features)
     if len(set(names)) != len(names):
         raise ExplanationRefused(["source-feature-repeated"])
     shared = shared_official_names(names, official)
-    return [(name, label_for(name, official, shared)) for name in names]
+    entries = [(name, label_for(name, official, shared)) for name in names]
+    for _, label in entries:
+        _refuse_a_column_name(label.text, set(names))
+    return entries
 
 
 def shared_official_names(names, official) -> frozenset:

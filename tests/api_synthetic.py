@@ -156,17 +156,24 @@ def contract_entries() -> list:
             history(HISTORY_VALUE, "aggregate.mean", feature_contract.NO_SOURCE_ROWS, [f"{HISTORY_TABLE}:AMOUNT"])]
 
 
+def english_rows(names) -> list:
+    """Return (feature, label) rows, one per source feature; the label holds its position, never the feature name."""
+    return [(name, f"Synthetic label no. {index}") for index, name in enumerate(names, start=1)]
+
+
 def english_document(names) -> bytes:
     """Return an English label document in the rendered form, one synthetic label per source feature."""
     lines = ["# Business labels", "", "| Source feature | Family | Mark | Label | Dictionary source |",
              "|---|---|---|---|---|"]
-    lines += [f"| `{name}` | F1 | official | Synthetic label of {name} | synthetic |" for name in names]
+    lines += [f"| `{name}` | F1 | official | {label} | synthetic |" for name, label in english_rows(names)]
     return ("\n".join(lines) + "\n").encode("utf-8")
 
 
 def label_rows(names) -> list:
-    """Return (feature, full label, short label) rows, one per source feature."""
-    return [(name, f"Nhãn đầy đủ tổng hợp của {name}", f"Nhãn ngắn {name}") for name in names]
+    """Return (feature, full label, short label) rows, one per source feature; a label holds the position of its
+    feature, never the feature name."""
+    return [(name, f"Nhãn đầy đủ tổng hợp số {index}", f"Nhãn ngắn số {index}")
+            for index, name in enumerate(names, start=1)]
 
 
 def grade_rows(n_grades) -> list:

@@ -49,16 +49,24 @@ def test_the_parsed_tables_are_the_rows_written_into_the_documents(world):
     tables = labels.checked_tables(world["root"], world["n_grades"])
     rows = api.label_rows(world["names"])
     # The English document of the synthetic world writes one label of this form, marked official, per feature.
-    assert tables.english == {name: (f"Synthetic label of {name}", "official") for name in world["names"]}
+    english = dict(api.english_rows(world["names"]))
+    assert tables.english == {name: (english[name], "official") for name in world["names"]}
     assert tables.full == {name: full for name, full, _ in rows}
     assert tables.short == {name: short for name, _, short in rows}
     assert tables.grades == tuple(api.grade_rows(world["n_grades"]))
     name, full, short = rows[0]
     assert labels.field_labels(tables, name) == {
-        "label_en": f"Synthetic label of {name}", "label_mark": "official", "label_vi": full, "label_vi_short": short}
+        "label_en": english[name], "label_mark": "official", "label_vi": full, "label_vi_short": short}
     info = labels.grade_info(tables, "G1")
     assert info["count"] == world["n_grades"] and info["code"] == "G1"
     assert {row[0]: row for row in api.grade_rows(world["n_grades"])}["G1"][1:] == (info["name_vi"], info["rank"])
+
+
+def test_no_synthetic_label_holds_a_feature_name(world):
+    tables = labels.checked_tables(world["root"], world["n_grades"])
+    texts = [*(text for text, _ in tables.english.values()), *tables.full.values(), *tables.short.values()]
+    assert len(texts) == 3 * len(world["names"])
+    assert not [text for text in texts if any(name in text for name in world["names"])]
 
 
 def test_an_unknown_feature_or_grade_is_refused(world):
