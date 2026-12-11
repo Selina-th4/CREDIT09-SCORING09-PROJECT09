@@ -13,7 +13,9 @@ Luồng: 7 bảng nguồn → feature table cấp khách hàng → mô hình + h
 
 ## Trạng thái
 
-**PHASE 0 đến PHASE 10: xong. PHASE 10 — Tích hợp và kiểm thử hệ thống: báo cáo tại [docs/integration-report.md](docs/integration-report.md). PHASE 11: chưa bắt đầu.** Ngày đóng của từng PHASE là ngày của thẻ git `phaseN-closed` (bảng Lộ trình bên dưới).
+**PHASE 0 đến PHASE 10: xong. PHASE 10 — Tích hợp và kiểm thử hệ thống: báo cáo tại [docs/integration-report.md](docs/integration-report.md). PHASE 11: đang thực hiện.** Ngày đóng của từng PHASE là ngày của thẻ git `phaseN-closed` (bảng Lộ trình bên dưới).
+
+[plans/260925-roadmap-phase-0-10/plan.md](plans/260925-roadmap-phase-0-10/plan.md) và [docs/00-pham-vi-du-an.md](docs/00-pham-vi-du-an.md) được giữ nguyên vì hồ sơ của các PHASE trước ghi mã băm của chúng; dòng trạng thái và số gói trong hai tệp đó là của thời điểm viết. Trạng thái và số gói hiện tại xem ở README này.
 
 Bảng dưới chỉ liệt kê các STEP của PHASE 0 và PHASE 1.
 
@@ -72,11 +74,11 @@ Chi tiết trạng thái từng STEP và execution breakdown của PHASE 1:
 | [docs/20-phase-3-tuning.md](docs/20-phase-3-tuning.md) | **PHASE 3, STEP 3.4: Tuning** |
 | [docs/21-phase-3-imbalance-and-ablations.md](docs/21-phase-3-imbalance-and-ablations.md) | **PHASE 3, STEP 3.5 and STEP 3.6: Imbalance variants and ablations** |
 | [docs/22-phase-3-analysis-and-handoff.md](docs/22-phase-3-analysis-and-handoff.md) | **PHASE 3, STEP 3.7 and STEP 3.8: Analysis and handoff to PHASE 4** |
-| [docs/explanation-report.md](docs/explanation-report.md) | Xem tài liệu |
-| [docs/scoring-report.md](docs/scoring-report.md) | Xem tài liệu |
-| [docs/model-card.md](docs/model-card.md) | Xem tài liệu |
-| [docs/khao-sat-chi-so-credit-scoring.md](docs/khao-sat-chi-so-credit-scoring.md) | Xem tài liệu |
-| [docs/quyet-dinh-da-chot.md](docs/quyet-dinh-da-chot.md) | Xem tài liệu |
+| [docs/explanation-report.md](docs/explanation-report.md) | **Explanation report:** SHAP contributions, additivity checks, reason codes and the comparison with the WOE scorecard |
+| [docs/scoring-report.md](docs/scoring-report.md) | **Scoring report:** simulated score, risk grades, bad rate by grade and simulated limits |
+| [docs/model-card.md](docs/model-card.md) | **Model card:** the chosen model, its data, metrics, calibration, intended use and limitations |
+| [docs/khao-sat-chi-so-credit-scoring.md](docs/khao-sat-chi-so-credit-scoring.md) | **Survey of credit scoring metrics:** which metrics are used and the source of each statement |
+| [docs/quyet-dinh-da-chot.md](docs/quyet-dinh-da-chot.md) | **Decision log:** the decisions of the project |
 | [docs/business-labels.md](docs/business-labels.md) | **Business labels** |
 | [docs/business-labels-vi.md](docs/business-labels-vi.md) | **Vietnamese business labels** |
 | [docs/whatif-business-logic-contract.md](docs/whatif-business-logic-contract.md) | **What-if business-logic contract** |
@@ -84,6 +86,8 @@ Chi tiết trạng thái từng STEP và execution breakdown của PHASE 1:
 | [docs/api-contract.md](docs/api-contract.md) | **CREDIT09 API contract, version 4** |
 | [docs/ui-ux-contract.md](docs/ui-ux-contract.md) | **CREDIT09 UI/UX contract, version 10** |
 | [docs/integration-report.md](docs/integration-report.md) | **Integration report: PHASE 10** |
+| [docs/fairness-report.md](docs/fairness-report.md) | **Fairness report:** descriptive differences between gender groups, with no verdict |
+| [docs/evaluation-report.md](docs/evaluation-report.md) | **Evaluation report:** the project against its own criteria, and 18 limitations |
 
 ## Lộ trình
 
@@ -100,7 +104,7 @@ Chi tiết trạng thái từng STEP và execution breakdown của PHASE 1:
 | 8 | Backend FastAPI | Xong, thẻ `phase8-closed` (2026-11-28) |
 | 9 | Frontend Next.js | Xong, thẻ `phase9-closed` (2026-12-06) |
 | 10 | Tích hợp và kiểm thử hệ thống | Xong, thẻ `phase10-closed` |
-| 11 | Fairness, hạn chế và báo cáo | Chưa bắt đầu |
+| 11 | Fairness, hạn chế và báo cáo | Đang thực hiện |
 
 ## Dữ liệu
 
