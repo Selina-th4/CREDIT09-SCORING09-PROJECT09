@@ -130,3 +130,82 @@ Carried from earlier steps:
 14. The refit-shift diagnostic is in-sample for the refit; a change of scale cannot be separated from overfitting; the pooled out-of-fold calibrator is applied to the refit unchanged.
 15. No published example was used to test DeLong, H-measure or partial Gini; hand-computed examples and loop oracles only.
 16. Partial Gini uses the literal reading of its source (predicted-PD axis, b = 0.4) with no checked normalisation source.
+
+## Measures at one cut-off, calibration curve and further limitations
+
+This part was added after the rest of the card. Every figure in it is measured on one data part: **Development, cross-fitted, not the test split**. The predictions are the calibrated out-of-fold predictions of the final model, the same file as in the fairness audit. They come from the models of the folds, while the service uses the model refitted on the whole Development part.
+
+### Confusion matrix, accuracy, precision, recall and F1
+
+A customer is predicted as a default when the predicted probability is above the cut-off. The cut-off is the one of section 6.4 of the PHASE 4 protocol: it is set so that the share of customers predicted as a default equals the default rate as nearly as the scores allow. The default rate is the mean of the label in the checked prediction file, which holds the Development rows.
+
+| Measure (Development, cross-fitted, not the test split) | Value |
+|---|---|
+| Cut-off on the predicted probability | 0.2133 |
+| Default rate | 0.0807 |
+| Share predicted as default | 0.0807 |
+| Accuracy | 0.8908 |
+| Precision | 0.3235 |
+| Recall | 0.3235 |
+| F1 | 0.3235 |
+| True negatives: no default, predicted as no default (share of all rows) | 0.8647 |
+| False positives: no default, predicted as default (share of all rows) | 0.0546 |
+| False negatives: default, predicted as no default (share of all rows) | 0.0546 |
+| True positives: default, predicted as default (share of all rows) | 0.0261 |
+
+All values are rounded to four decimals, the cut-off too. The four shares may therefore miss one by a unit in the last place. Accuracy counts the two kinds of correct prediction together. An accuracy given elsewhere in this card has its own stated cut-off and data part; the two values can be compared only when both are the same.
+
+**Why these measures are secondary.** They describe the model at one cut-off only, and another cut-off gives other values. The project has no business cut-off, and this one is not proposed as a rule for accepting or refusing a customer. Precision, recall and F1 are equal or almost equal here by construction, because about as many customers are predicted as a default as there are defaults; their equality says nothing about the quality of the model. Defaults are the smaller class, so a high accuracy can be reached without finding them. The quality of the model is judged first by measures that need no cut-off and by the calibration.
+
+### Calibration curve
+
+The customers are sorted by predicted probability and cut into ten bins of equal size, or sizes that differ by one. For each bin the table gives the mean predicted probability and the share of customers who defaulted.
+
+| Bin (1 = lowest probabilities) | Mean predicted probability | Observed default rate |
+|---|---|---|
+| 1 | 0.0096 | 0.0100 |
+| 2 | 0.0172 | 0.0148 |
+| 3 | 0.0244 | 0.0220 |
+| 4 | 0.0324 | 0.0308 |
+| 5 | 0.0424 | 0.0400 |
+| 6 | 0.0552 | 0.0571 |
+| 7 | 0.0732 | 0.0766 |
+| 8 | 0.1007 | 0.1051 |
+| 9 | 0.1497 | 0.1506 |
+| 10 | 0.3026 | 0.3004 |
+
+The chart shows the same values as the table. The blue line is the mean predicted probability and the orange line is the observed default rate. The horizontal axis is the number of the bin and not a probability, because the bins are not evenly spaced in probability. Where the two lines are close, the predicted and the observed rates agree.
+
+```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#1f77b4, #ff7f0e"}}}}%%
+xychart-beta
+    title "Calibration by bin (Development, cross-fitted, not the test split)"
+    x-axis "Bin (1 = lowest probabilities)" [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    y-axis "Rate" 0 --> 0.35
+    line [0.0096, 0.0172, 0.0244, 0.0324, 0.0424, 0.0552, 0.0732, 0.1007, 0.1497, 0.3026]
+    line [0.0100, 0.0148, 0.0220, 0.0308, 0.0400, 0.0571, 0.0766, 0.1051, 0.1506, 0.3004]
+```
+
+### Ensemble: considered and not done
+
+An ensemble that combines several of the trained models was considered and not built. The scope of the project asks for an explanation of every single prediction with SHAP values and for a scorecard, and it judges that a single model can be defended on these points and an ensemble cannot (`docs/00-pham-vi-du-an.md`, section 6). No such ensemble was trained, so the project cannot say whether one would have performed better.
+
+### The score is simulated
+
+The score, the grades and the credit limits of this project are simulated. The score is not a FICO score and not an official credit score of any credit bureau or lender. Its scale, the grades and the limits were chosen by the project. They must not be used for real lending decisions.
+
+### Further limitations
+
+- **Paid-out loans only.** Every labelled row is a loan that was paid out, and the data hold no outcome for an applicant who was refused. [INFERENCE from the definition of the label.] The probabilities describe applicants like those who were accepted before.
+- **No out-of-time test.** The test split is a random stratified part of the same application table. The results do not say how the model would do on applicants of a later year or in another economic situation.
+- **No loss given default and no exposure at default.** The project estimates the probability of default only, so it cannot compute an expected loss.
+
+All limitations of the project, with what would remove each, are in section 4 of `docs/evaluation-report.md`.
+
+### Local demo and the EU AI Act
+
+The service runs on one machine, has no authentication and sets no limit on the size of a request. The profiles in the demo are invented: each is built as a customer with no credit history and with most values missing, so their results say nothing about real applicants. The EU AI Act classifies AI systems intended to assess the creditworthiness of natural persons or to establish their credit score as high-risk, except systems used to detect financial fraud (Article 6(2) and Annex III, point 5(b)). After an amendment of 2026, the rules for these systems apply from 2 December 2027. The project did not assess itself against that act or any other law, and it is not for real lending decisions.
+
+### Fairness
+
+The fairness audit of the final model is reported in `docs/fairness-report.md`. It compares groups by gender only, on the same Development predictions, and it gives no verdict. A gap in that report is a measured fact whose cause is not shown, and the absence of a finding does not mean that the system is fair.
