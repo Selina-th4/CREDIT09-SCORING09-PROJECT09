@@ -1,59 +1,58 @@
 # CREDIT09-SCORING09-PROJECT09
 
-Hệ thống chấm điểm tín dụng khách hàng cá nhân bằng Machine Learning, kết hợp mô hình giải
-thích và dashboard hỗ trợ đánh giá rủi ro. Đồ án tốt nghiệp Data Science / AI.
+A credit scoring system for individual customers built with machine learning, with model
+explanations and a dashboard that supports risk assessment. Graduation project in Data Science / AI.
 
-Luồng: 7 bảng nguồn → feature table cấp khách hàng → mô hình + hiệu chuẩn → xác suất vỡ nợ
-→ Credit Score 300–850 → bậc rủi ro → hạn mức mô phỏng → SHAP → What-if → API → giao diện.
+Flow: 7 source tables → customer-level feature table → model + calibration → probability of default
+→ Credit Score 300–850 → risk grade → simulated limit → SHAP → What-if → API → interface.
 
-> **Hệ thống mô phỏng phục vụ nghiên cứu học tập.** Credit Score và hạn mức trong dự án này
-> là **thang đo mô phỏng**, không phải FICO Score, không phải điểm tín dụng hay chính sách
-> tín dụng chính thức của bất kỳ ngân hàng hoặc tổ chức nào. Không dùng để ra quyết định
-> tín dụng thật.
+> **A simulated system for study and research.** The Credit Score and the limit in this project
+> are **simulated scales**. They are not a FICO Score, and not an official credit score or credit
+> policy of any bank or organisation. Do not use them for real credit decisions.
 
-## Trạng thái
+## Status
 
-**PHASE 0 đến PHASE 11: đã đóng. PHASE 10 — Tích hợp và kiểm thử hệ thống: báo cáo tại [docs/integration-report.md](docs/integration-report.md). PHASE 11 — Fairness, hạn chế và báo cáo: tiêu chí đạt và chưa đạt tại [docs/evaluation-report.md](docs/evaluation-report.md).** Ngày đóng của từng PHASE là ngày của thẻ git `phaseN-closed` (bảng Lộ trình bên dưới).
+**PHASE 0 to PHASE 11: closed. PHASE 10 — System integration and testing: report at [docs/integration-report.md](docs/integration-report.md). PHASE 11 — Fairness, limitations and reporting: criteria met and not met at [docs/evaluation-report.md](docs/evaluation-report.md).** The closing date of each PHASE is the date of the git tag `phaseN-closed` (see the Roadmap table below).
 
-[plans/260925-roadmap-phase-0-10/plan.md](plans/260925-roadmap-phase-0-10/plan.md) và [docs/00-pham-vi-du-an.md](docs/00-pham-vi-du-an.md) được giữ nguyên vì hồ sơ của các PHASE trước ghi mã băm của chúng; dòng trạng thái và số gói trong hai tệp đó là của thời điểm viết. Trạng thái và số gói hiện tại xem ở README này.
+[plans/260925-roadmap-phase-0-10/plan.md](plans/260925-roadmap-phase-0-10/plan.md) and [docs/00-pham-vi-du-an.md](docs/00-pham-vi-du-an.md) are kept unchanged because the records of the earlier PHASEs hold their hashes; the status line and the package counts in those two files are those of the time of writing. For the current status and package counts, see this README.
 
-Bảng dưới chỉ liệt kê các STEP của PHASE 0 và PHASE 1.
+The table below lists only the STEPs of PHASE 0 and PHASE 1.
 
-| STEP | Nội dung | Trạng thái |
+| STEP | Content | Status |
 |---|---|---|
-| 0.1 | Repo, git, `.gitignore` | Xong |
-| 0.2 | Cấu trúc thư mục | Xong |
-| 0.3 | Môi trường Python 3.12, ghim dependency | Xong |
-| 0.4 | Nạp và kiểm tra toàn vẹn dữ liệu thô | Xong |
-| 0.5 | Khóa phạm vi thành văn bản | Xong |
-| 0.6 | Nhật ký quyết định — 48 quyết định của Owner | Xong |
-| 0.7 | Đồng bộ cấu hình với quyết định đã chốt | Xong |
-| 0.8 | Pre-Phase-1 Readiness Audit | Xong |
-| 1.0 | Config Governance Hardening | Xong |
-| 1.1 | Data Dictionary | Xong |
-| 1.2 | EDA `application_train` | Xong |
-| 1.3 | EDA `bureau` + `bureau_balance` | Xong |
-| 1.4 | EDA `previous_application` + `installments_payments` | Xong |
-| 1.5 | EDA `POS_CASH_balance` + `credit_card_balance` | Xong |
+| 0.1 | Repository, git, `.gitignore` | Done |
+| 0.2 | Folder structure | Done |
+| 0.3 | Python 3.12 environment, pinned dependencies | Done |
+| 0.4 | Loading and integrity check of the raw data | Done |
+| 0.5 | Scope fixed in writing | Done |
+| 0.6 | Decision log — 48 decisions of the Owner | Done |
+| 0.7 | Configuration aligned with the fixed decisions | Done |
+| 0.8 | Pre-Phase-1 Readiness Audit | Done |
+| 1.0 | Config Governance Hardening | Done |
+| 1.1 | Data Dictionary | Done |
+| 1.2 | EDA `application_train` | Done |
+| 1.3 | EDA `bureau` + `bureau_balance` | Done |
+| 1.4 | EDA `previous_application` + `installments_payments` | Done |
+| 1.5 | EDA `POS_CASH_balance` + `credit_card_balance` | Done |
 | 1.6 | Temporal semantics | Complete (Owner-accepted 2026-09-29) |
 | 1.7 | Leakage evidence | Complete (technical commit Owner-approved 2026-09-30) |
 | 1.8 | PHASE 1 handoff | Complete (Owner-approved 2026-09-30) — READY WITH CARRY-FORWARD |
 
-Chi tiết trạng thái từng STEP và execution breakdown của PHASE 1:
+Detailed status of each STEP and execution breakdown of PHASE 1:
 [plans/260925-roadmap-phase-0-10/nhat-ky-thuc-thi.md](plans/260925-roadmap-phase-0-10/nhat-ky-thuc-thi.md)
 
-## Tài liệu
+## Documents
 
-| Tài liệu | Nội dung |
+| Document | Content |
 |---|---|
-| [docs/00-pham-vi-du-an.md](docs/00-pham-vi-du-an.md) | **Phạm vi dự án** — bài toán, dữ liệu, mô hình, đánh giá, ranh giới, danh sách chưa chốt |
-| [plans/260925-roadmap-phase-0-10/plan.md](plans/260925-roadmap-phase-0-10/plan.md) | **Lộ trình 12 PHASE** — mục tiêu và tiêu chí hoàn thành từng phase |
-| [plans/260925-roadmap-phase-0-10/nhat-ky-thuc-thi.md](plans/260925-roadmap-phase-0-10/nhat-ky-thuc-thi.md) | **Nhật ký thực thi** — trạng thái từng STEP và execution breakdown PHASE 1 |
-| [docs/tu-dien-du-lieu.md](docs/tu-dien-du-lieu.md) | **Từ điển dữ liệu** — 219 mô tả cột chính thức, độ phủ, điểm lệch |
-| [docs/01-khao-sat-application-train.md](docs/01-khao-sat-application-train.md) | **Khảo sát `application_train`** — schema, biến mục tiêu, missingness, phân phối, anomaly inventory, liên hệ mô tả với biến mục tiêu |
-| [docs/02-khao-sat-bureau.md](docs/02-khao-sat-bureau.md) | **Khảo sát `bureau` + `bureau_balance`** — ENTITY và PANEL THÁNG, schema, missingness, phân phối, anomaly inventory, quan hệ khóa và độ phủ |
-| [docs/03-khao-sat-previous.md](docs/03-khao-sat-previous.md) | **Khảo sát `previous_application` + `installments_payments`** — ENTITY và EVENT, schema, missingness, phân phối, anomaly inventory, quan hệ khóa và độ phủ |
-| [docs/04-khao-sat-pos-card.md](docs/04-khao-sat-pos-card.md) | **Khảo sát `POS_CASH_balance` + `credit_card_balance`** — hai bảng cùng kiểu hạt PANEL THÁNG, schema, missingness, phân phối, anomaly inventory, quan hệ khóa và độ phủ |
+| [docs/00-pham-vi-du-an.md](docs/00-pham-vi-du-an.md) | **Project scope** — problem, data, models, evaluation, boundaries, list of open items |
+| [plans/260925-roadmap-phase-0-10/plan.md](plans/260925-roadmap-phase-0-10/plan.md) | **Roadmap of 12 PHASEs** — goals and completion criteria of each phase |
+| [plans/260925-roadmap-phase-0-10/nhat-ky-thuc-thi.md](plans/260925-roadmap-phase-0-10/nhat-ky-thuc-thi.md) | **Execution journal** — status of each STEP and execution breakdown of PHASE 1 |
+| [docs/tu-dien-du-lieu.md](docs/tu-dien-du-lieu.md) | **Data dictionary** — 219 official column descriptions, coverage, discrepancies |
+| [docs/01-khao-sat-application-train.md](docs/01-khao-sat-application-train.md) | **Survey of `application_train`** — schema, target variable, missingness, distributions, anomaly inventory, descriptive association with the target variable |
+| [docs/02-khao-sat-bureau.md](docs/02-khao-sat-bureau.md) | **Survey of `bureau` + `bureau_balance`** — ENTITY and MONTHLY PANEL, schema, missingness, distributions, anomaly inventory, key relations and coverage |
+| [docs/03-khao-sat-previous.md](docs/03-khao-sat-previous.md) | **Survey of `previous_application` + `installments_payments`** — ENTITY and EVENT, schema, missingness, distributions, anomaly inventory, key relations and coverage |
+| [docs/04-khao-sat-pos-card.md](docs/04-khao-sat-pos-card.md) | **Survey of `POS_CASH_balance` + `credit_card_balance`** — two tables with the same grain, MONTHLY PANEL, schema, missingness, distributions, anomaly inventory, key relations and coverage |
 | [docs/05-temporal-semantics.md](docs/05-temporal-semantics.md) | **Temporal semantics** — 219/219 classification, evidence and consistency axes, discrepancy registry D1–D8, `MONTHS_BALANCE` case study, `365243` investigation |
 | [docs/06-leakage-evidence.md](docs/06-leakage-evidence.md) | **Leakage evidence** — OUTCOME and AVAILABILITY evidence for 40 assessment units, evidence-only statuses, D1–D8 cross-reference, questions handed to PHASE 2; no leak-free, safety or feature-approval conclusion |
 | [docs/07-phase-1-handoff.md](docs/07-phase-1-handoff.md) | **PHASE 1 handoff** — customer coverage of the seven tables (STEP 1.3 erratum), relationship/key audit, dictionary reconciliation, provenance register, carry-forward register, PHASE 2 Entry Contract, readiness verdict |
@@ -90,49 +89,49 @@ Chi tiết trạng thái từng STEP và execution breakdown của PHASE 1:
 | [docs/evaluation-report.md](docs/evaluation-report.md) | **Evaluation report:** the project against its own criteria, and 18 limitations |
 | [docs/23-income-outliers.md](docs/23-income-outliers.md) | **Income outliers:** share of unusually high incomes on Development rows and how the pipeline treats them |
 
-## Lộ trình
+## Roadmap
 
-| PHASE | Nội dung | Trạng thái |
+| PHASE | Content | Status |
 |---|---|---|
-| 0 | Khởi tạo và khóa phạm vi | Xong |
-| 1 | Khảo sát dữ liệu và nghiệp vụ | Xong, thẻ `phase1-closed` (2026-09-30) |
-| 2 | Feature engineering và kiểm định dữ liệu | Xong, thẻ `phase2-closed` (2026-10-17) |
-| 3 | Huấn luyện và tinh chỉnh mô hình | Xong, thẻ `phase3-closed` (2026-11-18) |
-| 4 | Đánh giá, hiệu chuẩn và đối chuẩn ngành | Xong, thẻ `phase4-closed` (2026-11-21) |
-| 5 | Giải thích mô hình | Xong, thẻ `phase5-closed` (2026-11-22) |
-| 6 | Tầng nghiệp vụ: điểm, bậc rủi ro, hạn mức | Xong, thẻ `phase6-closed` (2026-11-24) |
-| 7 | What-if Analysis | Xong, thẻ `phase7-closed` (2026-11-26) |
-| 8 | Backend FastAPI | Xong, thẻ `phase8-closed` (2026-11-28) |
-| 9 | Frontend Next.js | Xong, thẻ `phase9-closed` (2026-12-06) |
-| 10 | Tích hợp và kiểm thử hệ thống | Xong, thẻ `phase10-closed` |
-| 11 | Fairness, hạn chế và báo cáo | Xong, thẻ `phase11-closed` |
+| 0 | Set-up and fixed scope | Done |
+| 1 | Survey of the data and the business domain | Done, tag `phase1-closed` (2026-09-30) |
+| 2 | Feature engineering and data validation | Done, tag `phase2-closed` (2026-10-17) |
+| 3 | Model training and tuning | Done, tag `phase3-closed` (2026-11-18) |
+| 4 | Evaluation, calibration and industry benchmarking | Done, tag `phase4-closed` (2026-11-21) |
+| 5 | Model explanation | Done, tag `phase5-closed` (2026-11-22) |
+| 6 | Business layer: score, risk grade, limit | Done, tag `phase6-closed` (2026-11-24) |
+| 7 | What-if Analysis | Done, tag `phase7-closed` (2026-11-26) |
+| 8 | FastAPI backend | Done, tag `phase8-closed` (2026-11-28) |
+| 9 | Next.js frontend | Done, tag `phase9-closed` (2026-12-06) |
+| 10 | System integration and testing | Done, tag `phase10-closed` |
+| 11 | Fairness, limitations and reporting | Done, tag `phase11-closed` |
 
-## Dữ liệu
+## Data
 
-Bộ **Home Credit Default Risk** (Kaggle). Dùng **8/10 file**, tổng **58.441.149 dòng** trên
-7 bảng sinh feature.
+The **Home Credit Default Risk** dataset (Kaggle). **8 of its 10 files** are used, with **58,441,149 rows** in
+total over the 7 tables that produce features.
 
-| File | Dòng | Cột |
+| File | Rows | Columns |
 |---|---:|---:|
-| `application_train.csv` | 307.511 | 122 |
-| `bureau.csv` | 1.716.428 | 17 |
-| `bureau_balance.csv` | 27.299.925 | 3 |
-| `previous_application.csv` | 1.670.214 | 37 |
-| `installments_payments.csv` | 13.605.401 | 8 |
-| `POS_CASH_balance.csv` | 10.001.358 | 8 |
-| `credit_card_balance.csv` | 3.840.312 | 23 |
+| `application_train.csv` | 307,511 | 122 |
+| `bureau.csv` | 1,716,428 | 17 |
+| `bureau_balance.csv` | 27,299,925 | 3 |
+| `previous_application.csv` | 1,670,214 | 37 |
+| `installments_payments.csv` | 13,605,401 | 8 |
+| `POS_CASH_balance.csv` | 10,001,358 | 8 |
+| `credit_card_balance.csv` | 3,840,312 | 23 |
 | `HomeCredit_columns_description.csv` | 219 | 5 |
 
-Tỷ lệ vỡ nợ **8,0729 %** (24.825 / 307.511).
+Default rate **8.0729%** (24,825 / 307,511).
 
-Không dùng `application_test.csv` (thiếu cột `TARGET`) và `sample_submission.csv`.
+`application_test.csv` (it has no `TARGET` column) and `sample_submission.csv` are not used.
 
-`data/` không được commit. Đặt 8 file trên vào `data/raw/`, rồi kiểm tra toàn vẹn — mã băm
-SHA-256 tham chiếu nằm ở `data/raw/CHECKSUMS.txt`, có trong repo.
+`data/` is not committed. Put the 8 files above into `data/raw/`, then run the integrity check — the
+reference SHA-256 hashes are in `data/raw/CHECKSUMS.txt`, which is in the repository.
 
-## Cài đặt
+## Installation
 
-Cần **Python 3.12** và khoảng 4 GB đĩa trống (2,5 GB dữ liệu thô + môi trường ảo).
+You need **Python 3.12** and about 4 GB of free disk space (2.5 GB of raw data + the virtual environment).
 
 ```bash
 python3.12 -m venv ../credit09-venv
@@ -140,34 +139,34 @@ python3.12 -m venv ../credit09-venv
 ../credit09-venv/bin/python -m pip install -r requirements.txt
 ```
 
-Môi trường ảo nằm **ngoài** thư mục repo (ở đây là thư mục `credit09-venv` cạnh repo): test
-`tests/test_phase8_api_import_origin.py` từ chối các gói cài bên trong cây thư mục của repo, nên một
-môi trường `.venv` đặt trong repo làm 5 test của tệp đó thất bại. Các lệnh dưới đây chạy từ thư mục gốc
-của repo.
+The virtual environment is **outside** the repository folder (here the folder `credit09-venv` beside it):
+`tests/test_phase8_api_import_origin.py` refuses packages installed inside the repository tree, so a
+`.venv` environment inside the repository makes 5 tests of that file fail. The commands below are run from
+the root folder of the repository.
 
-Kiểm tra môi trường và dữ liệu:
+Check the environment and the data:
 
 ```bash
 ../credit09-venv/bin/python -m pytest tests/ -q
 ../credit09-venv/bin/python scripts/verify_raw_data.py
 ```
 
-Trong một bản clone mới, chưa có `data/` và `artifacts/` (không được commit, `artifacts/` do pipeline tạo
-ra), trong lần kiểm tra bản clone ngày 09/12/2026, 17 test của `tests/test_audit_features.py` không đạt
-với `FileNotFoundError`; nguyên nhân là thiếu tệp trong `artifacts/`, suy ra từ tên lớp ngoại lệ và tên test,
-chưa kiểm từng tên tệp thiếu. Các nhóm test khác không bị ảnh hưởng ở lần đó. `verify_raw_data.py` cần tám
-tệp CSV trong `data/raw/`.
+A fresh clone has no `data/` and no `artifacts/` yet (they are not committed; the pipeline creates
+`artifacts/`). In the check of a clone on 2026-12-09, 17 tests of `tests/test_audit_features.py` did not pass,
+with `FileNotFoundError`; the cause is missing files in `artifacts/`, inferred from the exception class and the
+test names; the name of each missing file was not checked. The other test groups were not affected in that
+check. `verify_raw_data.py` needs the eight CSV files in `data/raw/`.
 
-`requirements.in` khai báo 16 dependency trực tiếp kèm lý do ghim.
-`requirements.txt` là bản khóa đầy đủ 142 gói, sinh từ `pip freeze`.
+`requirements.in` declares 16 direct dependencies, with the reason for each pin.
+`requirements.txt` is the full lock of 142 packages, generated with `pip freeze`.
 
-Bộ test kết thúc với một test được đánh dấu `xfail` có chủ ý: LightGBM áp `min_child_samples`
-lên số lá ước tính từ hessian, nên một lá có thể chứa ít dòng hơn mức tối thiểu; test kiểm tra
-đúng điều thư viện không bảo đảm. Đánh dấu `strict`, nên nếu một bản LightGBM sau này làm test
-đạt thì bộ test báo lỗi để bỏ dấu `xfail`.
+The test suite ends with one test marked `xfail` on purpose: LightGBM applies `min_child_samples`
+to a leaf count estimated from the hessian, so a leaf can hold fewer rows than the minimum; the test checks
+exactly what the library does not guarantee. It is marked `strict`, so if a later LightGBM version makes the
+test pass, the suite reports an error and the `xfail` mark must be removed.
 
-**Ràng buộc đã kiểm chứng:** `shap 0.49.1` không đọc được model của `xgboost 3.x`. Dự án
-dùng cả LightGBM lẫn XGBoost nên bắt buộc `shap >= 0.52.0`.
+**Verified constraint:** `shap 0.49.1` cannot read `xgboost 3.x` models. The project uses both LightGBM
+and XGBoost, so `shap >= 0.52.0` is required.
 
 ## Interface (`frontend/`)
 
@@ -238,35 +237,35 @@ CREDIT09_FIXTURE_MODE=off CREDIT09_API_BASE=http://127.0.0.1:8000/api/v1 npm run
 The 11 tests of the spec run and pass; without `CREDIT09_FIXTURE_MODE=off` they are skipped. Stop the service
 in the first terminal with Ctrl-C.
 
-## Cấu trúc
+## Structure
 
 ```
-src/          lõi nghiệp vụ, importable, testable
-  config.py   SEED + mọi hằng số — khai báo DUY NHẤT
-  paths.py    đường dẫn, không hard-code
-  loading.py  nạp dữ liệu thô + kiểm tra toàn vẹn
-  features/   làm sạch và tổng hợp 6 bảng phụ
-  contracts/  hợp đồng feature, chống lệch train/serve
+src/          business core, importable, testable
+  config.py   SEED + every constant — the ONLY place of declaration
+  paths.py    paths, not hard-coded
+  loading.py  loading of the raw data + integrity check
+  features/   cleaning and aggregation of the 6 auxiliary tables
+  contracts/  feature contract, against train/serve skew
   models/     split, preprocess, woe, train, tune, evaluate, calibrate
-  scoring/    PD → điểm → bậc → hạn mức. HÀM THUẦN, KHÔNG I/O
+  scoring/    PD → score → grade → limit. PURE FUNCTIONS, NO I/O
   explain/    SHAP, What-if
-  pipeline/   điều phối
-src/api/      vỏ HTTP FastAPI, chỉ gọi vào lõi src/; hợp đồng: docs/api-contract.md
+  pipeline/   orchestration
+src/api/      FastAPI HTTP shell, only calls the core in src/; contract: docs/api-contract.md
 frontend/     Next.js interface (fixture mode by default; reads the API of docs/api-contract.md)
-data/         raw, interim, processed — không commit
-artifacts/    model, hiệu chuẩn, hợp đồng, SHAP — không commit
-notebooks/    khám phá, không phải dependency
-tests/        gương của src/
+data/         raw, interim, processed — not committed
+artifacts/    model, calibration, contract, SHAP — not committed
+notebooks/    exploration, not a dependency
+tests/        mirror of src/
 docs/ plans/ scripts/
 ```
 
-## Ba nguyên tắc kiến trúc
+## Three architecture principles
 
-**Dữ liệu thô là bất biến.** Mọi dữ liệu đã xử lý phải sinh ra từ script chạy lại được.
-Băm SHA-256 của 8 file gốc nằm trong repo làm bằng chứng xuất xứ.
+**The raw data is immutable.** All processed data must come from scripts that can be run again.
+The SHA-256 hashes of the 8 original files are in the repository as evidence of their origin.
 
-**Hằng số nghiệp vụ khai báo ở một nơi duy nhất.** `src/config.py`. Giá trị chưa được quyết
-thì để trống kèm ghi chú phase nào sẽ quyết, không điền giá trị phỏng đoán.
+**Business constants are declared in one place only.** `src/config.py`. A value that is not decided yet
+stays empty, with a note on the phase that will decide it; no guessed value is filled in.
 
-**`src/scoring/` là hàm thuần, không I/O.** Logic PD → điểm → bậc → hạn mức sẽ bị sửa nhiều
-lần; để nó rải trong notebook rồi chép sang API là chắc chắn lệch nhau.
+**`src/scoring/` holds pure functions, with no I/O.** The logic PD → score → grade → limit will be changed
+many times; if it were spread over notebooks and then copied into the API, the copies would certainly differ.
