@@ -13,7 +13,7 @@ Luồng: 7 bảng nguồn → feature table cấp khách hàng → mô hình + h
 
 ## Trạng thái
 
-**PHASE 0 đến PHASE 10: xong. PHASE 10 — Tích hợp và kiểm thử hệ thống: báo cáo tại [docs/integration-report.md](docs/integration-report.md). PHASE 11: đang thực hiện.** Ngày đóng của từng PHASE là ngày của thẻ git `phaseN-closed` (bảng Lộ trình bên dưới).
+**PHASE 0 đến PHASE 11: đã đóng. PHASE 10 — Tích hợp và kiểm thử hệ thống: báo cáo tại [docs/integration-report.md](docs/integration-report.md). PHASE 11 — Fairness, hạn chế và báo cáo: tiêu chí đạt và chưa đạt tại [docs/evaluation-report.md](docs/evaluation-report.md).** Ngày đóng của từng PHASE là ngày của thẻ git `phaseN-closed` (bảng Lộ trình bên dưới).
 
 [plans/260925-roadmap-phase-0-10/plan.md](plans/260925-roadmap-phase-0-10/plan.md) và [docs/00-pham-vi-du-an.md](docs/00-pham-vi-du-an.md) được giữ nguyên vì hồ sơ của các PHASE trước ghi mã băm của chúng; dòng trạng thái và số gói trong hai tệp đó là của thời điểm viết. Trạng thái và số gói hiện tại xem ở README này.
 
@@ -105,7 +105,7 @@ Chi tiết trạng thái từng STEP và execution breakdown của PHASE 1:
 | 8 | Backend FastAPI | Xong, thẻ `phase8-closed` (2026-11-28) |
 | 9 | Frontend Next.js | Xong, thẻ `phase9-closed` (2026-12-06) |
 | 10 | Tích hợp và kiểm thử hệ thống | Xong, thẻ `phase10-closed` |
-| 11 | Fairness, hạn chế và báo cáo | Đang thực hiện |
+| 11 | Fairness, hạn chế và báo cáo | Xong, thẻ `phase11-closed` |
 
 ## Dữ liệu
 
