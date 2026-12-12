@@ -5446,3 +5446,27 @@ The statement does not say that no access is possible. It is written after the s
   - whether the loopback check is part of the second fresh-clone pass;
   - from the reading rights: the hash column of the inventory, web access for the citation check and the list of unverified citations, headings-only reads, the reads of the review sessions for the claim audit.
 - **Next:** STEP 11.1 Pha 0 (M1, the file names, the row of the 11.1 values). The thesis track may start under its rules.
+
+### 2026-12-12 — STEP 11.1 to STEP 11.4 and PHASE 11 closure: closure record
+
+**Scope.** This entry stands for STEP 11.1 to 11.4; the journal has no separate entry for STEP 11.1 to 11.3. The decisions and the evidence are in rows OD-P11-5 to OD-P11-22 of `execution-contract-phase-11.md`; this entry only points to them. Every commit was made and pushed by the Owner, with blocks of the advisory session.
+
+**STEP 11.1, fairness audit (11/12/2026).** Gate AG-P11-FAIR, row OD-P11-8 (`beb49a5`). One audit run under the approved protocol; report `docs/fairness-report.md` at `28fa6a6`. Two fix rounds were made instead of the planned one.
+
+**STEP 11.2, evaluation against the criteria (11/12/2026).** Gate AG-P11-EVAL, row OD-P11-13 (`9359c4d`). Register, report, generator and tests at `ab9967e`.
+
+**STEP 11.3, model card and documents (12/12/2026).** Gate AG-P11-DOC, row OD-P11-18 (`794cad8`); closed by row OD-P11-19 (`eaa37fa`). Model card completed at `246ab2a`, income supplement at `1f5092f`, four business labels corrected at `1fb0afe`; tier L lines L7 and L16 passed again on the locked entry.
+
+**STEP 11.4, closure (12/12/2026).** Opened by row OD-P11-20 (`5338d5e`). Pha 1: second fresh-clone pass at `eaa37fa`; the installation, build and interface steps passed; 17 tests of `tests/test_audit_features.py` did not, because a clone does not hold a pipeline output, and the raw-data check did not, because a clone holds no CSV file. Pha 2: claim audit, decided by row OD-P11-21 (`13896c3`), corrections at `c3b767d`. Pha 3: closing gates P11-C1 to P11-C8 in row OD-P11-22, docs commit `30bdb7f846a450dc838fc4ed44bdc157695118cd`.
+
+**Results after the docs commit (row OD-P11-22 (i)), the Owner's run of 12/12/2026, 19:36 to 19:43.** History scan of every commit of main up to `30bdb7f`: `HISTORY SCAN: PASS`. Whole Python suite on the clean tree of `30bdb7f`: `3686 passed, 1 xfailed, 89 warnings in 363.64s`, exit 0, no skipped test; log SHA-256 `70fde1f377f02cbd365139d57655b39ccf4616e64c8b5bf6ca874a7d55da58e2`, kept by the Owner. The 3 tests skipped before the commit ran and passed. The condition of gate AG-P11-CLOSE on the suite is met.
+
+**Criteria at the closure.** 148 rows: met 92, met-relayed 32, not met 5, not measured 9, superseded 10. Not met: S1-3, S1-4, S2-11, P10-1 and P11-1. PHASE 11 is closed by the Owner's decision with completion criterion P11-1 not met as written.
+
+**Not changed.** No DEC added or changed; no earlier contract row edited; no contract or protocol of an earlier PHASE, no tracked evidence file and no unlock log changed since tag `phase10-closed`; `docs/api-contract.md` stays at version 4. The unlock log records no new opening of the test split.
+
+**Open, outside PHASE 11.** The thesis and the slides; a second machine (P0-1); the limitations of section 4 of `docs/evaluation-report.md` and of row OD-P11-22 (c) to (e).
+
+**Next.** A history scan of the commit of this entry, then the tag `phase11-closed` on it, set by the Owner. The tag is the pin of the thesis (P11-C9); a later change of the repository needs a new row and does not move it.
+
+**Status.** Recorded when the Owner commits this entry.
